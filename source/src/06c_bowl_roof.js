@@ -16,7 +16,7 @@ const roofIn=(()=>{const RIM=a=>{const p=rp(a);return[p[0],p[1],rimY(a)]},oq=t=>
  float rib=.5+.5*sin(q.x*7.4);rib=mix(rib,.5,clamp(qf.x*1.6,0.,1.));float pur=smoothstep(.11+qf.y,.05,abs(fract(q.y/3.3)-.5)*3.3)*min(1.,.2/qf.y),bm=smoothstep(.34+qf.x,.2,abs(fract(q.x/11.)-.5)*11.)*min(1.,.6/qf.x);
  vec3 al=vec3(.050,.053,.058)*(.75+.5*rib)*(.85+.3*h21(floor(vec2(q.x/1.1,q.y/6.6))));al=mix(al,vec3(.135,.137,.14),max(pur*.7,bm));al=mix(al,vec3(.34,.34,.335),edge);
  // light from below: the sunlit grass and seats, a little from the opening, the lamps by night
- vec3 up=uAmb*.42+uSunC*.050*smoothstep(-.1,.5,uSD.y);up*=.55+.6*exp(-max(max(abs(p.x)-66.,abs(p.y+5.)-47.),0.)*.035);vec3 c=al*(up+uFlood*.10);
+ vec3 up=uAmb*.42+uSunC*.050*smoothstep(-.1,.5,uSD.y);up*=.55+.6*exp(-max(max(abs(p.x)-66.,abs(p.y+5.)-47.),0.)*.035);up=mix(up,vec3(dot(up,vec3(.3,.6,.1))),.55);vec3 c=al*(up+uFlood*.10);
  float na=42.+20.*sqrt(max(0.,1.-p.x*p.x/5600.)),tl=step(42.05,p.y)*step(p.y,na)*(1.-edge);
  if(tl>.5){vec2 g=vec2(abs(fract(p.x/9.4)-.5)*9.4,abs(fract((p.y-42.)/2.9)-.5)*2.9);vec2 s=vec2(abs(fract(p.x/1.18)-.5)*1.18,abs(fract((p.y-42.)/.58)-.5)*.58);float big=max(smoothstep(.36+fw.x,.24,g.x),smoothstep(.13+fw.y,.08,g.y)*min(1.,.2/fw.y));float sm=max(smoothstep(.05+fw.x,.02,s.x)*min(1.,.05/fw.x),smoothstep(.045+fw.y,.02,s.y)*min(1.,.045/fw.y));
   vec3 thru=(uAmb*.30+uSunC*.052*max(uSD.y,0.))*vec3(1.05,.98,.70)*(.88+.2*h21(floor(vec2(p.x/9.4,(p.y-42.)/2.9))));thru+=vec3(.20,.19,.15)*uFlood*.16;c=mix(thru*(1.-.40*sm),vec3(.30,.285,.25)*(up*.85+uFlood*.12),big);}

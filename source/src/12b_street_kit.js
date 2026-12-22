@@ -104,7 +104,7 @@ const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or th
  KA.mesh();
  /* ---- 2. Olympic Way ---- */
  /* tree grilles for the rest of the map: laid flush, each corner on the paving */
- GRATE=()=>{const k=new Kit();return{add:(x,n,a)=>flat(k,x,n,1.6,1.6,a,A.grille,SK_WHITE,[.6,.3,0,0],.02),end:()=>{k.mesh().castShadow=false}}};
+ GRATE=()=>{const k=new Kit();return{add:(x,n,a)=>flat(k,x,n,1.6,1.6,a,A.grille,SK_WHITE,[.6,.3,0,0],.02),end:()=>{const m=k.mesh();m.castShadow=false;return m}}};
  const KB=new Kit();
  for(let i=0;i<D.T.length;i+=3){const x=D.T[i],n=D.T[i+1];if(n>305&&n<726&&Math.abs(x-owX(n))<16){flat(KB,x,n,1.7,1.7,0,A.grille,SK_WHITE,[.6,.3,0,0],.024);PLOB.push([x,n,.28])}}
  for(const s of[-1,1])for(let n=301;n<720;n+=2.6){const a=owX(n)+s*9.78,b=owX(n+2.6)+s*9.78,w=.10,P=[[a-w,hP(a,n)+.021,-n],[a+w,hP(a,n)+.021,-n],[b+w,hP(b,n+2.6)+.021,-n-2.6],[b-w,hP(b,n+2.6)+.021,-n-2.6]],u=A.drain,Q=[[u[0],u[1]],[u[0],u[3]],[u[2],u[3]],[u[2],u[1]]],N=[0,1,0];for(const t of[[0,1,2],[0,2,3]])KB.tri(t.map(i=>P[i]),[N,N,N],t.map(i=>Q[i]),SK_WHITE,[.55,.3,0,0])}

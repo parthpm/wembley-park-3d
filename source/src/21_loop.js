@@ -1,11 +1,11 @@
 /* ---------- loop ---------- */
 const fw=new V3();
 function shadows(){const alt=mode==='ride'?2:Math.max(cam.position.y-groundAt(cam.position.x,-cam.position.z,cam.position.y),1.5);cam.getWorldDirection(fw);const r=clamp(alt*2.2+58,62,520);const k=r*.62;const fx=cam.position.x+fw.x*k,fz=cam.position.z+fw.z*k,s=sun.shadow.camera;if(Math.abs(s.right-r)>r*.08||!s.userData.i){s.userData.i=1;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=1700;s.updateProjectionMatrix();sun.shadow.normalBias=r/1500;/* the margin that stops a surface shading itself, kept to about one shadow pixel: any more and shadows part from what casts them */sun.shadow.bias=-(r*2/sun.shadow.mapSize.x)*.9/(s.far-s.near)}// move the shadow map in whole texels as the sun sees them, or every shadow edge crawls while riding
- const tx=s.right*2/sun.shadow.mapSize.x;_su.set(0,1,0);_sr.crossVectors(_su,sunDir).normalize();_su.crossVectors(sunDir,_sr);_st.set(fx,10,fz);const a=Math.round(_st.dot(_sr)/tx)*tx-_st.dot(_sr),b=Math.round(_st.dot(_su)/tx)*tx-_st.dot(_su);sun.target.position.copy(_st).addScaledVector(_sr,a).addScaledVector(_su,b);sun.position.copy(sun.target.position).addScaledVector(sunDir,900)}
+ const tx=s.right*2/sun.shadow.mapSize.x;_su.set(0,1,0);_sr.crossVectors(_su,sunDir).normalize();_su.crossVectors(sunDir,_sr);_st.set(fx,10,fz);const a=Math.round(_st.dot(_sr)/tx)*tx-_st.dot(_sr),b=Math.round(_st.dot(_su)/tx)*tx-_st.dot(_su);sun.target.position.copy(_st).addScaledVector(_sr,a).addScaledVector(_su,b);{const q=sun.target.position,B=SHB;B.x=q.x;B.y=q.y;B.z=q.z;B.r=s.right;B.a=_sr.x;B.b=_sr.y;B.c=_sr.z;B.d=_su.x;B.e=_su.y;B.f=_su.z}sun.position.copy(sun.target.position).addScaledVector(sunDir,900)}
 const _sr=new V3(),_su=new V3(),_st=new V3();
 let last=performance.now(),T=40,ft=[],lvl=0;
 function step(dt){if(!(dt>=0))return;T+=dt;U.uTime.value=T;const M=SLO.mv;M.trains(T);M.signals(T);M.cars(dt);M.people(dt,T);M.life(dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=T*.03);
- navigate(dt);guide(dt);cullTiles();minimap();audio();rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;shadows();drawLabels()}
+ navigate(dt);guide(dt);shadows();cullTiles();minimap();audio();rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;drawLabels()}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0;
 /* Sharp comes first. Most of a frame's cost here does not depend on the resolution, so a lower one is only kept if it really made the frames quicker. */

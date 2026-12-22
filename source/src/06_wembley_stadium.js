@@ -55,8 +55,7 @@ const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),lv=K('#85888
  // the roof-edge truss: big open W panels, about ten metres to a bay
  for(let N2=92,i=0;i<N2;i++){const h=3.14159/N2,a=i*2*h,a2=a+h,a3=a+2*h,o=(t,r,y)=>v(Math.cos(t)*r,y,10+Math.sin(t)*r),T=tp(a2),m=v(T[0],T[2]+.4,T[1]),T2=tp(a2+2*h),m2=v(T2[0],T2[2]+.4,T2[1]),g1=o(a,144.9,47.9),g3=o(a3,144.9,47.9);tube(g1,m,.31);tube(g3,m,.31);tube(m,m2,.42);tube(o(a2,138.6,47.6),m,.17);tube(o(a,138.4,47.6),g1,.2)}
  for(let i=0;i<72;i++){const a=i/72*6.28319,b=(i+1)/72*6.28319;tube(v(Math.cos(a)*144.9,48,10+Math.sin(a)*144.9),v(Math.cos(b)*144.9,48,10+Math.sin(b)*144.9),.36)}}
-{const m=RS.mesh(patch(M(0xffffff,.42,.25,{vertexColors:true,side:2}),'varying vec3 vW;','vW=transformed;','varying vec3 vW;'+LMG,{'color_fragment':`#include <color_fragment>
- vec2 gg=abs(fract(vW.xz/vec2(4.,9.))-.5);float jj=max(smoothstep(.49-fwidth(vW.x)*.25,.5,gg.x),smoothstep(.494-fwidth(vW.z)*.11,.5,gg.y));diffuseColor.rgb*=1.-.22*jj;diffuseColor.rgb*=.80+.3*fbm(vW.xz*.12);diffuseColor.rgb*=mix(vec3(1.),surfA(3.,vW.xz/4.),.5);if(!gl_FrontFacing)diffuseColor.rgb*=.5;`}));m.userData.x='roof';scene.add(m)}
+{const m=RS.mesh(finishM('bowlroof',0xffffff,.42,.25));m.userData.x='roof';scene.add(m)}
 // north truss above the opening
 for(let x=-104;x<104;x+=8){const h=Math.sqrt(1-(x/118)**2)*8.4,h2=Math.sqrt(1-((x+8)/118)**2)*8.4,y=71.5;tube(v(x,y,44),v(x+8,y,44),.45);tube(v(x,y,53),v(x+8,y,53),.45);tube(v(x,y+h,48),v(x+8,y+h2,48),.55);tube(v(x,y,44),v(x+4,y+(h+h2)/2,48),.24);tube(v(x+8,y,44),v(x+4,y+(h+h2)/2,48),.24);tube(v(x,y,53),v(x+4,y+(h+h2)/2,48),.24);tube(v(x+8,y,53),v(x+4,y+(h+h2)/2,48),.24)}
 flushTubes(white);

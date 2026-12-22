@@ -22,22 +22,16 @@ const pbox=(w,h,d,x,y,z,k,r=.02,f)=>{const g=r>0?new RoundedBoxGeometry(w,h,d,2,
 const pcyl=(r0,r1,h,x,y,z,ax,k,s=20)=>{const g=new THREE.CylinderGeometry(r0,r1,h,s);if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);return part(g.translate(x,y,z),k)};
 const ptube=(P,r,k,s=14,c=8)=>part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new V3(...p))),s,r,c),k);
 /* the shader. uD: cabin height, driver's hip line, half width, distance back to the last seats. BUS marches rows of seats on two decks instead */
-function vehMat(o={}){const cm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:1,clearcoatRoughness:.03,side:2}),df={};if(o.bus)df.BUS=1;if(o.skin)df.SKIN=1;if(o.cab)df.HIGHCAB=1;cm.defines={...cm.defines,...df};cm.customProgramCacheKey=()=>'veh2'+JSON.stringify(df);
- cm.onBeforeCompile=q=>{Object.assign(q.uniforms,U,{uD:{value:new THREE.Vector4(...(o.dim||[1.4,.2,.8,1.75]))},uSeat,uSl,uNr:o.nr||(o.nr={value:0}),uSk:{value:o.skin?.t||null},uSm:{value:o.skin?.m||null},uArch:{value:new THREE.Vector4(...(o.arch||[0,0,0,0]))},uAx:{value:o.ax||0}});
+function vehMat(o={}){const cm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:1,clearcoatRoughness:.03,side:2}),df={};if(o.bus)df.BUS=1;cm.defines={...cm.defines,...df};cm.customProgramCacheKey=()=>'veh2'+JSON.stringify(df);
+ cm.onBeforeCompile=q=>{Object.assign(q.uniforms,U,{uD:{value:new THREE.Vector4(...(o.dim||[1.4,.2,.8,1.75]))},uSeat,uSl,uNr:o.nr||(o.nr={value:0}),uSkn:{value:o.skin?1:0},uHc:{value:o.cab?1:0},uSk:{value:o.skin?.t||null},uSm:{value:o.skin?.m||null},uArch:{value:new THREE.Vector4(...(o.arch||[0,0,0,0]))},uAx:{value:o.ax||0}});
   q.vertexShader=`attribute vec4 aK;attribute vec3 aB;uniform float uNr;varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;
-#ifdef SKIN
 attribute vec2 aS;varying vec2 vS;
-#endif
 `+q.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 vK=aK;vP=position;
-#ifdef SKIN
 vS=aS;
-#endif
 {mat4 im=modelMatrix*instanceMatrix;vec3 c=cameraPosition-im[3].xyz;vL=transpose(mat3(im))*c;vW=(im*vec4(transformed,1.)).xyz;float b=floor(aB.x/4.+.01);vB=vec3(aB.x-b*4.,aB.yz);float f=max(uNr,smoothstep(35.,40.5,length(c)));vFd=b<.5?0.:b<1.5?1.+f:-1.-f;}`);
-  q.fragmentShader=`varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;uniform vec4 uD,uArch;uniform float uAx;uniform sampler2D uSeat;uniform float uSl;
-#ifdef SKIN
+  q.fragmentShader=`varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;uniform vec4 uD,uArch;uniform float uAx,uSkn,uHc;uniform sampler2D uSeat;uniform float uSl;
 varying vec2 vS;uniform sampler2D uSk,uSm;
-#endif
 `+LMG+`
 float bx(vec3 o,vec3 d,vec3 c,vec3 h){vec3 m=1./(d+vec3(1e-5)),n=m*(o-c),k=abs(m)*h,a=-n-k,b=-n+k;float t0=max(max(a.x,a.y),a.z),t1=min(min(b.x,b.y),b.z);return t0>t1||t1<0.?-1.:t0;}
 /* a seated person as a card that turns to face you, drawn from eight sides */
@@ -47,13 +41,9 @@ vec3 outside(vec3 d){return mix(uAmb*.30+uSunC*.014,skyCol(d),smoothstep(.06,.34
 `+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 if(abs(vFd)>.5){float dz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vFd>0.?dz<vFd-1.:dz>=-vFd-1.)discard;}
 float kd=vK.w,kp=step(.5,kd)*step(kd,1.5),kg=step(1.5,kd)*step(kd,2.5),kr=step(2.5,kd)*step(kd,3.5),kh=step(3.5,kd)*step(kd,4.5),km=step(4.5,kd)*step(kd,5.5),ka=step(5.5,kd)*step(kd,6.5),kt=step(6.5,kd)*step(kd,7.5),kw=step(7.5,kd),who=fract(dot(diffuseColor.rgb,vec3(37.,91.,53.))),brk=vB.x>1.5?vB.x-2.:vB.x,cdist=length(vL),sheen=0.;vec3 own=vK.rgb,pc=diffuseColor.rgb,inL=vec3(0.),wdir=normalize(vW-cameraPosition);
-#ifdef SKIN
-if(vS.x>=0.){if(uArch.w>0.&&vP.y<uArch.y+uArch.z&&abs(vP.z)>uArch.w&&min(length(vP.xy-uArch.xy),length(vP.xy-vec2(uAx,uArch.y)))<uArch.z)discard;vec3 m=texture2D(uSm,vS).rgb;own=texture2D(uSk,vS).rgb;kp=smoothstep(.4,.6,m.g);kg=smoothstep(.4,.6,m.r);sheen=m.b;kt=max(kt,step(.5,m.b)*(1.-kp)*(1.-kg));}
-#endif
+if(uSkn>.5&&vS.x>=0.){if(uArch.w>0.&&vP.y<uArch.y+uArch.z&&abs(vP.z)>uArch.w&&min(length(vP.xy-uArch.xy),length(vP.xy-vec2(uAx,uArch.y)))<uArch.z)discard;vec3 m=texture2D(uSm,vS).rgb;own=texture2D(uSk,vS).rgb;kp=smoothstep(.4,.6,m.g);kg=smoothstep(.4,.6,m.r);sheen=m.b;kt=max(kt,step(.5,m.b)*(1.-kp)*(1.-kg));}
 vec3 body=mix(own,pc,kp);
-#ifdef SKIN
-if(vS.x>=0.)body=mix(own,pc*own,kp);
-#endif
+if(uSkn>.5&&vS.x>=0.)body=mix(own,pc*own,kp);
 if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
 #ifdef BUS
  bool up=vP.y>2.55;float fl=up?2.36:.36,ce=up?4.16:2.26;
@@ -74,9 +64,7 @@ if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
  inL*=.62;inL+=c*(uAmb*.27+uSunC*.012+vec3(1.,.90,.74)*uNight*(up?.17:.20))+em*(uNight*.75+.03);
 #else
  float H=uD.x,X=uD.y,hw=uD.z,fy=H-1.40;
-#ifdef HIGHCAB
- fy=H-1.62;
-#endif
+if(uHc>.5)fy=H-1.62;
  float tz=(sign(d.z)*hw-vP.z)/(abs(d.z)<1e-3?1e-3:d.z),tx=((d.x>0.?X+1.05:X-uD.w)-vP.x)/(abs(d.x)<1e-3?1e-3:d.x),ty=((d.y>0.?H-.05:fy+.05)-vP.y)/(abs(d.y)<1e-3?1e-3:d.y);tz=tz>.03?tz:1e8;tx=tx>.03?tx:1e8;ty=ty>.03?ty:1e8;T0=min(tz,min(tx,ty));vec3 e=vP+d*T0;
  bool solidBack=uD.w<1.2;bool win=T0!=ty&&e.y>.655*H&&e.y<.93*H;if(T0==tz&&(abs(e.x-X+.36)<.055||e.x<X-uD.w+.12))win=false;if(T0==tx&&d.x<0.&&solidBack)win=false;if(win)inL=outside(wdir)*.8;else c=T0==ty&&d.y>0.?vec3(.30,.29,.27):vec3(.020,.020,.022);
  float tw=bx(vP,d,vec3(X+.86,.60*H,0.),vec3(.30,.055*H,hw));if(tw>0.&&tw<T0){T0=tw;c=vec3(.016);inL=vec3(0.);}
@@ -103,15 +91,13 @@ if(kh>.5)diffuseColor.rgb=mix(own,vec3(.55),.35);
 {float si=vP.z<0.?vB.y:vB.z,ou=step(.62*uD.z+.12,abs(vP.z)),live=step(1.5,vB.x);vec3 rl=vec3(1.,.030,.016);
  float cells=.62+.38*smoothstep(.30,.22,length(fract(vP.zy*vec2(26.))-.5));totalEmissiveRadiance+=kr*cells*rl*(brk*1.5+uNight*.40*live)*(1.-si*ou*.6)+ka*vec3(1.,.30,.01)*(si*3.2+.02);
  float core=smoothstep(.05,.22,max(own.r,own.g));totalEmissiveRadiance+=kh*(vec3(1.,.97,.92)*(.18*live+uNight*3.4*live)*core+vec3(1.,.30,.01)*si*ou*2.2)+kw*vec3(1.,.97,.90)*(.35+uNight*1.6);
-#ifdef SKIN
- if(vS.x>=0.)totalEmissiveRadiance+=own*max(0.,sheen-.72)*3.6*(.55+uNight*1.1);
-#endif
+ if(uSkn>.5&&vS.x>=0.)totalEmissiveRadiance+=own*max(0.,sheen-.72)*3.6*(.55+uNight*1.1);
 }`)};return cm}
 /* number plates: white in front, yellow behind; valid in form, with age marks (27, 77, 28) that had not been issued when this was made */
 const PLTX=['LV27 KXD','BD77 WZA','GK27 OHU','YE77 TNF','LB28 VMC','KP27 RSO','HN28 EJY','DA77 FLT'];
 function plateArt(g,x,y,w,h,t,back){g.fillStyle=back?'#e9bf14':'#efefe9';g.beginPath();g.roundRect(x+w*.004,y+h*.02,w*.992,h*.96,h*.12);g.fill();g.textAlign='center';g.fillStyle='#0d0d0d';g.font=`700 ${h*.80}px "Arial Narrow","Helvetica Neue",Arial`;g.fillText(t,x+w*.5,y+h*.79,w*.90);g.strokeStyle='rgba(20,20,20,.25)';g.lineWidth=h*.02;g.strokeRect(x+w*.01,y+h*.05,w*.98,h*.9)}
 /* lettering picks its row of the sheet from aR (moving vehicles) or from the instance number (parked ones) */
-const signMat=(map,o={})=>{const n=o.rows||8,m=M(0xffffff,o.r??.38,0,{map,side:2,polygonOffset:true,polygonOffsetFactor:-2,transparent:!!o.t,depthWrite:!o.t,alphaTest:o.t?.02:0});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute float aR;attribute vec2 aG;varying float vGl;\n'+s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>\nvMapUv.y-=(aR>0.?aR-1.:float((gl_InstanceID*5)%${n}))*aG.x;vGl=aG.y;`);s.fragmentShader='varying float vGl;uniform float uNight;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(vGl>.5?.55+uNight*1.5:uNight*.10);')};m.customProgramCacheKey=()=>'vsign'+n+(o.t?1:0);return m};
+const signMat=(map,o={})=>{const n=o.rows||8,m=M(0xffffff,o.r??.38,0,{map,side:2,polygonOffset:true,polygonOffsetFactor:-2,transparent:!!o.t,depthWrite:!o.t,alphaTest:.02});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uRows:{value:n}});s.vertexShader='uniform int uRows;attribute float aR;attribute vec2 aG;varying float vGl;\n'+s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>\nvMapUv.y-=(aR>0.?aR-1.:float((gl_InstanceID*5)%uRows))*aG.x;vGl=aG.y;`);s.fragmentShader='varying float vGl;uniform float uNight;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(vGl>.5?.55+uNight*1.5:uNight*.10);')};m.customProgramCacheKey=()=>'vsign';return m};
 /* quads for lettering: corners as read (bottom left, bottom right, top right, top left); step = how far down the sheet the next row sits; glow = lit from behind */
 class Quads{constructor(){this.P=[];this.U=[];this.X=[]}
  add(a,b,c,d,u0,v0,u1,v1,step=0,glow=0){for(const[p,u,w]of[[a,u0,v0],[b,u1,v0],[c,u1,v1],[a,u0,v0],[c,u1,v1],[d,u0,v1]]){this.P.push(...p);this.U.push(u,w);this.X.push(step,glow)}return this}

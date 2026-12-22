@@ -19,7 +19,7 @@ const PR_={PACK:1,BAG:2,PHONE:4,CUP:8,SCARF:16,TOTE:32,DOG:64};
 {const{kids,run_,shirt,suit,bagW,shirts,wear,choose,pick}=CROWD,cl=(a,k)=>AV[a].cl[k];
  const gait=(p,k)=>{p.c=p.cm=k;const c=cl(p.a,k),A=AV[p.a];p.st=c.st*A.sc*p.sc;p.v0=p.st/c.dur};
  const dress=(p,team)=>{p.w=wear(p.a);p.wm=p.w;p.pr=0;p.pm=0;const r=rnd(),kid=kids.includes(p.a);if(!kid){if(r<.20)p.pr=PR_.PACK;else if(r<.30)p.pr=PR_.BAG;else if(r<.37)p.pr=PR_.TOTE}p.pm=p.pr&PR_.PACK;if(team!=null){if(shirt.has(p.a)&&rnd()<.86){p.wm=wear(p.a,{team});p.wm[5]=p.w[5];p.wm[6]=p.w[6]}p.team=team;if(!kid&&rnd()<.34)p.pm=PR_.SCARF}};
- const foot=D.lines.filter(l=>['footway','pedestrian'].includes(l.c)&&l.p.length>=4&&l.p[0]>-330&&l.p[0]<330&&l.p[1]>100&&l.p[1]<900);
+ const foot=D.lines.filter(l=>['footway','pedestrian'].includes(l.c)&&l.p.length>=4&&!buriedLine(l)&&l.p[0]>-330&&l.p[0]<330&&l.p[1]>100&&l.p[1]<900);
  let gl=0,ld=null,gi=0,fam=0;for(let i=0;i<NP;i++){if(gl<=0){gl=[1,1,1,1,2,2,2,2,3,3,4][rnd()*11|0];gi=0;ld=null;fam=gl>1&&rnd()<.16?1:0}const jog=!ld&&gl===1&&rnd()<.035,wander=ld?!!ld.l:rnd()<.17;let p;
   if(ld){const row=gi<3?0:1,sd=gi===1?1:gi===2?-1:.4;p=wander?{hw:ld.hw,l:ld.l,L:ld.L,s:ld.s-row*1.0-rnd()*.25,o:ld.o+sd*(.66+rnd()*.14),d:ld.d}:{n:ld.n+row*1.05+rnd()*.25,o:ld.o+sd*(.66+rnd()*.14),b:ld.b};p.ld=ld;p.go=wander?p.s-ld.s:p.n-ld.n;p.wi=ld.wi;p.sd=sd}
   else if(wander){const l=foot[rnd()*foot.length|0];let L=0;for(let j=2;j<l.p.length;j+=2)L+=Math.hypot(l.p[j]-l.p[j-2],l.p[j+1]-l.p[j-1]);p={hw:l.w/2+.5,l:l.p,L,s:rnd()*L,o:(rnd()-.5)*l.w*.8,d:rnd()>.5?1:-1,wi:i,sd:-1}}else p={n:lerp(172,790,rnd()),o:(rnd()+rnd()+rnd()-1.5)*14,b:rnd()>.5,wi:i,sd:-1};

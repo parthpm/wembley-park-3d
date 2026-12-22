@@ -31,6 +31,9 @@
      for(const e of[-1,1]){const uc=m+e*bw*.27,w=1.02,y2=y+3.02;win(uc,w,y2,1.5,k*9+e+3);g.box(uc-w/2-.12,uc+w/2+.12,0,O+.05,y2+1.5,y2+1.72,STN,1)}}}
    g.box(-.02,L+.02,0,O+.14,H-.42,H-.30,lum(c,.8),1);if(!p.o.white)for(let k=0;k<Math.floor(L/.27);k++)g.box(k*.27+.08,k*.27+.19,O+.02,O+.16,H-.30,H-.17,WHT);g.box(-.02,L+.02,0,O+.24,H-.17,H,WHT,1);
    for(const u of[0,L]){g.box(u-.17,u+.17,0,O+.16,sh+.55,H+.1,lum(c,.97));g.box(u-.21,u+.21,0,O+.30,sh+.05,sh+.62,STN,1);g.box(u-.21,u+.21,0,O+.24,H-.35,H+.38,STN,1);for(let q=0;q<4;q++){const r=[.13,.19,.16,.06][q];g.box(u-r,u+r,O+.06-r,O+.06+r,H+.38+q*.10,H+.48+q*.10,STN)}}
+  }else if(p.kind==='plain'){
+   const n=Math.max(2,Math.round(L/2.75)),W=L/n;for(let k=0;k<n;k++)for(const r of[0,1]){const u=(k+.5)*W,w=Math.min(1.7,W*.58),y=sh+.85+r*2.75;win(u,w,y,1.32,k*8+r,WHT,null);g.box(u-w/2-.08,u+w/2+.08,0,O+.10,y-.09,y,STN,1)}
+   g.box(-.02,L+.02,-.24,O+.10,H-.30,H-.02,lum(c,.92));g.box(-.02,L+.02,-.26,O+.13,H-.02,H+.06,STN,1)
   }else if(p.kind==='frame'){
    // 1950s: brick between white concrete frames, two storeys of window in each frame with a panel between
    const n=Math.max(1,Math.round(L/5.5)),W=L/n;g.box(0,L,0,O+.14,sh+.02,sh+.18,FRM,1);
@@ -90,7 +93,7 @@
   // piers between the shops, down to the pavement
   for(const u of[0,L]){g.box(u-.11,u+.11,0,.30,-.6,sh+.02,p.kind==='archr'?c:paint||p.kind==='frame'?FRM:lum(c,.92));g.box(u-.14,u+.14,0,.46,sh-.72,sh+.04,p.kind==='archr'?lum(c,.9):STN,1)}
   /* roof: ridge half way back, following the plot's own side walls so a curved row closes up */
-  if(!/flat|frame|step|mans|tak/.test(p.kind)){const tc=K(p.tile),d=p.dep,hR=Math.min(3.6,d*.40),y0=gy+H-.04,P=(e,o,y)=>{const Q=e?B:A,q=e?p.dB:p.dA;return[Q[0]+q[0]*o,y,-(Q[1]+q[1]*o)]},ov=-.32,hipA=p.endA&&p.kind==='neeld'?2.4:0,hipB=p.endB&&p.kind==='neeld'?2.4:0,rA=P(0,d/2,y0+hR),rB=P(1,d/2,y0+hR),rl=Math.hypot(rB[0]-rA[0],rB[2]-rA[2])||1,sA=rA.map((v,i)=>i===1?v:v+(rB[i]-v)*Math.min(.4,hipA/rl)),sB=rB.map((v,i)=>i===1?v:v+(rA[i]-v)*Math.min(.4,hipB/rl)),yo=y0+ov*hR/(d/2);
+  if(!/flat|frame|plain|step|mans|tak/.test(p.kind)){const tc=K(p.tile),d=p.dep,hR=Math.min(3.6,d*.40),y0=gy+H-.04,P=(e,o,y)=>{const Q=e?B:A,q=e?p.dB:p.dA;return[Q[0]+q[0]*o,y,-(Q[1]+q[1]*o)]},ov=-.32,hipA=p.endA&&p.kind==='neeld'?2.4:0,hipB=p.endB&&p.kind==='neeld'?2.4:0,rA=P(0,d/2,y0+hR),rB=P(1,d/2,y0+hR),rl=Math.hypot(rB[0]-rA[0],rB[2]-rA[2])||1,sA=rA.map((v,i)=>i===1?v:v+(rB[i]-v)*Math.min(.4,hipA/rl)),sB=rB.map((v,i)=>i===1?v:v+(rA[i]-v)*Math.min(.4,hipB/rl)),yo=y0+ov*hR/(d/2);
    const a0=P(0,ov,yo),b0=P(1,ov,yo),a1=P(0,d-ov,yo),b1=P(1,d-ov,yo);R.quad(a0,b0,sB,sA,tc);R.quad(b1,a1,sA,sB,tc);if(hipA)R.tri(a1,a0,sA,tc);else{R.tri(P(0,0,y0),P(0,d/2,y0+hR-.05),P(0,d,y0),c);R.tri(P(0,0,y0),P(0,d,y0),P(0,d/2,y0+hR-.05),c)}if(hipB)R.tri(b0,b1,sB,tc);else{R.tri(P(1,0,y0),P(1,d/2,y0+hR-.05),P(1,d,y0),c);R.tri(P(1,0,y0),P(1,d,y0),P(1,d/2,y0+hR-.05),c)}
    // ridge tiles
    {const N=[0,1,0],w=.13,k=[-(sB[2]-sA[2])/rl*w,0,(sB[0]-sA[0])/rl*w];for(const e of[-1,1])R.quad([sA[0]+k[0]*e,sA[1]-.01,sA[2]+k[2]*e],[sB[0]+k[0]*e,sB[1]-.01,sB[2]+k[2]*e],[sB[0],sB[1]+.10,sB[2]],[sA[0],sA[1]+.10,sA[2]],lum(tc,.8))}

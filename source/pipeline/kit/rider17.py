@@ -40,7 +40,7 @@ for k in range(NF+1):
   F=np.array(f);R=-np.array(l);V.append(np.stack([c@F,c[:,2],c@R],-1).astype(np.float32))
   if k==0:
     m.calc_loop_triangles();n=len(m.loop_triangles);t=np.empty(n*3,np.int32);tl=np.empty(n*3,np.int32);tm=np.empty(n,np.int32);m.loop_triangles.foreach_get('vertices',t);m.loop_triangles.foreach_get('loops',tl);m.loop_triangles.foreach_get('material_index',tm);uv=np.empty(len(m.loops)*2,np.float32);m.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2)[tl];mats=[x.name for x in me.data.materials]
-  ev.to_mesh_clear();BB_.append([[h@F,h[2],h@R] for h in(np.array(hd(q)) for q in('L Forearm','L Hand','R Forearm','R Hand'))])
+  ev.to_mesh_clear();BB_.append([[h@F,h[2],h@R] for h in(np.array(hd(q)) for q in('L Forearm','L Hand','R Forearm','R Hand','L Thigh','L Calf','R Thigh','R Calf'))])
 V=np.array(V);np.savez_compressed(S+'out/rider17.npz',v=V,t=t,uv=uv,m=tm,mats=np.array(mats),bn=np.array(BB_));print('RIDER',V.shape,V[0].min(0).round(2),V[0].max(0).round(2))
 # preview
 sc=bpy.context.scene;me.hide_render=True

@@ -1,4 +1,5 @@
 import json,base64,numpy as np,sys
+e=lambda b:base64.b64encode(b).decode()
 from scipy.spatial import cKDTree
 W=sys.argv[1];f=W+'/sound/wembley-rider.js';s=open(f).read();h,b=s.split('window.WRIDER=',1);o=json.loads(b.rstrip().rstrip(';'))
 d=lambda k,t:np.frombuffer(base64.b64decode(o[k]),t);n,F=o['nv'],16
@@ -17,5 +18,11 @@ t=Z['t'].reshape(-1,3);fn=np.cross(V[:,t[:,1]]-V[:,t[:,0]],V[:,t[:,2]]-V[:,t[:,0
 for c in range(3):np.add.at(vn,(slice(None),t[:,c]),fn)
 vn/=np.linalg.norm(vn,axis=2,keepdims=True)+1e-9
 N0=d('nr',np.int8)[:n*3].reshape(n,3)/127;print('normal agreement',(N0*vn[0][vi]).sum(1).mean())
-e=lambda b:base64.b64encode(b).decode();o['p']=e((V[:,vi]*8000).round().astype(np.int16).tobytes());o['nr']=e((vn[:,vi]*127).round().astype(np.int8).tobytes());o['ex']=1;o['sk']=e((sk[vi]*100).astype(np.uint8).tobytes())
+o['p']=e((V[:,vi]*8000).round().astype(np.int16).tobytes());o['nr']=e((vn[:,vi]*127).round().astype(np.int8).tobytes());
+from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+I_=np.frombuffer(base64.b64decode(oo['i']),np.uint16).reshape(-1,3);E2=np.r_[I_[:,[0,1]],I_[:,[1,2]]];K_,lb=connected_components(coo_matrix((np.ones(len(E2)),(E2[:,0],E2[:,1])),(n,n)),False);leg=np.zeros(n)
+for c in range(K_):
+  q=lb==c;y=P[0][q,1]
+  if y.max()<1.13 and y.min()<.45:leg[q]=1
+print('leg verts',leg.sum());o['lg']=e((leg*255).astype(np.uint8).tobytes());o['ex']=1;o['lk']=[round(float(q),3) for q in bn[:,4:8].reshape(-1)];o['sk']=e((sk[vi]*100).astype(np.uint8).tobytes())
 open(W+'/sound/wembley-rider.js','w').write(h+'window.WRIDER='+json.dumps(o)+';')

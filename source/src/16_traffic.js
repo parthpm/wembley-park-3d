@@ -1,5 +1,5 @@
 /* ---------- traffic ---------- */
-const DR=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']),nodes=new Map(),edges=[];
+const DR=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']);
 {const key=(x,n)=>Math.round(x*2)+','+Math.round(n*2);const N=(x,n,y)=>{const k=key(x,n);if(!nodes.has(k))nodes.set(k,{x,n,y,out:[]});else if(y>nodes.get(k).y)nodes.get(k).y=y;return nodes.get(k)};
  for(const l of[...D.lines,...D.ribs]){if(!DR.has(l.c))continue;let pr=null;for(let i=0;i<l.p.length;i+=2){const x=l.p[i],n=l.p[i+1];if(x<-830||x>700||n<-450||n>1170){pr=null;continue}let y=hT(x,n);if(l.r){let b=1e9;for(let j=0;j<l.r.length;j+=3){const d=Math.hypot(l.r[j]-x,l.r[j+1]-n);if(d<b){b=d;y=l.r[j+2]+.08}}}const q=N(x,n,y);if(pr&&pr!==q){const L=Math.hypot(q.x-pr.x,q.n-pr.n);if(L>.3){const shut=Math.abs((q.x+pr.x)/2+14)<48&&q.n>270&&q.n<720;const mk=(a,b)=>{const e={a,b,L,c:l.c,shut,w:l.w,o:l.o,ow:l.o,l,dir:a===pr?1:-1};a.out.push(e);edges.push(e);return e};const e=mk(pr,q);if(!l.o){const r=mk(q,pr);e.rev=r;r.rev=e}}}pr=q}}}
 {const edgeOf=q=>Math.max(Math.abs(q.x+65),Math.abs(q.n-360))>650;let ch=true;while(ch){ch=false;for(const e of edges)if(!e.dead&&!edgeOf(e.b)&&!e.b.out.some(f=>f.b!==e.a&&!f.dead)){e.dead=ch=true}}}

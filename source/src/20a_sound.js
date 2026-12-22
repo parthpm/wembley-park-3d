@@ -122,7 +122,7 @@ function audio(){const ac=SN.ac;if(!ac)return;const t=ac.currentTime,p=cam.posit
  // green man: pips while the traffic is held
  if(slow&&ag<9){let b=null,bd=1500;for(const g of SIG){const d=(g.x-x)**2+(g.n-n)**2;if(d<bd){bd=d;b=g}}if(b){const k=(T+(b.ax?14:0))%28-13.4;if(k>=0&&k<6.4&&t>(SN.bpN||0)){for(let q=0;q<Math.min(2,Math.ceil((6.4-k)/.25));q++)pip(b,q*.25);SN.bpN=t+.49}}}
  // an airliner on its way into Heathrow, and once in a while a siren several streets off
- {const q=LIFE.pl.position,d=q.distanceTo(p);sPos(SN.pl.p,q.x,q.y,q.z,t);set(SN.pl.g,.34*clamp(1.6-d/2100,0,1),.5);sTo(SN.pl.f.frequency,260+420*clamp(1.4-d/1600,0,1),t,.5)}
+ if(LIFE.pl){const q=LIFE.pl.position,d=q.distanceTo(p);sPos(SN.pl.p,q.x,q.y,q.z,t);set(SN.pl.g,.34*clamp(1.6-d/2100,0,1),.5);sTo(SN.pl.f.frequency,260+420*clamp(1.4-d/1600,0,1),t,.5)}
  if(t>(SN.siN||(SN.siN=t+sRnd(35,80)))){SN.siN=t+sRnd(110,260);siren()}}
 // door chime on a train
 function chime(c,k){const ac=SN.ac,t=ac.currentTime+k*.42,o=ac.createOscillator(),g=ac.createGain(),p=SN.pan(SN.wrd,5,1.1);p.positionX.value=c.x;p.positionY.value=c.y+2;p.positionZ.value=c.z;o.type='triangle';o.frequency.value=k%2?1480:1760;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.10,t+.01);g.gain.setValueAtTime(.10,t+.26);g.gain.linearRampToValueAtTime(0,t+.32);o.connect(g).connect(p);o.start(t);o.stop(t+.34);o.onended=()=>p.disconnect()}

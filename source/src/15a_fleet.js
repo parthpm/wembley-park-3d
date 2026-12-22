@@ -1,6 +1,6 @@
 /* ---------- vehicles: packed models, one shader for paint, glass, lenses and people, plates and liveries ---------- */
-await tick('Filling the roads…');
-const VT=[],MOD=[];
+await SLO.file('wembley-cars.js');await tick('Filling the roads…');
+const MOD=[];
 /* wembley-cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
    0 matt, 1 paint (takes the instance colour), 2 window, 3 red lens, 4 head lamp, 5 bright metal, 6 amber lens, 7 gloss trim, 8 white marker light */
 const unpackCar=async d=>{const u8=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0)),b=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),nv=d.v,ni=d.i,p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*4),ix=new Uint16Array(ni),pal=[],c=new C();

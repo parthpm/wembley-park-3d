@@ -1,6 +1,6 @@
 /* ---------- wider city, house by house: OS footprints split into roofs, laser heights and laser tree canopy out to 3 km, real hills beyond ---------- */
 const blob=(r,x,y,z)=>{const g=new THREE.IcosahedronGeometry(r,0);g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map((v,i)=>v/r),3));return g.scale(1,.95,1).translate(x,y,z)};
-await tick('Placing 24,000 real roofs beyond the site…');
+await SLO.file('wembley-far.js');await tick('Placing 24,000 real roofs beyond the site…');
 const FARU=[],FARR=[];let farD;// houses and streets, reused by 18c_far_life.js
 {const W=window.WEMBLEY_FAR,O=W.o,raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b16=s=>new Int16Array(raw(s).buffer),ter=b16(W.ter),B=b16(W.b),T=b16(W.t),GD=raw(W.u),RD=b16(W.r),OH=b16(O.h),OB=b16(O.b);
  const fT=(x,n)=>{const fx=clamp((x-W.x0)/W.s,0,W.nx-1.01),fz=clamp((W.n0-n)/W.s,0,W.nz-1.01),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*W.nx+i;return((ter[k]*(1-u)+ter[k+1]*u)*(1-v)+(ter[k+W.nx]*(1-u)+ter[k+W.nx+1]*u)*v)/50};farH=(x,n)=>fT(x,n);
@@ -20,7 +20,7 @@ const FARU=[],FARR=[];let farD;// houses and streets, reused by 18c_far_life.js
  // paint the surveyed gardens, yards and verges into the outskirts of the detailed map, so one sheet runs under both
  {const c=cBig,x=c.getContext('2d',{willReadFrequently:true}),sx=c.width/GW,ir=iA.width/PW,k=canv(c.width,c.height),q=k[1];q.imageSmoothingQuality='high';q.drawImage(iA,(TR.x0-E0)*ir,(N1-TR.n0)*ir,GW*ir,GH*ir,0,0,c.width,c.height);q.globalCompositeOperation='destination-out';const X=v=>(v-TR.x0)*sx,Y=v=>(TR.n0-v)*sx;for(let i=0;i<14;i++){q.fillStyle='rgba(0,0,0,.24)';const g=70-i*5.4;q.fillRect(X(-430-g),Y(920+g),(900+g*2)*sx,(1200+g*2)*sx)}q.fillStyle='#000';q.fillRect(X(-430),Y(920),900*sx,1200*sx);x.drawImage(k[0],0,0);tBig.needsUpdate=true}
  // the detailed map's own outskirts take the same gardens and verges, so there is no line where one map meets the other
- {const gm=scene.children.find(o=>o.userData.x==='ground')?.material;if(gm){const f=gm.onBeforeCompile,k=gm.customProgramCacheKey;gm.onBeforeCompile=s=>{f(s);
+ {const gq=scene.children.find(o=>o.userData.x==='ground'),gm=gq&&lateMat(gq);if(gm){const f=gm.onBeforeCompile,k=gm.customProgramCacheKey;gm.onBeforeCompile=s=>{f(s);
   if(s.fragmentShader.includes('lawn(w,b0,ed);')){// no texture units to spare here, so match the back gardens by tone and patchwork alone
    s.fragmentShader=s.fragmentShader.replace('lawn(w,b0,ed);','lawn(w,b0,ed);{vec2 fo=max(vec2(-430.,-920.)-xz,xz-vec2(470.,280.));float fk=smoothstep(-10.,70.,max(fo.x,fo.y));if(fk>.001){float fl=clamp(dot(gC,vec3(1.))*4.4,.62,1.45);gC=mix(gC,b0*vec3(.80,.84,.84)*fl,fk*.9);}}');return}
   s.fragmentShader=s.fragmentShader.replace(/diffuseColor\s*\*=\s*b0;/,'{vec2 fo=max(vec2(-430.,-920.)-vW.xz,vW.xz-vec2(470.,280.));float fk=smoothstep(-10.,70.,max(fo.x,fo.y)+18.*vn(vW.xz*.03));if(fk>.001&&kc.r<.75){vec2 fu=vec2((vW.x-('+E0+'.))/'+PW+'.,1.-('+N1+'.+vW.z)/'+PH+'.);vec3 fc=texture2D(uFarA,fu).rgb;fc*=1.+.4*(fbm(vW.xz*1.7)-.47);float pvd=smoothstep(.02,.10,b0.b-.24)*step(kc.g,.3);b0.rgb=mix(b0.rgb,fc,fk*(1.-pvd*.8)*(1.-smoothstep(.5,.75,kc.r)));}}diffuseColor*=b0;').replace('void main()',FG+'void main()')};gm.customProgramCacheKey=()=>k.call(gm)+'far'}}

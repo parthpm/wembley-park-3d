@@ -1,7 +1,7 @@
 /* ---------- behind the glass, part 4: the people in the shops ----------
    Staff behind the counter, somebody at the till, guests at the tables: the same bodies, clothes and movements as the crowd outside, put where the room's own plan says.
    They come and go with the room; those with two places to be walk between them. */
-if(RO.L.length){if(RO.wait)await RO.wait;
+if(RO.L.length){
  const M_=k=>AX['Male_Adult_'+k],F_=k=>AX['Female_Adult_'+k],WHO=[M_('01'),F_('05'),M_('03'),F_('09'),M_('07'),F_('12'),M_('16'),F_('14'),M_('09'),F_('17'),M_('12'),F_('02'),M_('20'),F_('08'),M_('10'),AX.Business_Female_01,M_('17'),AX.Business_Male_05].filter(a=>a!==undefined),STAFF=[F_('09'),M_('10'),F_('14'),M_('16'),F_('05'),M_('12'),F_('12'),M_('07')].filter(a=>a!==undefined),SUIT=[AX.Business_Male_06,AX.Business_Female_01,AX.Business_Male_05].filter(a=>a!==undefined),SPORT=[AX.Sports_Male_04,AX.Sports_Female_02].filter(a=>a!==undefined);
  const EMP={cafe:'#1d1e20',rest:'#17181a',fast:'#1c1d20',hall:'#1b1c1e',pub:'#232427',groc:'#26384f',pharm:'#e6e8e8',hair:'#1a1b1d',beauty:'#efeeea'},HERE=new Map(),TWO=Math.PI*2;let turn_=0;
  const make=r=>{const L=[];r.folk.forEach((f,i)=>{if(!f||f.z>r.D-.25&&f.role!=='staff'||f.z<.2||Math.abs(f.x)>r.W/2-.2)return;const h=(r.i*.618+i*.377)%1,set=f.role==='staff'?STAFF:f.role==='suit'?SUIT:f.role==='sport'?SPORT:WHO,a=set[(r.i*5+i*7)%set.length],w=CROWD.wear(a);if(f.role==='staff'){const c=K(EMP[r.k]||'#22252a');w[0]=c.r;w[1]=c.g;w[2]=c.b;w[3]=1;w[8]=0}

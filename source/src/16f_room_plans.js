@@ -4,7 +4,7 @@ if(RO.L.length)(()=>{
  const B=RO.B,P=RK,FLO={lam:16,herr:17,dark:18,tile:19,carp:20,oak:21,wal:22,chk:23,ter:24},W_=25,CEI=26,REN=27,BRI=28,CON=29,PI=Math.PI;
  const col=(c,k)=>'#'+new C(c).multiplyScalar(k).getHexString();
  /* how deep: as far as the building goes behind that wall, and never into the neighbour's room */
- RO.prep=()=>{const want={cafe:7.5,restaurant:9.5,fast_food:8,convenience:9.5,supermarket:14,clothes:10,shoes:9,office:7,pub:10,hotel:8,fitness:12};
+ RO.prep=async()=>{const want={cafe:7.5,restaurant:9.5,fast_food:8,convenience:9.5,supermarket:14,clothes:10,shoes:9,office:7,pub:10,hotel:8,fitness:12};
   for(const r of RO.L){const t=r.s.ty;let D=want[t]||want[r.s.ty2]||8;if(r.W<4)D=Math.min(D,6.5);if(r.W>13)D+=2;for(let z=1;z<=D;z+=.5){if([-.3,0,.3].some(u=>bldTop(r.x+r.rx*r.W*u-r.ox*z,r.n+r.rn*r.W*u-r.on*z)<r.y+1.8)){D=Math.max(2.6,z-.45);break}}r.D=D}
   const box=r=>{const c=[r.x-r.ox*r.D/2,r.n-r.on*r.D/2];return{c,a:[[r.rx,r.rn,r.W/2-.06],[r.ox,r.on,r.D/2-.04]]}},hit=(p,q)=>{const A=box(p),C_=box(q),d=[C_.c[0]-A.c[0],C_.c[1]-A.c[1]];for(const X of[...A.a,...C_.a]){const s=Math.abs(d[0]*X[0]+d[1]*X[1]);let t=0;for(const Y of[...A.a,...C_.a])t+=Y[2]*Math.abs(Y[0]*X[0]+Y[1]*X[1]);if(s>=t)return false}return true};
   for(let i=0;i<RO.L.length;i++)for(let j=i+1;j<RO.L.length;j++){const p=RO.L[i],q=RO.L[j];if(Math.abs(p.x-q.x)>26||Math.abs(p.n-q.n)>26||Math.abs(p.y-q.y)>3)continue;for(let k=0;k<30&&hit(p,q);k++){const t=p.D>=q.D?p:q;if(t.D<=1.7)break;t.D-=.35}}
@@ -167,4 +167,5 @@ if(RO.L.length)(()=>{
   else{// the near floor: a finer sheet that darkens under everything that stands on it
    const w=r.W/2-.05,z0=-r.dg+.03,D=Math.min(r.D,8.5),s=r.W*D>70?.42:.28,nx=Math.ceil(r.W/s),nz=Math.ceil((D-z0)/s),F_=P.feet,A=new Float32Array((nx+1)*(nz+1));for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=lerp(-w,w,i/nx),z=lerp(z0,D,j/nz);let a=1;for(const f of F_){const dx=Math.max(0,Math.abs(x-f[0])-f[2]),dz=Math.max(0,Math.abs(z-f[1])-f[3]),d=dx*dx+dz*dz;if(d<.36)a*=1-f[4]*.75*Math.exp(-d*22)}A[j*(nx+1)+i]=Math.max(.2,a)}
    if(B.fits((nx+1)*(nz+1),nx*nz*6)){B.fl=1;B.m(pl.fl,pl.ft,pl.fl===20?.05:pl.fl===24||pl.fl===19?.72:.50);const i0=B.nv,f=1/B.rep;for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=lerp(-w,w,i/nx),z=lerp(z0,D,j/nz);B.v(x,.004,z,0,1,0,x*f,z*f,A[j*(nx+1)+i])}for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=i0+j*(nx+1)+i;B.tri(a,a+nx+2,a+1);B.tri(a,a+nx+1,a+nx+2)}}}};
- if(Q.has('shot'))RO.wait=RO.load();else RO.load().catch(e=>console.warn(e))})();
+})();
+if(RO.L.length)await RO.load();

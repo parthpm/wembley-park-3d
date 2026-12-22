@@ -1,5 +1,4 @@
 /* ---------- the rest of life: other cyclists, pigeons, airliners, Arena Square, market stalls, match-day vans ---------- */
-const LIFE={cy:[],pg:[],m:{},t:0};
 {// other people on bikes: along Olympic Way, and tucked in by the kerb on the roads
  /* two sorts of bike, each one draw call: every part carries its colour and which way it turns, so wheels roll, cranks and pedals go round with the legs, and the stand is up */
  const N=mobile?6:16,put=(g,c,kind,fl=0,ro=.5,me=0)=>{g=g.index?g.toNonIndexed():g.clone();for(const a of Object.keys(g.attributes))if(a!=='position'&&a!=='normal')g.deleteAttribute(a);const n=g.attributes.position.count,q=new Float32Array(n*3),e=new Float32Array(n*4),k=c instanceof C?c:K(c);for(let i=0;i<n;i++){q.set([k.r,k.g,k.b],i*3);e.set([kind,fl,ro,me],i*4)}g.setAttribute('color',new THREE.BufferAttribute(q,3));g.setAttribute('aV',new THREE.BufferAttribute(e,4));return g},

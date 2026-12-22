@@ -16,12 +16,12 @@ const LSC=LPROP?(()=>{
  const clearGround=()=>{const C=new Set(),out=new Set(),G=new Set(),R_=.86;for(const id in LGROUND)if(LGROUND[id])for(const[x,n]of ground(LGROUND[id]))C.add(x*2+','+n*2);for(const q of STILL){if(q.hv&&!q.hvx)continue;let hit=false;const a=Math.round(q.x*2),b=Math.round(q.n*2);for(let i=-2;i<3&&!hit;i++)for(let j=-2;j<3;j++)if(((a+i)/2-q.x)**2+((b+j)/2-q.n)**2<R_*R_&&C.has((a+i)+','+(b+j))){hit=true;break}if(!hit&&SCN.keep.some(c=>(c[0]-q.x)**2+(c[1]-q.n)**2<c[2]*c[2]))hit=true;if(hit){out.add(q);if(q.cx!==undefined)G.add(q.cx+','+q.cn)}}
   for(let i=STILL.length-1;i>=0;i--){const q=STILL[i];if(out.has(q)||q.cx!==undefined&&G.has(q.cx+','+q.cn)&&!(q.hv&&!q.hvx)){claim(q,0);STILL.splice(i,1)}}SH=null;memo.clear();return SCN.cleared=out.size};
  SCN.clearGround=clearGround;SCN.bareMap=()=>{SH=null;memo.clear()};
- const clear=(ax,an,bx,bn,r)=>{const L=Math.hypot(bx-ax,bn-an),k=Math.ceil(L/.25);for(let i=1;i<k;i++){const x=lerp(ax,bx,i/k),n=lerp(an,bn,i/k);if(!okAt(x,n,r,hP(x,n)))return false}return true};
+ const clear=(ax,an,bx,bn,r)=>{const L=Math.hypot(bx-ax,bn-an),k=Math.ceil(L/.25);for(let i=1;i<k;i++){const x=lerp(ax,bx,i/k),n=lerp(an,bn,i/k);if(!okAt(x,n,r,HG(x,n)))return false}return true};
  const GN=90,gC=new Float32Array(GN*GN),gF=new Int32Array(GN*GN),gS=new Uint8Array(GN*GN),heap=new Int32Array(GN*GN*2),hk=new Float32Array(GN*GN*2);
  function plan(ax,an,bx,bn,r=.30){if(clear(ax,an,bx,bn,r))return[bx,bn];
   const span=Math.max(Math.abs(bx-ax),Math.abs(bn-an))+9,cs=Math.max(.3,span/(GN-2)),x0=(ax+bx)/2-GN/2*cs,n0=(an+bn)/2-GN/2*cs,id=(x,n)=>clamp(Math.round((n-n0)/cs),0,GN-1)*GN+clamp(Math.round((x-x0)/cs),0,GN-1),X=i=>x0+i%GN*cs,N=i=>n0+(i/GN|0)*cs;
   gC.fill(1e9);gS.fill(0);const s=id(ax,an),t=id(bx,bn);let hn=0;const push=(i,k)=>{let c=hn++;while(c){const p=(c-1)>>1;if(hk[p]<=k)break;hk[c]=hk[p];heap[c]=heap[p];c=p}hk[c]=k;heap[c]=i},pop=()=>{const o=heap[0],i=heap[--hn],k=hk[hn];let c=0;for(;;){let d=c*2+1;if(d>=hn)break;if(d+1<hn&&hk[d+1]<hk[d])d++;if(hk[d]>=k)break;hk[c]=hk[d];heap[c]=heap[d];c=d}hk[c]=k;heap[c]=i;return o};
-  gC[s]=0;gF[s]=-1;push(s,0);let ok=false;for(let g=0;hn&&g<7000;g++){const c=pop();if(gS[c]===2)continue;gS[c]=2;if(c===t){ok=true;break}const cx=c%GN,cn=c/GN|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const nx=cx+i,nn=cn+j;if(nx<0||nn<0||nx>=GN||nn>=GN)continue;const q=nn*GN+nx;if(gS[q]===2)continue;const x=X(q),n=N(q);if(q!==t&&Math.hypot(x-ax,n-an)>.5&&Math.hypot(x-bx,n-bn)>.5&&!okAt(x,n,r+.04,hP(x,n))){gS[q]=2;continue}let k=gC[c]+Math.hypot(i,j)*cs*(lineGap(x,n,true)<-.1?5:1);if(k<gC[q]){gC[q]=k;gF[q]=c;push(q,k+Math.hypot(x-bx,n-bn))}}}
+  gC[s]=0;gF[s]=-1;push(s,0);let ok=false;for(let g=0;hn&&g<7000;g++){const c=pop();if(gS[c]===2)continue;gS[c]=2;if(c===t){ok=true;break}const cx=c%GN,cn=c/GN|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const nx=cx+i,nn=cn+j;if(nx<0||nn<0||nx>=GN||nn>=GN)continue;const q=nn*GN+nx;if(gS[q]===2)continue;const x=X(q),n=N(q);if(q!==t&&Math.hypot(x-ax,n-an)>.5&&Math.hypot(x-bx,n-bn)>.5&&!okAt(x,n,r+.04,HG(x,n))){gS[q]=2;continue}let k=gC[c]+Math.hypot(i,j)*cs*(lineGap(x,n,true)<-.1?5:1);if(k<gC[q]){gC[q]=k;gF[q]=c;push(q,k+Math.hypot(x-bx,n-bn))}}}
   if(!ok){SCN.err('no way from '+[ax,an,bx,bn].map(v=>v.toFixed(1)));return[bx,bn]}
   const P=[];for(let c=t;c>=0;c=gF[c])P.push(c);P.reverse();const o=[];let px=ax,pn=an,i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!clear(px,pn,j===P.length-1?bx:X(P[j]),j===P.length-1?bn:N(P[j]),r))j--;px=j===P.length-1?bx:X(P[j]);pn=j===P.length-1?bn:N(P[j]);o.push(px,pn);i=j}return o}
  SCN.errs=[];SCN.w={TUFT,DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
@@ -55,7 +55,7 @@ const LSC=LPROP?(()=>{
    show:false,free:false,flat:0,fix:0,busy:0,spd:0,head:0,c:CL[g].i1,cp:R(),cr:1,rr:.85+R()*.3,one:false,c2:CL[g].w1,c2p:0,c2w:0,u:null,up:0,ur:1,um:3,uw:0,uT:0,bt:0,bT:1,lf_:null,stT:.36,sW:new Float32Array(88),sF:new Float32Array(120),sH:[0,0,0],lW:new Float32Array(88),lF:new Float32Array(120),lH:[0,.9,0],
    ft:[LPOSE.newFoot(),LPOSE.newFoot()],hd:[LPOSE.newHand(),LPOSE.newHand()],fT:[0,1].map(()=>({w:0,tw:0,x:0,y:0,z:0,p:0,yw:0,kx:1,ky:.25,kz:0,kw:.6})),hx_:0,hy_:0,hip:[0,0,0],hipW:0,hipT:0,pp:0,pr_:0,ln:0,sd_:0,tw:0,nod:0,lnT:0,nodT:0,hyT:0,twT:0,ppT:0,sdT:0,
    idle:'i1',gait_:GAIT[R()*3|0],gc:null,path:null,pi:0,vk:1,end:null,ty:null,sh:0,sx:0,sn:0,eye:null,ey:0,ox:0,on:0,wait:0,gen:null,dead:false,slide:0},o);
-  if(CROWD.body&&!o.nobody){const q=a.sc;CROWD.body(a);a.sc=q;a.le=a.sw=0;a.ag=1;a.ao=0;a.bd=clamp(a.bd,-.2,.55);if(o.ax!==undefined)a.ax=o.ax}a.w=o.w||CROWD.wear(o.a,o.wr||{});a.wm=a.w;a.lw_=a.w;
+  if(CROWD.body&&!o.nobody){const q=a.sc;CROWD.body(a);a.sc=q;a.le=a.sw=0;a.ag=1;a.ao=0;a.bd=clamp(a.bd,-.2,.55);if(o.ax!==undefined)a.ax=o.ax}a.w=o.w||(o.wr?quiet(()=>CROWD.wear(o.a,o.wr)):CROWD.wear(o.a,{}));a.wm=a.w;if(o.fan!==undefined)fanWear(a,o.fan,o.scarf);a.lw_=a.w;
   a.there=()=>!a.path;a.shifted=()=>!a.sh;a.faced=()=>a.ty==null;a.done=()=>!a.one;a.ended=()=>a.cp>=1;a.gone=()=>SCN.dbg||a.d0>3000||!camSees(a.x,a.y+1,-a.n,3)&&a.d0>90;a.lp=new Float32Array(9);a.held=()=>a.hd.every(h=>h.tw<=0||h.w>=.98);a.walkSt=k=>{const c=CL[g][k];return c.st*(A.hd[1]/c.hip)*a.sc};people.push(a);return a}
  /* ---- moving ---- */
  function step(a,dt){const c=Math.cos,z=Math.sin;let v=0,hd=a.yaw,strafe=0;a.yT=a.ty;
@@ -82,32 +82,43 @@ const LSC=LPROP?(()=>{
  function body(a,dt){a.cp+=dt/a.c.dur*a.cr;if(a.one&&a.cp>=1){a.one=false;a.rest(null,.4)}
   a.up+=dt/(a.u?a.u.dur:1)*a.ur;a.uw+=clamp(a.uT-a.uw,-dt*3,dt*3);a.hipW+=clamp(a.hipT-a.hipW,-dt*2.2,dt*2.2);for(const e of a.fT)e.w+=clamp(e.tw-e.w,-dt*2.6,dt*2.6);
   ease(a,'ln','lnT',5,dt);ease(a,'tw','twT',5,dt);ease(a,'pp','ppT',5,dt);ease(a,'sd_','sdT',5,dt);
-  if(!a.flat){const g=a.yf?a.yf(a.x,a.n):hP(a.x,a.n);a.gy=a.gy0===undefined?g:a.gy+(g-a.gy)*(1-Math.exp(-dt*11));a.gy0=1}a.y=a.gy;
+  if(!a.flat){const g=a.yf?a.yf(a.x,a.n):HG(a.x,a.n);a.gy=a.gy0===undefined?g:a.gy+(g-a.gy)*(1-Math.exp(-dt*11));a.gy0=1}a.y=a.gy;
   // eyes: a person, a thing, or the bike going by
   let hy=a.hyT,nd=a.nodT;const e=a.eye;if(a.look>T&&bk.on){hy=clamp(wrap(Math.atan2(bk.n-a.n,bk.x-a.x)-a.yaw),-1.2,1.2)}else if(e){const ex=e.x-a.x,en=e.n-a.n,d=Math.hypot(ex,en);hy=clamp(wrap(Math.atan2(en,ex)-a.yaw-a.tw),-1.25,1.25);const H=(AV[a.a].hd[16])*a.sc+.07,ty=e.act?e.y+(AV[e.a].hd[16]+.07)*e.sc+(e.hy_||0)+(e.drp||0):e.y!==undefined?e.y:a.y+H;nd=clamp(-Math.atan2(ty-(a.y+H),Math.max(.3,d)),-.75,.8)}
   else if(a.spd<.1&&!a.still)hy+=Math.sin(T*.5+a.ls)*Math.sin(T*.23+a.ls*3)*.4;
   a.hy+=(hy-a.hy)*(1-Math.exp(-dt*5));a.nod+=(nd-a.nod)*(1-Math.exp(-dt*5))}
  function draw(a,dt){const dx=a.x-cam.position.x,dn=a.n+cam.position.z,dy=a.y+1-cam.position.y,d2=dx*dx+dn*dn+dy*dy;a.d0=d2;const seen=SCN.all||camSees(a.x,a.y+1,-a.n,d2<1600?4:2);if(!seen){a.hid=1;return}if(a.hid){a.hid=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}for(const h of a.hd)h.on=0}
-  if(!LPOSE.solve(a,dt))return;PZ.a=PZ.b=a.fa;PZ.f=0;a.pz=PPL_GR.t;a.lk='i1';const s=a.sit_?1:0;a.sit=s;put(a.a,a.x,a.y,a.n,a.yaw,a.sc,'i1',0,match?a.wm:a.w,d2,a.hy,a.pr,a);a.sit=0}
+  if(!LPOSE.solve(a,dt))return;PZ.a=PZ.b=a.fa;PZ.f=0;a.pz=PPL_GR.t;a.lk='i1';const s=a.sit_?1:0;a.sit=s;const pr=match&&a.scf&&a.pr>=0&&!(a.pr&1)?a.pr|PR_.SCARF:a.pr,w=match?a.wm:a.w;a.k_=1;if(a.thru&&!inside(a.thru,a.x,a.y,a.n,a.thru.r||.36,.9)){a.sit=0;return}if(a.thru){a.k_=IN[3];for(const h of a.hd){h.kx=cam.position.x+(h.kx-cam.position.x)*IN[3];h.ky=cam.position.y+(h.ky-cam.position.y)*IN[3];h.kn=-cam.position.z+(h.kn+cam.position.z)*IN[3]}put(a.a,IN[0],IN[1],IN[2],a.yaw,a.sc*IN[3],'i1',0,w,d2,a.hy,pr,a)}else put(a.a,a.x,a.y,a.n,a.yaw,a.sc,'i1',0,w,d2,a.hy,pr,a);a.sit=0}
+ /* what stands behind a doorway is drawn between the doorway and the eye, smaller by just as much as it is nearer. From where you are it looks the same, and the wall does
+    not have to be cut open for it. False when the edge of the opening hides it. d: x, n, a (which way it faces), cx cn the middle of the opening, hw half its width */
+ const IN=[0,0,0,1];function inside(d,x,y,n,r,h){const c=Math.cos(d.a),z=Math.sin(d.a),cx=cam.position.x,cn=-cam.position.z,sc=(cx-d.cx)*c+(cn-d.cn)*z,sp=(x-d.cx)*c+(n-d.cn)*z;IN[0]=x;IN[1]=y;IN[2]=n;IN[3]=1;if(sp>r+.03)return true;if(sc<.45||sp<-.05&&d.op<.03)return false;
+  if(sp<0){const t=sc/(sc-sp),lx=cx+(x-cx)*t,ln=cn+(n-cn)*t,l=Math.abs(-(lx-d.cx)*z+(ln-d.cn)*c);if(l>d.hw-.02)return false}
+  const k=Math.min(1,(sc-.03)/(sc-sp+r));IN[0]=cx+(x-cx)*k;IN[1]=cam.position.y+(y-cam.position.y)*k;IN[2]=cn+(n-cn)*k;IN[3]=k;return true}
  /* ---- scenes ---- */
  const DOORS_=0;
+ // run something that chooses clothes from the crowd's private dice, so that nothing placed later in the world moves
+ const quiet=f=>{let v;const p={a:AX.Male_Adult_06,pr:0,ax:0,get ld(){if(v===undefined)v=f();return null}};CROWD.fan(p);return v};
+ // what they wear to the final. team 0 or 1, or null for no colours; scarf: 1 always, else left to chance
+ const fanWear=(a,team,scarf)=>{for(let i=0;i<40;i++){const p={a:a.a,pr:0,ax:a.ax,w:a.w,ld:team==null?null:{team}};CROWD.fan(p);if(p.am!==a.a||(team!=null)!==(p.wm[3]>=2)&&i<30)continue;a.wm=p.wm;a.team=team??undefined;a.scf=team!=null&&(scarf??p.pm&PR_.SCARF)?PR_.SCARF:0;return}};
  function scene_(id,o){const s=Object.assign({id,on:false,t:0,runs:0,x:0,n:0,A:[],D:[],r:0,gap:6,f:{},when:()=>true},o);SCN.scenes.push(s);return s}
  // a door that really opens: hinge point, the way its face looks, which way along the wall it runs
- const door=(s,x,n,a,o={})=>{const d={x,n,a,y:hP(x+Math.cos(a)*.6,n+Math.sin(a)*.6)+(o.dy||0),k:o.k||'leaf',w:o.w||.92,sd:o.sd||1,op:0,tg:0,h:o.h||2.42,pair:o.pair||0,off:o.off??.06,always:o.always!==false,slide:o.slide||0,bk:o.bk};s.D.push(d);return d};
+ const door=(s,x,n,a,o={})=>{const d={x,n,a,y:HG(x+Math.cos(a)*.6,n+Math.sin(a)*.6)+(o.dy||0),k:o.k||'leaf',w:o.w||.92,sd:o.sd||1,op:0,tg:0,h:o.h||2.42,pair:o.pair||0,off:o.off??.06,always:o.always!==false,slide:o.slide||0,room:o.room??0,lit:o.lit??1,open:o.open||0,ent:o.ent||null};{const c=Math.cos(a),z=Math.sin(a),W=d.pair||d.slide?d.w:d.w/2;d.hw=W;d.cx=x+c*d.off-z*d.sd*W;d.cn=n+z*d.off+c*d.sd*W}s.D.push(d);return d};
  function drawDoor(d,dt){d.op+=clamp(d.tg-d.op,-dt*1.1,dt*1.5);const e=d.op*d.op*(3-2*d.op);if(!d.always&&d.op<.004)return;const c=Math.cos(d.a),z=Math.sin(d.a),ax=-z*d.sd,an=c*d.sd,X=d.x+c*d.off,N=d.n+z*d.off,W_=d.pair?1.84:.92,s=d.w/.92;
   // the hinge runs along (ax,an); a leaf swings out towards the street
-  if(d.op>.004)LPROP.at(d.bk||'void',X-c*.03+ax*W_*s/2,d.y+.02,N-z*.03+an*W_*s/2,d.a+Math.PI/2,W_*s,d.h,1);
+  if(d.op>.004)LROOM.at(d.room,X-c*.03+ax*W_*s/2,d.y+.02,N-z*.03+an*W_*s/2,d.a,W_*s,d.h,d.ent);
   const a0=Math.atan2(an,ax);if(d.slide){const m=e*W_*s*.5;LPROP.at(d.k,X-ax*m,d.y,N-an*m,a0,s,1,1);LPROP.at(d.k,X+ax*(W_*s+m),d.y,N+an*(W_*s+m),a0+Math.PI,s,1,1);return}
   LPROP.at(d.k,X,d.y,N,a0-e*1.45*d.sd,s,1,1);if(d.pair)LPROP.at(d.k,X+ax*W_*s,d.y,N+an*W_*s,a0+Math.PI+e*1.45*d.sd,s,1,1)}
  // where the handle of the first leaf is now
+ // an entrance hall of the walls, opened between its fixed frames. Nearest to a place
+ const hallDoor=(s,x,n,a)=>{let b=null,bd=3.2;for(const e of LENT){const d=Math.hypot(e.x-x,e.n-n);if(d<bd&&Math.cos(e.a-a)>.7){bd=d;b=e}}if(!b){SCN.err('no entrance at '+x+','+n);return null}const d=door(s,b.x+Math.sin(b.a)*.945,b.n-Math.cos(b.a)*.945,b.a,{k:'leafl',room:0,w:.945,h:2.25,off:.045,always:false,pair:1,ent:b});d.y=b.y+.02;return d};
  const HD_=[0,0,0];function handle(d){const e=d.op*d.op*(3-2*d.op),c=Math.cos(d.a),z=Math.sin(d.a),a0=Math.atan2(c*d.sd,-z*d.sd)-(d.slide?0:e*1.45*d.sd),u=.80*d.w/.92,ox=Math.cos(a0),on=Math.sin(a0),m=d.slide?-e*d.w*.9:0;HD_[0]=d.x+c*d.off+ox*(u+m)+on*d.sd*.07;HD_[1]=d.y+1.12;HD_[2]=d.n+z*d.off+on*(u+m)-ox*d.sd*.07;return HD_}
  // a place in front of a door: out metres from it, along metres from the hinge
  const dp=(d,out,al)=>[d.x+Math.cos(d.a)*out-Math.sin(d.a)*d.sd*al,d.n+Math.sin(d.a)*out+Math.cos(d.a)*d.sd*al];
  function*enter(a,d,o={}){const W_=d.w,s=d.sd>0?0:1;yield a.go(...dp(d,.66,W_*1.30),{f:d.a+Math.PI,tight:1});yield()=>!d.use;d.use=1;if(!d.slide){a.hdl=[d,s];yield .55;d.tg=1;yield()=>d.op>.62;a.hdl=null;a.drop(s)}else{d.tg=1;yield()=>d.op>.6}
-  yield a.line([...dp(d,.55,W_*.5),...dp(d,-.95,W_*.5)],{v:.85});a.show=false;d.tg=0;d.use=0}
- function*exit(a,d){yield()=>!d.use;d.use=1;d.tg=1;at(a,...dp(d,-1.0,d.w*.5),d.a);a.show=true;yield .45;yield a.line([...dp(d,.4,d.w*.5),...dp(d,1.5,d.w*.72)],{v:.9});d.tg=0;d.use=0}
- function begin(s,off=0){s.on=true;s.t=0;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.hdl=null;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
-  for(const d of s.D){d.op=d.tg=0;d.use=0}s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}if(off)SCN.skip=[s,off]}
+  a.thru=d;yield a.line(dp(d,.55,d.hw),{v:.85});a.yf=()=>d.y+.02;/* on across the hall while the door falls shut */a.line(dp(d,-3.6,d.hw*1.1),{v:.95});yield()=>((a.x-d.cx)*Math.cos(d.a)+(a.n-d.cn)*Math.sin(d.a))<-1.05;if(!d.open){d.tg=0;yield()=>!a.path||d.op<.03}else{d.use=0;yield a.there}a.path=null;a.show=false;a.thru=a.yf=null;d.use=0}
+ function*exit(a,d){yield()=>!d.use;d.use=1;d.tg=1;a.thru=d;a.yf=()=>d.y+.02;at(a,...dp(d,-2.6,d.hw*1.1),d.a);a.show=true;yield .25;a.line([...dp(d,.4,d.hw),...dp(d,1.5,d.hw*1.2)],{v:.9});yield()=>((a.x-d.cx)*Math.cos(d.a)+(a.n-d.cn)*Math.sin(d.a))>.5;a.thru=a.yf=null;yield a.there;if(!d.open)d.tg=0;d.use=0}
+ function begin(s,off=0){s.on=true;s.t=0;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.hdl=null;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.thru=a.yf=null;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
+  for(const d of s.D){d.op=d.tg=d.open;d.use=0}s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}if(off)SCN.skip=[s,off]}
  function end(s){s.on=false;for(const a of s.A){a.vis=0;a.show=false;claim(a,0)}s.stop?.(s)}
  const at=(a,x,n,yaw=a.yaw)=>{a.x=a.gx=x;a.n=a.gn=n;a.yaw=yaw;a.gy0=undefined;a.show=true;a.ty=null;a.path=null;a.spd=0;a.c2w=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}};
  function resume(a,dt){if(!a.gen)return;const w=a.wait;if(typeof w==='number'){if(w>0){a.wait=w-dt;return}}else if(w&&!w())return;for(let g=0;g<9;g++){const r=a.gen.next();if(r.done){a.gen=null;a.dead=true;return}a.wait=r.value??0;const q=a.wait;if(typeof q==='number'?q>0:!q())return}}
@@ -116,18 +127,21 @@ const LSC=LPROP?(()=>{
    if(!a.ride)step(a,dt);else{a.vx=dt>0?(a.x-a.gx)/dt:0;a.vn=dt>0?(a.n-a.gn)/dt:0;a.gx=a.x;a.gn=a.n}body(a,dt)}
   s.pre?.(s,dt);for(const a of s.A)if(a.hdl){const h=handle(a.hdl[0]);a.hand(a.hdl[1],0,h[0],h[1],h[2],.8,{e:[-.4,-1,0],rt:3})}for(const a of s.A)if(a.show)draw(a,dt);for(const d of s.D)drawDoor(d,dt);s.draw?.(s,dt);
   if(!live){s.idle+=dt;if(s.idle>s.gap){if(s.when())begin(s);else end(s)}}}
+ /* things that are only there on some days: solid while they are drawn. q as for sol() */
+ const SLD=[];const solid=(s,when,...Q)=>{for(const q of Q)SLD.push({s,when,q,w:null,on:null})};
+ function solids(){for(const e of SLD){if(!e.w){sol(...e.q);const g=SOL.get(solK(Math.floor(e.q[0]/4),Math.floor(e.q[1]/4)));e.w=g[g.length-1];e.y0=e.w[6]}const v=!!e.when();if(v!==e.on){e.on=v;e.w[6]=v?e.y0:9999;memo.clear()}}}
  // someone may appear or vanish here without being seen to
- const unseen=(x,n)=>{if(SCN.dbg)return true;const d=(x-cam.position.x)**2+(n+cam.position.z)**2;return d>2900||d>60&&!camSees(x,hP(x,n)+1,-n,4)};
+ const unseen=(x,n)=>{if(SCN.dbg)return true;const d=(x-cam.position.x)**2+(n+cam.position.z)**2;return d>2900||d>60&&!camSees(x,HG(x,n)+1,-n,4)};
  const up=(m,A)=>{m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.needsUpdate=true}};
  const ups=(m,n,A)=>{if(m.count===n)return;m.count=n;m.visible=n>0;m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,n*16);m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}};
  const BRANGE=[0,1,2,3];
  let ready=false,seen=0;
- function tick(dt,T_){const c0=performance.now();if(!ready){ready=true;SCN.setup?.();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
-  const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-hP(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-hP(cx,cn)>60;LPOSE.begin();LPROP.begin();for(const B of LBIKE)B.n=0;SCN.acts.length=0;
-  for(const s of SCN.scenes){if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
+ function tick(dt,T_){const c0=performance.now();if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
+  const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;
+  for(const s of SCN.scenes){if(s.broken)continue;/* one scene that goes wrong is put away; it never stops the world */try{if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
    if(SCN.skip&&SCN.skip[0]===s){const k=SCN.skip[1];SCN.skip=null;const q=SCN.all;for(let i=0;i<k*15&&s.on;i++)runQuiet(s,1/15);SCN.all=q}
-   if(s.on)run(s,dt)}
-  LPROP.end();LPOSE.flush();
+   if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
+  LPROP.end();LROOM.end();LPOSE.flush();
   // the crowd's meshes were closed before us: open them again for the extra bodies and what they carry
   for(const A of AV)for(let l=0;l<2;l++)ups(A.M[l],A.ct[l],A.M[l].userData.A);for(let l=0;l<2;l++)ups(PB.far[l],PB.n[l],PB.far[l].userData.A);
   for(const S of KIT.S)ups(S.m,S.n,S.A);ups(KIT.bl,KIT.nb,KIT.A);ups(DOGS.m,DOGS.n,DOGS.A);
@@ -136,8 +150,8 @@ const LSC=LPROP?(()=>{
  // let a scene run on without drawing it, so that you come upon it half way through
  function runQuiet(s,dt){s.t+=dt;for(const a of s.A)resume(a,dt);for(const a of s.A)if(a.show){if(!a.ride)step(a,dt);body(a,dt)}s.tick?.(s,dt)}
  /* play one scene from beginning to end without drawing it, and report whatever is wrong with it */
- SCN.test=(id,max=190,dt=1/30)=>{const trk=[],seen_=new Set(),s=SCN.scenes.find(q=>q.id===id),o={id,t:0,slide:0,over:[],solid:[],err:[]},n0=SCN.errs.length,keep=[SCN.dbg,SCN.all];if(!s)return{id,err:['no such scene']};if(!ready){ready=true;SCN.setup?.()}SCN.dbg=SCN.all=1;s.place?.();if(s.on)end(s);begin(s);s.runs=1;for(const a of s.A)a.slide=a.sunk=0;if(s.loop)max=Math.min(max,s.loop);
-  try{let quiet=0;for(let i=0;i<max/dt&&s.on;i++){T+=dt;PPL_GR.dt=dt;PPL_GR.t++;PPL_GR.H.fill(-1);PPL_GR.n=0;for(const a of s.A)if(a.show)gput(a);for(const q of STILL)if(Math.abs(q.gx-s.x)+Math.abs(q.gn-s.n)<90)gput(q);LPOSE.begin();LPROP.begin();for(const B of LBIKE)B.n=0;KIT.nb=0;for(const S of KIT.S)S.n=0;for(const A of AV)A.ct[0]=A.ct[1]=0;PB.n[0]=PB.n[1]=0;DOGS.n=0;
+ SCN.test=(id,max=190,dt=1/30)=>{const trk=[],seen_=new Set(),s=SCN.scenes.find(q=>q.id===id),o={id,t:0,slide:0,over:[],solid:[],err:[]},n0=SCN.errs.length,keep=[SCN.dbg,SCN.all];if(!s)return{id,err:['no such scene']};if(!ready){ready=true;SCN.setup?.()}SCN.dbg=SCN.all=1;solids();s.place?.();if(s.on)end(s);begin(s);s.runs=1;for(const a of s.A)a.slide=a.sunk=0;if(s.loop)max=Math.min(max,s.loop);
+  try{let quiet=0;for(let i=0;i<max/dt&&s.on;i++){T+=dt;PPL_GR.dt=dt;PPL_GR.t++;PPL_GR.H.fill(-1);PPL_GR.n=0;for(const a of s.A)if(a.show)gput(a);for(const q of STILL)if(Math.abs(q.gx-s.x)+Math.abs(q.gn-s.n)<90)gput(q);LPOSE.begin();LPROP.begin();LROOM.begin();for(const B of LBIKE)B.n=0;KIT.nb=0;for(const S of KIT.S)S.n=0;for(const A of AV)A.ct[0]=A.ct[1]=0;PB.n[0]=PB.n[1]=0;DOGS.n=0;
    const r0=s.runs;run(s,dt);o.t=s.t;if(s.runs!==r0)break;let live=false;
    for(let j=0;j<s.A.length;j++){const a=s.A[j];if(a.gen)live=true;if(!a.show)continue;if(SCN.bare){const x=Math.round(a.x*2),n=Math.round(a.n*2),k=x+','+n;if(!seen_.has(k)){seen_.add(k);const q=trk[j]||(trk[j]={s:[]}),dx=x-q.x,dn=n-q.n;if(Math.abs(dx)<2&&Math.abs(dn)<2)q.s[q.s.length-1]+=GA[(dx+1)*3+dn+1];else q.s.push(k+':');q.x=x;q.n=n}else if(trk[j]&&(trk[j].x!==x||trk[j].n!==n))trk[j].x=NaN}if(!(a.x===a.x&&a.n===a.n&&a.yaw===a.yaw&&P_ok(a)))throw Error('actor '+j+' is not a number at '+s.t.toFixed(1));
     if(SCN.trace&&SCN.trace[0]===j&&s.t>SCN.trace[1]&&s.t<SCN.trace[2])(o.tr||=[]).push([s.t.toFixed(2),a.spd.toFixed(2),a.c2.k,a.c2w.toFixed(2),(a.c2p%1).toFixed(2),'y'+a.y.toFixed(3),...a.ft.map(f=>[f.on,'c'+(f.c??9).toFixed(3),'h'+(f.h??9).toFixed(3),'D'+Math.hypot(f.dx,f.dn).toFixed(2),'p'+f.pt,'k'+f.tp,'g'+f.gy.toFixed(3),'st'+f.st.toFixed(2),((f.sl||0)*100).toFixed(1)].join(' '))].join(' | '));
@@ -150,4 +164,4 @@ const LSC=LPROP?(()=>{
   for(const a of s.A)a.slid=a.sol=0;if(s.on)end(s);o.err.push(...SCN.errs.slice(n0));SCN.dbg=keep[0];SCN.all=keep[1];if(SCN.bare)o.ground=trk.filter(Boolean).flatMap(q=>q.s).join(';');for(const k in o)if(k[0]==='_')delete o[k];return o};
  const P_ok=a=>LPOSE.P[1]===LPOSE.P[1]&&a.lp[1]===a.lp[1]&&a.lp[4]===a.lp[4];
  {const mp=movePeople;movePeople=function(dt,T_){mp(dt,T_);tick(dt,T_)}}
- return SCN.api={enter,exit,dp,actor,scene:scene_,door,at,way,okAt,wrap,R,begin,end,CL,step,body,unseen,clear}})():null;
+ return SCN.api={enter,exit,dp,actor,scene:scene_,door,at,way,okAt,wrap,R,begin,end,CL,step,body,hallDoor,unseen,clear,quiet,fanWear,solid,inside,IN}})():null;

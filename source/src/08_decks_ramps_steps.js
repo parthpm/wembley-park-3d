@@ -8,13 +8,13 @@ for(const d of D.decks){if(d.i===12937180)continue;const o=pts(d.p);if(THREE.Sha
  if(d.i===12940713)y=()=>ST1;else if(d.i===12942437||d.i===12942438)y=x=>rampY(x);
  else if(d.i===12937180)y=(x,n)=>7.4+.066*((x+17.4)*.73+(n-755.4)*.69);
  else y=()=>d.y;
- DK.poly(o,d.h.map(pts),y,wc);decks.push({o,h:d.h.map(pts),y});const solid=d.i===12940713||d.i===12942437||d.i===12942438;
+ DK.poly(o,d.h.map(pts),y,wc);const solid=d.i===12940713||d.i===12942437||d.i===12942438;decks.push({o,h:d.h.map(pts),y,s:solid});
  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],a=y(p.x,p.y),b=y(q.x,q.y),bt=(s,yy)=>solid?hT(s.x,s.y)-.5:yy-1.5;
   DK.quad([p.x,bt(p,a),-p.y],[q.x,bt(q,b),-q.y],[q.x,b,-q.y],[p.x,a,-p.y],K('#cfcac0'));
   const L=Math.hypot(q.x-p.x,q.y-p.y);if(L>1&&!(p.y>229&&q.y>229&&p.y<240)&&!(p.y<190&&Math.abs(p.x)<30&&q.y<190)&&d.i!==12937180){tube(v(p.x,a+1.15,p.y),v(q.x,b+1.15,q.y),.05);tube(v(p.x,a+.62,p.y),v(q.x,b+.62,q.y),.025);for(let k=0;k<=L;k+=.7)PLOB.push([lerp(p.x,q.x,k/L),lerp(p.y,q.y,k/L),.28]);for(let k=0;k<L;k+=2.2){const t=k/L,x=lerp(p.x,q.x,t),n=lerp(p.y,q.y,t),yy=lerp(a,b,t);tube(v(x,yy,n),v(x,yy+1.15,n),.03)}}}
  if(!solid)DK.poly(o,[],(x,n)=>y(x,n)-1.5,K('#8a867e'),false)}
 // the concourse runs on under the podium edge to the turnstiles
-{const o=pts([-23.4,190.5,-23,140,13.1,140,12.9,190.5]);DK.poly(o,[],ST1-.012,wc);decks.push({o,y:()=>ST1});for(const x of[-23.2,13]){DK.quad([x,ST1-1.4,-190],[x,ST1-1.4,-148],[x,ST1-.01,-148],[x,ST1-.01,-190],K('#cfcac0'));tube(v(x,ST1+1.15,184),v(x,ST1+1.15,150),.05);tube(v(x,ST1+.62,184),v(x,ST1+.62,150),.025);for(let n=147;n<190;n+=.7)PLOB.push([x,n,.28]);for(let n=150;n<185;n+=2.1)tube(v(x,ST1,n),v(x,ST1+1.15,n),.03)}}
+{const o=pts([-23.4,190.5,-23,140,13.1,140,12.9,190.5]);DK.poly(o,[],ST1-.012,wc);decks.push({o,y:()=>ST1,s:1});for(const x of[-23.2,13]){DK.quad([x,ST1-1.4,-190],[x,ST1-1.4,-148],[x,ST1-.01,-148],[x,ST1-.01,-190],K('#cfcac0'));tube(v(x,ST1+1.15,184),v(x,ST1+1.15,150),.05);tube(v(x,ST1+.62,184),v(x,ST1+.62,150),.025);for(let n=147;n<190;n+=.7)PLOB.push([x,n,.28]);for(let n=150;n<185;n+=2.1)tube(v(x,ST1,n),v(x,ST1+1.15,n),.03)}}
 { // Olympic Steps
  const X0=-26.9,X1=13.1,tr=[K('#efeae1'),K('#e4dfd6'),K('#f6f1e9')],ri=K('#aaa69e'),nos=K('#3a3a3a');let py=ST0;
  for(let i=0;i<stair.length;i++){const[n,y]=stair[i],nx=i<stair.length-1?stair[i+1][0]:229.5;DK.quad([X0,py,-n],[X1,py,-n],[X1,y,-n],[X0,y,-n],ri);for(let x=X0;x<X1-.1;x+=1.5){const x1=Math.min(X1,x+1.5);DK.quad([x,y,-n],[x1,y,-n],[x1,y,-nx],[x,y,-nx],tr[(i*7+x*3|0)%3>>>0]||tr[0])}
@@ -25,7 +25,7 @@ for(const d of D.decks){if(d.i===12937180)continue;const o=pts(d.p);if(THREE.Sha
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));g.computeVertexNormals();const m=new THREE.Mesh(g,patch(M(0x8d908f,.24,0,{side:2}),'varying vec2 vG;varying vec3 vW;','vG=uv;vW=transformed;','varying vec2 vG;varying vec3 vW;'+LMG,{'color_fragment':`#include <color_fragment>
    float gd=length(cameraPosition-vW),nk=clamp(1.4-gd*.045,0.,1.);float sp=vn(vG*170.)*.6+vn(vG*390.)*.4;diffuseColor.rgb*=mix(.86,.60+.62*sp,nk);diffuseColor.rgb*=.86+.2*fbm(vW.xz*1.7);float jn=abs(fract(vG.y/1.52)-.5);diffuseColor.rgb*=1.-.55*smoothstep(.494-fwidth(vG.y)*.3,.5,jn);`,'emissivemap_fragment':`float edge=smoothstep(0.,.09,min(vG.x,.84-vG.x));float hue=.5+.5*sin(vW.x*.09+uTime*.12);totalEmissiveRadiance+=mix(vec3(1.,.93,.80),vec3(.62,.86,1.),hue)*uNight*(.22+.78*edge)*(.35+.65*sp)*(.75+.35*vn(vec2(vG.y*.8,vW.x)))*.21;`}));m.receiveShadow=true;scene.add(m)}
  for(const x of[X0-.5,X1+.1]){for(let n=SN1-3;n<SN0+.6;n+=.7)PLOB.push([x+.2,n,.32]);DK.quad([x,2,-SN0-.6],[x,2,-SN1+4],[x,ST1+.55,-SN1+4],[x,ST0+.35,-SN0-.6],K('#e2ddd3'));DK.quad([x+.4,2,-SN1+4],[x+.4,2,-SN0-.6],[x+.4,ST0+.35,-SN0-.6],[x+.4,ST1+.55,-SN1+4],K('#e2ddd3'));DK.quad([x,ST0+.35,-SN0-.6],[x+.4,ST0+.35,-SN0-.6],[x+.4,ST1+.55,-SN1+4],[x,ST1+.55,-SN1+4],K('#f4efe6'))}
- decks.push({o:pts([X0,SN0,X1,SN0,X1,229.5,X0,229.5]),y:(x,n)=>stepY(n)});
+ decks.push({o:pts([X0,SN0,X1,SN0,X1,229.5,X0,229.5]),y:(x,n)=>stepY(n),s:1});
  // handrails between the eight OSM flights
  // paired stainless rails with looped ends: one pair on every strip, one down the middle of every flight
  const railGeo=[],box_=(x0,y0,n0,x1,y1,n1,t,w)=>{const L=Math.hypot(x1-x0,y1-y0),g=new THREE.BoxGeometry(L,t,w);g.rotateZ(Math.atan2(y1-y0,x1-x0));g.translate((x0+x1)/2,(y0+y1)/2,-(n0+n1)/2);railGeo.push(g)};

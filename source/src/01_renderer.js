@@ -48,7 +48,7 @@ vec2 gUV(vec2 xz){return vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH
 vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.10,.96,.76);}
 float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
-vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
+vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.38);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
 /* a ray through the city map. uH after 18a_citymap.js: r height, a metres to the nearest tall thing (so open ground is crossed in a few strides),
    g and b the nearest wall as a real plane, which keeps reflected fronts dead straight although the map has 1 m cells */
 vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;

@@ -6,6 +6,20 @@
 <meta property="og:title" content="Wembley Park Unlocked"><meta property="og:description" content="Ride a bike or fly a drone around Wembley Park, London, rebuilt true to scale in your browser."><meta property="og:image" content="https://parthpm.github.io/wembley-park-3d/hero.jpg"><meta property="og:url" content="https://parthpm.github.io/wembley-park-3d/"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preload" as="script" href="wembley-data.js">
+<link rel="preload" as="script" href="wembley-tex.js">
+<link rel="preload" as="script" href="wembley-people.js">
+<link rel="preload" as="script" href="wembley-far.js">
+<link rel="preload" as="script" href="wembley-cars.js">
+<link rel="preload" as="script" href="wembley-shops.js">
+<link rel="preload" as="script" href="wembley-rider.js">
+<link rel="preload" as="script" href="wembley-nature.js">
+<link rel="preload" as="script" href="wembley-match.js">
+<link rel="preload" as="script" href="wembley-kit.js">
+<link rel="preload" as="script" href="wembley-life.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="preload" as="image" href="docs/hero.jpg">
 <style>
 :root{--ink:#f4f1ea;--dim:#c3c8cc;--glass:rgba(16,22,28,.74);--line:rgba(255,255,255,.16);--hot:#ffce5c}
 *{box-sizing:border-box}
@@ -40,8 +54,9 @@ input[type=range]{width:180px;accent-color:var(--hot)}
 #attr{position:fixed;right:10px;bottom:2px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000;padding-bottom:12px;border-left:1px solid rgba(255,255,255,.8);padding-left:5px}
-#load{position:fixed;inset:0;background:#10161c;display:grid;place-content:center;gap:10px;text-align:center;transition:opacity .7s;z-index:9;padding:16px}
-#load svg{width:260px;max-width:70vw}#load p{margin:0;color:var(--dim)}
+#load{position:fixed;inset:0;background:#10161c url(docs/hero.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .7s;z-index:9}
+#load div{padding:120px max(28px,5vw) 34px;background:linear-gradient(transparent,rgba(9,13,18,.88) 62%)}#load h1{margin:0;font-size:clamp(28px,4.4vw,56px);font-weight:700;letter-spacing:-.01em}#load p{margin:6px 0 14px;color:#dfe3e6;font-size:16px}
+#load i{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}#load b{display:block;height:100%;width:2%;background:var(--hot);transition:width .35s}
 #pad{position:fixed;left:16px;bottom:150px;width:110px;height:110px;border-radius:50%;border:1px solid var(--line);background:rgba(16,22,28,.4);display:none;touch-action:none}
 #pad i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
 @media(max-width:1080px){#bar{flex-wrap:wrap;justify-content:center;gap:8px;row-gap:4px}}@media(max-width:860px){#bar{bottom:34px;padding:8px;width:calc(100vw - 24px)}#bar button{padding:5px 8px}#places{top:84px;left:12px;right:12px;width:auto;flex-direction:row;overflow-x:auto}#places button{white-space:nowrap;flex:none}#cine{top:84px;max-height:38vh}#mini{width:92px;height:92px;top:150px;bottom:auto;left:12px}#pad{bottom:230px}#attr{left:0;right:0;bottom:3px;padding:0 10px;text-align:center;font-size:9.5px;line-height:1.25}input[type=range]{width:130px}#hint{display:none}#settings{bottom:220px}}
@@ -73,18 +88,17 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 </div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
 <div id="title" hidden><h2>Bike around Wembley Park</h2><p>Real streets at true scale. Ride them, or press Tab to take off in a drone.</p><div><button id="go" class="hot">Start riding</button><button id="gowalk">Fly a drone</button></div></div>
-<div id="load"><svg viewBox="0 0 260 110" fill="none" stroke="#f4f1ea"><path d="M8 100Q130-84 252 100" stroke-width="4" stroke-dasharray="3 2"/><path d="M30 100Q32 66 130 62Q228 66 230 100Z" stroke-width="1.5"/></svg><p id="msg">Loading the map…</p></div>
-<script src="wembley-data.js"></script>
-<script src="wembley-far.js"></script>
-<script src="wembley-styles.js"></script>
-<script src="wembley-tex.js"></script>
-<script src="wembley-people.js"></script>
-<script src="wembley-street.js"></script>
-<script src="wembley-places.js"></script>
-<script src="wembley-shops.js"></script>
-<script src="wembley-cars.js"></script>
-<script src="wembley-rider.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<div id="load"><div><h1>Wembley Park Unlocked</h1><p id="msg">Loading the map…</p><i><b id="bar"></b></i></div></div><script>{let k=0;window.LP=()=>{const e=document.getElementById("bar");if(e)e.style.width=Math.min(98,++k/32*100)+"%"}}</script>
+<script src="wembley-data.js" onload="LP()"></script>
+<script src="wembley-far.js" onload="LP()"></script>
+<script src="wembley-styles.js" onload="LP()"></script>
+<script src="wembley-tex.js" onload="LP()"></script>
+<script src="wembley-people.js" onload="LP()"></script>
+<script src="wembley-street.js" onload="LP()"></script>
+<script src="wembley-places.js" onload="LP()"></script>
+<script src="wembley-shops.js" onload="LP()"></script>
+<script src="wembley-cars.js" onload="LP()"></script>
+<script src="wembley-rider.js" onload="LP()"></script>
 <script type="module">
 /*APP*/</script>
 </body>

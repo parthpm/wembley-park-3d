@@ -6,6 +6,20 @@
 <meta property="og:title" content="Wembley Park Unlocked"><meta property="og:description" content="Ride a bike or fly a drone around Wembley Park, London, rebuilt true to scale in your browser."><meta property="og:image" content="https://parthpm.github.io/wembley-park-3d/hero.jpg"><meta property="og:url" content="https://parthpm.github.io/wembley-park-3d/"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preload" as="script" href="wembley-data.js">
+<link rel="preload" as="script" href="wembley-tex.js">
+<link rel="preload" as="script" href="wembley-people.js">
+<link rel="preload" as="script" href="wembley-far.js">
+<link rel="preload" as="script" href="wembley-cars.js">
+<link rel="preload" as="script" href="wembley-shops.js">
+<link rel="preload" as="script" href="wembley-rider.js">
+<link rel="preload" as="script" href="wembley-nature.js">
+<link rel="preload" as="script" href="wembley-match.js">
+<link rel="preload" as="script" href="wembley-kit.js">
+<link rel="preload" as="script" href="wembley-life.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="preload" as="image" href="docs/hero.jpg">
 <style>
 :root{--ink:#f4f1ea;--dim:#c3c8cc;--glass:rgba(16,22,28,.74);--line:rgba(255,255,255,.16);--hot:#ffce5c}
 *{box-sizing:border-box}
@@ -40,8 +54,9 @@ input[type=range]{width:180px;accent-color:var(--hot)}
 #attr{position:fixed;right:10px;bottom:2px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000;padding-bottom:12px;border-left:1px solid rgba(255,255,255,.8);padding-left:5px}
-#load{position:fixed;inset:0;background:#10161c;display:grid;place-content:center;gap:10px;text-align:center;transition:opacity .7s;z-index:9;padding:16px}
-#load svg{width:260px;max-width:70vw}#load p{margin:0;color:var(--dim)}
+#load{position:fixed;inset:0;background:#10161c url(docs/hero.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .7s;z-index:9}
+#load div{padding:120px max(28px,5vw) 34px;background:linear-gradient(transparent,rgba(9,13,18,.88) 62%)}#load h1{margin:0;font-size:clamp(28px,4.4vw,56px);font-weight:700;letter-spacing:-.01em}#load p{margin:6px 0 14px;color:#dfe3e6;font-size:16px}
+#load i{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}#load b{display:block;height:100%;width:2%;background:var(--hot);transition:width .35s}
 #pad{position:fixed;left:16px;bottom:150px;width:110px;height:110px;border-radius:50%;border:1px solid var(--line);background:rgba(16,22,28,.4);display:none;touch-action:none}
 #pad i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
 @media(max-width:1080px){#bar{flex-wrap:wrap;justify-content:center;gap:8px;row-gap:4px}}@media(max-width:860px){#bar{bottom:34px;padding:8px;width:calc(100vw - 24px)}#bar button{padding:5px 8px}#places{top:84px;left:12px;right:12px;width:auto;flex-direction:row;overflow-x:auto}#places button{white-space:nowrap;flex:none}#cine{top:84px;max-height:38vh}#mini{width:92px;height:92px;top:150px;bottom:auto;left:12px}#pad{bottom:230px}#attr{left:0;right:0;bottom:3px;padding:0 10px;text-align:center;font-size:9.5px;line-height:1.25}input[type=range]{width:130px}#hint{display:none}#settings{bottom:220px}}
@@ -73,18 +88,17 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 </div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
 <div id="title" hidden><h2>Bike around Wembley Park</h2><p>Real streets at true scale. Ride them, or press Tab to take off in a drone.</p><div><button id="go" class="hot">Start riding</button><button id="gowalk">Fly a drone</button></div></div>
-<div id="load"><svg viewBox="0 0 260 110" fill="none" stroke="#f4f1ea"><path d="M8 100Q130-84 252 100" stroke-width="4" stroke-dasharray="3 2"/><path d="M30 100Q32 66 130 62Q228 66 230 100Z" stroke-width="1.5"/></svg><p id="msg">Loading the map…</p></div>
-<script src="wembley-data.js"></script>
-<script src="wembley-far.js"></script>
-<script src="wembley-styles.js"></script>
-<script src="wembley-tex.js"></script>
-<script src="wembley-people.js"></script>
-<script src="wembley-street.js"></script>
-<script src="wembley-places.js"></script>
-<script src="wembley-shops.js"></script>
-<script src="wembley-cars.js"></script>
-<script src="wembley-rider.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<div id="load"><div><h1>Wembley Park Unlocked</h1><p id="msg">Loading the map…</p><i><b id="bar"></b></i></div></div><script>{let k=0;window.LP=()=>{const e=document.getElementById("bar");if(e)e.style.width=Math.min(98,++k/32*100)+"%"}}</script>
+<script src="wembley-data.js" onload="LP()"></script>
+<script src="wembley-far.js" onload="LP()"></script>
+<script src="wembley-styles.js" onload="LP()"></script>
+<script src="wembley-tex.js" onload="LP()"></script>
+<script src="wembley-people.js" onload="LP()"></script>
+<script src="wembley-street.js" onload="LP()"></script>
+<script src="wembley-places.js" onload="LP()"></script>
+<script src="wembley-shops.js" onload="LP()"></script>
+<script src="wembley-cars.js" onload="LP()"></script>
+<script src="wembley-rider.js" onload="LP()"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -100,7 +114,7 @@ import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometr
 
 const D=window.WEMBLEY,$=s=>document.querySelector(s),V3=THREE.Vector3,C=THREE.Color;
 const Q=new URLSearchParams(location.search),mobile=matchMedia('(pointer:coarse)').matches;
-const tick=m=>{$('#msg').textContent=m;return new Promise(r=>setTimeout(r,16))};
+const tick=m=>{$('#msg').textContent=m;window.LP?.();return new Promise(r=>setTimeout(r,16))};
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let _s=7;const rnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%10007)/10007};
@@ -3109,9 +3123,9 @@ let DRESS_PAVED=null,DRESS_CUT=null;
  const shopsAt=(x,n,q)=>D.shops.some(s=>Math.abs(s[0]-x)<q&&Math.abs(s[1]-n)<q),doorAt=(x,n,q)=>DOORS.some(d=>Math.hypot(d[0]-x,d[1]-n)<q)||DOORP.some(d=>Math.hypot(d[0]-x,d[1]-n)<q+d[2]*.4),clearP=(x,n,q)=>!PLOB.some(p=>Math.abs(p[0]-x)<q+2&&Math.abs(p[1]-n)<q+2&&Math.hypot(p[0]-x,p[1]-n)<q+p[2])&&!TREES.some(t=>Math.abs(t[0]-x)<q&&Math.abs(t[1]-n)<q),deckAt=(x,n)=>decks.some(d=>inPoly(d.o,x,n)),bus=(x,n)=>window.WPLACES.S.some(z=>Math.hypot(z[0]-x,z[1]-n)<9);
  // everything is placed as a group; just before the kit is drawn, a group that overlaps another thing or stands in front of a door is taken away again
  const GRP_=[],grp=(x,n,a,hu,hw,f)=>{const i=PITEMS.length,p=PLOB.length,t=TUFT.length;f();GRP_.push({x,n,c:Math.cos(a),s:Math.sin(a),hu,hw,I:PITEMS.slice(i),P:PLOB.slice(p),T:TUFT.slice(t)})},EXT={trough:[1.15,.4],boxplant:[.78,.78],bench:[.95,.38],beam:[1.95,.42],rack:[2.2,.5],picnic:[.95,.95],table:[.4,.4],chair:[.25,.25],bin:[.3,.3],pit:[.8,.8],d_euro:[.7,.55],cabinet:[.65,.3],d_boll:[.1,.1],barrier:[1.15,.3],planter:[1,.5]};
- {const draw=kitMesh;kitMesh=function(){const dead=new Set();let cut=0;for(const g of GRP_){const loc=(x,n)=>{const dx=x-g.x,dn=n-g.n;return[Math.abs(dx*g.c+dn*g.s)-g.hu,Math.abs(-dx*g.s+dn*g.c)-g.hw]},own=new Set([...g.I,...g.P]);
-   const hit=PITEMS.some(q=>{if(own.has(q)||dead.has(q))return false;const e=EXT[String(q[0]).replace(/^d_(?!euro|boll)/,'')];if(!e)return false;const c=Math.cos(q[3]),s=Math.sin(q[3]);for(let i=-1;i<=1;i+=.5)for(const j of[-1,0,1]){const[a,b]=loc(q[1]+c*e[0]*i-s*e[1]*j,q[2]+s*e[0]*i+c*e[1]*j);if(a<.18&&b<.18)return true}return false})
-    ||PLOB.some(q=>{if(own.has(q)||dead.has(q))return false;const[a,b]=loc(q[0],q[1]);return a<q[2]*.7&&b<q[2]*.7})||DOORP.some(d=>{const[a,b]=loc(d[0],d[1]);return a<d[2]*.5+.35&&b<2.0})||TREES.some(t=>{const[a,b]=loc(t[0],t[1]);return a<.35&&b<.35});
+ {const draw=kitMesh;kitMesh=function(){const dead=new Set();let cut=0;for(const g of GRP_){const loc=(x,n)=>{const dx=x-g.x,dn=n-g.n;return[Math.abs(dx*g.c+dn*g.s)-g.hu,Math.abs(-dx*g.s+dn*g.c)-g.hw]},own=new Set([...g.I,...g.P]),RG=Math.hypot(g.hu,g.hw)+3.2,far=(x,n,r)=>Math.abs(x-g.x)>r||Math.abs(n-g.n)>r;/* neighbours only: this runs over everything on the map */
+   const hit=PITEMS.some(q=>{if(far(q[1],q[2],RG)||own.has(q)||dead.has(q))return false;const e=EXT[String(q[0]).replace(/^d_(?!euro|boll)/,'')];if(!e)return false;const c=Math.cos(q[3]),s=Math.sin(q[3]);for(let i=-1;i<=1;i+=.5)for(const j of[-1,0,1]){const[a,b]=loc(q[1]+c*e[0]*i-s*e[1]*j,q[2]+s*e[0]*i+c*e[1]*j);if(a<.18&&b<.18)return true}return false})
+    ||PLOB.some(q=>{if(far(q[0],q[1],RG+q[2]*1.5)||own.has(q)||dead.has(q))return false;const[a,b]=loc(q[0],q[1]);return a<q[2]*.7&&b<q[2]*.7})||DOORP.some(d=>{if(far(d[0],d[1],RG+d[2]))return false;const[a,b]=loc(d[0],d[1]);return a<d[2]*.5+.35&&b<2.0})||TREES.some(t=>{if(far(t[0],t[1],RG))return false;const[a,b]=loc(t[0],t[1]);return a<.35&&b<.35});
    if(hit){cut++;for(const q of[...g.I,...g.P,...g.T])dead.add(q)}}
   for(const A of[PITEMS,PLOB,TUFT])for(let i=A.length;i--;)if(dead.has(A[i]))A.splice(i,1);DRESS_CUT=[cut,GRP_.length];draw()}}
  const CNT={wall:0,spot:0},green=(x,n,a,L)=>grp(x,n,a,1.15,.4,()=>{const y=hP(x,n);stand(own('trough'),x,n,a,y);const c=Math.cos(a),q=Math.sin(a);for(let i=0;i<13;i++){const u=ru(-1,1),w=ru(-.28,.28);TUFT.push([x+u*c-w*q,n+u*q+w*c,pick([4,3,9,5,6]),ru(.6,.95),y+.42])}for(const u of[-.7,0,.7])PLOB.push([x+u*c,n+u*q,.45])}),
@@ -5942,9 +5956,9 @@ const LSC=LPROP?(()=>{
  let ready=false,seen=0;
  function tick(dt,T_){const c0=performance.now();if(!ready){ready=true;SCN.setup?.();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
   const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-hP(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-hP(cx,cn)>60;LPOSE.begin();LPROP.begin();for(const B of LBIKE)B.n=0;SCN.acts.length=0;
-  for(const s of SCN.scenes){if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
+  for(const s of SCN.scenes){if(s.broken)continue;/* one scene that goes wrong is put away; it never stops the world */try{if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
    if(SCN.skip&&SCN.skip[0]===s){const k=SCN.skip[1];SCN.skip=null;const q=SCN.all;for(let i=0;i<k*15&&s.on;i++)runQuiet(s,1/15);SCN.all=q}
-   if(s.on)run(s,dt)}
+   if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
   LPROP.end();LPOSE.flush();
   // the crowd's meshes were closed before us: open them again for the extra bodies and what they carry
   for(const A of AV)for(let l=0;l<2;l++)ups(A.M[l],A.ct[l],A.M[l].userData.A);for(let l=0;l<2;l++)ups(PB.far[l],PB.n[l],PB.far[l].userData.A);
@@ -6250,10 +6264,10 @@ if(LSC){const{actor,scene,at,wrap,R,unseen,okAt}=LSC,M_=k=>AX['Male_Adult_'+k],F
    if(s.f.chase){D1.tx=BL.x;D1.tn=BL.n;D1.vt=6.2;if(dog(D1,dt,.48)&&BL.st===2){BL.st=3;s.f.chase=0;s.f.back=1}}else if(s.f.back){D1.tx=a.x+Math.cos(a.yaw)*.85;D1.tn=a.n+Math.sin(a.yaw)*.85;D1.vt=4.4;if(dog(D1,dt,.35)){s.f.back=0;s.f.here=1}}else{D1.vt=0;dog(D1,dt,.3)}
    if(BL.st===3){BL.x=D1.x+Math.cos(D1.a)*.50;BL.n=D1.n+Math.sin(D1.a)*.50;BL.y=hP(D1.x,D1.n)+.50}
    {const e=s.t*.11;D2.tx=143.4+Math.cos(e*3)*1.6;D2.tn=231.2+Math.sin(e*2)*1.1;D2.vt=(s.t%9)<5?.9:0;dog(D2,dt,.4)}};
-  a.script=function*(a){at(a,P0[0],P0[1],-.55);a.watch(D1);BL.st=0;for(;;){const e=-.55+(R()-.5)*.35;yield a.face(e);BL.st=0;yield .4;a.watch({x:a.x+Math.cos(e)*8,n:a.n+Math.sin(e)*8});/* arm back, step, throw */a.busy=1;a.hand(1,2,-.30,1.62,.34,.75,{d:[-.3,.9,.2],n:[-.9,-.2,0],e:[-.6,-.1,1],rt:3});a.twT=-.45;a.lnT=-.10;yield .75;a.twT=.35;a.lnT=.18;a.hand(1,2,.50,1.70,.10,.3,{d:[.8,.6,0],n:[.3,-.9,0],rt:9,hard:0});yield .15;const h=a.hd[1];BL.x=h.kx;BL.n=h.kn;BL.y=h.ky;const v=8.2+R()*1.6;BL.vx=Math.cos(e)*v;BL.vn=Math.sin(e)*v;BL.vy=4.1;BL.st=1;a.watch(BL);yield .12;s.f.chase=1;yield .25;a.drop(1);a.twT=0;a.lnT=0;a.busy=0;yield()=>s.f.back;a.watch(D1);if(R()<.5){a.over('cl',3);yield 1.8;a.over(null)}yield()=>s.f.here;s.f.here=0;/* bends down and takes it */yield a.to(D1.x,D1.n);a.lnT=.85;a.ppT=.35;a.hx_=0;a.hand(1,0,BL.x,BL.y,BL.n,.7,{rt:2.6});yield .95;BL.st=0;yield .2;a.lnT=0;a.ppT=0;a.drop(1);yield .6;yield 1+R()*2}};
+  a.script=function*(a){at(a,P0[0],P0[1],-.55);a.watch(D1);BL.st=0;for(;;){const e=-.55+(R()-.5)*.35;yield a.face(e);BL.st=0;yield .4;a.watch({x:a.x+Math.cos(e)*8,n:a.n+Math.sin(e)*8});/* arm back, step, throw */a.busy=1;a.hand(1,2,-.30,1.62,.34,.75,{d:[-.3,.9,.2],n:[-.9,-.2,0],e:[-.6,-.1,1],rt:3});a.twT=-.45;a.lnT=-.10;yield .75;a.twT=.35;a.lnT=.18;a.hand(1,2,.50,1.70,.10,.3,{d:[.8,.6,0],n:[.3,-.9,0],rt:9,hard:0});yield .15;const h=a.hd[1];{/* the hand is only worked out while he is drawn: unseen, throw from where it would be */const ok=a.vis&&Number.isFinite(h.kx+h.kn+h.ky);BL.x=ok?h.kx:a.x+Math.cos(e)*.45;BL.n=ok?h.kn:a.n+Math.sin(e)*.45;BL.y=ok?h.ky:hP(a.x,a.n)+1.75}const v=8.2+R()*1.6;BL.vx=Math.cos(e)*v;BL.vn=Math.sin(e)*v;BL.vy=4.1;BL.st=1;a.watch(BL);yield .12;s.f.chase=1;yield .25;a.drop(1);a.twT=0;a.lnT=0;a.busy=0;yield()=>s.f.back;a.watch(D1);if(R()<.5){a.over('cl',3);yield 1.8;a.over(null)}yield()=>s.f.here;s.f.here=0;/* bends down and takes it */yield a.to(D1.x,D1.n);a.lnT=.85;a.ppT=.35;a.hx_=0;a.hand(1,0,BL.x,BL.y,BL.n,.7,{rt:2.6});yield .95;BL.st=0;yield .2;a.lnT=0;a.ppT=0;a.drop(1);yield .6;yield 1+R()*2}};
   b.script=function*(b){at(b,141.0,234.3,-.9);b.watch(c);for(;;){b.rest('t2');yield 6+R()*4;b.rest('ls');yield 6+R()*3;b.watch(D1);b.rest('i1');yield 4;b.watch(c)}};c.script=function*(c){at(c,142.0,233.5,2.4);c.watch(b);for(;;){c.rest('ls');yield 6+R()*3;c.rest('t1');yield 6+R()*4;c.watch(D2);c.rest('i2');yield 3;c.watch(b)}};
   const pd=(d,sc)=>{if(DOGS.n>=DOGS.cap)return;const i=DOGS.n++;_kp.set(d.x,hP(d.x,d.n),-d.n);_kq.setFromAxisAngle(_ky,d.a);_ks.setScalar(sc);_km.compose(_kp,_kq,_ks);DOGS.m.setMatrixAt(i,_km);DOGS.a.array[i*2]=d.ph;DOGS.a.array[i*2+1]=d.k};
-  s.draw=()=>{pd(D1,.92);pd(D2,.70);if(BL.st===0){const h=a.hd[1];LPROP.at('tball',h.kx,h.ky,h.kn,0)}else LPROP.at('tball',BL.x,BL.y,BL.n,BL.x)}}
+  s.draw=()=>{pd(D1,.92);pd(D2,.70);if(BL.st===0){const h=a.hd[1];if(Number.isFinite(h.kx+h.kn))LPROP.at('tball',h.kx,h.ky,h.kn,0)}else LPROP.at('tball',BL.x,BL.y,BL.n,BL.x)}}
 }
 
 /* ---------- the crowd: every seat holds a person, drawn from pictures of ten Rocketbox avatars in seven poses seen from five sides ---------- */
@@ -7035,7 +7049,7 @@ function step(dt){T+=dt;U.uTime.value=T;moveTrains(T);moveSignals(T);moveCars(dt
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0,bad=0,seen=0,holdT=0,cap=5.6e6,good=0;
 function setPx(px){PX=clamp(px,8e5,5.6e6);const w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,Math.sqrt(PX/(w*h)));if(Math.abs(r-renderer.getPixelRatio())/r<.02)return;renderer.setPixelRatio(r);size()}
-let cpuMs=0;function calibrate(budget=13.4){const gl=renderer.getContext(),b=new Uint8Array(4),rd=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b),run=px=>{setPx(px);const t=[],q=[];for(let i=0;i<14;i++){const a=performance.now();step(.004);comp.render();const c=performance.now();rd();t.push(performance.now()-c);q.push(c-a)}cpuMs=Math.min(...q.slice(4));return Math.min(...t.slice(4))};const a=run(1.5e6),c=run(4.5e6),k=Math.max(.12,(c-a)/3),z=a-k*1.5;{const q=(budget-z)/k*1e6;setPx(a<16&&!mobile?clamp(q,1.9e6,5.4e6):Math.min(q,2.3e6))}return{gpu1:a,gpu3:c,cpu:cpuMs,px:PX}}
+let cpuMs=0;function calibrate(budget=13.4){const gl=renderer.getContext(),b=new Uint8Array(4),rd=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b),run=px=>{setPx(px);const t=[],q=[];for(let i=0;i<10;i++){const a=performance.now();step(.004);comp.render();const c=performance.now();rd();t.push(performance.now()-c);q.push(c-a)}cpuMs=Math.min(...q.slice(3));return Math.min(...t.slice(3))};const a=run(1.5e6),c=run(4.5e6),k=Math.max(.12,(c-a)/3),z=a-k*1.5;{const q=(budget-z)/k*1e6;setPx(a<16&&!mobile?clamp(q,1.9e6,5.4e6):Math.min(q,2.3e6))}return{gpu1:a,gpu3:c,cpu:cpuMs,px:PX}}
 addEventListener('resize',()=>setPx(PX*1.0001));
 function frame(now){requestAnimationFrame(frame);const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
  // fast screens get every second refresh: an even 60 feels smoother than anything that wobbles
@@ -7050,7 +7064,7 @@ window.APP={goSeat,leaveSeat,groundAt,owY,underDeck,hP,ram(lim=1e9,step=3){// ri
  const ov=muted;muted=true;const bad=[],by={};let n=0;const inB=(x,q,y)=>{for(const[b,o]of BGR.get(Math.floor(x/20)*5000+Math.floor(q/20))||[])if(b.b<y+1.9&&b.t>y+.6&&inPoly(o,x,q)&&!(b.h||[]).some(h=>inPoly(pts(h),x,q)))return b;return null};
  for(let i=0;i<WALLS.length&&n<lim;i+=step){const[ax,an,bx,bn,y0,y1]=WALLS[i],L=Math.hypot(bx-ax,bn-an);if(L<2.5)continue;const mx=(ax+bx)/2,mn=(an+bn)/2,nx=(bn-an)/L,nn=-(bx-ax)/L,sx=mx+nx*5,sn=mn+nn*5,g=hT(sx,sn);if(sx<-790||sx>660||sn<-410||sn>1130||y0>g+1.4||y1<g+1.5||inB(sx,sn,g)||inB(sx+nx*2,sn+nn*2,g)||inB(sx+nx,sn+nn,g))continue;n++;for(const sl of[0,.7]){mount(sx+nx*2,sn+nn*2,Math.atan2(-nn,-nx)+sl);bk.v=9;rin.f=1;rin.s=0;rin.hard=true;rin.brake=rin.hop=rin.wh=false;let hitB=null;for(let t=0;t<2.6&&!hitB;t+=1/60){rideStep(1/60);hitB=inB(bk.x,bk.n,bk.y)}if(hitB){const k=hitB.n||hitB.k;by[k]=(by[k]||0)+1;bad.push([Math.round(bk.x),Math.round(bk.n),k,+(hitB.b-hT(bk.x,bk.n)).toFixed(1)]);break}}}
  rin.f=0;rin.hard=false;muted=ov;return{walls:n,inside:bad.length,by:Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,22),where:bad.filter((_,i)=>i%Math.ceil(bad.length/18)===0)}},GUIDE,WAY,PLP,mb,drn:()=>({ty,uPit,pit,yaw,vel:vel.toArray().map(q=>+q.toFixed(2)),y:cam.position.y}),topY:(x,n)=>Math.max(hT(x,n),ribAt(x,n)??-99),VT,people,STILL,VS,PARKED:()=>PARKED,laneOff,moveCars,T:d=>{T+=d},toRoad,campos:()=>cam.position.toArray().map(q=>Math.round(q)),step,render:()=>comp.render(),go:n=>go(n,0),set(o){if(o.tod!=null)tod=o.tod;if(o.wx)wx=o.wx;if(o.match!=null)setMatch(o.match);setSky(true)},cam:(a,b)=>{anim=null;cam.position.copy(v(...a));ctl.target.copy(v(...b));ctl.update()},shot:(i,k)=>{playShot(i);cs.t=SHOTS[i].d*k;cs.play=true;cine(0)},info:()=>renderer.info.render,setMode,VW,bot,ride:(x,n,a,v)=>{mount(x,n,a);bk.v=v||0;setMode('ride');mount(x,n,a);bk.v=v||0},bk,rin,keys,startRide,dbg:()=>({mode,yaw:+yaw.toFixed(2),ty:+ty.toFixed(2),x:me.x,n:me.n,y:me.y,T,lock:document.pointerLockElement===el,cine:[cs.i,cs.play,cs.film,!!cs.path]})};
-APP.x={F:THREE.Frustum,RC:THREE.Raycaster,scene,ao,bloom,grade,dof,sun,renderer,comp,U,cam,setMatch,V3};step(.016);comp.render();if(!Q.has('shot')){await tick('Tuning for your screen…');mount(...SPOT);bk.view=0;setMode('ride');for(let i=0;i<8;i++)step(.016);comp.render();APP.cal=calibrate();if(Q.has('px'))setPx(+Q.get('px')*1e6);mount(...SPOT);begin();step(.016);comp.render()}$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600);if(!Q.has('shot'))requestAnimationFrame(frame);window.READY=true;
+APP.x={F:THREE.Frustum,RC:THREE.Raycaster,scene,ao,bloom,grade,dof,sun,renderer,comp,U,cam,setMatch,V3};/* every shader at once: the driver builds them side by side instead of one after another */step(.016);if(renderer.compileAsync){const o=renderer.getRenderTarget();renderer.setRenderTarget(gRT);try{await Promise.race([renderer.compileAsync(scene,cam),new Promise(r=>setTimeout(r,9000))])}catch{}renderer.setRenderTarget(o)}comp.render();if(!Q.has('shot')){await tick('Tuning for your screen…');mount(...SPOT);bk.view=0;setMode('ride');for(let i=0;i<8;i++)step(.016);comp.render();{/* a screen already measured this week keeps its setting; the loop still adjusts it while you ride */const k='wpu-px3',id=[innerWidth,innerHeight,devicePixelRatio].join('x');let m=null;try{m=JSON.parse(localStorage.getItem(k))}catch{}if(m&&m.id===id&&Date.now()-m.t<6e8&&m.px>5e5){setPx(m.px);APP.cal={px:m.px,kept:1}}else{APP.cal=calibrate();try{localStorage.setItem(k,JSON.stringify({id,px:PX,t:Date.now()}))}catch{}}}if(Q.has('px'))setPx(+Q.get('px')*1e6);mount(...SPOT);begin();step(.016);comp.render()}$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600);if(!Q.has('shot'))requestAnimationFrame(frame);window.READY=true;
 // scene export for the Blender film (source/blender_scene.py)
 {let ML=[],MP=new Map();const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 APP.export=()=>{ML=[];const out=[],mp=t=>{if(!t||!t.image||!t.image.toDataURL)return null;for(const[k,v]of MP)if(v===t.image)return k;const k='map'+MP.size;MP.set(k,t.image);return k};scene.updateMatrixWorld(true);

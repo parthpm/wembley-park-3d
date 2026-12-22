@@ -20,7 +20,7 @@ SLO.hook=(...R)=>{const was=R.map(r=>{const add=r.add;r.add=function(...o){for(c
 // a part of the world that is made only when it is wanted, after all the rest is done: the same slices, the same hiding until it is ready
 SLO.part=async(fn,...R)=>{SLO.on=true;SLO.end=0;SLO.hook(...R);await breathe(0);await fn();await SLO.show();SLO.add();SLO.on=false;SLO.end=1e18};
 // built but not ready to be drawn: reads as invisible whatever its owner sets, and gets its own setting back later
-SLO.hide=q=>{if(Object.getOwnPropertyDescriptor(q,'visible')?.get)return;let v=q.visible;SLO.q.push(q);Object.defineProperty(q,'visible',{configurable:true,enumerable:true,get:()=>false,set:x=>{v=x}});q.userData.show=()=>{delete q.userData.show;Object.defineProperty(q,'visible',{configurable:true,enumerable:true,writable:true,value:v})}};
+SLO.hide=q=>{if(Object.getOwnPropertyDescriptor(q,'visible')?.get)return;let v=q.visible;SLO.q.push(q);ZONE.cur?.push(q);Object.defineProperty(q,'visible',{configurable:true,enumerable:true,get:()=>false,set:x=>{v=x}});q.userData.show=()=>{delete q.userData.show;Object.defineProperty(q,'visible',{configurable:true,enumerable:true,writable:true,value:v})}};
 /* The library makes the programs for shadows and for the picture effects at the first draw, one after another, and waits for each. Here they are asked for ahead of time.
    depth: the shadow program of a mesh, as WebGLShadowMap will want it. effects: runs the chain of effects with nothing drawn, only its programs asked for. ready: all built? */
 SLO.dk=new Map();

@@ -99,7 +99,8 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
 const KSEE=[],KLP=new V3(1e9,0,0);
 NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(KLP)<.5)return;KLP.copy(p);for(let j=0;j<KSEE.length;j++){const t=KSEE[j],d=Math.hypot(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;t.B.setVisibleAt(t.i,w);const u=t.B.userData;if(u.on!==undefined)t.B.visible=(u.on+=w?1:-1)>0}}});
 /* shapes that stand where they were drawn (tiles: [kit, fine]) and models (names: [model, 0 or 1]) with n places to put them, in one draw */
-function kitBatch(m,tiles,names=[],n=0){let nv=0;for(const[q]of tiles)nv+=q.n;for(const[k,l]of names)if(l||!LITE)nv+=bake(k,l).G_[l].n;
+function kitBatch(m,tiles,names=[],n=0,own){let nv=0;
+ if(PARK.on&&!own){/* phones: detail drawn only within 60 m is a batch for each tile, off the card when nobody is near */const c=ZONE.cur;ZONE.cur=null;for(const t of tiles)if(t[1]){const B=kitBatch(m,[t],[],0,true),e=KSEE[KSEE.length-1];B.userData.on=1;PARK.add([B],[e.x,-e.z,,e.r],60)}ZONE.cur=c;tiles=tiles.filter(t=>!t[1]);if(!tiles.length&&!names.length)return}for(const[q]of tiles)nv+=q.n;for(const[k,l]of names)if(l||!LITE)nv+=bake(k,l).G_[l].n;
  // counted first, then handed over one at a time, so the corners are never all in memory twice
  const B=new THREE.BatchedMesh(tiles.length+n,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;const mt=new THREE.Matrix4();
  for(const[q,fine]of tiles){const g=q.geo(true);g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}

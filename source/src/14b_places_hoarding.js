@@ -50,6 +50,6 @@
    'roughnessmap_fragment':'float roughnessFactor=mix(mix(.62,.30,hGl),.26,uWet*.6);if(vK.x>1.5&&vK.x<2.5)roughnessFactor=.9;',
    'normal_fragment_maps':'normal=normalize((viewMatrix*vec4(hN,0.)).xyz);','aomap_fragment':VIS,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz+vNw.xz)*uNight*.4;',
    // gloss paint and laminate mirror the street faintly, more at a slant
-   'opaque_fragment':`{float ds=length(cameraPosition-vW);if(hGl>.05&&ds<60.){vec3 Vh=(cameraPosition-vW)/ds;float nv=max(dot(Vh,hN),0.),F=(.035+.80*pow(1.-nv,5.))*hGl*(1.-smoothstep(38.,60.,ds));if(F>.006)outgoingLight=mix(outgoingLight,envRay(vW+vNw*1.2,reflect(-Vh,hN),.5),F);}}
+   'opaque_fragment':`{float ds=length(cameraPosition-vW);if(hGl>.05&&ds<60.){vec3 Vh=(cameraPosition-vW)/ds;float nv=max(dot(Vh,hN),0.),F=(.010+.34*pow(1.-nv,5.))*hGl*(1.-smoothstep(38.,60.,ds));if(F>.006)outgoingLight=mix(outgoingLight,envRay(vW+vNw*1.2,reflect(-Vh,hN),.5),F);}}
  #include <opaque_fragment>`});
   const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.userData.x='hoard';scene.add(o);console.info('hoarding',P.length/9)}}

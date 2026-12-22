@@ -73,7 +73,7 @@ vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3
    g and b the nearest wall as a real plane, which keeps reflected fronts dead straight although the map has 1 m cells */
 vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;
  for(int i=0;i<20;i++){vec3 q=p+d*t;if(q.y>150.&&d.y>0.||t>1100.)break;vec4 m=textureLod(uH,gUV(q.xz),0.);float h=m.r*${HMAX}.-10.;
-  if(h>q.y){ivec2 sz=textureSize(uH,0);float cb=texelFetch(uH,clamp(ivec2(gUV(q.xz)*vec2(sz)),ivec2(0),sz-1),0).g;if(cb<-5.&&q.y<-cb-20.){pt=t;t+=(1.1+t*.03)/hl;continue;} // under a crown: look past the trunk
+  if(h>q.y){ivec2 sz=textureSize(uH,0);float cb=texelFetch(uH,clamp(ivec2(gUV(q.xz)*vec2(sz)),ivec2(0),sz-1),0).g;if(cb<-5.){float lf=vn(vec2(dot(q.xz,vec2(1.31,-1.07)),q.y*1.7+q.x*.4))*.62+vn(vec2(dot(q.xz,vec2(-3.3,3.9)),q.y*4.3))*.38;if(q.y>h-.3-3.4*lf*lf||lf>.70){pt=t;t+=(.45+t*.02)/hl;continue;}}if(cb<-5.&&q.y<-cb-20.){pt=t;t+=(1.1+t*.03)/hl;continue;} // under a crown: look past the trunk
    float a=pt,b=t;for(int k=0;k<4;k++){float e=(a+b)*.5;vec3 r=p+d*e;if(hAt(r.xz)>r.y)b=e;else a=e;}q=p+d*b;
    ivec2 ic=clamp(ivec2(gUV(q.xz)*vec2(sz)),ivec2(0),sz-1);vec4 w=texelFetch(uH,ic,0);vec3 n=vec3(0.,1.,0.);bool wall=false,shop=false;
    if(w.g>=0.){shop=w.g>=10.;float an=shop?w.g-10.:w.g;vec2 wn=vec2(cos(an),sin(an));vec2 tc=(vec2(ic)+.5)/vec2(sz);tc=vec2(tc.x*${GW}.+(${TR.x0}.),(1.-tc.y)*${GH}.-(${TR.n0}.));float dn=dot(wn,d.xz),tp=(w.b-dot(wn,p.xz-tc))/dn;

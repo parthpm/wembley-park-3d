@@ -114,7 +114,7 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
 @media(max-height:520px) and (min-width:560px){#mini{right:auto;left:calc(var(--l) + 2px);top:calc(var(--t) + 2px)}#head{left:calc(var(--l) + 104px);top:calc(var(--t) + 2px);max-width:230px}#scenes{top:var(--t)}#scenes.show~#head{top:calc(var(--t) + 58px)}#pad{bottom:calc(var(--b) + 8px);left:calc(var(--l) + 14px)}#toast,#tip{top:calc(var(--t) + 62px)}#bar{left:auto;right:var(--r);transform:none}body.moving #bar,body.fresh #bar{transform:translateY(14px)}#settings{left:auto;right:var(--r);transform:none;animation:in .25s;bottom:calc(var(--b) + 62px);max-height:calc(100dvh - 90px)}#attr{left:auto;right:var(--r);text-align:right}#dhud,body:not(.play):not(.moving) #dhud{left:50%;right:auto;transform:translateX(-50%);bottom:var(--b)}body:not(.play):not(.moving) #dhud{transform:translateX(-86%)}#places{left:calc(var(--l) + 104px)}body:has(#settings:not([hidden])) #scenes{opacity:0;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){#head,#tip,#toast,#scenes,#bar{transition-property:opacity}}
 /* ---------- the entrance: the opening shot fills the screen from the first moment; the town loads behind it ---------- */
-#load{position:fixed;inset:0;z-index:9;overflow:hidden;background:#8aa5bd;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+#load{position:fixed;inset:0;z-index:9;overflow:hidden;background:linear-gradient(#99b4d1,#67707d,#5c5f69,#3c3f49,#3a3b40,#3c3639,#4f4344,#879d5d,#819950,#7f974b,#7f9647);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
 #load .pic,#load video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #load .pic{background:url(data/intro-wide.jpg) center/cover;transform-origin:50% 45%}
 @media(max-aspect-ratio:7/10){#load .pic{background-image:url(data/intro-tall.jpg)}}
@@ -148,7 +148,7 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
    ENT.ready(f) is called when the town can be ridden: a key or touch goes straight there, otherwise the film runs on, faster, to its end. f(why) then starts the ride. */
 {const L=document.getElementById('load'),pic=L.firstChild,cut=L.querySelector('.cut'),inn=L.querySelector('.in'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,net=navigator.connection||{},
  tall=matchMedia('(max-aspect-ratio:7/10)').matches,noFilm=calm||net.saveData||/2g|3g/.test(net.effectiveType||'')||/[?&](shot|nofilm)\b/.test(location.search),t0=performance.now();
-let v=null,wish=0,live=0,gone=0,part=0,n=0,rate=1,seen=0,seenAt=0,drift=null,dEnd=0,began=0,cb=null,near=0;
+let v=null,wish=0,live=0,gone=0,part=0,n=0,rate=1,seen=0,seenAt=0,drift=null,dEnd=0,began=0,ran=0,cb=null,near=0;
 const now=()=>performance.now(),left=()=>v&&seen>0&&!v.error?(v.duration||9)-v.currentTime:0,
  scale=()=>{const m=/matrix\(([\d.]+)/.exec(getComputedStyle(pic).transform);return m?+m[1]:1},
  // the slow move of the picture itself. wait: how long it stands still first, for a film that is still running
@@ -162,10 +162,10 @@ const start=why=>{if(v||noFilm||live||window.STOPPED)return;
 // enough of the first files here to know how fast the line is? bytes over time, the page itself not counted
 const line=()=>{const r=performance.getEntriesByType('resource').filter(e=>e.responseEnd&&e.encodedBodySize);let b=0,a=1e9,z=0,far=0;for(const e of r){b+=e.encodedBodySize;a=Math.min(a,e.startTime);z=Math.max(z,e.responseEnd);far+=e.transferSize}if(b<15e4)return;if(!far||b*8/(z-a)/1e3>9)start(far?'fast line':'stored')};
 /* the speed of the film: on time for the town if it is late, quicker once the town waits. Small steps, so nobody sees them */
-const steer=()=>{try{steer_()}catch(e){log('steer',e.message)}},steer_=()=>{if(gone)return;if(!v){if(!live)line();return}const t=v.currentTime,T=now();if(t>seen+.001){const first=!seen;seen=t;if(first){began=T;log('film runs');move(left()*1e3-900)}seenAt=T}if(!seen)return;const r=left();let want=1;
+const steer=()=>{try{steer_()}catch(e){log('steer',e.message)}},steer_=()=>{if(gone)return;{const T=now();if(T-ran>350)seenAt=T;ran=T}/* the page was busy, not the film */if(!v){if(!live)line();return}const t=v.currentTime,T=now();if(t>seen+.001){const first=!seen;seen=t;if(first){began=T;log('film runs');move(left()*1e3-900)}seenAt=T}if(!seen)return;const r=left();let want=1;
  if(live)want=r>2.6?2.2:1+1.2*Math.max(0,r-.4)/2.2;else if(t>v.duration*.5&&part>.2){const e=Math.max(900,(T-t0)*(1-part)/part*1.15);want=Math.min(1,Math.max(.55,r*1e3/e))}
  rate+=(want-rate)*.22;const q=Math.round(rate*20)/20;if(Math.abs(q-v.playbackRate)>.04)v.playbackRate=q;const end=T+r*1e3/rate-900;if(r>1.4&&Math.abs(end-dEnd)>350)move(Math.max(0,end-T));
- if(live&&r<1.7&&!near){near=1;L.classList.add('near')}if(live&&(r<.14||v.ended||T-seenAt>700))go('end')};
+ if(live&&r<1.7&&!near){near=1;L.classList.add('near')}if(live&&(r<.14||v.ended||T-seenAt>900))go('end')};
 const go=why=>{if(gone||!cb)return;gone=1;clearInterval(iv);log('ride',why,+left().toFixed(2));const s=scale(),film=v&&seen&&left()<.6?v.videoWidth/v.videoHeight:0;cb({film,why});
  // the live picture takes over the size the still one has drifted to, and both settle together
  const c=document.getElementById('c'),o={duration:1500,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'};if(film&&s>1.0005&&pic.animate){const k=[{transform:`scale(${s})`},{transform:'none'}];c.style.transformOrigin='50% 45%';pic.animate(k,o);c.animate(k,{...o,fill:'none'})}
@@ -175,7 +175,7 @@ const say=()=>{wish=1;if(live)go('key')};
 addEventListener('keydown',e=>{if(!gone&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.code!=='Escape'&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)/.test(e.key)&&!e.target.closest?.('.again'))say()},true);addEventListener('pointerup',e=>{if(!gone&&!e.target.closest?.('.again'))say()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v&&!gone&&v.paused&&!v.ended)v.play().catch(()=>{})});
 window.ENT={start,part:()=>part,
- ready(f){if(live)return;live=1;cb=f;LP(1);L.classList.add('set');if(wish)go('key');else if(!v||!seen||now()-seenAt>1500||now()-began<900)setTimeout(()=>go('no film'),120);else steer()},
+ ready(f){if(live)return;live=1;cb=f;LP(1);L.classList.add('set');if(wish)go('key');else if(!v||!seen||now()-began<900)setTimeout(()=>go('no film'),120);else steer()},
  stop(){L.classList.add('stop')}}}
 </script>
 <canvas id="c" tabindex="0" aria-label="3D view of Wembley Park"></canvas><canvas id="melt" aria-hidden="true"></canvas>

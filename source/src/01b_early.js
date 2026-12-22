@@ -4,7 +4,7 @@
    the sky reflection and the kind of target, so a stand-in scene has the same ones as the finished town. */
 renderer.debug.checkShaderErrors=Q.has('log')||Q.has('shot');/* reading the log makes the page wait for the card */
 const PRE={s:new THREE.Scene(),q:[],seen:new Set(),n:0,t:0,miss:[],rt:new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),add:scene.add};
-PRE.s.fog=scene.fog;{const l=new THREE.DirectionalLight();l.castShadow=true;PRE.s.add(l,new THREE.SpotLight(0xffffff,0),new THREE.PointLight(0xffffff,0));const e=new THREE.Texture({width:768,height:1024});e.mapping=THREE.CubeUVReflectionMapping;PRE.s.environment=e}
+PRE.s.fog=scene.fog;{const l=new THREE.DirectionalLight();l.castShadow=true;PRE.s.add(l,new THREE.SpotLight(0xffffff,0),new THREE.PointLight(0xffffff,0));/* the size must be that of the finished reflection (pmrem, 18_sky): it is written into every program, and a wrong one means building them all twice */const e=new THREE.Texture(LITE?{width:384,height:512}:{width:768,height:1024});e.mapping=THREE.CubeUVReflectionMapping;PRE.s.environment=e}
 scene.add=function(...o){PRE.q.push(...o);return PRE.add.apply(scene,o)};
 /* Built from nothing, the programs of the whole town take 10 to 25 s on a fast computer, far longer on a phone. The browser remembers them for the next visit.
    So a first visit waits only for the kinds that can be seen in the first picture (FIRST in 00e_first.js, measured). The others stay out of the picture and

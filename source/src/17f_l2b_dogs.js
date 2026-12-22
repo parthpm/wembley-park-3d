@@ -2,7 +2,7 @@
    The body modelled for the crowd's dogs (17a_crowd.js), smoothed, given a coat, loose ears, a webbing collar with a tag, wet eyes, and legs that bend: a four-beat walk that opens
    into a gallop. The coat is drawn as twelve thin layers of hair round the body when a dog is near. Three coats: long and golden, short and black, woolly and white.
    It takes the place of the old model in the same instanced mesh, so every dog in the park has it. */
-const LDOG=LPROP&&typeof DOGM!=='undefined'?await(async()=>{const raw=k=>Uint8Array.from(atob(DOGM[k]),c=>c.charCodeAt(0)).buffer,P0=Float32Array.from(new Int16Array(raw('p')),v=>v/1e4),I0=Array.from(new Uint16Array(raw('i')));
+const LDOG=LPROP&&typeof DOGM!=='undefined'?await(async()=>{const raw=k=>bytes(DOGM[k]).buffer,P0=Float32Array.from(new Int16Array(raw('p')),v=>v/1e4),I0=Array.from(new Uint16Array(raw('i')));
  // one round of Loop's smoothing
  const loop=(P,I)=>{const n=P.length/3,E=new Map(),nb=Array.from({length:n},()=>new Set()),key=(a,b)=>a<b?a*1e5+b:b*1e5+a,out=[...P],bd=new Set();for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const a=I[t+k],b=I[t+(k+1)%3],c=I[t+(k+2)%3],q=key(a,b),e=E.get(q);nb[a].add(b);nb[b].add(a);if(e)e.o.push(c);else E.set(q,{a,b,o:[c],i:0})}
   for(const e of E.values()){e.i=out.length/3;for(let k=0;k<3;k++)out.push(e.o.length===2?(P[e.a*3+k]+P[e.b*3+k])*.375+(P[e.o[0]*3+k]+P[e.o[1]*3+k])*.125:(P[e.a*3+k]+P[e.b*3+k])/2);if(e.o.length!==2){bd.add(e.a);bd.add(e.b)}}
@@ -53,7 +53,9 @@ const LDOG=LPROP&&typeof DOGM!=='undefined'?await(async()=>{const raw=k=>Uint8Ar
  const LEN='(vG<.5?.024:vG<1.5?.006:.019)',puff=`if(aK.x<.5)dP+=normal*${LEN}*len(position,vG)*.30;`;
  {const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=COAT+'\n'+s.vertexShader;s.vertexShader=vtx(s,puff)};m.customProgramCacheKey=()=>'dog2'}m.side=2;
  const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=COAT+'\n'+VS+'uniform float uTime;\n'+MOVE+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','').replace('#include <begin_vertex>',`vec3 dP=position,oN=normal;vK=aK;vO=position;vNo=normal;vWp=position;vG=floor(aG.y+.01);${puff}dog(dP,oN,aG.x,aS,length(instanceMatrix[0].xyz),vG,aK.x>4.5?aK.y:0.);vec3 transformed=dP;`)};dm.customProgramCacheKey=()=>'dog2D';
- DOGS.m.geometry=g;DOGS.m.material=m;DOGS.m.customDepthMaterial=dm;
+ // the dogs already out there change coat only when none of them is near and in view, and not before the card knows the new one (pre: an empty herd that is prepared with everything else)
+ let pre=null;const swap=()=>{DOGS.m.geometry=g;DOGS.m.material=m;DOGS.m.customDepthMaterial=dm;if(pre){scene.remove(pre);pre=null}};
+ if(!SLO.on)swap();else{pre=new THREE.InstancedMesh(g,m,1);pre.instanceMatrix.setUsage(THREE.DynamicDrawUsage);pre.count=0;pre.frustumCulled=false;pre.customDepthMaterial=dm;pre.castShadow=DOGS.m.castShadow;pre.receiveShadow=DOGS.m.receiveShadow;if(DOGS.m.instanceColor)pre.setColorAt(0,new C());pre.userData.live=1;scene.add(pre)}
  /* hair */
  const NL=12,NN=3,CP=NL*NN,sg=new THREE.BufferGeometry();{const a=shell.attributes.position.count,K_=new Float32Array(a*2);sg.setIndex(shell.index);sg.setAttribute('position',shell.attributes.position);sg.setAttribute('normal',shell.attributes.normal);sg.setAttribute('aK',new THREE.BufferAttribute(K_,2))}
  const hG=new THREE.InstancedBufferAttribute(new Float32Array(CP*2),2),hS=new THREE.InstancedBufferAttribute(new Float32Array(CP),1),hL=new THREE.InstancedBufferAttribute(new Float32Array(CP*2),2);sg.setAttribute('aG',hG);sg.setAttribute('aS',hS);sg.setAttribute('aL',hL);
@@ -65,7 +67,7 @@ const LDOG=LPROP&&typeof DOGM!=='undefined'?await(async()=>{const raw=k=>Uint8Ar
  const F_=new THREE.InstancedMesh(sg,fm,CP);F_.frustumCulled=false;F_.receiveShadow=true;F_.castShadow=false;F_.userData.live=1;F_.count=0;F_.visible=false;scene.add(F_);
  // after everyone has walked their dog: how fast is each going, and which are near enough for hair
  const was=Array.from({length:cap},()=>[0,0,0]),nw=Array.from({length:cap},()=>[0,0,0]);let wn=0;
- const tick=dt=>{const A=DOGS.m.instanceMatrix.array,n=DOGS.n,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let c=0;for(let i=0;i<n;i++){const x=A[i*16+12],z=A[i*16+14];let b=1.2,s=0;for(let j=0;j<wn;j++){const d=Math.hypot(was[j][0]-x,was[j][1]-z);if(d<b){b=d;const v=dt>0?Math.min(8,d/dt):was[j][2];s=was[j][2]+(v-was[j][2])*(1-Math.exp(-dt*8))}}nw[i][0]=x;nw[i][1]=z;nw[i][2]=s;aS.array[i]=s;
+ const tick=dt=>{const A=DOGS.m.instanceMatrix.array,n=DOGS.n,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let c=0;if(pre){let near=false;for(let i=0;i<n&&!near;i++){const x=A[i*16+12],z=A[i*16+14];near=(x-cx)**2+(z-cz)**2<4900&&camSees(x,A[i*16+13]+.4,z,1.5)}if(near)return;swap()}for(let i=0;i<n;i++){const x=A[i*16+12],z=A[i*16+14];let b=1.2,s=0;for(let j=0;j<wn;j++){const d=Math.hypot(was[j][0]-x,was[j][1]-z);if(d<b){b=d;const v=dt>0?Math.min(8,d/dt):was[j][2];s=was[j][2]+(v-was[j][2])*(1-Math.exp(-dt*8))}}nw[i][0]=x;nw[i][1]=z;nw[i][2]=s;aS.array[i]=s;
    const d=Math.sqrt((x-cx)**2+(z-cz)**2+(A[i*16+13]+.4-cy)**2);if(d<11&&c+NL<=CP&&camSees(x,A[i*16+13]+.4,z,1)){const fade=clamp((11-d)/2,0,1);for(let l=0;l<NL;l++){for(let q=0;q<16;q++)F_.instanceMatrix.array[c*16+q]=A[i*16+q];hG.array[c*2]=DOGS.a.array[i*2];hG.array[c*2+1]=DOGS.a.array[i*2+1];hS.array[c]=s;hL.array[c*2]=(l+1)/NL;hL.array[c*2+1]=fade;c++}}}
   for(let i=0;i<n;i++){was[i][0]=nw[i][0];was[i][1]=nw[i][1];was[i][2]=nw[i][2]}wn=n;aS.needsUpdate=true;F_.count=c;F_.visible=c>0;if(c){F_.instanceMatrix.needsUpdate=hG.needsUpdate=hS.needsUpdate=hL.needsUpdate=true}};
  return{tick,fur:F_,tris:I1.length/3}})():null;

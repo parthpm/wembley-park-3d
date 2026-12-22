@@ -52,7 +52,7 @@ for(const b of D.B)if(b.i===1539879200){let p=[];for(let i=0;i<b.p.length;i+=2)p
   let u=0;const at=o.at!==undefined?o.at*L-sh[0][2]*L/2:o.door>.5?.1:0,units=sh.map(([nm,ty,w])=>{const a=at+u*L;u+=w;return{nm,ty,u0:a+.04,u1:a+w*L-.04}}).filter(q=>q.nm);
   PAR.push({id,b,kind,lv,A,B,L,ux,un,nx,nn,gy,H,dep,dA,dB,sh:own&&kind==='box'?Math.min(4.7,H-.9):SH[kind],units,tile:TILE[o.tile??0],c:o.c||(o.white?'#d3d0c8':WC[kind]),o,endA:true,endB:true})}
  /* long terraces mapped as one outline: a point on the front, look, height, shops from left to right [name, trade, width in metres] */
- const REG=b=>{const q=pts(b.p);let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=Math.min(a,p.x);d=Math.max(d,p.x);c=Math.min(c,p.y);e=Math.max(e,p.y)}for(let i=Math.floor(a/20);i<=Math.floor(d/20);i++)for(let j=Math.floor(c/20);j<=Math.floor(e/20);j++){const k=i*5000+j;(BGR.get(k)||BGR.set(k,[]).get(k)).push([b,q])}D.B.push(b)};
+ const REG=b=>{const q=pts(b.p);let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=Math.min(a,p.x);d=Math.max(d,p.x);c=Math.min(c,p.y);e=Math.max(e,p.y)}for(let i=Math.floor(a/20);i<=Math.floor(d/20);i++)for(let j=Math.floor(c/20);j<=Math.floor(e/20);j++){const k=i*5000+j;(BGR.get(k)||BGR.set(k,[]).get(k)).push([b,q,a,c,d,e])}D.B.push(b)};
  const ROWS=[
  // Bridge Road 33 to 55. Last value of a shop: how its upper floors differ
  [[58,868],'bridge',9.6,11,[['Paddy Power','bookmaker',13,{bay:'gable',at:.5}],['Wembley Park Food Center','convenience',10.5,{bay:'oriel',at:.78}],['Subway','fast_food',5.2],['Slamburger','fast_food',5.6,{n:3}],['11 Hour Express','convenience',5.4],['Selekt Chicken','fast_food',5.6,{bay:'oriel',at:.42}],['James Crook','funeral',5.4]]],

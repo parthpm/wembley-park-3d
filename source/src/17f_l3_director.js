@@ -3,7 +3,7 @@
    do this, wait for that. Nothing runs until you are within sixty metres. Actors stand in the same list as the crowd, so walkers go round them, cars stop for them
    and the bike cannot ride through them; if you ride at them they step aside and then go back to what they were doing. */
 const LSC=LPROP?(()=>{
- const CL=LPOSE.CL,ON=62,OFF=82,GAIT=['w1','w2','w3'],R=()=>rr();let rs=90210;const rr=()=>(rs=rs*16807%2147483647)/2147483647;
+ const CL=LPOSE.CL,ON=95,OFF=116,GAIT=['w1','w2','w3'],R=()=>rr();let rs=90210;const rr=()=>(rs=rs*16807%2147483647)/2147483647;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  /* ---- finding a way ---- */
  // whoever stands still all day, by 2 m squares: nobody walks through a conversation
@@ -13,8 +13,14 @@ const LSC=LPROP?(()=>{
  /* the ground a scene uses, from its first arrival to its last departure, in half-metre squares. source/tests/life.mjs --claim plays every scene and writes 17f_l0_ground.js */
  const GA='ABCDEFGHI',ground=function*(t){for(const g of t.split(';')){const[h,m='']=g.split(':');let[x,n]=h.split(',').map(Number);yield[x/2,n/2];for(const c of m){const k=GA.indexOf(c);x+=(k/3|0)-1;n+=k%3-1;yield[x/2,n/2]}}};
  // nobody of the standing crowd, of any day, is left on it; a knot of friends goes as a whole
- const clearGround=()=>{const C=new Set(),out=new Set(),G=new Set(),R_=.86;for(const id in LGROUND)if(LGROUND[id])for(const[x,n]of ground(LGROUND[id]))C.add(x*2+','+n*2);for(const q of STILL){if(q.hv&&!q.hvx)continue;let hit=false;const a=Math.round(q.x*2),b=Math.round(q.n*2);for(let i=-2;i<3&&!hit;i++)for(let j=-2;j<3;j++)if(((a+i)/2-q.x)**2+((b+j)/2-q.n)**2<R_*R_&&C.has((a+i)+','+(b+j))){hit=true;break}if(!hit&&SCN.keep.some(c=>(c[0]-q.x)**2+(c[1]-q.n)**2<c[2]*c[2]))hit=true;if(hit){out.add(q);if(q.cx!==undefined)G.add(q.cx+','+q.cn)}}
-  for(let i=STILL.length-1;i>=0;i--){const q=STILL[i];if(out.has(q)||q.cx!==undefined&&G.has(q.cx+','+q.cn)&&!(q.hv&&!q.hvx)){claim(q,0);STILL.splice(i,1)}}SH=null;memo.clear();return SCN.cleared=out.size};
+ /* While you ride, the scenes arrive in a street that already has its crowd. So whoever stands on their ground stays until nobody can see them go, and a scene waits for its own ground.
+    LEFT: [the people who go together, the scenes that wait for them] */
+ let LEFT=[];const clearGround=()=>{const C=new Map(),out=new Map(),G=new Map(),R_=.86,ky=(a,b)=>(a+16384)*32768+b+16384;for(const id in LGROUND)if(LGROUND[id])for(const[x,n]of ground(LGROUND[id])){const k=ky(x*2,n*2),v=C.get(k);if(!v)C.set(k,[id]);else if(!v.includes(id))v.push(id)}
+  for(const q of STILL){if(q.hv&&!q.hvx)continue;let ids=null;const a=Math.round(q.x*2),b=Math.round(q.n*2);for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(((a+i)/2-q.x)**2+((b+j)/2-q.n)**2<R_*R_){const v=C.get(ky(a+i,b+j));if(v)for(const id of v)(ids||(ids=new Set())).add(id)}
+   for(const c of SCN.keep)if((c[0]-q.x)**2+(c[1]-q.n)**2<c[2]*c[2]){ids=ids||new Set();for(const s of SCN.scenes)if(Math.hypot(s.x-c[0],s.n-c[1])<s.r+c[2]+3)ids.add(s.id)}
+   if(ids){out.set(q,ids);if(q.cx!==undefined){const k=q.cx+','+q.cn,v=G.get(k)||G.set(k,new Set()).get(k);for(const id of ids)v.add(id)}}}
+  const L=new Map();for(const q of STILL){const k=q.cx!==undefined&&!(q.hv&&!q.hvx)?q.cx+','+q.cn:q,ids=G.get(k)||out.get(q);if(!ids)continue;const v=L.get(k)||L.set(k,[[],ids]).get(k);v[0].push(q)}LEFT=[...L.values()];SCN.cleared=out.size;sendOff();return out.size};
+ const sendOff=()=>{let n=0;LEFT=LEFT.filter(([Q_])=>{for(const q of Q_)if(!unseen(q.x,q.n))return true;for(const q of Q_){const i=STILL.indexOf(q);if(i>=0){claim(q,0);STILL.splice(i,1);n++}}return false});if(n){SH=null;memo.clear()}};
  SCN.clearGround=clearGround;SCN.bareMap=()=>{SH=null;memo.clear()};
  const clear=(ax,an,bx,bn,r)=>{const L=Math.hypot(bx-ax,bn-an),k=Math.ceil(L/.25);for(let i=1;i<k;i++){const x=lerp(ax,bx,i/k),n=lerp(an,bn,i/k);if(!okAt(x,n,r,HG(x,n)))return false}return true};
  const GN=90,gC=new Float32Array(GN*GN),gF=new Int32Array(GN*GN),gS=new Uint8Array(GN*GN),heap=new Int32Array(GN*GN*2),hk=new Float32Array(GN*GN*2);
@@ -58,7 +64,7 @@ const LSC=LPROP?(()=>{
    ft:[LPOSE.newFoot(),LPOSE.newFoot()],hd:[LPOSE.newHand(),LPOSE.newHand()],fT:[0,1].map(()=>({w:0,tw:0,x:0,y:0,z:0,p:0,yw:0,kx:1,ky:.25,kz:0,kw:.6})),hx_:0,hy_:0,hip:[0,0,0],hipW:0,hipT:0,pp:0,pr_:0,ln:0,sd_:0,tw:0,nod:0,lnT:0,nodT:0,hyT:0,twT:0,ppT:0,sdT:0,
    idle:'i1',gait_:GAIT[R()*3|0],gc:null,path:null,pi:0,vk:1,end:null,ty:null,sh:0,sx:0,sn:0,eye:null,ey:0,ox:0,on:0,wait:0,gen:null,dead:false,slide:0},o);
   if(CROWD.body&&!o.nobody){const q=a.sc;CROWD.body(a);a.sc=q;a.le=a.sw=0;a.ag=1;a.ao=0;a.bd=clamp(a.bd,-.2,.55);if(o.ax!==undefined)a.ax=o.ax}a.w=o.w||(o.wr?quiet(()=>CROWD.wear(o.a,o.wr)):CROWD.wear(o.a,{}));a.wm=a.w;if(o.fan!==undefined)fanWear(a,o.fan,o.scarf);a.lw_=a.w;
-  a.there=()=>!a.path;a.shifted=()=>!a.sh;a.faced=()=>a.ty==null;a.done=()=>!a.one;a.ended=()=>a.cp>=1;a.gone=()=>SCN.dbg||a.d0>3000||!camSees(a.x,a.y+1,-a.n,3)&&a.d0>90;a.lp=new Float32Array(9);a.held=()=>a.hd.every(h=>h.tw<=0||h.w>=.98);a.walkSt=k=>{const c=CL[g][k];return c.st*(A.hd[1]/c.hip)*a.sc};people.push(a);return a}
+  a.there=()=>!a.path;a.shifted=()=>!a.sh;a.faced=()=>a.ty==null;a.done=()=>!a.one;a.ended=()=>a.cp>=1;a.gone=()=>SCN.dbg||a.d0>8100||!camSees(a.x,a.y+1,-a.n,3)&&a.d0>90;a.lp=new Float32Array(9);a.held=()=>a.hd.every(h=>h.tw<=0||h.w>=.98);a.walkSt=k=>{const c=CL[g][k];return c.st*(A.hd[1]/c.hip)*a.sc};people.push(a);return a}
  /* ---- moving ---- */
  /* will a vehicle be where this person is about to be? They wait at the kerb for it; once out on the road they go on, and it is the driver who stops.
     x n where from, h v which way and how fast; skip: the bus one is getting on */
@@ -134,7 +140,7 @@ const LSC=LPROP?(()=>{
   yield a.go(P[0]+R()-.5,P[1]+R()-.5,um?{g:'wf'}:{g:'rn'});yield a.gone;a.show=false;brolly(a,0)}
  const soak=s=>{s.wet=1;for(const[i,a]of s.A.entries()){if(!a.show||a.ride||a.thru)continue;a.gen=flee(a,s,i);a.wait=0}};
  function begin(s,off=0){s.wet=0;s.on=true;s.t=0;s.tod=tod;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.hdl=null;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.thru=a.yf=null;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
-  for(const d of s.D){d.op=d.tg=d.open;d.use=0}s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}if(off)SCN.skip=[s,off]}
+  for(const d of s.D){d.op=d.tg=d.open;d.use=0}s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}s.ahead=off*15|0;s.fresh=1}
  function end(s){s.on=false;if(s.G)for(const g of s.G)g.vis=0;for(const a of s.A){a.vis=0;a.show=false;claim(a,0)}s.stop?.(s)}
  const at=(a,x,n,yaw=a.yaw)=>{a.x=a.gx=x;a.n=a.gn=n;a.yaw=yaw;a.gy0=undefined;a.show=true;a.ty=null;a.path=null;a.spd=0;a.c2w=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0;f.tp=-1}};
  function resume(a,dt){if(!a.gen)return;const w=a.wait;if(typeof w==='number'){if(w>0){a.wait=w-dt;return}}else if(w&&!w())return;for(let g=0;g<9;g++){const r=a.gen.next();if(r.done){a.gen=null;a.dead=true;return}a.wait=r.value??0;const q=a.wait;if(typeof q==='number'?q>0:!q())return}}
@@ -147,20 +153,27 @@ const LSC=LPROP?(()=>{
  const room=(s,r,x=0,n=0)=>{const g={act:1,room:1,scn:s,a:0,g:'m',sc:1,x,n,gx:x,gn:n,gy:0,y:0,vis:0,vx:0,vn:0,yaw:null,cx:x,cn:n,mo:1,kr:r,k:3,re:0,rt:0,ls:.5,sit:0,l:null,ld:null,w:null,wm:null,on:1,put(x,n){this.x=this.gx=this.cx=x;this.n=this.gn=this.cn=n;this.gy=this.y=HG(x,n)}};g.put(x,n);people.push(g);(s.G||(s.G=[])).push(g);return g};
  /* things that are only there on some days: solid while they are drawn. q as for sol() */
  const SLD=[];const solid=(s,when,...Q)=>{for(const q of Q)SLD.push({s,when,q,w:null,on:null})};
- function solids(){for(const e of SLD){if(!e.w){sol(...e.q);const g=SOLB.get(solK(Math.floor(e.q[0]/4),Math.floor(e.q[1]/4)));e.w=g[g.length-1];e.y0=e.w[6]}const v=!!e.when();if(v!==e.on){e.on=v;e.w[6]=v?e.y0:9999;memo.clear()}}}
+ function solids(){for(const e of SLD){if(!e.w){sol(...e.q);const g=SOLB.get(solK(Math.floor(e.q[0]/4),Math.floor(e.q[1]/4)));e.w=g[g.length-1];e.y0=e.w[6]}const v=!!e.when()&&(e.s.on||SLO.full);if(v!==e.on){e.on=v;e.w[6]=v?e.y0:9999;memo.clear()}}}
  // someone may appear or vanish here without being seen to
- const unseen=(x,n)=>{if(SCN.dbg)return true;const d=(x-cam.position.x)**2+(n+cam.position.z)**2;return d>2900||d>60&&!camSees(x,HG(x,n)+1,-n,4)};
+ const unseen=(x,n)=>{if(SCN.dbg||free)return true;const d=(x-cam.position.x)**2+(n+cam.position.z)**2;return d>8100||d>60&&!camSees(x,HG(x,n)+1,-n,4)};
+ // the same for a thing that stays once it has been let in. o keeps the answer
+ const letIn=(o,x,n,r=4)=>{if(o.in_)return true;const d=Math.hypot(x-cam.position.x,n+cam.position.z);return o.in_=SCN.dbg||SCN.all||SCN.only||free||d>90+r||d>r+8&&!camSees(x,HG(x,n)+1,-n,r+3)};SCN.letIn=letIn;
+ /* right after a jump (to another place, another hour, a match day) and in a world built in one go, everything is new anyway: then a scene may start where you look */
+ let free=true;const J={x:1e9,n:1e9,m:null,t:0,k:0};
+ const jumped=(cx,cn)=>{if(SLO.full&&!J.k||J.k&&(Math.hypot(cx-J.x,cn-J.n)>14||J.m!==match||Math.abs(J.t-tod)>.4))J.k=12;else if(!J.k)J.k=1;else if(J.k>1)J.k--;J.x=cx;J.n=cn;J.m=match;J.t=tod;free=J.k>1;if(LEFT.length&&(free||(seen=(seen+1)%6)===0))sendOff()};
  const up=(m,A)=>{m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.needsUpdate=true}};
  const ups=(m,n,A)=>{if(m.count===n)return;m.count=n;m.visible=n>0;m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,n*16);m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}};
  const BRANGE=[0,1,2,3];
  let ready=false,seen=0;
- function tick(dt,T_){const c0=performance.now();if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
-  const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;
-  for(const s of SCN.scenes){if(s.broken)continue;/* one scene that goes wrong is put away; it never stops the world */try{if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
+ function tick(dt,T_){const c0=performance.now();jumped(cam.position.x,-cam.position.z);if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
+  const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(letIn(c,c.x,-c.z,4)&&PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;
+  for(const s of SCN.scenes){if(s.broken)continue;/* one scene that goes wrong is put away; it never stops the world */try{if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when())&&!LEFT.some(l=>l[1].has(s.id))&&!(s.hold>T)&&(s.in_=0,letIn(s,s.x,s.n,s.r)))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
    // another day, or a jump of the clock: whatever does not belong to it is gone at once; otherwise when nobody is looking
-   if(!SCN.only&&s.on&&!s.when()&&(!!s.match&&!match||s.rainy&&wx!=='rain'||Math.abs(s.tod-tod)>.4||!(wx==='rain'&&s.wet)&&s.A.every(a=>!a.show||a.hid||a.d0>2500))){end(s);continue}
+   if(!SCN.only&&s.on&&!s.when()&&(!!s.match&&!match||s.rainy&&wx!=='rain'||Math.abs(s.tod-tod)>.4||!(wx==='rain'&&s.wet)&&s.A.every(a=>!a.show||a.hid||a.d0>8100))){end(s);continue}
    if(s.on&&s.when())s.tod=tod;
-   if(SCN.skip&&SCN.skip[0]===s){const k=SCN.skip[1];SCN.skip=null;const q=SCN.all;for(let i=0;i<k*15&&s.on;i++)runQuiet(s,1/15);SCN.all=q}
+   // a scene that you come upon half way through plays its first half unseen, a little in every frame
+   if(s.ahead>0){const c1=performance.now();while(s.ahead>0&&s.on&&(free||performance.now()-c1<2)){s.ahead--;runQuiet(s,1/15)}if(s.ahead>0)continue}
+   if(s.fresh&&s.on){s.fresh=0;if(!free&&!SCN.all&&!SCN.only&&!SCN.dbg){for(const a of s.A)resume(a,0);/* somebody would appear before your eyes: try again when you have looked away */if(s.A.some(a=>a.show&&!a.thru&&!unseen(a.x,a.n))){end(s);s.runs--;s.hold=T+2;continue}}}
    if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
   for(const f of SCN.back)f();LPROP.end();LROOM.end();LPOSE.flush();
   // the crowd's meshes were closed before us: open them again for the extra bodies and what they carry

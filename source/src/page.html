@@ -6,22 +6,30 @@
 <meta property="og:title" content="Wembley Park Unlocked"><meta property="og:description" content="Ride a bike or fly a drone around Wembley Park, London, rebuilt true to scale in your browser."><meta property="og:image" content="https://parthpm.github.io/wembley-park-3d/hero.jpg"><meta property="og:url" content="https://parthpm.github.io/wembley-park-3d/"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="preload" as="script" href="wembley-data.js">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preload" as="script" href="wembley-data.js" fetchpriority="high">
 <link rel="preload" as="script" href="wembley-styles.js">
 <link rel="preload" as="script" href="wembley-places.js">
 <link rel="preload" as="script" href="wembley-street.js">
-<link rel="preload" as="script" href="wembley-tex.js">
-<link rel="preload" as="script" href="wembley-rider.js">
-<link rel="preload" as="script" href="wembley-nature.js">
-<link rel="preload" as="script" href="wembley-kit.js">
-<link rel="preload" as="script" href="wembley-people.js">
-<link rel="preload" as="script" href="wembley-cars.js">
-<link rel="preload" as="script" href="wembley-wheels.js">
-<link rel="preload" as="script" href="wembley-shops.js">
-<link rel="preload" as="script" href="wembley-rooms.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
-<link rel="preload" as="image" href="docs/start.jpg" fetchpriority="high">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js">
+<link rel="preload" as="image" href="docs/start.webp" fetchpriority="high">
 <style>
 :root{--ink:#f4f1ea;--dim:#c3c8cc;--glass:rgba(16,22,28,.74);--line:rgba(255,255,255,.16);--hot:#ffce5c}
 *{box-sizing:border-box}
@@ -56,9 +64,9 @@ input[type=range]{width:180px;accent-color:var(--hot)}
 #attr{position:fixed;right:10px;bottom:2px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000;padding-bottom:12px;border-left:1px solid rgba(255,255,255,.8);padding-left:5px}
-#load{position:fixed;inset:0;background:#10161c url(docs/start.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .7s;z-index:9}
+#load{position:fixed;inset:0;background:#10161c url(docs/start.webp) center/cover;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .7s;z-index:9}
 #load div{padding:90px max(28px,5vw) 30px;background:linear-gradient(transparent,rgba(9,13,18,.74) 70%)}#load h1{margin:0;font-size:clamp(28px,4.4vw,56px);font-weight:700;letter-spacing:-.01em}#load p{margin:6px 0 14px;color:#dfe3e6;font-size:16px}
-#load i{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}#load b{display:block;height:100%;width:2%;background:var(--hot)}
+#load .again{font:600 17px/1 inherit;font-family:inherit;padding:14px 22px;border:0;border-radius:10px;background:var(--hot);color:#111;margin:4px 0 10px}#load i{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}#load b{display:block;height:100%;width:2%;background:var(--hot)}
 #late{position:fixed;left:16px;bottom:18px;padding:8px 13px 10px;border-radius:9px;background:var(--glass);font-size:13px;color:var(--dim);overflow:hidden;pointer-events:none}#late i{position:absolute;left:0;bottom:0;height:2px;width:4%;background:var(--hot);transition:width .5s}body.film #late,body.clean #late{display:none}@media(max-width:860px){#late{left:116px;right:12px;bottom:auto;top:136px}}
 #pad{position:fixed;left:16px;bottom:150px;width:110px;height:110px;border-radius:50%;border:1px solid var(--line);background:rgba(16,22,28,.4);display:none;touch-action:none}
 #pad i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
@@ -92,12 +100,14 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
 <div id="title" hidden><h2>Bike around Wembley Park</h2><p>Real streets at true scale. Ride them, or press Tab to take off in a drone.</p><div><button id="go" class="hot">Start riding</button><button id="gowalk">Fly a drone</button></div></div>
 <div id="late" hidden><span></span><i></i></div><div id="load"><div><h1>Wembley Park Unlocked</h1><p id="msg">Loading the map…</p><i><b id="ldbar"></b></i></div></div><script>{let k=0;window.LP=()=>{const e=document.getElementById("ldbar");if(e)e.style.width=Math.min(98,++k/24*100)+"%"}}</script>
+<script>/* a start that stops says why, instead of standing still on its last message */
+{let told=0;const say=(why,e)=>{if(window.PLAY||told)return;told=window.STOPPED=1;const m=document.getElementById('msg');if(!m)return;const at=m.textContent.replace('\u2026','');m.textContent='Stopped while: '+at+'. '+why+(e?' ('+String(e).slice(0,140)+')':'');const b=document.createElement('button');b.className='again';b.textContent='Try again';b.onclick=()=>location.reload();m.after(b)};
+addEventListener('error',e=>{if(e.message)say('Something went wrong',e.message+' '+(e.lineno||''))});addEventListener('unhandledrejection',e=>{const r=e.reason;say('Something went wrong',r&&(r.message||r.type)||r)});
+addEventListener('webglcontextlost',()=>say('The browser took the graphics memory back. Close other tabs and try again'),true)}</script>
 <script src="wembley-data.js" onload="LP()"></script>
 <script src="wembley-styles.js" onload="LP()"></script>
-<script src="wembley-tex.js" onload="LP()"></script>
 <script src="wembley-street.js" onload="LP()"></script>
 <script src="wembley-places.js" onload="LP()"></script>
-<script src="wembley-rider.js" onload="LP()"></script>
 <script type="module">
 /*APP*/</script>
 </body>

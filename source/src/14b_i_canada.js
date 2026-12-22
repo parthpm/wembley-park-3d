@@ -95,4 +95,4 @@
   // the new plants take the places of those that stood on the paving; the rest follow at the end
   for(const[A,y,N]of[[BUSH,4,NB_],[TUFT,4,NT]]){let k=0;for(let i=0;i<A.length;i++)if(!keep(A[i],y))A[i]=N[k++]||A[i];for(;k<N.length;k++)A.push(N[k])}{const B=LITTER.filter(a=>keep(a,2));LITTER.length=0;for(const b of B)LITTER.push(b)}};
  for(const p of PLOB.slice(PL0))CG.PL.add(p);
- KT.mesh();{const m=GLS.mesh(new THREE.MeshPhysicalMaterial({color:0xcfe4e2,transparent:true,opacity:.17,roughness:.03,side:2,depthWrite:false}));m.castShadow=false;scene.add(m)}_ns=dice}
+ ZONE.at(214,240,()=>{KT.mesh();const m=GLS.mesh(new THREE.MeshPhysicalMaterial({color:0xcfe4e2,transparent:true,opacity:.17,roughness:.03,side:2,depthWrite:false}));m.castShadow=false;scene.add(m)},60);_ns=dice}

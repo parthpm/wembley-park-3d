@@ -35,6 +35,7 @@ SLO.show_=async(L,W)=>{const P=async()=>{if(SLO.end<performance.now())await rest
  let b=0;for(const q of L){slog('show',q);q.userData.show?.();q.traverse(o=>{const g=o.geometry;if(g)for(const k in g.attributes)b+=g.attributes[k].array?.byteLength||0;if(o.isInstancedMesh)b+=o.instanceMatrix.array.byteLength});if(b>1.5e6){b=0;await rest()}}};
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
 // needed before the ride: keep them coming while the ground and the walls are made
+for(const f of['people','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
 for(const f of['people','faces','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
 /* ---------- a list of numbers that grows without litter ----------
    Shapes used to be gathered in plain lists with push(...a,...b) and then copied into typed arrays; clearing up after that took seconds. This one writes straight into a typed array and doubles it when full.

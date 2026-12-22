@@ -16,7 +16,7 @@ float bSun(vec3 p){vec3 s=uSD;if(s.y<.03)return 0.;float t=max(70.-p.y,0.)/s.y,w
 float bSky(vec3 p){float h=max(70.-p.y,5.);vec2 a=vec2(66.-p.x,52.-p.z),b=vec2(66.+p.x,42.+p.z);vec2 f=.5*(a/sqrt(a*a+h*h)+b/sqrt(b*b+h*h));return max(f.x,0.)*max(f.y,0.);}
 float bAmb(vec3 p){return .40+1.20*bSky(p)+.20*smoothstep(44.,57.,p.y);}
 float bLamp(vec3 p){vec2 q=max(abs(vec2(p.x,p.z-5.))-vec2(58.,40.),0.);return mix(.94+.06*cos(p.x*.09),.20,smoothstep(0.,34.,length(q)))*(1.-.35*smoothstep(28.,58.,p.y));}
-vec3 flood(vec3 a,vec3 n){return a*uFlood*(.46+.40*max(n.y,0.)+.20*max(dot(n,vec3(0.,.35,.94)),0.)+.20*max(dot(n,vec3(0.,.35,-.94)),0.));}\n`;
+vec3 flood(vec3 a,vec3 n){return a*vec3(.945,1.,1.02)*uFlood*(.46+.40*max(n.y,0.)+.20*max(dot(n,vec3(0.,.35,.94)),0.)+.20*max(dot(n,vec3(0.,.35,-.94)),0.));}\n`;
 // what every surface in the bowl does with daylight: the roof's shadow on the sun, the opening's share of the sky, and a little warmth thrown back by the sunlit grass and seats
 const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz),.82)/max(cloudSh(bp.xz),.05);reflectedLight.directDiffuse*=bs;reflectedLight.directSpecular*=bs;reflectedLight.indirectDiffuse*=bk;reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*.018;reflectedLight.indirectSpecular*=bk*.8;}`;
 {const old=pitchMat;scene.children.filter(o=>o.isMesh&&o.material===old).forEach(o=>scene.remove(o));
@@ -52,7 +52,7 @@ const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz
  float d=marks(p),fw=px*.75;float l=(1.-smoothstep(.050-fw*.5,.062+fw*.5,d))*min(1.,.060/max(fw*.55,.060)+.10);l*=.80+.20*vn(p*31.);l*=1.-.35*nn*smoothstep(.45,.8,vn(p*vec2(120.,130.)));g=mix(g,vec3(.60,.63,.57),l*.90);
  // kerb, drain and the grey resin path between the carpet and the stand
  float gv=smoothstep(8.62,8.66+px,gR);vec3 pv=vec3(.215,.212,.205)*(.84+.28*fbm(p*.6+2.))*(1.+(vn(p*47.)-.5)*.55*nd);pv*=1.-.22*smoothstep(.5,.75,fbm(p*vec2(.12,1.1)));float kb=smoothstep(8.62,8.64,gR)*(1.-smoothstep(9.02,9.04+px,gR));vec2 ar=a-vec2(50.1,31.4);float al=ar.x>ar.y?p.y:p.x;pv=mix(pv,vec3(.30,.30,.29)*(.9+.2*h21(vec2(floor(al/1.2),3.)))*(1.-.5*smoothstep(.485-px*.4,.5,abs(fract(al/1.2)-.5))),kb);pv=mix(pv,vec3(.03),smoothstep(.03+px*.5,.0,abs(gR-9.10))*.8);g=mix(g,pv,gv);
- diffuseColor.rgb=g;float wetG=mix(.16,1.,uWet)*(1.-gv)*inn;`,'roughnessmap_fragment':'float roughnessFactor=mix(.92,.42,wetG*.55+uWet*.45);','lights_fragment_end':'#include <lights_fragment_end>\n'+BLIT('vPw')+`
+ diffuseColor.rgb=g;float wetG=mix(.16,1.,uWet)*(1.-gv)*inn;`,'roughnessmap_fragment':'float roughnessFactor=mix(.95,.74,wetG*.55+uWet*.45);','lights_fragment_end':'#include <lights_fragment_end>\n'+BLIT('vPw')+`reflectedLight.indirectSpecular*=mix(.30,.55,uWet);
  // wet blades glint when you look low across the pitch into the light
  {vec3 V=-vd3/dc,H=normalize(V+uSD);float gl=pow(max(H.y,0.),18.)*pow(gz,3.);reflectedLight.directSpecular+=uSunC*bSun(vPw)*gl*(1.-gv)*.018*(.4+1.2*vn(p*vec2(9.,9.)))*(1.+.8*lay);reflectedLight.indirectDiffuse+=uAmb*.045*pow(gz,6.)*(1.-gv)*bAmb(vPw);}`,'emissivemap_fragment':'totalEmissiveRadiance+=flood(diffuseColor.rgb,vec3(0.,1.,0.))*bLamp(vPw);'});
  pm.onBeforeCompile=(f=>s=>{f(s);s.uniforms.uFlood=uFlood})(pm.onBeforeCompile);

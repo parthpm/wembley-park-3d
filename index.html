@@ -339,7 +339,7 @@ const LEVELP=[[179,185.2,9.8,6.45,5]],LAND=[],HARDSITE=[],PLAYTENT=pts([-242.3,3
    const t=cross?[1,2,5,1,5,4,3,0,4,3,4,5,...(gab?[]:[0,1,4,2,3,5])]:[0,1,5,0,5,4,2,3,4,2,4,5,...(gab?[]:[1,2,5,3,0,4])];
    out.push({p:X.flat(),h:[],b:gy,t:ey,n:'',k:'house',a:cross?a+Math.PI/2:a,r:0,i:0,hm:{gab,cross,rg:ry,row:L>21},rf:{v,t}});nb++}
   for(;k<h.length;k+=5){const u0=h[k]*DM,u1=h[k+1]*DM,v0=h[k+2]*DM,v1=h[k+3]*DM,X=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)].map(p=>[r2(p[0]),r2(p[1])]),gy=Math.max(...X.map(p=>hH(p[0],p[1])));out.push({p:X.flat(),h:[],b:gy-.1,t:gy+clamp(h[k+4]*DM,2.25,3.5),n:'',k:'house',a,r:0,i:0,wing:1})}}
- D.B=out;console.info('houses',nb)}})();
+ D.B=out;window.WHOMES=null;console.info('houses',nb)}})();
 
 /* ---------- parks, ponds and gardens: shape the ground first, so everything else sits on it ---------- */
 const PLW=window.WPLACES.W,PLN=window.WPLACES.N,PLK_=new Map(),PLK=k=>{let v=PLK_.get(k);if(!v)PLK_.set(k,v=PLW.filter(o=>o.k===k));return v},PLOB=[],SOLQ=[],FLYR=[],PLP=[],PONDS=[],CPK=[],PODIUM=[];let leafKit=null;
@@ -2662,6 +2662,8 @@ class Kit{constructor(fine){this.n=0;this.cap=0;this.fine=fine;this.P=this.N=thi
   let u0,v0,u1,v1,u2,v2,u3,v3;if(uv){u0=u3=uv[0];v0=v1=uv[1];u1=u2=uv[0]+uv[2];v2=v3=uv[1]+uv[3]}else{const w=Math.hypot(e0,e1,e2),h=Math.hypot(f0,f1,f2),s=nr()*40,t=nr()*40;u0=s;v0=t;if(w>=h){u1=u2=s+w;v1=t;v2=v3=t+h;u3=s}else{u1=s;v1=v2=t+w;u2=u3=s+h;v3=t}}
   this.v8(ax,ay,az,n0,n1,n2,col,u0,v0);this.v8(bx,by,bz,n0,n1,n2,col,u1,v1);this.v8(cx,cy,cz,n0,n1,n2,col,u2,v2);this.v8(ax,ay,az,n0,n1,n2,col,u0,v0);this.v8(cx,cy,cz,n0,n1,n2,col,u2,v2);this.v8(dx,dy,dz,n0,n1,n2,col,u3,v3)}
  tri(a,b,c,col){const e0=b[0]-a[0],e1=b[1]-a[1],e2=b[2]-a[2],g0=c[0]-a[0],g1=c[1]-a[1],g2=c[2]-a[2];let n0=e1*g2-e2*g1,n1=e2*g0-e0*g2,n2=e0*g1-e1*g0;const l=Math.hypot(n0,n1,n2)||1;n0/=l;n1/=l;n2/=l;const k=Math.abs(n1)>.6?2:1;this.v8(a[0],a[1],a[2],n0,n1,n2,col,a[0],a[k]);this.v8(b[0],b[1],b[2],n0,n1,n2,col,b[0],b[k]);this.v8(c[0],c[1],c[2],n0,n1,n2,col,c[0],c[k])}
+ /* finished: only what is used, and no finer than it will be drawn */
+ pack(){const m=this.n,F=(T,a,k)=>new T(a.subarray(0,m*k));this.P=F(Float32Array,this.P,3);this.N=F(Int8Array,this.N,3);this.A=F(Uint8Array,this.A,4);this.U=F(Float32Array,this.U,2);this.cap=m;return this}
  /* view=true: for a reader who copies it at once, so no copy is made here */
  geo(view){const g=new THREE.BufferGeometry(),m=this.n,S=(T,a,k)=>a instanceof T?view?a.subarray(0,m*k):a.slice(0,m*k):new T(a.subarray(0,m*k));g.setAttribute('position',new THREE.BufferAttribute(S(Float32Array,this.P,3),3));g.setAttribute('normal',new THREE.BufferAttribute(S(Int8Array,this.N,3),3,true));g.setAttribute('aM',new THREE.BufferAttribute(S(Uint8Array,this.A,4),4,true));g.setAttribute('aU',new THREE.BufferAttribute(S(Float32Array,this.U,2),2));this.P=this.N=this.A=this.U=null;return g}}
 /* SP keeps the old drawing calls (box, quad, tri, poly) but sorts what it is given into map tiles; SP.fine=1 marks parts that only matter close up */
@@ -2698,7 +2700,7 @@ function footOf(g){const p=g.attributes.position.array,I=g.index?.array,c=I?I.le
  for(let i=0;i<c;i+=3){const a=(I?I[i]:i)*3,b=(I?I[i+1]:i+1)*3,d=(I?I[i+2]:i+2)*3,ax=p[a],ay=p[a+1],az=p[a+2],bx=p[b],by=p[b+1],bz=p[b+2],dx=p[d],dy=p[d+1],dz=p[d+2],y0=Math.min(ay,by,dy),y1=Math.max(ay,by,dy);if(y1<.24||y0>1.75)continue;const e=Math.max(Math.hypot(ax-bx,ay-by,az-bz),Math.hypot(dx-bx,dy-by,dz-bz),Math.hypot(ax-dx,ay-dy,az-dz)),q=clamp(Math.ceil(e/.14),1,60);let lj=NaN,li=NaN,S;
   for(let u=0;u<=q;u++)for(let v_=0;v_<=q-u;v_++){const s=u/q,t=v_/q,r=1-s-t,y=ay*r+by*s+dy*t;if(y<.24||y>1.75)continue;const j=Math.round(-(az*r+bz*s+dz*t)/C),i_=Math.round((ax*r+bx*s+dx*t)/C);if(j!==lj){S=R.get(j);if(!S)R.set(j,S=new Set());lj=j}else if(i_===li)continue;li=i_;S.add(i_)}}
  const o=[];for(const[j,S]of R){const L=[...S].sort((a,b)=>a-b);let s=L[0],e=s;for(let i=1;i<=L.length;i++){if(L[i]<=e+2){e=L[i];continue}o.push([s*C,e*C,j*C,top]);s=e=L[i]}}return o}
-const proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){const G_=[1,0].map(hi=>{const t=new Kit(1),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0),hi);SP.tgt=o;return t});PROTO.set(k,{G_,far,nr:nr_})}return k},
+const proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){const G_=[1,0].map(hi=>{const t=new Kit(1),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0),hi);SP.tgt=o;return t.pack()});PROTO.set(k,{G_,far,nr:nr_})}return k},
  stand=(k,x,n,a,y,s=1)=>PITEMS.push([k,x,n,a,y,s]);
 async function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:tP}};
  patch(m,'attribute vec4 aM;attribute vec2 aU;varying vec4 vA;varying vec2 vU;varying vec3 vW;','vA=aM;vU=aU;vW=(batchingMatrix*vec4(transformed,1.)).xyz;',`varying vec4 vA;varying vec2 vU;varying vec3 vW;uniform sampler2D tPr;float kRo,kMe,kHt;
@@ -3013,8 +3015,8 @@ await SLO.file('wembley-wheels.js');
   let x=0,y=0,q=0;for(let i=0;i<n;i++){x=(x+b[o+i])<<24>>24;y=(y+b[o+n+i])<<24>>24;q=(q+b[o+n*2+i])&255;let u=x/127,w=y/127,z=1-Math.abs(u)-Math.abs(w);if(z<0){const t=u;u=(1-Math.abs(w))*(t>=0?1:-1);w=(1-Math.abs(t))*(w>=0?1:-1)}const L=Math.hypot(u,w,z)||1;N[i*3]=u/L;N[i*3+1]=w/L;N[i*3+2]=z/L;k[i]=q}o+=n*3;
   if(uv)for(let a=0;a<2;a++)s16((i,v)=>uv[i*2+a]=v/4095);let hi=-1;for(let i=0;i<m;i++){const v=hi+1-(b[o+i]|b[o+m+i]<<8);ix[i]=v;if(v>hi)hi=v}
   const pal=[];for(let i=0;i<d.c.length;i+=4){const c=new C().setRGB(d.c[i]/255,d.c[i+1]/255,d.c[i+2]/255,THREE.SRGBColorSpace);c._m=d.c[i+3];pal.push(c)}return{p,N,k,uv,ix,pal}};
- const MD={};await Promise.all(Object.entries(WWHEEL.m).map(async([k,d])=>{const[a,b]=await Promise.all([un(d.near),un(d.far)]);MD[k]=[b,a]}));
- const pic=await loadImg(WWHEEL.atlas),R_=PRINT.add('wheels',1024,1024,(g,w,h)=>g.drawImage(pic,0,0,w,h));
+ const MD={};await Promise.all(Object.entries(WWHEEL.m).map(async([k,d])=>{const[a,b]=await Promise.all([un(d.near),un(d.far)]);MD[k]=[b,a];d.near=d.far=null}));
+ const pic=await loadImg(WWHEEL.atlas),R_=PRINT.add('wheels',1024,1024,(g,w,h)=>g.drawImage(pic,0,0,w,h));WWHEEL.atlas=null;
  // copy a model into the kit being built; A and B are the two colours it can be asked for in, tint recolours a photographed skin
  const put=(k,hi,o={})=>{const d=MD[k][hi?1:0],K_=SP.tgt,{p,N,ix,uv}=d,T_=o.tint?KM(o.tint,'pic'):null,pal=d.pal.map(c=>c._m===100?o.A:c._m===101?o.B||o.A:c._m===17&&T_?T_:c);for(let i=0;i<ix.length;i++){const j=ix[i],x=p[j*3],y=p[j*3+1],z=p[j*3+2],c=pal[d.k[j]],P=[x+(o.u||0),y+(o.h||0),z],n=[N[j*3],N[j*3+1],N[j*3+2]];uv?K_.vt(P,n,c,R_[0]+uv[j*2]*R_[2],R_[1]+uv[j*2+1]*R_[3]):K_.vt(P,n,c,x+z*.7,y+z*.3)}},
  // lean the finished kit over on its stand, to the left

@@ -15,4 +15,4 @@
    const t=cross?[1,2,5,1,5,4,3,0,4,3,4,5,...(gab?[]:[0,1,4,2,3,5])]:[0,1,5,0,5,4,2,3,4,2,4,5,...(gab?[]:[1,2,5,3,0,4])];
    out.push({p:X.flat(),h:[],b:gy,t:ey,n:'',k:'house',a:cross?a+Math.PI/2:a,r:0,i:0,hm:{gab,cross,rg:ry,row:L>21},rf:{v,t}});nb++}
   for(;k<h.length;k+=5){const u0=h[k]*DM,u1=h[k+1]*DM,v0=h[k+2]*DM,v1=h[k+3]*DM,X=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)].map(p=>[r2(p[0]),r2(p[1])]),gy=Math.max(...X.map(p=>hH(p[0],p[1])));out.push({p:X.flat(),h:[],b:gy-.1,t:gy+clamp(h[k+4]*DM,2.25,3.5),n:'',k:'house',a,r:0,i:0,wing:1})}}
- D.B=out;console.info('houses',nb)}
+ D.B=out;window.WHOMES=null;console.info('houses',nb)}

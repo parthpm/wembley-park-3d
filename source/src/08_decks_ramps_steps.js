@@ -15,6 +15,8 @@ for(const d of D.decks){if(d.i===12937180)continue;const o=pts(d.p);if(THREE.Sha
  if(!solid)DK.poly(o,[],(x,n)=>y(x,n)-1.5,K('#8a867e'),false)}
 // the concourse runs on under the podium edge to the turnstiles
 {const o=pts([-23.4,190.5,-23,140,13.1,140,12.9,190.5]);DK.poly(o,[],ST1-.012,wc);decks.push({o,y:()=>ST1,s:1});for(const x of[-23.2,13]){DK.quad([x,ST1-1.4,-190],[x,ST1-1.4,-148],[x,ST1-.01,-148],[x,ST1-.01,-190],K('#cfcac0'));tube(v(x,ST1+1.15,184),v(x,ST1+1.15,150),.05);tube(v(x,ST1+.62,184),v(x,ST1+.62,150),.025);for(let n=147;n<190;n+=.7)PLOB.push([x,n,.28]);for(let n=150;n<185;n+=2.1)tube(v(x,ST1,n),v(x,ST1+1.15,n),.03)}}
+// where the crowd may walk on the Olympic Steps: the clear strips between the handrails, and the nearest one to any x
+const STEP_LANES=[[-26.5,-25.18],...Array.from({length:16},(_,k)=>[-24.62+k*2.26,-22.92+k*2.26]),[11.54,12.8]],laneX=x=>{let b=x,d=1e9;for(const[p,q]of STEP_LANES){const m=Math.min(.35,(q-p)/2),c=clamp(x,p+m,q-m);if(Math.abs(c-x)<d){d=Math.abs(c-x);b=c}}return b};
 { // Olympic Steps
  const X0=-26.9,X1=13.1,tr=[K('#efeae1'),K('#e4dfd6'),K('#f6f1e9')],ri=K('#aaa69e'),nos=K('#3a3a3a');let py=ST0;
  for(let i=0;i<stair.length;i++){const[n,y]=stair[i],nx=i<stair.length-1?stair[i+1][0]:229.5;DK.quad([X0,py,-n],[X1,py,-n],[X1,y,-n],[X0,y,-n],ri);for(let x=X0;x<X1-.1;x+=1.5){const x1=Math.min(X1,x+1.5);DK.quad([x,y,-n],[x1,y,-n],[x1,y,-nx],[x,y,-nx],tr[(i*7+x*3|0)%3>>>0]||tr[0])}

@@ -6,10 +6,10 @@ const decks=[]; // walkable: {o, y(x,n)}
 const APR=8;let E0X,E1X;const GATE=[];/* edges of the podium over the north entrance */const DK=new Soup(),wc=K('#ffffff');
 if(THREE.ShapeUtils.isClockWise(podO))podO.reverse();
 DK.poly(podO,[circ(0,10,137)],POD,wc);decks.push({o:podO,y:()=>POD});
-for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];const north=p.y>150&&q.y>150&&Math.abs(p.x)<60;const gate=p.y>146&&q.y>146&&Math.max(Math.abs(p.x),Math.abs(q.x))<28;F.wall(p.x,p.y,q.x,q.y,Math.min(hT(p.x,p.y),hT(q.x,q.y))-1,gate?ST1-.02:POD,{...S(6,'#b5b1a8',7,5.2,.94,.9),x:1,seed:.2});if(gate){GATE.push(p.x<q.x?[p.x,p.y,q.x,q.y]:[q.x,q.y,p.x,p.y]);continue}tube(v(p.x,POD+1.1,p.y),v(q.x,POD+1.1,q.y),.05);tube(v(p.x,POD+.6,p.y),v(q.x,POD+.6,q.y),.025)}
+for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];const north=p.y>150&&q.y>150&&Math.abs(p.x)<60;const gate=p.y>146&&q.y>146&&Math.max(Math.abs(p.x),Math.abs(q.x))<28;F.wall(p.x,p.y,q.x,q.y,Math.min(hT(p.x,p.y),hT(q.x,q.y))-1,gate?ST1-.02:POD,{...S(6,'#b5b1a8',7,5.2,0,.9),x:1,seed:.2});if(gate){GATE.push(p.x<q.x?[p.x,p.y,q.x,q.y]:[q.x,q.y,p.x,p.y]);continue}tube(v(p.x,POD+1.1,p.y),v(q.x,POD+1.1,q.y),.05);tube(v(p.x,POD+.6,p.y),v(q.x,POD+.6,q.y),.025)}
 // the podium steps forward ten metres over the entrance: stone flanks, open middle
 {const E=GATE.sort((a,b)=>a[0]-b[0]),o=[];for(const e of E)o.push([e[0],e[1]]);o.push([E.at(-1)[2],E.at(-1)[3]]);const O2=o.map(([x,n],i)=>[x,n+APR+2.2*Math.cos(clamp((x+5)/26,-1,1)*1.4)]),pl=[...o,...O2.slice().reverse()].map(p=>new THREE.Vector2(...p));DK.poly(pl,[],POD,wc);decks.push({o:pl,y:()=>POD,s:1});
- const st={...S(6,'#b5b1a8',7,5.2,.94,.9),x:1,seed:.2},wl=(a,b)=>F.wall(a[0],a[1],b[0],b[1],6,POD,st);wl(O2[0],o[0]);wl(o.at(-1),O2.at(-1));
+ const st={...S(6,'#b5b1a8',7,5.2,0,.9),x:1,seed:.2},wl=(a,b)=>F.wall(a[0],a[1],b[0],b[1],6,POD,st);wl(O2[0],o[0]);wl(o.at(-1),O2.at(-1));
  GATE.length=0;for(let i=1;i<O2.length;i++)GATE.push([...O2[i-1],...O2[i]]);
  const cut=(x)=>{for(const e of GATE)if(x>=e[0]&&x<=e[2])return[x,lerp(e[1],e[3],(x-e[0])/(e[2]-e[0]))]};for(const[a,b]of[[E0X=O2[0][0]+.01,-23.3],[13.05,E1X=O2.at(-1)[0]-.01]]){const p=cut(a),q=cut(b);F.wall(q[0],q[1],p[0],p[1],6,POD,st)}
  const R_=[o[0],...O2,o.at(-1)];for(let i=1;i<R_.length;i++){const[a,b]=[R_[i-1],R_[i]];tube(v(a[0],POD+1.1,a[1]),v(b[0],POD+1.1,b[1]),.05);tube(v(a[0],POD+.6,a[1]),v(b[0],POD+.6,b[1]),.025)}}
@@ -18,9 +18,12 @@ const BAY=Math.asin(46/144),inBay=a=>Math.abs(a-Math.PI/2)<BAY;
 // the bowl's own curtain wall: dark blue-green glass in tall panes, floors and galleries dimly behind it, warm when the lights are on
 const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx-ax,bn-an),N=[(bn-an)/L,0,(bx-ax)/L],q=[[ax,an,y0,u0],[bx,bn,y0,u1],[bx,bn,y1,u1],[ax,an,y1,u0]];for(const i of[0,1,2,0,2,3]){const[x,n,y,u]=q[i];this.p.push(x,y,-n);this.n.push(...N);this.u.push(u,y,k)}}};
 {const N=180;for(let i=0;i<N;i++){const a=i/N*6.28319,b=(i+1)/N*6.28319,r=inBay((a+b)/2)?139:144,p=[Math.cos(a)*r,10+Math.sin(a)*r],q=[Math.cos(b)*r,10+Math.sin(b)*r],u0=-a*r,u1=-b*r;
-  if(r===139){GZ.wall(...p,...q,Math.max(p[0],q[0])>-28&&Math.min(p[0],q[0])<22?POD:PIT-2,31,u0,u1,1);GZ.wall(...p,...q,41.5,47,u0,u1,2)}
+  if(r===139){const k=130.5/139,P_=[p[0]*k,10+(p[1]-10)*k],Q_=[q[0]*k,10+(q[1]-10)*k];GZ.wall(...P_,...Q_,POD,28.6,u0*k,u1*k,1);GZ.wall(...p,...q,41.5,47,u0,u1,2)}
   else if(Math.sin(a)>.2)GZ.wall(...p,...q,PIT-2,47,u0,u1);else F.wall(...p,...q,PIT-2,47,{...S(2,'#aeb3b4',2.4,4.4,i%5?.9:.0,.8),seed:.6},-(POD-PIT)-2,30)}
  for(const s of[-1,1]){const a=Math.PI/2-s*BAY,p=[Math.cos(a)*144.2,10+Math.sin(a)*144.2],q=[Math.cos(a)*138.5,10+Math.sin(a)*138.5];s>0?GZ.wall(...p,...q,POD-6,47,0,5.7):GZ.wall(...q,...p,POD-6,47,0,5.7)}
+ // returns at the ends of the deep bay, and the glazed frontage at street level under the podium
+ for(const s of[-1,1]){const a=Math.PI/2-s*BAY,p=[Math.cos(a)*139,10+Math.sin(a)*139],q=[Math.cos(a)*130,10+Math.sin(a)*130];s>0?GZ.wall(...p,...q,POD,31,0,9):GZ.wall(...q,...p,POD,31,0,9)}
+ {let u=0;for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];if(p.y<118||q.y<118||Math.abs(p.x)>76||Math.abs(q.x)>76)continue;const L=Math.hypot(q.x-p.x,q.y-p.y),nx=(q.y-p.y)/L*.22,nn=-(q.x-p.x)/L*.22;GZ.wall(p.x+nx,p.y+nn,q.x+nx,q.y+nn,Math.min(hT(p.x,p.y),hT(q.x,q.y))+.1,13.0,u,u+L,1);u+=L}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(GZ.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(GZ.n,3));g.setAttribute('aU',new THREE.Float32BufferAttribute(GZ.u,3));
  const m=new THREE.Mesh(g,patch(M(0xffffff,.4,0,{side:2}),'attribute vec3 aU;varying vec3 vU,vW,vNw;','vU=aU;vW=transformed;vNw=normal;','varying vec3 vU,vW,vNw;'+LMG,{'color_fragment':`#include <color_fragment>
  vec3 N0=normalize(vNw),Vv=normalize(cameraPosition-vW);float bd=length(cameraPosition-vW);vec2 pn=vec2(vU.z>.5&&vU.z<1.5?2.45:1.52,vU.z>1.5?2.75:3.45);vec2 pc=vec2(vU.x,vU.y-20.8)/pn,pi=floor(pc),pf=fract(pc),fw=fwidth(pc)+1e-4;

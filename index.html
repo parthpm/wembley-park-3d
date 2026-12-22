@@ -499,8 +499,12 @@ void soil(vec2 w,vec3 t){vec3 a,n;scn(7.,w,.8,a,n);vec3 b=scA(4.,w,.31);gC=t*(.3
 void yard(vec2 w,vec3 t){vec3 a,n;scn(10.,w,.27,a,n);a=mix(a,scA(10.,w+41.,.19),smoothstep(.3,.7,vn(w*.16+3.)));float q=fbm(w*.24+13.);vec2 g=w/vec2(4.5,4.5);float j=max(aj(w.x,4.5,.006,max(gFw.x,1e-4)),aj(w.y,4.5,.006,max(gFw.y,1e-4)));gC=t*a*(.68+.6*q)*(1.-.45*j)*(1.-.3*smoothstep(.55,.75,fbm(w*.7)));gN=vec3(n.xy*.7,0.);gR=.86;gP=q*.95;}
 void gravel(vec2 w){vec3 a,n;scn(4.,w,.95,a,n);float q=fbm(w*.5+5.);gC=vec3(.37,.305,.215)*mix(vec3(1.),a,.8)*(.76+.45*q);gN=vec3(n.xy*1.1,0.);gR=.92;gP=q*.8;}
 vec3 mC,mN;vec2 mT;float mR,mP,mW,mJ;void acc(float k){mT+=gT*k;gT=vec2(0.);mJ+=gJ*k;gJ=0.;mC+=gC*k;mN+=gN*k;mR+=gR*k;mP+=gP*k;mW+=k;}
-/* council slabs along the road; past a granite trim, small pale blocks across the wide squares (photographs p046, p050) */
-void footpath(vec2 w,float rd){float px=max(gFw.x,gFw.y);if(rd<2.55)slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232),1.);else if(rd<2.85&&px<.4)granite(w,vec2(.6,.3),vec3(.33,.32,.295));else pavers(w,vec2(.30,.20),.5,vec3(.335,.318,.286),vec3(.290,.276,.250),vec3(.385,.365,.330),.085);}
+/* pavements. In Wembley Park itself: small pale blocks behind a wide flush granite edge (seen on Engineers Way and Fulton Road, October 2026; photographs p046, p050). In the older streets round it: council slabs. xz is the place, w the direction the courses run in */
+bool inPark(vec2 xz){return xz.x>-212.&&xz.x<335.&&-xz.y>168.&&-xz.y<700.;}
+void parkStone(vec2 w){pavers(w,vec2(.24,.16),.5,vec3(.325,.312,.285),vec3(.283,.272,.249),vec3(.372,.356,.322),.095);}
+void footpath(vec2 w,float rd){if(inPark(w))parkStone(w);else slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232),1.);}
+/* the carriageway of Engineers Way between Empire Way's end and Rutherford Way is dark blue-grey block, laid in courses across the road */
+bool settRoad(vec2 w){float z=-w.y;return w.x>-205.&&w.x<48.&&abs(z-(283.1+(w.x+266.2)*.0303))<7.;}
 void groundAt(vec2 w){vec2 xz=w;vec2 uv=vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);vec2 cu=vec2((xz.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-xz.y-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>.002&&cu.x<.998&&cu.y>.002&&cu.y<.998;
  float px=max(gFw.x,gFw.y),aa=clamp(px*.9,.03,.5),rag=0.;const vec2 s1=vec2(${(1/GW).toFixed(9)},${(-1/GH).toFixed(9)}),s2=vec2(${(1/(CR[2]-CR[0])).toFixed(9)},${(-1/(CR[3]-CR[1])).toFixed(9)});vec3 k=co?textureGrad(uCls2,cu,gX*s2,gY*s2).rgb:textureGrad(uCls,uv,gX*s1,gY*s1).rgb;if(!co&&k.g>.08&&k.g<.92&&px<.25){rag=1.;k.g+=(fbm(w*1.9)*.62+vn(w*9.)*.30+vn(w*31.)*.22-.55)*.62*(1.-px*4.);}vec2 rf=texture2D(uRF,vec2((xz.x-(${TR.x0}.)+.5)/${RFW}.,(xz.y+${TR.n0}.+.5)/${RFH}.)).rg;
  float rd=1.-smoothstep(-max(px*.55,.004),max(px*.55,.004),rf.x),so=smoothstep(.25-aa*.4,.25+aa*.4,min(k.r,k.g)),wy=smoothstep(.25-aa*.4,.25+aa*.4,min(k.r,k.b))*(1.-so),wy0=(wy*=smoothstep(7.4,7.4+max(px,.02),rf.y)),n0=(1.-so)*(1.-wy),wg=smoothstep(.5-aa,.5+aa,k.g)*n0,wa=smoothstep(.5-aa,.5+aa,k.r)*n0*(1.-wg),wv=smoothstep(.5-aa,.5+aa,k.b)*n0*(1.-wg)*(1.-wa);
@@ -508,9 +512,9 @@ void groundAt(vec2 w){vec2 xz=w;vec2 uv=vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+
  vec3 b0=co?textureGrad(uCore,cu,gX*s2,gY*s2).rgb:textureGrad(uBig,uv,gX*s1,gY*s1).rgb;
  float z=-w.y,ox=w.x-texture2D(uOW,vec2((z-150.)/640.,.5)).r;bool ow=z>268.&&z<722.&&abs(ox)<19.,tb=!ow&&z>280.2&&z<296.8&&ox>-60.&&ox<48.,st=z>716.&&z<766.&&ox>-15.&&ox<14.;
  mT=gT=vec2(0.);mJ=gJ=0.;mC=mN=vec3(0.);mR=mP=mW=0.;float lf=1.-rd;
- if(rd>.004){asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);acc(rd);}
+ if(rd>.004){if(settRoad(w)){pavers(w.yx,vec2(.20,.10),.5,vec3(.092,.096,.105),vec3(.078,.082,.092),vec3(.108,.110,.116),.040);float e_=-rf.y,tk=exp(-pow((e_-.95)/.34,2.))+exp(-pow((e_-2.5)/.38,2.));gC*=1.+.16*tk;gR=max(gR-.10*tk,.5);}else asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);acc(rd);}
  if(lf>.004){
-  if(ow||tb||st){pvk=1.;trk=vec2(ox,z);float a=abs(ox);vec2 o=vec2(ox,z);if(tb){float e=min(z-280.2,296.8-z);if(e<.6)granite(w,vec2(.9,.6),vec3(.36,.35,.325));else pavers(w,vec2(.2,.1),.5,vec3(.100,.098,.102),vec3(.086,.085,.090),vec3(.118,.108,.101),.045);}
+  if(ow||tb||st){pvk=1.;trk=vec2(ox,z);float a=abs(ox);vec2 o=vec2(ox,z);if(tb){float e=min(z-280.2,296.8-z);if(abs(ox)>19.){if(rf.x<.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else parkStone(w);}else if(e<.6)granite(w,vec2(.9,.6),vec3(.36,.35,.325));else pavers(w,vec2(.2,.1),.5,vec3(.100,.098,.102),vec3(.086,.085,.090),vec3(.118,.108,.101),.045);}
    else if(st||a<10.){float c=mod(z-300.,13.5),nor=smoothstep(530.8,531.2,z);
     if(!st&&z>300.&&c<.9||!st&&a>9.62)granite(o,a>9.62?vec2(.4,.9):vec2(.9,.45),vec3(.375,.36,.335));
     else{vec2 u=vec2(o.x,z);vec3 k0=mix(vec3(.122,.113,.103),vec3(.225,.217,.203),nor),k1=mix(vec3(.142,.127,.113),vec3(.250,.239,.220),nor),k2=mix(vec3(.100,.095,.089),vec3(.198,.192,.182),nor);pavers(o,vec2(.3,.2),.5,k0,k1,k2,mix(.050,.085,nor));}}
@@ -2423,7 +2427,7 @@ await tick('Filling the ponds and planting the parks…');
  let u=0,last=null;for(const w of SOLQ){if(w[4]!==.09||w.length!==7||Math.abs(w[6]-w[5]-3.6)>1e-6)continue;const[x0,n0,x1,n1]=w,L=Math.hypot(x1-x0,n1-n0),mx=(x0+x1)/2,mn=(n0+n1)/2,near=(q,x,n)=>{let d=99;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],e=b.x-a.x,f=b.y-a.y,t=clamp(((x-a.x)*e+(n-a.y)*f)/(e*e+f*f||1),0,1);d=Math.min(d,Math.hypot(a.x+e*t-x,a.y+f*t-n))}return d};
   let S=null,bd=8;for(const z of SITE){const d=near(z.q,mx,mn);if(d<bd){bd=d;S=z}}if(!S||S.s.i===1487306455||S.s.i===163591337)continue;
   if(!last||Math.hypot(last[0]-x0,last[1]-n0)>.2)u=Math.ceil(u/1.22)*1.22+1.22*7;last=[x1,n1];
-  const y=w[5]+1.2,dh=Math.abs(hP(x0,n0)-hP(x1,n1)),tx=(x1-x0)/L,tn=(n1-n0)/L;for(const sg of[1,-1]){const nx=tn*sg,nn=-tx*sg,out=!inPoly(S.q,mx+nx*.7,mn+nn*.7),o=.0315,A=[x0+nx*o,n0+nn*o],B=[x1+nx*o,n1+nn*o],way=out&&Math.abs(mx-owX(mn))<44&&mn>268&&mn<722&&(owX(mn)-mx)*nx>.5;
+  const y=w[5]+1.2,dh=Math.abs(hP(x0,n0)-hP(x1,n1)),tx=(x1-x0)/L,tn=(n1-n0)/L;for(const sg of[1,-1]){const nx=tn*sg,nn=-tx*sg,sd_=(x,n)=>near(S.q,x,n)*(inPoly(S.q,x,n)?-1:1),out=sd_(mx+nx*.5,mn+nn*.5)>sd_(mx-nx*.5,mn-nn*.5),o=.0315,A=[x0+nx*o,n0+nn*o],B=[x1+nx*o,n1+nn*o],way=out&&Math.abs(mx-owX(mn))<44&&mn>268&&mn<722&&(owX(mn)-mx)*nx>.5;
    // seen from the side it faces, u must run to the right
    if(way){/* the capping is painted black with the stripes */const c=.0675,E=[x0+nx*c,n0+nn*c],F_=[x1+nx*c,n1+nn*c];sg>0?face(E,F_,y+2.415+dh,y+2.472+dh,nx,nn,u,u+L,3,0):face(F_,E,y+2.415+dh,y+2.472+dh,nx,nn,900-u-L,900-u,3,0);const T_=(p,q)=>[p[0]-nx*.135,p[1]-nn*.135],a=sg>0?E:F_,b=sg>0?F_:E,yt=y+2.4715+dh;for(const p of[a,b,T_(b),a,T_(b),T_(a)]){P.push(p[0],yt,-p[1]);Nn.push(0,1,0);U_.push(u,.05);C_.push(3,0)}}
    sg>0?face(A,B,y-.12,y+2.43+dh,nx,nn,u,u+L,out?(way?1:0):2,(S.s.i%97)/97):face(B,A,y-.12,y+2.43+dh,nx,nn,900-u-L,900-u,out?(way?1:0):2,(S.s.i%97)/97)}u+=L}
@@ -2432,7 +2436,7 @@ await tick('Filling the ponds and planting the parks…');
    float u=vU.x,v=vU.y,px=fwidth(u)+1e-4,py=fwidth(v)+1e-4,sh=floor(u/1.22),h=h21(vec2(sh,3.+vK.y*50.)),h2=h21(vec2(sh,11.)),jx=min(fract(u/1.22),1.-fract(u/1.22))*1.22;vec3 wr=texture(tA,vec3(u/8.,-v/8.+h*.02,${WEAR.wall}.)).rgb,nr_=texture(tA,vec3(vU/3.1,${WEAR.near}.)).rgb;float g=dot(texture(tA,vec3(vec2(v,u*.35)/1.3+h,3.)).rgb,vec3(.333));vec3 c;float up=smoothstep(.0,.05,v);
    if(vK.x<.5){c=mix(vec3(.012,.118,.345),vec3(.020,.150,.390),h);c=mix(c,vec3(.018,.098,.27),step(.84,h2));
     // rolled over again where something was scraped off, not quite the same blue
-    vec2 rc=vec2(fract(u/1.22+.13*h)-.5,v-.7-1.1*h2);float ro=step(.62,h21(vec2(sh,29.)))*smoothstep(.02,-.02,max(abs(rc.x)-.26-.05*vn(vec2(v*9.,sh)),abs(rc.y)-.30-.10*h-.06*vn(vec2(u*12.,sh))));c=mix(c,mix(vec3(.05,.20,.45),vec3(.30,.38,.46),step(.8,h)),ro*.8);
+    vec2 rc=vec2(fract(u/1.22+.13*h)-.5,v-.7-1.1*h2);float ro=step(.62,h21(vec2(sh,29.)))*smoothstep(.035,-.035,max(abs(rc.x)-.27-.014*vn(vec2(v*14.,sh)),abs(rc.y)-.26-.12*h-.018*vn(vec2(u*17.,sh))));c=mix(c,mix(vec3(.05,.20,.45),vec3(.30,.38,.46),step(.8,h)),ro*(.35+.35*vn(vU*vec2(5.,2.)+sh)));
     c=mix(c,c*1.5+vec3(.03),.5*smoothstep(.2,.6,vn(vec2(u*.35,v*.5)+7.)));}
    else if(vK.x<1.5){float st=fract((u-v*1.06)/1.72);float e=(px+py)*.5;float w=smoothstep(.5+e,.5-e,abs(st-.5)*2.);c=mix(vec3(.022,.022,.024),vec3(.70,.69,.66),w);}
    else if(vK.x>2.5)c=vec3(.028);else{c=mix(vec3(.34,.245,.15),vec3(.42,.31,.19),h)*(.75+.5*g);float bt=min(abs(v-.35),min(abs(v-1.2),abs(v-2.1)));c=mix(c,vec3(.36,.27,.17)*(.8+.4*h),smoothstep(.055,.045,bt));c*=1.-.35*smoothstep(.09,.05,bt)*smoothstep(.045,.055,bt);}
@@ -3008,7 +3012,7 @@ const decalMat=()=>{const m=M(0xffffff,.6,0,{transparent:true,depthWrite:false,p
  for(const t of T.m.values());const mt=M(0xffffff,.9);mt.userData.u={uDeck:{value:0},uCore:{value:tCore},uBig:{value:tBig}};mt.userData.k='kerb';
  patch(mt,'attribute vec4 aK;varying vec4 vK;varying vec3 vW;','vW=transformed;vK=aK;','varying vec3 vW;varying vec4 vK;'+LMG+GSH,paveRep(`gSetup(vW.xz,vW);if(vK.w>4.5)groundAt(vW.xz);else{gSetup(vK.xy,vW);vec2 w=vK.xy;if(vK.w>2.5){granite(vec2(w.x,w.y+.25+(vK.w>3.5?vW.y:0.)*.0),vec2(.914,.9),vec3(.315,.305,.285));gC*=.86+.28*hi(vec2(floor(w.x/.914),3.));if(vK.w>3.5)gC*=mix(.62,.92,smoothstep(.0,.03,w.y))*(.8+.3*vn(vec2(w.x*1.3,2.)));gN*=.3;}
   else{float bk=(vK.z<1.25&&vK.w>.5)?smoothstep(.96,.95,w.y):0.;if(bk>.5){vec3 c=vK.w>1.5?vec3(.40,.33,.20):vec3(.30,.105,.075);slabs(w-vec2(0.,.15),vec2(.4,.4),0.,c,.5);vec2 q=fract((w-vec2(0.,.15))/.0667)-.5;float d=length(q),v=1.-smoothstep(.015,.045,max(gFw.x,gFw.y));gC*=1.+v*(smoothstep(.40,.30,d)*.22-.12);gN+=vec3(q*smoothstep(.40,.30,d)*(1.-smoothstep(.22,.12,d))*1.6*v,0.);}
-   else slabs(w-vec2(0.,.15),vec2(.75,.60),.5,vec3(.262,.252,.232),1.);}gSetup2(vW.xz);grime(vW.xz,.9,texture2D(uVis,gUV(vW.xz)).r,w.yx);}diffuseColor.rgb=gC;`));T.mesh(mt,260);console.info('kerb',segs);
+   else if(!inPark(vW.xz))slabs(w-vec2(0.,.15),vec2(.75,.60),.5,vec3(.262,.252,.232),1.);else if(w.y<.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else parkStone(w);}gSetup2(vW.xz);grime(vW.xz,.9,texture2D(uVis,gUV(vW.xz)).r,w.yx);}diffuseColor.rgb=gC;`));T.mesh(mt,260);console.info('kerb',segs);
  PAVE_H=(x,n)=>{const a=(x-TR.x0)*s|0,b=(TR.n0-n)*s|0;return a<0||b<0||a>=W||b>=H?0:PV[b*W+a]*.005}}
 {const BAY=[],R0=D.lines.filter(l=>MAIN.has(l.c)),onCage=(x,n)=>(NOC.cage||[]).some(c=>Math.hypot(c[0]-x,c[1]-n)<9.5),wAt=(x,n)=>{let b=null,bd=3;for(const l of R0)for(let i=0;i<l.p.length;i+=2){const d=Math.hypot(l.p[i]-x,l.p[i+1]-n);if(d<bd){bd=d;b=l}}return b?b.w:7},near=(x,n)=>{let d=9;for(const q of WST.cross){const e=Math.hypot(q[0]-x,q[1]-n);if(e<d)d=e}return d},bea=[];
  // junctions: which arm gives way

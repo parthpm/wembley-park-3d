@@ -5,7 +5,7 @@
  let u=0,last=null;for(const w of SOLQ){if(w[4]!==.09||w.length!==7||Math.abs(w[6]-w[5]-3.6)>1e-6)continue;const[x0,n0,x1,n1]=w,L=Math.hypot(x1-x0,n1-n0),mx=(x0+x1)/2,mn=(n0+n1)/2,near=(q,x,n)=>{let d=99;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],e=b.x-a.x,f=b.y-a.y,t=clamp(((x-a.x)*e+(n-a.y)*f)/(e*e+f*f||1),0,1);d=Math.min(d,Math.hypot(a.x+e*t-x,a.y+f*t-n))}return d};
   let S=null,bd=8;for(const z of SITE){const d=near(z.q,mx,mn);if(d<bd){bd=d;S=z}}if(!S||S.s.i===1487306455||S.s.i===163591337)continue;
   if(!last||Math.hypot(last[0]-x0,last[1]-n0)>.2)u=Math.ceil(u/1.22)*1.22+1.22*7;last=[x1,n1];
-  const y=w[5]+1.2,dh=Math.abs(hP(x0,n0)-hP(x1,n1)),tx=(x1-x0)/L,tn=(n1-n0)/L;for(const sg of[1,-1]){const nx=tn*sg,nn=-tx*sg,out=!inPoly(S.q,mx+nx*.7,mn+nn*.7),o=.0315,A=[x0+nx*o,n0+nn*o],B=[x1+nx*o,n1+nn*o],way=out&&Math.abs(mx-owX(mn))<44&&mn>268&&mn<722&&(owX(mn)-mx)*nx>.5;
+  const y=w[5]+1.2,dh=Math.abs(hP(x0,n0)-hP(x1,n1)),tx=(x1-x0)/L,tn=(n1-n0)/L;for(const sg of[1,-1]){const nx=tn*sg,nn=-tx*sg,sd_=(x,n)=>near(S.q,x,n)*(inPoly(S.q,x,n)?-1:1),out=sd_(mx+nx*.5,mn+nn*.5)>sd_(mx-nx*.5,mn-nn*.5),o=.0315,A=[x0+nx*o,n0+nn*o],B=[x1+nx*o,n1+nn*o],way=out&&Math.abs(mx-owX(mn))<44&&mn>268&&mn<722&&(owX(mn)-mx)*nx>.5;
    // seen from the side it faces, u must run to the right
    if(way){/* the capping is painted black with the stripes */const c=.0675,E=[x0+nx*c,n0+nn*c],F_=[x1+nx*c,n1+nn*c];sg>0?face(E,F_,y+2.415+dh,y+2.472+dh,nx,nn,u,u+L,3,0):face(F_,E,y+2.415+dh,y+2.472+dh,nx,nn,900-u-L,900-u,3,0);const T_=(p,q)=>[p[0]-nx*.135,p[1]-nn*.135],a=sg>0?E:F_,b=sg>0?F_:E,yt=y+2.4715+dh;for(const p of[a,b,T_(b),a,T_(b),T_(a)]){P.push(p[0],yt,-p[1]);Nn.push(0,1,0);U_.push(u,.05);C_.push(3,0)}}
    sg>0?face(A,B,y-.12,y+2.43+dh,nx,nn,u,u+L,out?(way?1:0):2,(S.s.i%97)/97):face(B,A,y-.12,y+2.43+dh,nx,nn,900-u-L,900-u,out?(way?1:0):2,(S.s.i%97)/97)}u+=L}
@@ -14,7 +14,7 @@
    float u=vU.x,v=vU.y,px=fwidth(u)+1e-4,py=fwidth(v)+1e-4,sh=floor(u/1.22),h=h21(vec2(sh,3.+vK.y*50.)),h2=h21(vec2(sh,11.)),jx=min(fract(u/1.22),1.-fract(u/1.22))*1.22;vec3 wr=texture(tA,vec3(u/8.,-v/8.+h*.02,${WEAR.wall}.)).rgb,nr_=texture(tA,vec3(vU/3.1,${WEAR.near}.)).rgb;float g=dot(texture(tA,vec3(vec2(v,u*.35)/1.3+h,3.)).rgb,vec3(.333));vec3 c;float up=smoothstep(.0,.05,v);
    if(vK.x<.5){c=mix(vec3(.012,.118,.345),vec3(.020,.150,.390),h);c=mix(c,vec3(.018,.098,.27),step(.84,h2));
     // rolled over again where something was scraped off, not quite the same blue
-    vec2 rc=vec2(fract(u/1.22+.13*h)-.5,v-.7-1.1*h2);float ro=step(.62,h21(vec2(sh,29.)))*smoothstep(.02,-.02,max(abs(rc.x)-.26-.05*vn(vec2(v*9.,sh)),abs(rc.y)-.30-.10*h-.06*vn(vec2(u*12.,sh))));c=mix(c,mix(vec3(.05,.20,.45),vec3(.30,.38,.46),step(.8,h)),ro*.8);
+    vec2 rc=vec2(fract(u/1.22+.13*h)-.5,v-.7-1.1*h2);float ro=step(.62,h21(vec2(sh,29.)))*smoothstep(.035,-.035,max(abs(rc.x)-.27-.014*vn(vec2(v*14.,sh)),abs(rc.y)-.26-.12*h-.018*vn(vec2(u*17.,sh))));c=mix(c,mix(vec3(.05,.20,.45),vec3(.30,.38,.46),step(.8,h)),ro*(.35+.35*vn(vU*vec2(5.,2.)+sh)));
     c=mix(c,c*1.5+vec3(.03),.5*smoothstep(.2,.6,vn(vec2(u*.35,v*.5)+7.)));}
    else if(vK.x<1.5){float st=fract((u-v*1.06)/1.72);float e=(px+py)*.5;float w=smoothstep(.5+e,.5-e,abs(st-.5)*2.);c=mix(vec3(.022,.022,.024),vec3(.70,.69,.66),w);}
    else if(vK.x>2.5)c=vec3(.028);else{c=mix(vec3(.34,.245,.15),vec3(.42,.31,.19),h)*(.75+.5*g);float bt=min(abs(v-.35),min(abs(v-1.2),abs(v-2.1)));c=mix(c,vec3(.36,.27,.17)*(.8+.4*h),smoothstep(.055,.045,bt));c*=1.-.35*smoothstep(.09,.05,bt)*smoothstep(.045,.055,bt);}

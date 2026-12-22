@@ -2,7 +2,8 @@
 {const two={primary:9.9,secondary:8.6,tertiary:7.3,unclassified:7.0,residential:6.0,service:4.2,primary_link:6.6,tertiary_link:5.5},one={primary:6.6,secondary:6.0,tertiary:4.6,unclassified:4.6,residential:4.2,service:3.4,primary_link:4.6,tertiary_link:4.2};for(const l of[...D.lines,...D.ribs]){if(!two[l.c])continue;const n=parseInt(l.L);l.w=n?Math.max(3.6,n*3.3*(l.c==='residential'?.9:1)):(l.o?one:two)[l.c]}}
 /* ---------- terrain sampling ---------- */
 const th=new Int16Array(Uint8Array.from(atob(TR.b64),c=>c.charCodeAt(0)).buffer);
-function hT(x,n){const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
+var yardH=null;// set in 02c_m_yard.js: exact heights either side of the yard's retaining wall
+function hT(x,n){if(yardH!==null){const h=yardH(x,n);if(h!==undefined)return h}const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
  return((th[k]*(1-u)+th[k+1]*u)*(1-v)+(th[k+TR.nx]*(1-u)+th[k+TR.nx+1]*u)*v)/100}
 const pts=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(new THREE.Vector2(a[i],a[i+1]));return o};
 function inPoly(p,x,n){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a.y>n)!=(b.y>n)&&x<(b.x-a.x)*(n-a.y)/(b.y-a.y)+a.x)c=!c}return c}

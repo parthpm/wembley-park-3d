@@ -3,13 +3,13 @@ const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 await tick('Painting streets and paving…');
 // albedo tints; and a class mask: R asphalt, G grass, B dark setts (none = paving)
-const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59'};
-const CLS={base:'#707',resi:'#0f0',comm:'#707',grass:'#0f0',bed:'#0f0',wood:'#0f0',water:'#000',pitch:'#0f0',play:'#707',ped:'#000',rail:'#770',park:'#f00'};
+const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59',apron:'#5d5a56'};
+const CLS={base:'#707',resi:'#0f0',comm:'#707',grass:'#0f0',bed:'#0f0',wood:'#0f0',water:'#000',pitch:'#0f0',play:'#707',ped:'#000',rail:'#770',park:'#f00',apron:'#f00'};
 function paintGround(x0,n0,x1,n1,s,cls=false){
  const W=Math.round((x1-x0)*s),H=Math.round((n1-n0)*s),[c,g]=canv(W,H),X=x=>(x-x0)*s,Y=n=>(n1-n)*s,CO=cls?CLS:COL,k=(a,b)=>cls?b:a;
  g.fillStyle=CO.base;g.fillRect(0,0,W,H);g.fillStyle=CO.comm;g.fillRect(X(-335),Y(700),765*s,960*s);
  const path=(a,cl)=>{for(let i=0;i<a.length;i+=2)g[i?'lineTo':'moveTo'](X(a[i]),Y(a[i+1]));cl&&g.closePath()};
- const ord={resi:0,comm:1,rail:2,grass:3,wood:4,park:4,pitch:5,play:5,ped:6,bed:7,water:8};
+ const ord={resi:0,comm:1,rail:2,grass:3,wood:4,park:4,pitch:5,play:5,ped:6,apron:6.5,bed:7,water:8};
  for(const a of[...D.areas].sort((p,q)=>(ord[p.c]-ord[q.c])||q.A-p.A)){g.fillStyle=CO[a.c];g.beginPath();path(a.p,1);a.h.forEach(h=>path(h,1));g.fill('evenodd');if(a.c==='pitch'&&!cls){g.strokeStyle='#dfe8d6';g.lineWidth=.15*s;g.stroke()}}
  g.lineCap=g.lineJoin='round';const road=['primary','secondary','tertiary','unclassified','residential','service','primary_link','tertiary_link'];
  const st=(l,w,col)=>{g.strokeStyle=col;g.lineWidth=w*s;g.beginPath();path(l.p);g.stroke()};
@@ -154,5 +154,10 @@ const groundMat=()=>{const m=M(0xffffff,.92);m.userData.u={uDeck:{value:0},uCore
 { // terrain mesh
  const g=new THREE.PlaneGeometry(GW,GH,TR.nx-1,TR.nz-1);g.rotateX(-Math.PI/2);g.translate(TR.x0+GW/2,0,-(TR.n0-GH/2));
  const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,th[i]/100);g.computeVertexNormals();
+ // cells the yard wall runs through are cut fine and laid level on either side of it, so the face can be sheer
+ if(YARD.length){const I=g.index.array,out=[],P=[],F=14,S_=TR.s;for(let c=0;c<I.length;c+=6){const k=(c/6)|0,i=k%(TR.nx-1),j=(k/(TR.nx-1))|0,x=TR.x0+i*S_,n=TR.n0-j*S_;let lo=0,hi=0,q0=null;for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const q=YARD.near(x+a*S_,n-b*S_);if(q){q0=q;q.s<0?lo++:hi++}}
+   if(!lo||!hi){for(let z=0;z<6;z++)out.push(I[c+z]);continue}
+   const s=S_/F;for(let u=0;u<F;u++)for(let w=0;w<F;w++){const X=x+u*s,N=n-w*s,q=YARD.near(X+s/2,N-s/2)||q0,lv=q.s<-s*.75?[q.lo]:q.s>s*.75?[q.hi]:[q.lo,q.hi];for(const y of lv)for(const[a,b]of[[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]])P.push(X+a*s,y,-(N-b*s))}}
+  const e=new THREE.BufferGeometry(),nr_=new Float32Array(P.length);for(let i=1;i<nr_.length;i+=3)nr_[i]=1;e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.BufferAttribute(nr_,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(out);const t=new THREE.Mesh(e,groundMat());t.receiveShadow=true;t.userData.x='ground';t.userData.yard=1;scene.add(t)}
  const m=groundMat();
  const t=new THREE.Mesh(g,m);t.receiveShadow=true;t.userData.x='ground';scene.add(t)}

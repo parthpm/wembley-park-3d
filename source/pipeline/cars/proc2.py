@@ -82,6 +82,7 @@ for key in sys.argv[sys.argv.index('--')+1:]:
   if not q.get('tex'):C[R('rub')[G]&(K==0)]=.016;C[b]=np.minimum(C[b],.030);C[b]=np.maximum(C[b],.010)
   C[K==1]=1 if not q.get('tex') else C[K==1];C[K==2]=.012;C[K==5]=np.clip(C[K==5],.38,.62);C[K==3]=(.30,.006,.008);C[K==6]=(.45,.13,.01)
   C[K==4]=np.clip(C[K==4],.08,.6)
+  if key=='lorry':C[K==4]=np.maximum(C[K==4],.25)
   if key=='lorry':C[K==1]=np.where((C[K==1].max(1)>.28)[:,None],1,C[K==1]);K[(K==1)&(C[:,0]<.99)]=0
   # visible from outside: window glass is solid, so cabins and engines go
   cen=V[F].mean(1);nr=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);ar=np.linalg.norm(nr,axis=1)/2;nr/=np.linalg.norm(nr,axis=1,keepdims=True)+1e-12

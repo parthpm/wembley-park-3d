@@ -91,7 +91,7 @@ if(kh>.5)diffuseColor.rgb=mix(own,vec3(.55),.35);
  .replace('#include <lights_fragment_begin>','float gv0=texture2D(uVis,gUV(vW.xz)).r;\n#include <lights_fragment_begin>')
  .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
 {vec3 Nw=normalize((vec4(normal,0.)*viewMatrix).xyz),R=reflect(wdir,Nw);if(kp+kg+kr+kh+km+kt>.1){vec3 e;if(cdist<62.){vec4 ct=uRefl>.5?cityRay(vW+Nw*.25,R,.3):vec4(-1.);e=ct.w>0.?mix(ct.rgb,uFog,1.-exp(-ct.w*.0006)):skyCol(R);}else e=mix(uAmb*.24,skyCol(R),smoothstep(-.02,.22,R.y));
- if(R.y<0.)e*=mix(.30,1.,smoothstep(.05,.75,vP.y));clearcoatRadiance=e;if(km+kh>.5)radiance=e;else radiance*=mix(.55,1.,gv0);}}`)
+ e=mix(e,min(e,vec3(.055)),uNight);if(R.y<0.)e*=mix(.30,1.,smoothstep(.05,.75,vP.y));clearcoatRadiance=e;if(km+kh>.5)radiance=e;else radiance*=mix(.55,1.,gv0);}}`)
  .replace('#include <aomap_fragment>','float gvis=gv0*mix(.45,1.,smoothstep(.0,.55,vP.y+max(0.,normal.y)*.2));'+VIS.replace('reflectedLight.indirectSpecular*=mix(.35,1.,gvis);',''))
  .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.5+inL;
 {float si=vP.z<0.?vB.y:vB.z,ou=step(.62*uD.z+.12,abs(vP.z)),live=step(1.5,vB.x);vec3 rl=vec3(1.,.030,.016);

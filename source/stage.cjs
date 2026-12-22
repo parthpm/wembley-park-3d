@@ -6,11 +6,11 @@ const fs=require('fs'),path=require('path');const R=process.argv[2];
 const LATE=/^(04a|04b|17d|17e|17f|17g|18a|18c_far|18d|22)/;
 const all=fs.readdirSync(R).filter(f=>/^\d.*\.js$/.test(f)).sort(),early=all.filter(f=>!LATE.test(f)),late=all.filter(f=>LATE.test(f));
 // wanted only by somebody who goes there (SLO.part in 00b_stage.js): the match inside the stadium
-const NEAR=/^(17d_match_sim|17e_match|17g_match_stage)/,near=late.filter(f=>NEAR.test(f));
+const GAME=/^(17d_b_crowd|17d_match_sim|17e_match|17g_match_stage)/;
 const read=f=>fs.readFileSync(path.join(R,f),'utf8').replace(/\n+$/,'')+'\n\n';
 let parse=null;try{parse=require('internal/deps/acorn/acorn/dist/acorn').parse}catch{process.stderr.write('stage.cjs: no parser in this node, so no pause points\n')}
 const map=[];
-function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,locations:true}),ins=[];map.push(no);
+function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true,locations:true}),ins=[];map.push(no);
  const P=n=>`if(SLO.end<performance.now())await breathe(${no*1000+n.loc.start.line});`;
  const list=(b,d)=>b.forEach(n=>{if(!/^(Function|Class|Import|Export|Empty)/.test(n.type))ins.push([n.start,P(n)]);into(n,d)});
  // loops: pause between rounds of the outer one only; asking the clock in every inner round would cost more than it saves
@@ -22,5 +22,7 @@ function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'l
 const T=process.env.FT?f=>`(window.FT??=[]).push(['${f}',performance.now()]);\n`:()=>'';
 // after these files, what has been made so far goes on show
 const SHOW=/^(04b_far|17d_a_bowl|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
-process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\nSLO.near=async()=>{\n'+near.map(f=>pauses(read(f),all.indexOf(f))+T(f)).join('')+'};\n\n'+late.filter(f=>!NEAR.test(f)).map(f=>(/^22/.test(f)?'if(SLO.full){await SLO.near();TEAM_.out()}\n':'')+pauses(read(f),all.indexOf(f))+see(f)+T(f)).join(''));
+// what phones do without: the city beyond the site, relief, and the map that wet glass is mirrored from
+const FARF=/^(04a|04b|18a|18c_far|18d)/,out=f=>pauses(read(f),all.indexOf(f))+see(f)+T(f),last=late.filter(f=>/^22/.test(f)),near=late.filter(f=>!FARF.test(f)&&!/^22/.test(f)&&!GAME.test(f)),far=late.filter(f=>FARF.test(f));
+process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>GAME.test(f)).map(out).join('')+'};\n\n'+near.map(out).join('')+'if(!mobile){\n'+far.map(out).join('')+'}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

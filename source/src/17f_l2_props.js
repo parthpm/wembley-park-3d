@@ -89,8 +89,6 @@ const LPROP=LPOSE?await(async()=>{
 /* what you see through an open door: a room with depth, worked out for every point of the opening from where you stand (floor, walls, ceiling and what is in it), with no geometry behind the wall.
    kinds: 0 hall of a block of flats, 1 gym, 2 inside a bus, 3 the load space of a van, 4 the concourse behind the turnstiles */
 /* every glazed entrance in the walls: the middle of its foot, which way it faces, its size and seed */
-const LENT=[],LWM=[];if(LPROP)scene.traverse(m=>{if(m.isMesh&&m.material===mFac&&m.geometry.attributes.aB)LWM.push(m.geometry.attributes)});
-for(const g of LWM){const B=g.aB,p=g.position,A=g.aA,N=g.normal;for(let i=0;i+3<B.count;i+=4)if(B.getX(i)===11)LENT.push({x:(p.getX(i)+p.getX(i+1))/2,y:(p.getY(i)+p.getY(i+1))/2,n:-(p.getZ(i)+p.getZ(i+1))/2,a:Math.atan2(-N.getZ(i),N.getX(i)),w:A.getX(i),h:A.getY(i),seed:B.getY(i)})}
 const LROOM=LPROP?await(async()=>{const N=18,g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),A=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);g.setAttribute('aR',A);const A2=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4),m=M(0x000000,1,0);g.setAttribute('aE',A2);
  patch(m,'attribute vec4 aR,aE;flat varying vec4 vR,vE;varying vec3 vP,vC;','{vR=aR;vE=aE;vP=vec3(position.x*aR.y,position.y*aR.z,0.);mat3 R=mat3(normalize(instanceMatrix[0].xyz),vec3(0.,1.,0.),normalize(instanceMatrix[2].xyz));vC=transpose(R)*(cameraPosition-instanceMatrix[3].xyz);}',LMG+`flat varying vec4 vR,vE;varying vec3 vP,vC;
 float box2(vec2 p,vec2 a,vec2 b){vec2 w=fwidth(p)*.6+1e-4,q=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return q.x*q.y;}

@@ -30,3 +30,4 @@ if(MX.ready){const gs=[];for(let i=0;i<2;i++){const A=MX.st(-30+i*22,0,1.57,null
   const m=new THREE.Mesh(mergeGeometries(g),STG.M);m.castShadow=m.receiveShadow=true;m.visible=false;BOWL.add(m);A.mower=m;A.lane=-6+i*7;A.d=1;gs.push(A)}
  STG.off=(on,dt)=>{for(const A of actors)A.hid=on?!A.gs:!!A.gs;for(const A of gs){A.mower.visible=on;if(!on)continue;const p=A.p;p.vz=A.d*1.15;p.vx=0;const tx=-52.5+(A.lane+8)*2.75+1.4;p.x+=clamp(tx-p.x,-.6,.6)*dt;p.z+=p.vz*dt;p.spd=1.15;if(p.z*A.d>33){A.d=-A.d;A.lane=(A.lane+9)%36-8}const y=A.d*1.5708;p.yaw+=Math.atan2(Math.sin(y-p.yaw),Math.cos(y-p.yaw))*Math.min(1,dt*2.2);const m=A.mower;m.position.set(p.x+Math.cos(p.yaw)*1.0,PY,5-p.z-Math.sin(p.yaw)*1.0);m.rotation.y=p.yaw}}}
 MX.uIn=uIn;
+for(const k in WMD)delete WMD[k];window.WMATCH=null;// bodies and pictures are on the graphics card

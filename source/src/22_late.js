@@ -3,8 +3,9 @@
 Object.assign(APP,{VS,laneOff});
 for(const _ of solidGen())SLO.k; // a pause between batches
 clsD=clsRead();
+if(mobile){/* plain open country out to the haze instead of the mapped city */const g=new THREE.RingGeometry(520,7000,48,1).rotateX(-Math.PI/2).translate(-65,-6,-360),q=new THREE.Mesh(g,M(0x66705a,1));q.receiveShadow=false;scene.add(q)}
 findLeaves();setMatch(SLO.full?false:match);
 await SLO.show();SLO.movers();
 SLO.on=false;SLO.end=1e18;SLO.add?.();$('#late')?.remove();
 if(SLO.full){if(!Q.has('shot'))ride1();else{comp.render();$('#load').remove()}}
-SLO.t2=performance.now();window.READY=true;
+SLO.t2=performance.now();leanAll();if(!SLO.full)[4,12,40].forEach(s=>setTimeout(leanAll,s*1000));window.READY=true;setTimeout(lived,LITE?12e3:8e3);

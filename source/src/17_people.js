@@ -63,7 +63,7 @@ const PD=window.WPPL,PZ_=await PK.inflate(PK.bin(PD.z)),psub=([a,n])=>PZ_.subarr
  const tB=new THREE.DataTexture(TB_,W,H,THREE.RGBAFormat,THREE.HalfFloatType);tB.userData.live=1;/* 17f_l1_pose.js adds to it */tB.needsUpdate=true;for(const g in PD.an)delete PD.an[g].W;
  /* pictures: colour at half size, and which texels are skin or dyeable cloth. The full pictures and the fine normals follow after the start */
  const GX=6,GY=Math.ceil(nA/6),FMD=new Uint8Array(576*64*GY*4),FM=new THREE.DataTexture(FMD,576,64*GY),bm=await Promise.all(PPIC),FC=PK.tex(await PFC,{anisotropy:2}),fine_=t=>{t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
- for(const[i,a]of PD.av.entries()){AV[i].map=PK.tex(bm[i],{anisotropy:8});AV[i].lh=a.lh;const u=psub(a.m),d=new Uint8Array(288*192*4),X=i%GX*96,Y=(GY-1-(i/GX|0))*64;
+ for(const[i,a]of PD.av.entries()){AV[i].map=PK.tex(bm[i],{anisotropy:8});if(LITE)AV[i].map.userData.cap=2/3;AV[i].lh=a.lh;const u=psub(a.m),d=new Uint8Array(288*192*4),X=i%GX*96,Y=(GY-1-(i/GX|0))*64;
   for(let y=0,k=0;y<192;y++){const r=(191-y)*288;for(let x=0;x<288;x++,k+=4){const v=u[r+x];d[k]=d[k+1]=128;d[k+2]=(v>>4)*17;d[k+3]=(v&15)*17}}
   for(let y=0;y<64;y++)for(let x=0;x<96;x++){let p=0,q=0;for(let j=0;j<3;j++)for(let l=0,o=((y*3+j)*288+x*3)*4;l<3;l++,o+=4){p+=d[o+2];q+=d[o+3]}const o=((Y+y)*576+X+x)*4;FMD[o]=p/9;FMD[o+1]=q/9;FMD[o+3]=255}
   AV[i].nm=fine_(new THREE.DataTexture(d,288,192));AV[i].nm.anisotropy=4}fine_(FM);const ct_=c=>{const t=new THREE.Texture(c);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};

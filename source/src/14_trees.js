@@ -14,7 +14,7 @@ unzig=v=>v>>>1^-(v&1),
 // numbers stored as low bytes then high bytes, sign folded into the lowest bit
 unz16=(b,o,n,i)=>unzig(b[o+i]|b[o+n+i]<<8);
 const NAT=window.WNAT,natT={},GROVES=[],NATF=[];
-{const im=async(s,srgb)=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};[natT.leaf,natT.leafN,natT.plant,natT.plantN]=await Promise.all([im(NAT.leaf,true),im(NAT.leafN),im(NAT.plant,true),im(NAT.plantN)]);natT.bark=await arrTex(NAT.bark,mobile?256:512);
+{const im=async(s,srgb)=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};[natT.leaf,natT.leafN,natT.plant,natT.plantN]=await Promise.all([im(NAT.leaf,true),im(NAT.leafN),im(NAT.plant,true),im(NAT.plantN)]);for(const t of[natT.leaf,natT.plant])t.userData.cap=1;/* cut-out leaves: a smaller sheet makes crowns thinner and darker */natT.bark=await arrTex(NAT.bark,mobile?256:512);
  if(!LITE)LATER.push(async()=>{await SLO.file('wembley-nature2.js');for(const k of['plantN','leafN','plant','leaf']){const m=await loadImg(WNAT2[k]);await m.decode();await calm();const t=natT[k];t.dispose();t.source=new THREE.Source(m);t.needsUpdate=true;renderer.initTexture(t);await calm()}window.WNAT2=null})}
 // own random stream, so planting never shifts the rest of the town
 // (x*16807)%(2^31-1) without the slow remainder: the product is exact in a double, so one rounded division and a correction give the same number

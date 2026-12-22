@@ -13,7 +13,7 @@ class Shell{constructor(L,H,W,px){this.L=L;this.H=H;this.W=W;const s=this.s=px*(
  curve(P,col,mask){return this.fill(g=>{const n=P.length,q=i=>[this.X(P[(i+n)%n][0]),this.Y(P[(i+n)%n][1])],md=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.moveTo(...md(q(-1),q(0)));for(let i=0;i<n;i++)g.quadraticCurveTo(...q(i),...md(q(i),q(i+1)))},col,mask)}
  seam(P,w=.006){this.line(g=>P.forEach((p,i)=>g[i?'lineTo':'moveTo'](this.X(p[0]),this.Y(p[1]))),'rgba(0,0,0,.72)',w);return this.line(g=>P.forEach((p,i)=>g[i?'lineTo':'moveTo'](this.X(p[0])+w*this.s,this.Y(p[1])+w*this.s)),'rgba(255,255,255,.0)',w)}
  glass(a0,a1,y0,y1,r=.05,b=.03){this.box(a0-b,a1+b,y0-b,y1+b,'#060607','#008',r+b);return this.box(a0,a1,y0,y1,'#030304','#f00',r)}
- done(){this.g.restore();this.m.restore();const t=sent(tex(this.c),1),m=sent(tex(this.mc,false),1);return{t,m}}}
+ done(){this.g.restore();this.m.restore();const t=sent(tex(this.c),1),m=sent(tex(this.mc,false),1);t.userData.rho=m.userData.rho=.1;/* a tenth of the sheet to the metre */return{t,m}}}
 /* give a grid of outline points (columns) by levels (rows) smooth normals and per-region sheet coordinates */
 function shellGeo(sh,pos,reg,nc,nr,wrap){const P=[],N=[],S=[],I=[],n=new Float32Array(nc*nr*3),v=(i,j)=>pos[j*nc+(i+nc)%nc],a=new V3(),b=new V3(),c=new V3();
  for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const l=v(wrap?i-1:Math.max(0,i-1),j),r=v(wrap?i+1:Math.min(nc-1,i+1),j),d=v(i,Math.max(0,j-1)),u=v(i,Math.min(nr-1,j+1));a.set(r[0]-l[0],r[1]-l[1],r[2]-l[2]);b.set(u[0]-d[0],u[1]-d[1],u[2]-d[2]);c.crossVectors(a,b);if(c.lengthSq()<1e-12)c.set(0,1,0);c.normalize();n.set([c.x,c.y,c.z],(j*nc+i)*3)}

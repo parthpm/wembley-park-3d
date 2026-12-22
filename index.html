@@ -514,7 +514,7 @@ void groundAt(vec2 w){vec2 xz=w;vec2 uv=vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+
  mT=gT=vec2(0.);mJ=gJ=0.;mC=mN=vec3(0.);mR=mP=mW=0.;float lf=1.-rd;
  if(rd>.004){if(settRoad(w)){pavers(w.yx,vec2(.20,.10),.5,vec3(.092,.096,.105),vec3(.078,.082,.092),vec3(.108,.110,.116),.040);float e_=-rf.y,tk=exp(-pow((e_-.95)/.34,2.))+exp(-pow((e_-2.5)/.38,2.));gC*=1.+.16*tk;gR=max(gR-.10*tk,.5);}else asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);acc(rd);}
  if(lf>.004){
-  if(ow||tb||st){pvk=1.;trk=vec2(ox,z);float a=abs(ox);vec2 o=vec2(ox,z);if(tb){float e=min(z-280.2,296.8-z);if(abs(ox)>19.){if(rf.x<.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else parkStone(w);}else if(e<.6)granite(w,vec2(.9,.6),vec3(.36,.35,.325));else pavers(w,vec2(.2,.1),.5,vec3(.100,.098,.102),vec3(.086,.085,.090),vec3(.118,.108,.101),.045);}
+  if(ow||tb||st){pvk=1.;trk=vec2(ox,z);float a=abs(ox);vec2 o=vec2(ox,z);if(tb){float e=min(z-280.2,296.8-z);float ln_=abs(z-(283.1+(w.x+266.2)*.0303));if(abs(ox)>19.&&ln_>4.){if(ln_<4.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else parkStone(w);}else if(e<.6)granite(w,vec2(.9,.6),vec3(.36,.35,.325));else pavers(w,vec2(.2,.1),.5,vec3(.100,.098,.102),vec3(.086,.085,.090),vec3(.118,.108,.101),.045);}
    else if(st||a<10.){float c=mod(z-300.,13.5),nor=smoothstep(530.8,531.2,z);
     if(!st&&z>300.&&c<.9||!st&&a>9.62)granite(o,a>9.62?vec2(.4,.9):vec2(.9,.45),vec3(.375,.36,.335));
     else{vec2 u=vec2(o.x,z);vec3 k0=mix(vec3(.122,.113,.103),vec3(.225,.217,.203),nor),k1=mix(vec3(.142,.127,.113),vec3(.250,.239,.220),nor),k2=mix(vec3(.100,.095,.089),vec3(.198,.192,.182),nor);pavers(o,vec2(.3,.2),.5,k0,k1,k2,mix(.050,.085,nor));}}

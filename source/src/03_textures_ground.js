@@ -85,17 +85,17 @@ void asphalt(vec2 w,float f,float g,float age){vec3 a,n;scn(4.,w,.5,a,n);float q
  float e=-g,on=smoothstep(.2,.6,e),t=on*(exp(-pow((e-.95)/.30,2.))+exp(-pow((e-2.5)/.34,2.))),oil=on*exp(-pow((e-1.72)/.26,2.))*smoothstep(.3,.62,vn(w*.23)),gut=smoothstep(.55,.02,-f)*step(f,.3);
  vec3 c=mix(vec3(.098,.099,.102),vec3(.152,.148,.140),clamp(big*1.1-.05+age,0.,1.));c*=.76+.48*q;c*=.90+.22*vn(w*.19+70.);c*=1.+.17*t*(.6+.8*q);c*=1.-.36*oil;c*=1.-.22*smoothstep(.55,.72,vn(w*vec2(.8,.8)+60.))*on;{float gm=vn(w*.9+30.);c=mix(c,vec3(.165,.148,.120),gut*(.22+.5*smoothstep(.35,.65,q)));c*=1.-.45*smoothstep(.95,.05,-f)*step(f,.3)*smoothstep(.40,.72,gm);}
 
- gC=c*a;gN=vec3(n.xy*1.25*(1.-.35*t),0.);gR=clamp(n.z*1.02-.10*t-.12*oil,.42,1.);gP=fbm(w*.52+4.)*.80+.22*gut+.07*t-.035+.10*(vn(w*.07+2.)-.5);gT=vec2(0.);}
+ gC=c*a;gN=vec3(n.xy*1.25*(1.-.35*t),0.);gR=clamp(n.z*1.02-.10*t-.12*oil,.42,1.);gP=(uWet>.01?fbm(w*.52+4.):.4)*.80+.22*gut+.07*t-.035+.10*(vn(w*.07+2.)-.5);gT=vec2(0.);}
 void slabs(vec2 w,vec2 s,float bond,vec3 c,float dirt){vec4 b=blk(w,s,bond,.0035,.006,gFw);vec3 a,n;scn(10.,w,.45,a,n);float q=fbm(w*.6+11.),q2=vn(w*.09+2.);
  a=mix(a,vec3(a.g),.6);c*=1.+(b.y-.5)*.22;c*=mix(vec3(.985,1.,1.02),vec3(1.05,1.,.94),fract(b.y*7.3));c*=mix(1.,.80,step(.965,b.y));c*=mix(vec3(1.),a,.62)*(.86+.28*q)*(.90+.2*q2);
- c*=1.-dirt*.30*smoothstep(.50,.74,fbm(w*.33+31.));c*=1.-.62*b.x;
+ c*=1.-.62*b.x;
  {vec2 cl=floor(vec2(floor(w.x/s.x+floor(w.y/s.y)*bond),floor(w.y/s.y))/vec2(5.,4.));float z=hi(cl+500.);c*=mix(vec3(1.),z<.055?vec3(1.20,1.17,1.10):vec3(.80,.82,.85),step(min(z,1.-z),.055));}
- gC=c;gJ=b.x;gN=vec3(n.xy*.5+b.zw*.30,0.);gR=clamp(.78+.2*(n.z-.6)-.10*q,.45,.95);gP=fbm(w*.8+8.)*.86-.035+.10*(vn(w*.09)-.5)+b.x*.04;gT=(vec2(b.y,fract(b.y*13.7))-.5)*.5;}
+ gC=c;gJ=b.x;gN=vec3(n.xy*.5+b.zw*.30,0.);gR=clamp(.78+.2*(n.z-.6)-.10*q,.45,.95);gP=(uWet>.01?fbm(w*.8+8.):.4)*.86-.035+.10*(vn(w*.09)-.5)+b.x*.04;gT=(vec2(b.y,fract(b.y*13.7))-.5)*.5;}
 void pavers(vec2 w,vec2 s,float bond,vec3 c0,vec3 c1,vec3 c2,float jt){vec4 b=blk(w,s,bond,.0026,.0045,gFw);vec3 a=scA(4.,w+b.y*3.,.62);float q=fbm(w*.45+3.),h=b.y;
- vec3 c=mix(c0,c1,smoothstep(.25,.75,h));c=mix(c,c2,step(.86,fract(h*17.))*.8);c=mix(c,vec3(.31,.30,.275),step(.986,fract(h*43.))*step(.2,c0.g)*.8);c*=.87+.26*fract(h*29.);c*=mix(vec3(1.),a,.45)*(.80+.40*q);c*=1.-.24*smoothstep(.48,.72,fbm(w*.21+17.));{vec2 k=w*vec2(1.,.75);float wn=fbm(k*.8+vec2(4.,60.));c*=1.+.20*smoothstep(.52,.70,wn)*(1.-b.x);}c*=.90+.2*hi(floor(w/vec2(.6,.5))+77.)*(1.-smoothstep(.1,.5,gFw.y));c=mix(c,vec3(jt)*(.7+.6*q),b.x*.9);
+ vec3 c=mix(c0,c1,smoothstep(.25,.75,h));c=mix(c,c2,step(.86,fract(h*17.))*.8);c=mix(c,vec3(.31,.30,.275),step(.986,fract(h*43.))*step(.2,c0.g)*.8);c*=.87+.26*fract(h*29.);c*=mix(vec3(1.),a,.45)*(.80+.40*q);c*=.90+.2*hi(floor(w/vec2(.6,.5))+77.)*(1.-smoothstep(.1,.5,gFw.y));c=mix(c,vec3(jt)*(.7+.6*q),b.x*.9);
  {float ry=floor(w.y/s.y),cx=floor(w.x/s.x+ry*bond);vec2 cl=floor(vec2(cx,ry)/vec2(9.,11.));float z=hi(cl+900.);vec2 lc=floor(vec2(cx,ry)-cl*vec2(9.,11.));float in_=step(lc.x,3.+floor(z*71.)-floor(z*71./6.)*6.)*step(lc.y,4.+floor(fract(z*37.)*6.));if(z<.07)c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.34,1.30,1.22),in_);else if(z>.94)c*=mix(1.,.68,in_);}
- gC=c;float nr=1.-smoothstep(4.,22.,gD);gT=vec2(h,fract(h*13.7))-.5;gN=vec3(b.zw*.34+gT*.022+(a.xy-1.)*.09*nr,0.);gR=clamp(.84+.10*(h-.5)+.14*(q-.5),.7,1.);gJ=b.x;gP=fbm(w*1.15+8.)*.86-.045+.12*(vn(w*.11)-.5)+b.x*.05;}
-void granite(vec2 w,vec2 s,vec3 c){vec4 b=blk(w,s,.5,.003,.005,gFw);vec3 a,n;scn(10.,w,.8,a,n);float sp=hi(floor(w*260.)),v=1.-smoothstep(.002,.006,max(gFw.x,gFw.y));c*=1.+(sp-.5)*.55*v;c*=(1.+(b.y-.5)*.16)*mix(vec3(1.),a,.4)*(.86+.28*fbm(w*.6));gC=c*(1.-.6*b.x);gN=vec3(b.zw*.4,0.);gR=.80;gJ=b.x;gP=fbm(w*1.15+8.)*.86-.07;gT=(vec2(b.y,fract(b.y*13.7))-.5)*.4;}
+ gC=c;float nr=1.-smoothstep(4.,22.,gD);gT=vec2(h,fract(h*13.7))-.5;gN=vec3(b.zw*.34+gT*.022+(a.xy-1.)*.09*nr,0.);gR=clamp(.84+.10*(h-.5)+.14*(q-.5),.7,1.);gJ=b.x;gP=(uWet>.01?fbm(w*1.15+8.):.4)*.86-.045+.12*(vn(w*.11)-.5)+b.x*.05;}
+void granite(vec2 w,vec2 s,vec3 c){vec4 b=blk(w,s,.5,.003,.005,gFw);vec3 a,n;scn(10.,w,.8,a,n);float sp=hi(floor(w*260.)),v=1.-smoothstep(.002,.006,max(gFw.x,gFw.y));c*=1.+(sp-.5)*.55*v;c*=(1.+(b.y-.5)*.16)*mix(vec3(1.),a,.4)*(.86+.28*fbm(w*.6));gC=c*(1.-.6*b.x);gN=vec3(b.zw*.4,0.);gR=.80;gJ=b.x;gP=(uWet>.01?fbm(w*1.15+8.):.4)*.86-.07;gT=(vec2(b.y,fract(b.y*13.7))-.5)*.4;}
 void lawn(vec2 w,vec3 tint,float ed){vec3 a,n;scn(7.,w,.55,a,n);vec3 a2=scA(7.,w,.41);float mx=smoothstep(.3,.7,vn(w*.47+2.));a=mix(a,a2,mx);float q=fbm(w*.42),b=vn(w*.06+7.),nr=1.-smoothstep(5.,38.,gD);
  vec3 c=mix(tint,vec3(dot(tint,vec3(.33)))*vec3(.74,1.16,.23),.75)*.86;c=mix(c,c*vec3(1.42,1.12,.9),smoothstep(.48,.80,q)*.7);c=mix(c,c*vec3(.72,.86,.80),smoothstep(.55,.35,q)*.7);
  c*=1.+.075*smoothstep(-.25,.25,sin((w.x*.96+w.y*.28)*3.4))-.037;c*=.88+.26*b;
@@ -107,7 +107,8 @@ void soil(vec2 w,vec3 t){vec3 a,n;scn(7.,w,.8,a,n);vec3 b=scA(4.,w,.31);gC=t*(.3
 void yard(vec2 w,vec3 t){vec3 a,n;scn(10.,w,.27,a,n);a=mix(a,scA(10.,w+41.,.19),smoothstep(.3,.7,vn(w*.16+3.)));float q=fbm(w*.24+13.);vec2 g=w/vec2(4.5,4.5);float j=max(aj(w.x,4.5,.006,max(gFw.x,1e-4)),aj(w.y,4.5,.006,max(gFw.y,1e-4)));gC=t*a*(.68+.6*q)*(1.-.45*j)*(1.-.3*smoothstep(.55,.75,fbm(w*.7)));gN=vec3(n.xy*.7,0.);gR=.86;gP=q*.95;}
 void gravel(vec2 w){vec3 a,n;scn(4.,w,.95,a,n);float q=fbm(w*.5+5.);gC=vec3(.37,.305,.215)*mix(vec3(1.),a,.8)*(.76+.45*q);gN=vec3(n.xy*1.1,0.);gR=.92;gP=q*.8;}
 vec3 mC,mN;vec2 mT;float mR,mP,mW,mJ;void acc(float k){mT+=gT*k;gT=vec2(0.);mJ+=gJ*k;gJ=0.;mC+=gC*k;mN+=gN*k;mR+=gR*k;mP+=gP*k;mW+=k;}
-void footpath(vec2 w){slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232),1.);}
+/* council slabs along the road; past a granite trim, small pale blocks across the wide squares (photographs p046, p050) */
+void footpath(vec2 w,float rd){float px=max(gFw.x,gFw.y);if(rd<2.55)slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232),1.);else if(rd<2.85&&px<.4)granite(w,vec2(.6,.3),vec3(.33,.32,.295));else pavers(w,vec2(.30,.20),.5,vec3(.335,.318,.286),vec3(.290,.276,.250),vec3(.385,.365,.330),.085);}
 void groundAt(vec2 w){vec2 xz=w;vec2 uv=vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);vec2 cu=vec2((xz.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-xz.y-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>.002&&cu.x<.998&&cu.y>.002&&cu.y<.998;
  float px=max(gFw.x,gFw.y),aa=clamp(px*.9,.03,.5),rag=0.;const vec2 s1=vec2(${(1/GW).toFixed(9)},${(-1/GH).toFixed(9)}),s2=vec2(${(1/(CR[2]-CR[0])).toFixed(9)},${(-1/(CR[3]-CR[1])).toFixed(9)});vec3 k=co?textureGrad(uCls2,cu,gX*s2,gY*s2).rgb:textureGrad(uCls,uv,gX*s1,gY*s1).rgb;if(!co&&k.g>.08&&k.g<.92&&px<.25){rag=1.;k.g+=(fbm(w*1.9)*.62+vn(w*9.)*.30+vn(w*31.)*.22-.55)*.62*(1.-px*4.);}vec2 rf=texture2D(uRF,vec2((xz.x-(${TR.x0}.)+.5)/${RFW}.,(xz.y+${TR.n0}.+.5)/${RFH}.)).rg;
  float rd=1.-smoothstep(-max(px*.55,.004),max(px*.55,.004),rf.x),so=smoothstep(.25-aa*.4,.25+aa*.4,min(k.r,k.g)),wy=smoothstep(.25-aa*.4,.25+aa*.4,min(k.r,k.b))*(1.-so),wy0=(wy*=smoothstep(7.4,7.4+max(px,.02),rf.y)),n0=(1.-so)*(1.-wy),wg=smoothstep(.5-aa,.5+aa,k.g)*n0,wa=smoothstep(.5-aa,.5+aa,k.r)*n0*(1.-wg),wv=smoothstep(.5-aa,.5+aa,k.b)*n0*(1.-wg)*(1.-wa);
@@ -131,7 +132,7 @@ void groundAt(vec2 w){vec2 xz=w;vec2 uv=vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+
    if(wa>.004){asphalt(w,9.,9.,.35);acc(wa*lf);}
    if(wy>.004){yard(w,b0*.92);acc(wy*lf);}
    if(wv>.004){gravel(w);acc(wv*lf);}
-   float wp=clamp(1.-wg*step(.02,wg)-so-wa-wy-wv,0.,1.);if(wp>.004){footpath(w);acc(wp*lf);}
+   float wp=clamp(1.-wg*step(.02,wg)-so-wa-wy-wv,0.,1.);if(wp>.004){footpath(w,rf.x);acc(wp*lf);}
    pvk=max(wp,wy)+wv*.25+so*0.;float ek=smoothstep(.004+px*.5,-px*.5,ed)*smoothstep(-.066-px*.5,-.058+px*.5,ed)*lf*(1.-so)*(1.-rag);if(ek>.01&&gD<120.){gC=vec3(.27,.26,.24)*(.8+.4*vn(w*3.))*(1.-.5*max(aj(w.x,.914,.004,max(gFw.x,1e-4)),0.)*.6);gN=vec3(0.);gR=.85;gP=.2;mC=mix(mC/max(mW,.01),gC,ek);mN=mix(mN/max(mW,.01),gN,ek);mR=mix(mR/max(mW,.01),gR,ek);mP=mix(mP/max(mW,.01),gP,ek);mW=1.;}}}
  mW=max(mW,.01);gC=mC/mW;gN=mN/mW;gR=mR/mW;gP=mP/mW;gT=mT/mW;gJ=mJ/mW;float gk_=pvk*lf+rd*.42;if(gk_>.01&&gD<420.)grime(w,gk_,texture2D(uVis,gUV(w)).r,trk);}
 void gSetup2(vec2 w){gX=dFdx(w);gY=dFdy(w);}

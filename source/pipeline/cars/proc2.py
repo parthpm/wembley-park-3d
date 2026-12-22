@@ -9,7 +9,7 @@ S=os.environ.get('CARS','/path/to/work/obj/')
 CFG=dict(
  saloon=dict(f='glb/a28.glb',L=4.88,R=.335,paint='mat_body',glass='mat_glass',cover='lights_glass2?',lamp='mat_lights',chrome='mat_chrome',skip='salon|leather|inside|gauge|brake|bottom|SteeringWheel|Pedal',rub='mat_tires',wheel='mesh_Wheel|mat_wheels|mat_tires',black='mat_plastic|mat_rubber'),
  octavia=dict(crop=((-1.05,-1.02,-.30),(1.05,3.68,1.25)),f='glb2/octavia.glb',L=4.67,R=.325,paint='^\\S* kastle',glass='sklo',cover='uni_sklo',lamp='svetl',red='textura',chrome=' chrom| znak|zrcatka',skip='poznav|kola_sr',rub='guma',wheel='kola',black='plasty|cernocerna|klavir|cerny|keramik',T=19000),
- electric=dict(f='glb/b46.glb',L=4.69,R=.345,paint='CAR_PAINT|CAR PAINT',glass='PLASTIC',cover='^$',lamp='LED_PHARE|LED PHARE|Glass',red='Material.002|Material.007',chrome='^$',skip='int_',rub='Material.013',wheel='^wheel|^cal',black='chrome'),
+ electric=dict(f='glb/b46.glb',L=4.69,R=.345,paint='CAR_PAINT|CAR PAINT',glass='Material.017',cover='^$',lamp='LED_PHARE|LED PHARE|Glass',red='Material.002|Material.007',chrome='^$',skip='int_',rub='Material.013',wheel='^wheel|^cal',black='chrome|PLASTIC'),
  hatch=dict(f='glb/b17.glb',L=3.99,R=.315,paint=' material$|CarSecondary',glass='Glass_|Glass$|GlassClear|glass_dotted',cover='LightGlass$',lamp='Lights$|light_chev|light_fog',red='LightGlassRed|light_rear',amber='light_orange',chrome='Chromes',skip='[Ii]nterior|ground|T_pot|plaques',rub='wheelgroup',wheel='jante|tire_group',black='Plastics|gum|BlackMatte|light_black'),
  fiat=dict(f='glb2/fiat.glb',L=3.57,R=.30,paint='Material_2[67]$',glass='wind.*Material_25$',cover='s_glass|r_glass',yaw=1.28,T=19000,lamp='headligh',red='stop_lig|taillig',chrome='logo|mirror00|Material_34',skip='dashboar|interior|seat|steering|pedal|carpet|speaker|speedom|break_di|brake_ca|205_|reg',rub='tire',wheel='tire|rim|break',black='Material_(46|41|58)$'),
  mini=dict(f='glb2/mini.glb',L=3.70,R=.31,paint='Material_25$',glass='08_-|08 -',cover='^$',lamp='07_-|07 -',chrome='19_-|19 -|03_-',skip='^$',rub='15_-|15 -',wheel='Shape00|Cylinder003|15_-',black='13_-|02_-|14_-|09_-'),
@@ -78,7 +78,7 @@ for key in sys.argv[sys.argv.index('--')+1:]:
   if q.get('flat'):
     for i in np.unique(G):C[G==i]=C[G==i].mean(0)
   if not sm_:# covers over the lamps go, so the reflectors behind them are what you see
-    ce=V[F].mean(1);co=(K==2)&(abs(ce[:,0])>.33*q['L'])&(ce[:,2]<q.get('gz',.93))&(q['L']<5.4);F,N,G,C,K,b=F[~co],N[~co],G[~co],C[~co],K[~co],b[~co];ce=ce[~co];K[(K==4)&(ce[:,0]<0)]=3
+    ce=V[F].mean(1);co=(K==2)&(abs(ce[:,0])>.33*q['L'])&(ce[:,2]<q.get('gz',.93))&(q['L']<5.4);F,N,G,C,K,b=F[~co],N[~co],G[~co],C[~co],K[~co],b[~co];ce=ce[~co];K[(K==4)&(ce[:,0]<0)]=5 if key=='van' else 3
   if not q.get('tex'):C[R('rub')[G]&(K==0)]=.016;C[b]=np.minimum(C[b],.030);C[b]=np.maximum(C[b],.010)
   C[K==1]=1 if not q.get('tex') else C[K==1];C[K==2]=.012;C[K==5]=np.clip(C[K==5],.38,.62);C[K==3]=(.30,.006,.008);C[K==6]=(.45,.13,.01)
   C[K==4]=np.clip(C[K==4],.08,.6)

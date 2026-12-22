@@ -45,6 +45,9 @@ float kd=vK.w,kp=step(.5,kd)*step(kd,1.5),kg=step(1.5,kd)*step(kd,2.5),kr=step(2
 if(vS.x>=0.){if(uArch.w>0.&&vP.y<uArch.y+uArch.z&&abs(vP.z)>uArch.w&&min(length(vP.xy-uArch.xy),length(vP.xy-vec2(uAx,uArch.y)))<uArch.z)discard;vec3 m=texture2D(uSm,vS).rgb;own=texture2D(uSk,vS).rgb;kp=smoothstep(.4,.6,m.g);kg=smoothstep(.4,.6,m.r);sheen=m.b;kt=max(kt,step(.5,m.b)*(1.-kp)*(1.-kg));}
 #endif
 vec3 body=mix(own,pc,kp);
+#ifdef SKIN
+if(vS.x>=0.)body=mix(own,pc*own,kp);
+#endif
 if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
 #ifdef BUS
  bool up=vP.y>2.55;float fl=up?2.36:.36,ce=up?4.16:2.26;
@@ -92,7 +95,7 @@ if(kh>.5)diffuseColor.rgb=mix(own,vec3(.55),.35);
  .replace('#include <aomap_fragment>','float gvis=gv0*mix(.45,1.,smoothstep(.0,.55,vP.y+max(0.,normal.y)*.2));'+VIS.replace('reflectedLight.indirectSpecular*=mix(.35,1.,gvis);',''))
  .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.5+inL;
 {float si=vP.z<0.?vB.y:vB.z,ou=step(.62*uD.z+.12,abs(vP.z)),live=step(1.5,vB.x);vec3 rl=vec3(1.,.030,.016);
- float cells=.62+.38*smoothstep(.30,.22,length(fract(vP.zy*vec2(26.))-.5));totalEmissiveRadiance+=kr*cells*rl*(brk*2.8+uNight*.55*live)*(1.-si*ou*.6)+ka*vec3(1.,.30,.01)*(si*3.2+.02);
+ float cells=.62+.38*smoothstep(.30,.22,length(fract(vP.zy*vec2(26.))-.5));totalEmissiveRadiance+=kr*cells*rl*(brk*1.5+uNight*.40*live)*(1.-si*ou*.6)+ka*vec3(1.,.30,.01)*(si*3.2+.02);
  float core=smoothstep(.05,.22,max(own.r,own.g));totalEmissiveRadiance+=kh*(vec3(1.,.97,.92)*(.18*live+uNight*3.4*live)*core+vec3(1.,.30,.01)*si*ou*2.2)+kw*vec3(1.,.97,.90)*(.35+uNight*1.6);
 #ifdef SKIN
  if(vS.x>=0.)totalEmissiveRadiance+=own*max(0.,sheen-.72)*3.6*(.55+uNight*1.1);

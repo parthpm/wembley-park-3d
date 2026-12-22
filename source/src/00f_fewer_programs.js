@@ -10,11 +10,18 @@
    - see-through and two-sided: drawn back, then front, with a program for each, asked for anew every frame. Panes are flat, so one pass shows the same.
    How: when it puts a program together (getParameters, r170) the library reads precision once, then the rest, then side twice. Only those readings get the shared answer. */
 const WHITE1=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);WHITE1.needsUpdate=true;WHITE1.userData.live=1;
+/* PLAIN.f: the few lines all plain lit surfaces share (03b_surfaces.js). WHITEI: one white tint for every copy of an instanced shape that has no tints of its own */
+const PLAIN={f:null,u:{uBr:{value:0}}},WHITEI=new THREE.InstancedBufferAttribute(new Float32Array([1,1,1]),3,false,1e6);
 {const P=THREE.Material.prototype,D=THREE.MeshDepthMaterial.prototype,own=(m,k)=>Object.prototype.hasOwnProperty.call(m,k),plain=/^Mesh(Standard|Physical|Basic)Material$/;let ask=0;
- Object.defineProperty(P,'precision',{configurable:true,get(){ask=2;if(!own(this,'onBeforeCompile')&&plain.test(this.type)){if(!this.map)this.map=WHITE1;if(this.emissiveMap===null)this.emissiveMap=WHITE1}return this._pr},set(v){this._pr=v}});
+ Object.defineProperty(P,'precision',{configurable:true,get(){ask=2;if(!own(this,'onBeforeCompile')&&plain.test(this.type)){if(!this.map)this.map=WHITE1;if(this.emissiveMap===null){this.emissiveMap=WHITE1;if(PLAIN.f){this.onBeforeCompile=PLAIN.f;this.customProgramCacheKey=()=>'plain'}}this._pl=true}return this._pr},set(v){this._pr=v}});
  Object.defineProperty(P,'side',{configurable:true,get(){if(!ask)return this._sd;ask--;return this._sd===1&&!this.isMeshDepthMaterial?1:2},set(v){this._sd=v}});
  Object.defineProperty(P,'transparent',{configurable:true,get(){return ask?true:this._tr},set(v){this._tr=v}});
  Object.defineProperty(P,'forceSinglePass',{configurable:true,get(){return true},set(){}});
  Object.defineProperty(D,'map',{configurable:true,get(){return ask&&!(this.alphaTest>0)&&!own(this,'onBeforeCompile')?null:this._mp},set(v){this._mp=v}});
+{const I=THREE.InstancedMesh.prototype,bare=m=>m&&(m._pl||plain.test(m.type)&&!own(m,'onBeforeCompile'));
+  Object.defineProperty(I,'instanceColor',{configurable:true,get(){return this._ic||(bare(this.material)?WHITEI:null)},set(v){this._ic=v===WHITEI?null:v}});
+  I.setColorAt=function(i,c){(this._ic||(this._ic=new THREE.InstancedBufferAttribute(new Float32Array(this.instanceMatrix.count*3).fill(1),3))).setXYZ(i,c.r,c.g,c.b)}}
  const copy=P.copy;P.copy=function(s){copy.call(this,s);ask=0;return this}}
+/* a colour of white for shapes that have none */
+const whiteOn=g=>{if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count*3).fill(255),3,true));return g};
 

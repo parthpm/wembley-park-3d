@@ -29,7 +29,7 @@ function launchDucks(){if(!DUCKS.length)return;const P=[],N=[],C_=[],ring=(L,k)=
 function paintCls(list){for(const[tx,c,x0,n0,x1,n1]of[[tCls,cCls,TR.x0,NB,X1,TR.n0],[tCls2,cCls2,...CR]]){const g=c.getContext('2d'),sx=c.width/(x1-x0),sy=c.height/(n1-n0);for(const[P,col]of list){g.fillStyle=col;g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo']((p[0]-x0)*sx,(n1-p[1])*sy));g.fill()}tx.needsUpdate=true}}
 /* cut ponds and play pits out of the coarse ground mesh, so their edges are ours to draw: a class colour nothing else uses means 'no ground here' */
 const TURF=new Soup(),TG=K('#66783f');
-function cutGround(){const gm=scene.children.find(m=>m.userData.x==='ground'&&!m.userData.yard);if(!gm)return;const m=lateMat(gm),f=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=s=>{f(s);const mk='gSetup(vW.xz,vW);groundAt(vW.xz);';if(!s.fragmentShader.includes(mk))console.error('ground cut not applied');s.fragmentShader=s.fragmentShader.replace(mk,`{vec2 cu=vec2((vW.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-vW.z-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.;vec3 hc=co?textureLod(uCls2,cu,0.).rgb:textureLod(uCls,vec2((vW.x-(${TR.x0}.))/${GW}.,1.-(vW.z+${TR.n0}.)/${GH}.),0.).rgb;if(hc.r>.6&&hc.b>.6&&hc.g<.4)discard;}`+mk)};m.customProgramCacheKey=()=>k+'hole';m.needsUpdate=true;
+function cutGround(){const gm=scene.children.find(m=>m.userData.x==='ground'&&!m.userData.yard);if(!gm)return;gm.material.userData.u.uHole.value=1;
  if(TURF.p.length){const t=TURF.mesh(mPave(0xffffff,2));t.castShadow=false;scene.add(t)}}
 /* the bank: from the turf, down a wet earth lip, under the water */
 const HOLES=[];

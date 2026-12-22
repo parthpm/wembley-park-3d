@@ -10,7 +10,7 @@ const SLO={on:false,full:Q.has('shot')||Q.has('full'),end:1e18,go:[],q:[],swap:n
 const breathe=async at=>{const s=_s,d=performance.now()-SLO.t0;if(d>45)SLO.slow.push([at,Math.round(d)]);await new Promise(r=>SLO.go.push(r));_s=s;SLO.at=at};
 addEventListener('visibilitychange',()=>{const f=()=>{if(document.hidden&&SLO.on){SLO.pump(120);setTimeout(f,0)}};f()});
 // a surface already on show that later work repaints: change a twin, and swap it in once it is compiled
-const lateMat=o=>{const m=o.material;if(!SLO.on)return m;let c=SLO.swap.get(m);if(!c){const u=m.userData;m.userData={};c=m.clone();m.userData=c.userData=u;c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;SLO.swap.set(m,c)}return c};
+const lateMat=o=>{const m=o.material;if(!SLO.on)return m;let c=SLO.swap.get(m);if(!c){const u=m.userData;m.userData={};c=m.clone();m.userData=c.userData=u;if(Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;}SLO.swap.set(m,c)}return c};
 /* shared by both parts: empty until the second part fills them */
 let match=true,sigHead=null,SEATS=null;const _a=new V3(),_b=new V3(),WST=window.WSTREET,trains=[],VT=[],nodes=new Map(),edges=[],AV=[],people=[],STILL=[],SIG=[],LIFE={cy:[],pg:[],m:{},t:0},PITEMS=[],PROTO=new Map(),
  PPL_GR={t:0,H:new Int32Array(16384).fill(-1),P:[],N:new Int32Array(9000),n:0,dt:.016},PNR=[0,0,0],gcell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7),

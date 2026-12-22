@@ -63,7 +63,7 @@ flushTubes(white);
 const arch=t=>{const x=157*t,q=1-t*t;return v(x-3*q,POD+131.8*q,47+52*q)};let archMat;
 {const nS=88,cs=8,rings=[];for(let i=0;i<=nS;i++){const t=-1+2*i/nS,p=arch(t),d=arch(Math.min(1,t+.004)).sub(arch(Math.max(-1,t-.004))).normalize(),lean=new V3(0,Math.sin(rad(68.5)),-Math.cos(rad(68.5))),nn=new V3().crossVectors(d,new V3().crossVectors(lean,d)).normalize(),bb=new V3().crossVectors(d,nn),r=3.7*Math.min(1,Math.pow((1-Math.abs(t))*6.5+.05,.8));rings.push(Array.from({length:cs},(_,k)=>{const a=k/cs*6.28319;return p.clone().addScaledVector(nn,Math.cos(a)*r).addScaledVector(bb,Math.sin(a)*r)}))}
  for(let i=0;i<nS;i++)for(let k=0;k<cs;k++){const a=rings[i],b=rings[i+1];tube(a[k],b[k],.24);tube(a[k],b[(k+1)%cs],.12);tube(a[(k+1)%cs],b[k],.12);tube(a[k],a[(k+1)%cs],.13)}
- archMat=M(0xf2f3f3,.4,.05,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,6);
+ archMat=plainM('arch',0xf2f3f3,.4,.05,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,6);
  // cables gather in fans from a few arch nodes
  for(const t of[0,-.2,.2,-.39,.39,-.56,.56]){const p=arch(t),x=157*t*.8;for(const d of[-15,0,15]){const X=clamp(x+d,-104,104);tube(p,v(X,71.5+Math.sqrt(1-(X/118)**2)*8.4,48),.095)}tube(p,v(clamp(x*.7,-60,60),72.8,-50),.08)}
  flushTubes(M(0xf4f6f7,.6,0),4);for(const s of[-1,1]){const g=new THREE.CylinderGeometry(2.6,3.6,4,20);const m=new THREE.Mesh(g,M(0xb9b5ac,.8));m.position.copy(v(157*s,POD-1,47));scene.add(m)}}

@@ -1,5 +1,5 @@
 /* ---------- people: Rocketbox avatars on motion-captured skeletons. One bone texture holds every pose of every body, so any person can do anything ---------- */
-await tick('Bringing in the crowd…');
+await SLO.file('wembley-people.js');await tick('Bringing in the crowd…');
 /* cloth, worked out where it was cut: q is the body standing in its rest pose, in metres, so folds, checks and prints stay on the garment whatever the pose.
    clothF: arm or trunk, distance down the sleeve. foldH: height of the creases in metres; bd is how sharply the joint under this point is bent right now */
 const CLOTH=`float rdg(vec2 p){float v=1.-abs(2.*vn(p)-1.);return v*v;}
@@ -27,7 +27,7 @@ const TFO={value:null},THA={value:null};{const N=256,H=new Float32Array(N*N),r=[
  const mk=(d,a)=>{const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=a;t.needsUpdate=true;return t};TFO.value=mk(d,1);
  const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
  for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}THA.value=mk(e,4)}
-const PD=window.WPPL,AV=[],CLIP={},PB={KB:[3,4,5,9,13,16,20]};window.WPPL=PD.av;
+const PD=window.WPPL,CLIP={},PB={KB:[3,4,5,9,13,16,20]};window.WPPL=PD.av;
 {const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,NB=22,BN=52,PAR=PD.par,nA=PD.av.length;
  let F=0;for(const g in PD.an){CLIP[g]={};for(const[k,f0,n,dur,st]of PD.an[g].c){CLIP[g][k]={k,f0,n,dur,st};F=Math.max(F,f0+n)}}
  const mul=(o,a,b,c,d,e,f,g,h,i)=>{o[i]=a*h+d*e+b*g-c*f;o[i+1]=b*h+d*f+c*e-a*g;o[i+2]=c*h+d*g+a*f-b*e;o[i+3]=d*h-a*e-b*f-c*g};

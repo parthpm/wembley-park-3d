@@ -5,7 +5,8 @@
 const SOL=new Map(),solK=(i,j)=>(i+400)*4000+j+400;let solN=0;
 function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:groundAt((ax+bx)/2,(an+bn)/2,60)+2.2;const dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn,w=[ax,an,dx,dn,L,r,y0,y1,top],l=Math.sqrt(L),R=r+.7,k=Math.max(1,Math.ceil(l/1.5)),put=new Set();solN++;
  for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;for(const u of[-R,0,R])for(const v_ of[-R,0,R])put.add(solK(Math.floor((x+u)/4),Math.floor((n+v_)/4)))}for(const q of put){const g=SOL.get(q);g?g.push(w):SOL.set(q,[w])}}
-{// circles set down one after another closer than a bike is wide are one object: close the gaps between them
+// called once for the first part of the start and again when everything is in place
+function solidAll(){SOL.clear();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them
  const N=PLOB.length;for(let i=0;i<N;i++){const a=PLOB[i],h=a[3],y=groundAt(a[0],a[1],60);let linked=false;for(let j=i+1;j<Math.min(N,i+4);j++){const b=PLOB[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>.02&&d<a[2]+b[2]+.46&&d<1.5){sol(a[0],a[1],b[0],b[1],Math.min(a[2],b[2]),-99,99,y+(h||2.2));linked=true}}if(!linked||a[2]>.5)sol(a[0],a[1],a[0],a[1],a[2],-99,99,y+(h||2.2))}
  for(let i=0;i<PLOBY.length;i++){const a=PLOBY[i],b=PLOBY[i+1],d=b?Math.hypot(a[0]-b[0],a[1]-b[1]):9;sol(a[0],a[1],...(d<1.2&&Math.abs(a[3]-b[3])<.8?[b[0],b[1]]:[a[0],a[1]]),a[2],a[3]-1.4,a[3]+1.3)}
  for(const q of SOLQ)sol(...q);
@@ -15,6 +16,7 @@ function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:gro
  for(let i=0;i<D.T.length;i+=3){const x=D.T[i],n=D.T[i+1],h=D.T[i+2];sol(x,n,x,n,.16+h*.006,-99,99,hT(x,n)+h*.66)}
  for(let n=310;n<722;n+=27)for(const s of[-1,1]){const x=owX(n)+s*13.4;sol(x,n,x,n,.2,-99,99,hT(x,n)+13)}
  for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42)}
+solidAll();
 // deepest overlap of a round body, radius r, standing at height y: [way out x, way out n, how far], or null. fly=1 for the drone
 const _sol=[0,0,0];function solidPush(x,n,r,y,fly){const G=SOL.get(solK(Math.floor(x/4),Math.floor(n/4)));if(!G)return null;let best=0;for(const w of G){if(fly?y>w[8]+.4||y<w[6]:y!==undefined&&(y<w[6]||y>w[7]))continue;const px=x-w[0],pn=n-w[1],t=w[4]?clamp((px*w[2]+pn*w[3])/w[4],0,1):0,ex=px-w[2]*t,en=pn-w[3]*t,R=w[5]+r+(fly?.14:0),d2=ex*ex+en*en;if(d2>=R*R)continue;const d=Math.sqrt(d2),pen=R-d;if(pen>best){best=pen;if(d>1e-4){_sol[0]=ex/d;_sol[1]=en/d}else{_sol[0]=1;_sol[1]=0}_sol[2]=pen}}return best?_sol:null}
 const nearObst=(x,n,r,y)=>solidPush(x,n,r,y);

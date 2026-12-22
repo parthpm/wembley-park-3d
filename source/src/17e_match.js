@@ -1,6 +1,6 @@
 /* ---------- the match on the pitch: bodies, kits, ball, clock ---------- */
 const MATCH={minute:0,second:0,score:[0,0],teams:['Chelsea','Manchester City'],short:['CHE','MCI'],ball:{x:0,n:-5,y:0,speed:0},intensity:0,lastEvent:null,phase:'pre',on:false,seen:false,crowd:[0,0]};
-const SEATS=[{name:'Pitchside, halfway line',eye:[7,PY+1.3,-42.4],look:[-3,PY+.9,-5]},{name:'Dugout',eye:[-17.5,PY+1.35,35.1],look:[-6,PY+.6,-2]},{name:'Behind the goal',eye:[-66.2,PY+3.95,-9.5],look:[-30,PY+.6,-4]},{name:'Lower tier',eye:[30,PY+7.2,-58.5],look:[-2,PY,-3]},{name:'Upper tier',eye:[-40,PY+29,72],look:[2,PY,-7]},{name:'Television gantry',eye:[0,PY+20,-76],look:[0,PY,-3]}];
+SEATS=[{name:'Pitchside, halfway line',eye:[7,PY+1.3,-42.4],look:[-3,PY+.9,-5]},{name:'Dugout',eye:[-17.5,PY+1.35,35.1],look:[-6,PY+.6,-2]},{name:'Behind the goal',eye:[-66.2,PY+3.95,-9.5],look:[-30,PY+.6,-4]},{name:'Lower tier',eye:[30,PY+7.2,-58.5],look:[-2,PY,-3]},{name:'Upper tier',eye:[-40,PY+29,72],look:[2,PY,-7]},{name:'Television gantry',eye:[0,PY+20,-76],look:[0,PY,-3]}];
 /* Kits: Chelsea and Manchester City, home, 2025-26, as worn in the final */
 const KITS=[
  {s:'#21407f',s2:'#1a3469',sh:'#21407f',so:'#f1f2f0',cu:'#0c2470',co:'#f3f4f2',spon:['IFS.ai','#ffffff',50],num:'#ffffff',crest:'#e9e2c8',top:'#f1f2f0'},

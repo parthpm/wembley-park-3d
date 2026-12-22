@@ -1,6 +1,6 @@
 /* ---------- a kit of parts for everything made by hand: timber, steel, paint, concrete, cloth, print ----------
    Colours carry a material. All of it goes into one batched mesh: map tiles for one-off things, prototypes for repeated ones, each with a near and a far version. */
-const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16},
+const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16,pic:17,gloss:18},
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
  PRINT=(()=>{const[c,g]=canv(2048,4096);g.fillStyle='#888';g.fillRect(0,0,2048,4096);let x=0,y=0,h=0;const memo=new Map();const P_={c,used:0,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>2048){x=0;y+=h+4;h=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/2048,1-(y+H)/4096,w/2048,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},tex(){const t=tex(c);t.generateMipmaps=true;return t}};return P_})();
@@ -54,7 +54,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==5){vec2 gp=mod(vW.xz*170.,512.);float sp=hb(gp)*.6+hb(gp*.5+3.)*.4;kc*=mix(1.,.45+1.1*sp,smoothstep(11.,2.,ds));kc*=.9+.2*vn(vW.xz*14.);kc*=.86+.24*dirt;kRo=.95;}
  else if(id==6){kc*=.84+.26*vn(vec2(vU.x*2.6,vU.y*.8))+(.5-abs(fract(vU.x*420.)-.5))*.06*nk;kRo=.92;}
  else if(id==7){kc=pow(texture2D(tPr,vU).rgb,vec3(1.));kc*=.90+.14*dirt;kRo=.34;}
- else if(id==8){float r_=rustN(vU*.8+vW.y*.4);kMe=.55;kc=mix(kc*(.75+.4*vn(vU*30.)),vec3(.15,.062,.028)*(.6+.8*vn(vU*44.)),smoothstep(.52,.66,r_));kRo=.55+.3*smoothstep(.5,.65,r_);}
+ else if(id==8){float r_=rustN(vU*.8+vW.y*.4);kMe=.55;kc=mix(kc*(.72+.36*vn(vU*30.)),vec3(.52,.53,.52),.35*smoothstep(.45,.62,r_));kc=mix(kc,vec3(.15,.072,.036)*(.6+.8*vn(vU*44.)),.7*smoothstep(.76,.84,r_));kRo=.52+.25*smoothstep(.45,.62,r_);}
  else if(id==9){float fo=vn(vec2(vU.x*1.4,vU.y*.35));kc*=.45+.4*fo;vec2 q=abs(fract(vU*46.)-.5);float hole=smoothstep(.30,.36,min(q.x,q.y)*2.);diffuseColor.a=mix(.80,1.-hole*.72,smoothstep(12.,4.,ds));kRo=.9;}
  else if(id==10){float s=fbm(vW.xz*7.);kc*=.45+1.1*s;kc=mix(kc,kc*vec3(1.35,1.2,1.),step(.86,vn(vW.xz*31.)));kRo=mix(1.,.55,uWet);kHt=s*.05;}
  else if(id==11){kc*=.93+.12*dirt;kRo=.30;}
@@ -62,8 +62,10 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==13){vec2 pc=vec2(.05,.2),q=vU/pc,fw=fwidth(q)+1e-4;vec2 l=vec2(.0045)/pc,d=abs(fract(q-.5)-.5);vec2 a2=clamp((l*.5-d)/fw+.5,0.,1.);a2=mix(a2,l,smoothstep(.25,.9,fw));diffuseColor.a=clamp(max(a2.x,a2.y)*1.1,0.,1.);kRo=.5;kMe=.3;}
  else if(id==14){kRo=.07;kMe=.25;}
  else if(id==16){float fa=smoothstep(50.,82.,ds);if(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>fa)discard;float a=fbm(vW.xz*.33),b=vn(vW.xz*2.7);kc=mix(vec3(.115,.150,.040),vec3(.27,.225,.115),smoothstep(.35,.62,a+.25*(b-.5)));kc=mix(kc,vec3(.42,.40,.33),step(.80,vn(vW.xz*3.3+9.))*smoothstep(.45,.6,fbm(vW.xz*.2+40.))*.6);kc*=.55+.8*b*vn(vW.xz*6.1);kRo=.95;}
+ else if(id==17){vec3 t=pow(texture2D(tPr,vU).rgb,vec3(1.));float w=step(2.98,vA.r+vA.g+vA.b);kc=mix(kc*dot(t,vec3(.25,.45,.40))*5.2,t,w);kc*=.80+.30*dirt;kRo=.62;}
+ else if(id==18){kc*=.92+.12*dirt;kc=mix(kc,vec3(.20,.19,.17),.35*smoothstep(.60,.80,vn(vU*vec2(26.,19.)))*smoothstep(.5,.7,dirt)*nk);kRo=.20+.22*dirt;}
  else {kc*=.88+.24*dirt;}
- if(id!=7&&id!=13)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
+ if(id!=7&&id!=13&&id!=18)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
  'alphatest_fragment':mobile?'if(diffuseColor.a<.02+.96*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;':'if(diffuseColor.a<.02)discard;','roughnessmap_fragment':'float roughnessFactor=clamp(mix(kRo,kRo*.6,uWet),.05,1.);','metalnessmap_fragment':'float metalnessFactor=kMe;',
  'normal_fragment_maps':`{vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(kHt)*r1+dFdy(kHt)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),nk));}`,
  'aomap_fragment':'float gvis=texture2D(uVis,gUV(vW.xz)).r;gvis=max(gvis,smoothstep(4.,14.,vW.y-hAt(vW.xz)*0.-0.)*0.);'+VIS+`

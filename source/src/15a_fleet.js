@@ -60,12 +60,12 @@ if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
  for(int i=0;i<5;i++){float t;vec3 h;float cz,rw;if(abs(d.z)>abs(d.x)*.42){if(i>3)break;float zi=float(i)-1.5;cz=(abs(zi)>1.?sign(zi)*.96:sign(zi)*.52)*sign(d.z);t=(cz-vP.z)/d.z;if(t<-.15)continue;h=vP+d*t;rw=floor((X0-h.x)/rowP+.62);}
   else{rw=d.x<0.?float(i)+ceil((X0-vP.x)/rowP-.3):floor((X0-vP.x)/rowP+.3)-float(i);t=(X0-rw*rowP-vP.x)/d.x;if(t<-.1)continue;h=vP+d*t;cz=abs(h.z)>.74?sign(h.z)*.96:sign(h.z)*.52;}
   if(rw<0.||rw>N)continue;vec3 s=vec3(X0-rw*rowP,fl+(up?.0:.10),cz);float id=h21(vec2(rw*3.1+cz*7.,(up?9.:2.)+floor(who*50.)));float tb=bx(vP,d,s+vec3(-.27,.74,0.),vec3(.035,.33,.215)),tq=bx(vP,d,s+vec3(-.05,.42,0.),vec3(.22,.05,.215));
-  if(id>.52){float tp;vec4 q=sitter(s,vP,d,floor((id-.52)/.48*5.99),tp);if(q.a>.5&&tp<T0){T0=tp;c=q.rgb;em=vec3(0.);inL=vec3(0.);}}
+  if(id>.60){float tp;vec4 q=sitter(s,vP,d,floor((id-.60)/.40*5.99),tp);if(q.a>.5&&tp<T0){T0=tp;c=q.rgb;em=vec3(0.);inL=vec3(0.);}}
   if(tb>0.&&tb<T0){T0=tb;vec3 z=vP+d*tb;float g=step(.5,fract(z.z*9.+floor(z.y*11.)*.5));c=d.x<0.?mix(vec3(.030,.045,.16),vec3(.25,.03,.05),g*step(.72,h21(floor(vec2(z.z*18.,z.y*22.)))))+.004:vec3(.04,.045,.06);if(z.y>s.y+1.035)c=vec3(.55,.36,.02);em=vec3(0.);inL=vec3(0.);}
   if(tq>0.&&tq<T0){T0=tq;c=vec3(.028,.042,.14);em=vec3(0.);inL=vec3(0.);}}
  for(int i=0;i<2;i++){float t=((float(i)-.5)*.62*sign(d.z)-vP.z)/(abs(d.z)<1e-3?1e-3:d.z);vec3 h=vP+d*t;if(t>.05&&t<T0&&abs(fract(h.x/1.6+.3)-.5)*1.6<.018&&h.y<ce&&h.x<3.9){T0=t;c=vec3(.62,.42,.02);em=vec3(0.);inL=vec3(0.);}}
  if(!up){float tp;vec4 q=sitter(vec3(4.02,.55,.70),vP,d,6.,tp);if(q.a>.5&&tp<T0){T0=tp;c=q.rgb*vec3(.55,.6,.8);em=vec3(0.);inL=vec3(0.);}float ts=bx(vP,d,vec3(4.86,1.10,.45),vec3(.16,.16,.72));if(ts>0.&&ts<T0){c=vec3(.018);em=vec3(0.);inL=vec3(0.);T0=ts;}}
- inL+=c*(uAmb*.42+uSunC*.022+vec3(1.,.93,.82)*uNight*(up?.62:.70))+em*(uNight*1.7+.05);
+ inL*=.62;inL+=c*(uAmb*.27+uSunC*.012+vec3(1.,.90,.74)*uNight*(up?.17:.20))+em*(uNight*.75+.03);
 #else
  float H=uD.x,X=uD.y,hw=uD.z,fy=H-1.40;
 #ifdef HIGHCAB
@@ -79,7 +79,7 @@ if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
  for(int i=0;i<4;i++){if(i>1&&solidBack)break;vec3 s=vec3(X-(i>1?.88:0.),fy,i==0||i==2?.36:-.36);float tb=bx(vP,d,s+vec3(-.24,.78,0.),vec3(.055,.32,.225)),th=bx(vP,d,s+vec3(-.26,1.17,0.),vec3(.045,.085,.125));if(tb<0.||th>0.&&th<tb)tb=th;
   if(driven&&(i==0||(i==1&&pas<.34)||(i==3&&pas<.12))){float tp;vec4 q=sitter(s,vP,d,i==0?(who<.5?6.:7.):mod(floor(pas*17.),6.),tp);if(q.a>.5&&tp<T0){T0=tp;c=q.rgb;inL=vec3(0.);}}
   if(tb>0.&&tb<T0){T0=tb;c=vec3(.026,.025,.026);inL=vec3(0.);}}
- inL+=c*(uAmb*.40+uSunC*.030+uNight*vec3(.030,.027,.022));
+ inL*=.72;inL+=c*(uAmb*.34+uSunC*.022+uNight*vec3(.024,.021,.017));
 #endif
  inL*=kg;}
 if(kp>.5||kd<.5||kt>.5){float dirt=smoothstep(.60,.12,vP.y)*(.22+.55*vn(vP.xz*5.+vP.y*9.));body=mix(body,vec3(.085,.078,.068),dirt*mix(.50,.25,uWet));}

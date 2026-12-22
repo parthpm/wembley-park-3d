@@ -7,5 +7,5 @@ if(mobile){/* plain open country out to the haze instead of the mapped city */co
 findLeaves();setMatch(SLO.full?!Q.has('shot'):match);
 await SLO.show();SLO.movers();
 SLO.on=false;SLO.end=1e18;SLO.add?.();$('#late')?.remove();
-if(SLO.full){if(!Q.has('shot'))ride1();else{comp.render();$('#load').remove()}}
+if(SLO.full){if(!Q.has('shot'))ride1();else{comp.render();$('#load')?.remove();document.body.classList.remove('cover');window.RIDE=performance.now()}}
 SLO.t2=performance.now();leanAll();if(!SLO.full)[4,12,40].forEach(s=>setTimeout(leanAll,s*1000));window.READY=true;try{localStorage.setItem('wpu-seen',document.lastModified)}catch{}ZONE.watch();setTimeout(lived,LITE?12e3:8e3);

@@ -56,14 +56,14 @@ const AT=[[87,337,'Luna'],[130,351,'Luna'],[85,420,'Luna'],[130,405,'Solar'],[12
 const X={
 'Alameda':{x:0,ww:.44,wh:.66,wk:1,bal:['#dfe5e3',3,1]},
 'Novotel London':{x:3,wk:3,ww:.32,wh:.60,bw:2.2,gf:5,pal:['#c4551f','#b84c1c','#a8431b','#cc6228','#c4551f','#93391a']},
-'Unite Students - Olympic Way':{bw:2.3,wk:3,ww:.40,wh:.66,pal:['#e4e0d6','#c9a744','#34393d','#e4e0d6','#8e9291','#dcd7ca']},
-'Pinnacle Tower':{t:7,x:3,bw:2.3,ww:.5,wh:.60,wk:3,fc:3,gf:4.6,c:'#2d3f48',pal:['#2a6f86','#4d9fb3','#1f3d4b','#7fa9b4','#17262e','#33859c']},
-'Pinnacle Tower|low':{t:7,x:3,bw:2.9,ww:.44,wh:.68,wk:4,fc:3,pal:['#bd5229','#b04a25','#c96335','#bd5229','#4b4a49','#a4421f']},
+'Unite Students - Olympic Way':{bw:2.3,wk:3,ww:.40,wh:.66,pal:['#dedad0','#b59b55','#3c4145','#dedad0','#8e9291','#d2cdc1']},
+'Pinnacle Tower':{t:7,x:3,bw:2.3,ww:.5,wh:.60,wk:3,fc:3,gf:4.6,c:'#2d3f48',pal:['#3f6b7a','#6596a2','#2b4450','#8aa5ab','#1f2b31','#4d7c8a']},
+'Pinnacle Tower|low':{t:7,x:3,bw:2.9,ww:.44,wh:.68,wk:4,fc:3,c2:'#5b4b42',lg:3,lb:['#c3ceca',0,1,0,0,'#4a4846'],bal:null,pal:['#a8674a','#9c5c42','#b47355','#a8674a','#55524f','#93543b']},
 'The Helix':{t:7,x:3,bw:2.6,ww:.52,wh:.56,wk:1,pal:['#e6e5e0','#dedcd6','#e6e5e0','#d3d3cf','#e6e5e0','#dedcd6']},
 'Canvas - Arthur House':{t:8,x:0,c:'#b98b5f',c2:'#38322d',grp:2,wk:3,bw:2.5,ww:.52,wh:.74},
 'Canvas Wembley - Barnard Point':{c:'#80593f',c2:'#2c3032',grp:2,wk:0,bw:2.7,ww:.62,wh:.78},
 'Scape Student Living':{c:'#e9e7e1',c2:'#5b554e',grp:3,wk:3,bw:2.5,ww:.56,wh:.74},
-'Brent Civic Centre':{wk:6,c:'#5d6163',bw:1.6,fh:4.1,ww:.95,wh:.88},
+'Brent Civic Centre':{gf:6.3,wk:6,c:'#5d6163',bw:1.6,fh:4.1,ww:.95,wh:.88},
 'Hilton London Wembley':{x:2,c:'#2f343a',c2:'#20242a',bw:3.0,ww:.30,wh:.86,wk:3,fc:3},
 'Olympic House':{wk:1,ww:.66},'Fridman House':{ww:.90,wk:0},'Merevale House':{ww:.90,wk:0},
 'Wembley Park Gate':{x:0,c:'#b39468',c2:'#77756f',wk:1,bw:3.2,ww:.56,wh:.78,bal:['#d9d5ca',2,1]},
@@ -83,7 +83,37 @@ const X={
 'Holiday Inn London Wembley':{ww:.94,wh:.58,wk:3},'York House':{wk:1},
 'London Designer Outlet':{t:7,x:2,c:'#7d4636',c2:'#3a3d40',bw:1.3,ww:.02,fh:5.5,pal:['#8b8e91','#66696d','#a9acae','#4a4d50','#8b8e91','#73767a']},
 'Red Parking':{t:3,x:2,c:'#17181b',c2:'#17181b',bw:4,ww:0,pal:null}};
-for(const k in X)if(N[k])Object.assign(N[k],X[k]);
+// third pass: the section of each block. lg: every nth bay is a recessed balcony, lb its balustrade [colour,,kind,,,slab]
+// bal: projecting ones [colour, every nth bay, kind 0 round bars 1 glass 2 solid 3 flat slats 4 rails, depth, bays wide, slab colour] · fin: piers [colour, every nth bay, depth, width]
+const Y={
+'Thomson':{ww:.46,wh:.78,bw:2.9,lg:4,lb:['#3a3532',0,1,0,0,'#2c2927'],bal:null},
+'Varley':{c:'#7d4b3b',bw:3.0,ww:.5,wk:1,bal:['#33302f',4,3,1.6,2,'#b9ad9c'],fin:['#7d4b3b',4,.34,.5]},
+'Jackson':{c:'#8d7c6b',c2:'#4b423b',t:8,grp:2,bw:2.8,ww:.56,wk:3,lg:3,lb:['#2e2b2a',0,0,0,0,'#3b3734'],bal:null},
+'Seath':{c:'#7d4b3b',bw:3.0,ww:.5,wk:1,lg:3,lb:['#7a6a58',0,3,0,0,'#4b423b'],bal:null},
+'Heward':{c:'#57483f',c2:'#cdbfa8',bn:3,bw:2.9,ww:.48,wk:0,lg:3,lb:['#cfd6d3',0,1,0,0,'#cdbfa8'],bal:null},
+'Lismer':{c:'#a18d76',c2:'#5a4b40',bn:0,t:8,grp:3,bw:2.7,ww:.54,wk:0,bal:['#4a4038',5,4,1.5,2,'#4a4038'],fin:['#a18d76',5,.3,.42]},
+'Collyer':{c:'#57483f',bn:2,wk:4,c2:'#b2925c',bw:3.1,ww:.42,wh:.62,bal:['#cdbfa8',3,2,1.4,1]},
+'Bowery':{c:'#57473f',c2:'#b9a88d',bn:0,bw:3,ww:.5,wk:1,lg:2,lb:['#2a2928',0,0,0,0,'#2a2928'],bal:null,fin:['#b9a88d',2,.42,.46]},
+'Lexington':{lg:4,lb:['#2a2725',0,4,0,0,'#b9a88d'],bal:null,fin:['#b9a88d',4,.4,.5]},
+'Madison West - Quintain Living':{t:0,c:'#50443d',c2:'#d2c0a2',bw:3.8,ww:.62,wh:.82,lg:2,lb:['#d4e0dd',0,1,0,0,'#3a332f'],bal:null,fin:['#d2c0a2',1,.75,.62],finG:1},
+'Madison East - Quintain Living':{t:0,c:'#50443d',c2:'#d2c0a2',bw:3.8,ww:.62,wh:.82,lg:2,lb:['#d4e0dd',0,1,0,0,'#3a332f'],bal:null,fin:['#d2c0a2',1,.75,.62],finG:1},
+'The Robinson East':{c:'#c2b6a1',c2:'#6b4b3e',bn:0,bw:2.9,ww:.4,wh:.76,wk:1,bal:['#1e1e1f',4,2,1.6,1],fin:['#6b4b3e',2,.22,.7]},'The Robinson West':{c:'#a8998a',c2:'#6b4b3e',bn:0,bw:2.9,ww:.4,wh:.76,wk:1,bal:['#1e1e1f',4,2,1.6,1],fin:['#5e5148',2,.22,.7]},
+'Vista':{c:'#ae9674',c2:'#4d443c',bw:2.9,ww:.5,wk:1,bal:['#3d3a37',5,1,1.7,3,'#5a534b'],lg:0},
+'Pienna':{t:8,x:3,c:'#d8d5cd',c2:'#6d7476',bw:3.1,ww:.7,lg:2,lb:['#d5dedc',0,1,0,0,'#d8d5cd'],bal:null},
+'Belcanto':{c:'#bda686',bw:3,ww:.46,wk:0,lg:3,lb:['#4a433c',0,3,0,0,'#6b5d4d'],bal:null},
+'Wembley Park Gate':{c:'#b3966c',c2:'#77756f',bw:2.7,ww:.5,wh:.74,wk:1,bal:['#d5dedb',4,1,1.7,3,'#ddd8cb'],fin:['#b3966c',4,.5,.6]},
+'Landsby East':{t:0,c:'#b8b2a7',c2:'#3a3e3d',bw:2.8,ww:.36,wh:.9,grp:9,wk:3,lg:4,lb:['#3d4a47',0,1,0,0,'#2c2f2f'],bal:null,fin:['#b8b2a7',4,.55,1.1]},'Landsby West':{t:0,c:'#b8b2a7',c2:'#3a3e3d',bw:2.8,ww:.36,wh:.9,grp:9,wk:3,lg:4,lb:['#c9d2d0',0,1,0,0,'#2c2f2f'],bal:null,fin:['#b8b2a7',4,.55,1.1]},
+'Alto':{t:8,x:3,c:'#dedbd3',c2:'#59605f',bw:3.4,ww:.80,wh:.86,wk:1,bal:['#d5dedc',1,1,1.35,1,'#dedbd3'],fin:['#dedbd3',2,1.35,.32]},'Vivo':{t:8,x:3,c:'#dedbd3',c2:'#59605f',bw:3.4,ww:.80,wh:.86,wk:1,bal:['#d5dedc',1,1,1.35,1,'#dedbd3'],fin:['#dedbd3',2,1.35,.32]},
+'Brookline Building':{c:'#7c4a3b',bw:2.9,ww:.5,wk:1,bal:['#b8624e',3,3,1.5,1],fin:['#6d4134',3,.25,.55]},'Arlington Building':{c:'#7c4a3b',bw:2.9,ww:.5,wk:1,bal:['#b8624e',4,3,1.5,2],fin:['#6d4134',4,.25,.55]},
+'Elmhurst Building':{c:'#b7a47f',grp:0,bw:2.8,ww:.5,wk:1,bal:['#857642',3,3,1.5,1]},'Edgewater Building':{c:'#b7a47f',c2:'#857642',t:8,grp:2,bw:2.8,ww:.52,bal:['#857642',4,3,1.5,2]},'Queensbrook Building':{c:'#a8977a',bw:3,lg:3,lb:['#857642',0,3,0,0,'#857642'],bal:null},
+'Ferrum':{bw:2.9,ww:.5,wk:2,bal:['#262627',4,3,1.5,2,'#262627']},'Vantage':{bal:['#232324',4,2,1.5,1]},
+'Solar':{c:'#875a49',bw:3,ww:.48,wk:1,bal:['#6d3a2f',3,3,1.5,1],fin:['#75493a',3,.3,.45]},'Luna':{lg:3,lb:['#d5dedc',0,1,0,0,'#cfc7b8'],bal:null,c2:'#5d5650',grp:2},
+'Pullman House':{bal:['#3a3431',3,3,1.5,1]},'Pearce House':{lg:3,lb:['#3a3431',0,0,0,0,'#6b5d4d'],bal:null},'Wealdstone Court':{lg:3,lb:['#3a3431',0,0,0,0,'#6b5d4d'],bal:null},'Achillea House':{bal:['#c4a67a',3,2,1.4,1]},'Galium House':{bal:['#d5dedc',4,1,1.5,2,'#c9b596']},
+'Cherry House':{lg:3,lb:['#b9c2c0',0,1,0,0,'#a7a298'],bal:null},'Birch House':{bal:['#b9b3a8',3,4,1.5,1,'#8b8781']},
+'Alameda':{bal:['#dfe5e3',4,1,1.5,1,'#e4e2dc']},'Quadrant Court':{bal:['#cfd1d0',4,2,1.4,2]},'Forum House':{bal:['#d5dedc',3,1,1.4,2,'#e0ded7']},
+'Elder Heights':{lg:3,lb:['#e4e3de',0,1,0,0,'#d6d3ca'],bal:null},'Dawn Heights':{lg:4,lb:['#4a4340',0,3,0,0,'#a48d74'],bal:null},'Birch Heights':{bal:['#e9e8e3',1,2,1.2,1]},'Carrick Heights':{bal:['#e9e8e3',1,2,1.2,1]},'ARK Wembley':{bal:['#e9e8e3',3,2,1.4,2]}};
+for(const Q of[X,Y])for(const k in Q)if(N[k])Object.assign(N[k],Q[k]);
+Object.assign(RES[1],{lg:3,lb:['#2c2a29',0,3,0,0,'#5a3a30'],bal:null});Object.assign(RES[2],{bal:['#d5dedc',4,1,1.5,2,'#d6d3cb']});Object.assign(RES[3],{bal:['#8a7d6e',3,3,1.5,1]});Object.assign(RES[4],{lg:3,lb:['#4a433c',0,0,0,0,'#8d7a63'],bal:null});Object.assign(RES[5],{bal:['#b8b2a7',3,2,1.4,1]});
 // street numbers and entrances: OpenStreetMap contributors, ODbL, read December 2026. Only numbers that are really mapped are shown.
 const NUM={"Premier Inn":151,"Domino's":418,"Thirsty Eddie's":412,"Cerbul Romanesc":414,"Liberty Clothing":346,"Liberty Supplements":344,"Dhoom":332,"Mayer Printers Co.":334,"Triangle Cars":348,"Winstaa Food & Wine":354,"American Charcoal":3,"Chicken Cottage":2,"Triangle Food & Wine":1,"Amey Kamp":310,"Bank of India":293,"Building Management Installations":308,"Clean Zone":304,"D.M. Raja Ltd":316,"Eposdirect.co.uk":314,"Jeen Cash & Carry":306,"Jeen Halal Meat":297,"Sa'ad's Spice 'n' Grill":302,"Papa John's":295,"Pat's Off Licence":322,"Star Tours":312,"The Arch":324,"Wembley Motor Parts":320,"Arena":307,"Gurkha Valley":305,"Hodders Law":311,"Livingstones":309,"Mannions":313,"City Bites":317,"Orbit Cleaners":333,"Rasons Pharmacy":323,"Safe Deposit Centre":335,"Sammy's Kebab":321,"Triangle Superette":315,"Wembley Hill Post Office":325,"Young's Peking Restaurant":329,"Zong Communication":331,"A1 Chicken Hut":379,"Galicja Polish Shop":367,"Hilaac Restaurant":369,"Pizza Hut Delivery":373,"Rasoi Indian Kitchen":381,"SDA Express Limited":371,"St Luke's Hospice":375,"The Doner":377,"McDonald's":4,"Big Yellow Self Storage":9,"Vivo":6,"Pienna":2,"Costco":30,"Wembley Park Gate":33,"Unite Students - Olympic Way":23,"EUROFIN LTD":2,"Belcanto":3,"Landsby West":10,"Landsby East":6,"Heward":2,"Lismer":2,"Collyer":2,"Bowery":3,"Lexington":5,"Madison East - Quintain Living":49,"Madison West - Quintain Living":49,"Premier Inn London Wembley Stadium":1,"Cherry House":1,"Canvas Wembley - Barnard Point":577,"Elder Heights":22,"Dawn Heights":24,"Carrick Heights":26,"Birch Heights":28,"ARK Wembley":30,"Beton":14,"Brent Newsagents & Post Office":6,"The Robinson East":1,"Thomson":2,"Varley":2,"Jackson":2,"Seath":2,"Canvas - Arthur House":1,"Londis":107,"The Welford Centre":113,"Achillea House":46,"Galium House":45,"Pullman House":42,"Wealdstone Court":32,"Pearce House":30,"Fridman House":1,"2 Oasis Way":1,"Marigold Apartments":355,"Zinnia Apartments":353,"Bluebell Apartments":347,"Cosmos Apartment":349,"Poppy Apartments":351,"Luna":4,"Solar":3,"Brookline Building":49,"Elmhurst Building":51,"Edgewater Building":53,"Arlington Building":7,"Queensbrook Building":41,"Vista":2,"Tavener House":44,"Desai House":48,"Ferrum":40,"Vantage":38,"Connemara Court":13,"Alameda":48,"The Hive Building":26,"Olympic House":3,"The Robinson West":1};
 const HN=[[34,353,31],[34,311,33],[-670,-251,370],[-439,-347,319],[-458,-333,327],[-560,-324,341],[-53,-372,20],[-47,-374,22],[-59,-412,23],[-56,-417,25],[107,603,575],[-633,-230,25],[-623,-232,24],[-615,-230,23],[-611,-233,22],[-606,-234,21],[-602,-235,20],[-598,-236,19],[-593,-236,18],[-589,-237,17],[-584,-238,16],[-579,-239,15],[-575,-240,14],[-571,-240,13],[-565,-242,12],[-561,-242,11],[-557,-243,10],[-551,-245,9],[-547,-245,8],[-543,-246,7],[-537,-248,6],[-533,-248,5],[-529,-249,4],[-529,-236,3],[-530,-232,2],[-526,-228,1],[247,40,1],[59,839,55]];

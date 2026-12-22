@@ -82,7 +82,7 @@ const RK=RO.L.length?(()=>{
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;RO.M={};for(const k in D.m){const m=D.m[k],p=new Uint16Array(b(m.p)),t=new Uint16Array(b(m.u)),n=p.length/3,P=new Float32Array(n*3),T=new Float32Array(n*2);for(let i=0;i<n;i++){for(let j=0;j<3;j++)P[i*3+j]=m.lo[j]+p[i*3+j]/65535*m.sc[j];T[i*2]=t[i*2]/65535;T[i*2+1]=t[i*2+1]/65535}RO.M[k]={n,p:P,t:T,nn:new Int8Array(b(m.n)),ix:new Uint16Array(b(m.i)),f:m.f?new Uint8Array(b(m.f)):null}}
   const[ma,ph]=await Promise.all([loadImg(D.a),loadImg(D.ph)]);drawPacks(ph,D);await tick0();drawRows();await tick0();drawArt(ph,D);await tick0();
   const S=A1*mm,d=new Uint8Array(S*S*16),[c0,g0]=canv(S,S);for(const[i,m]of[ma,cv1,cv2,cv3].entries()){g0.drawImage(m,0,0,S,S);d.set(g0.getImageData(0,0,S,S).data,i*S*S*4)}
-  const sf=await drawSurf(D);RO.uA.value=arr(d,S,4);RO.uS.value=arr(...sf,1);if(Q.has('shot'))RO.cv=[cv1,cv2,cv3];
+  const sf=await drawSurf(D);RO.uA.value=arr(d,S,4);RO.uS.value=arr(...sf,1);if(Q.has('shot'))RO.cv=[cv1,cv2,cv3];else for(const c of[cv1,cv2,cv3])c.width=c.height=1;c0.width=c0.height=1;
   const f=$('#credits');if(f){f.append('Inside the shops: furniture, plants, food and surfaces by Poly Haven (CC0). Faces of packets, bottles and shoe boxes cut from: ');D.cr.forEach((p,i)=>{const a=document.createElement('a');a.href=p[4];a.target='_blank';a.rel='noopener';a.textContent=p[2]+' ('+p[3]+')';f.append(i?', ':'',a)});f.append('. Shop signs are drawn for this project; the names and marks belong to their owners. ')}
   await RO.prep();RO.ready=true};
  /* ---- parts ---- */

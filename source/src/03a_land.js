@@ -36,5 +36,5 @@ const layLand=(again)=>{/* again=1: only the colours outside the detailed core, 
   // a yard is never one colour: tyre lanes, patches, pale dust
   if(!again&&!cls&&sx>1.5){const h=(i,s)=>{const v=Math.sin(i*91.7+s*47.3)*43758.5453;return v-Math.floor(v)};for(const o of HARDSITE){const q=pts(o.p);let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const z of q){a=Math.min(a,z.x);d=Math.max(d,z.x);b=Math.min(b,z.y);e=Math.max(e,z.y)}for(let i=0;i<260;i++){const x=lerp(a,d,h(i,1)),n=lerp(b,e,h(i,2));if(!inPoly(q,x,n))continue;g.save();g.translate((x-x0)*sx,(n1-n)*sy);g.rotate(h(i,3)*3.1);g.globalAlpha=.10+.16*h(i,4);g.fillStyle=['#4c4a46','#c2b59a','#6d675c','#a89c86'][i%4];g.beginPath();g.ellipse(0,0,(1+5*h(i,5))*sx,(.6+2.2*h(i,6))*sy,0,0,7);g.fill();g.restore()}}}
   t.needsUpdate=true}
- if(again)return;U.uCls.value=softMask(tCls,cCls.width,cCls.height,.65);U.uCls2.value=softMask(tCls2,cCls2.width,cCls2.height,1)};
+ if(again)return;U.uCls.value=softMask(tCls,cCls.width,cCls.height,.65);U.uCls2.value=softMask(tCls2,cCls2.width,cCls2.height,1);tCls.dispose();tCls2.dispose()/* the softened copies are what is used */};
 layLand();

@@ -47,11 +47,11 @@ if(RO.L.length)(()=>{
  /* --- (1) the rooms: one buffer, one draw; every room gets the pages it needs. 28 bytes a corner: place in millimetres inside the room, where in the pictures, direction, colour, material --- */
  const VB=12000,IB=22000,VD_=42000,ID_=84000,PG=512,NP_=mobile?500:1300,NV=NP_*PG,PI_=1024,NI_=mobile?500:1300;
  const aP=new Int16Array(NV*4),aT=new Int16Array(NV*4),aN=new Int8Array(NV*4),aC=new Uint8Array(NV*4),aE=new Uint8Array(NV*4),IX=new Uint32Array(NI_*PI_);
- const g=new THREE.BufferGeometry(),mk=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,z);t.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,t);return t},AT=[mk('position',aP,4,false),mk('aT',aT,4,false),mk('aN',aN,4,true),mk('aC',aC,4,true),mk('aE',aE,4,false)];
+ const g=new THREE.BufferGeometry(),mk=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,z);t.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,t);return t},AT=[mk('position',aP,4,true),mk('aT',aT,4,true),mk('aN',aN,4,true),mk('aC',aC,4,true),mk('aE',aE,4,true)]/* all as fractions, see 04 */;
  const ia=new THREE.BufferAttribute(new Uint32Array(NI_*PI_),1);ia.setUsage(THREE.DynamicDrawUsage);g.setIndex(ia);g.setDrawRange(0,0);g.boundingSphere=new THREE.Sphere(new V3(),1e6);
  const vd='varying vec3 vL,vN;varying vec2 vU;varying vec4 vC;varying vec4 vE;flat varying int vI;varying float vF;',m=new THREE.MeshBasicMaterial({color:0xffffff});m.userData.u={uRm,uRo,uA,uS};
- patch(m,RD+'attribute vec4 aT,aN,aC,aE;uniform vec4 uRo;'+vd,`{vL=position*.001;vI=int(aT.z+.5);vec4 a=rm(vI,0),b=rm(vI,1);vU=aE.x<15.5?aT.xy/32767.:aT.xy/1024.;vN=aN.xyz;vC=aC;vE=vec4(aE.xyz,aN.w);
-  transformed=a.xyz+vec3(b.x,0.,b.y)*vL.x+vec3(0.,vL.y,0.)-vec3(b.z,0.,b.w)*vL.z;float d=distance(a.xz,cameraPosition.xz),k=smoothstep(uRo.x-7.,uRo.x-1.,d);vF=aE.z<.5?1.:aE.z<1.5?1.-k:-k;if(abs(vF)<.002)transformed=vec3(0.,-9e4,0.);}`,
+ patch(m,RD+'attribute vec4 aT,aN,aC,aE;uniform vec4 uRo;'+vd,`{vec4 E=floor(aE*255.+.5);vL=position*32.767;vI=int(aT.z*32767.+.5);vec4 a=rm(vI,0),b=rm(vI,1);vU=E.x<15.5?aT.xy:aT.xy*31.99902;vN=aN.xyz;vC=aC;vE=vec4(E.xyz,aN.w);
+  transformed=a.xyz+vec3(b.x,0.,b.y)*vL.x+vec3(0.,vL.y,0.)-vec3(b.z,0.,b.w)*vL.z;float d=distance(a.xz,cameraPosition.xz),k=smoothstep(uRo.x-7.,uRo.x-1.,d);vF=E.z<.5?1.:E.z<1.5?1.-k:-k;if(abs(vF)<.002)transformed=vec3(0.,-9e4,0.);}`,
  vd+RD+'uniform highp sampler2DArray uA,uS;'+LMG,{'opaque_fragment':`{
   if(vF<.999){float z=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vF>0.?z>vF:z>=-vF)discard;} // small things come and go grain by grain, never at a stroke
   vec4 a0=rm(vI,0),a1=rm(vI,1),a2=rm(vI,2),a3=rm(vI,3);vec3 q=vL,cl=cameraPosition-a0.xyz;cl=vec3(dot(cl.xz,a1.xy),cl.y,-dot(cl.xz,a1.zw));

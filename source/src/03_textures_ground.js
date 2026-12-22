@@ -34,6 +34,12 @@ function paintGround(x0,n0,x1,n1,s,cls=false){
  const t=tex(c,!cls);if(cls)t.flipY=false;/* only softMask reads it, and turns it over there: the picture then goes up as it lies in memory */return[t,c]}
 const maxT=renderer.capabilities.maxTextureSize,CR=[-330,140,240,860],gs=Math.min(mobile?2:3,maxT/1000,maxT/720),X1=TR.x0+GW,NB=TR.n0-GH;
 const[tBig,cBig]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.4),[tCore,cCore]=paintGround(CR[0],CR[1],CR[2],CR[3],gs),[tCls,cCls]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.6,true),[tCls2,cCls2]=paintGround(CR[0],CR[1],CR[2],CR[3],mobile?2:4,true);
+/* The class sheets are read back in four places (what grows, lies or rolls here?), 95 MB a time. One copy serves them all: it is brought up to date in place, and only when something has been painted since.
+   When the town is finished the sheets themselves go. */
+for(const c of[cCls,cCls2]){const g=c.getContext('2d'),read=g.getImageData.bind(g);let all=null,old=true;for(const k of['fill','stroke','fillRect','clearRect','drawImage','putImageData','fillText']){const f=g[k];g[k]=function(...a){old=true;return f.apply(g,a)}}
+ g.getImageData=(x,y,w,h)=>{if(x||y||w!==c.width||h!==c.height)return c.width?read(x,y,w,h):null;if(old){if(!all)all=read(0,0,w,h);else for(let r=0;r<h;r+=256){const m=Math.min(256,h-r);all.data.set(read(0,r,w,m).data,r*w*4)}old=false}return all};
+ c.done=()=>{if(LEAN.keep||old)return;const im=all,W=c.width,H=c.height;c.width=c.height=0;for(const[k,v]of[['width',W],['height',H]])Object.defineProperty(c,k,{value:v});/* those who ask still get the old size */g.getImageData=()=>im}}
+{const f=()=>window.READY?[cCls,cCls2].forEach(c=>c.done()):setTimeout(f,3000);f()}
 // city height map (absolute height) + facade colour map, 1 m
 {const W=GW,H=GH,[h,g]=canv(W,H,true),[c,q]=canv(W,H),X=x=>x-TR.x0,Y=n=>TR.n0-n,hs=y=>`rgb(${clamp(Math.round((y+10)/HMAX*255),0,255)},0,0)`;
  {const im=g.createImageData(W,H),d=new Uint32Array(im.data.buffer),s=TR.s;/* each survey point fills the 4 m square round it */for(let j=0;j<TR.nz;j++)for(let i=0;i<TR.nx;i++){const v=0xff000000|clamp(Math.round((th[j*TR.nx+i]/100-.6+10)/HMAX*255),0,255),a=Math.max(0,i*s-2),b=Math.min(W,i*s+2),e=Math.min(H,j*s+2);for(let y=Math.max(0,j*s-2);y<e;y++)d.fill(v,y*W+a,y*W+b)}g.putImageData(im,0,0)}q.fillStyle='#8a867c';q.fillRect(0,0,W,H);

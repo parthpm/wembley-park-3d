@@ -13,7 +13,7 @@ class Shell{constructor(L,H,W,px){this.L=L;this.H=H;this.W=W;const s=this.s=px*(
  curve(P,col,mask){return this.fill(g=>{const n=P.length,q=i=>[this.X(P[(i+n)%n][0]),this.Y(P[(i+n)%n][1])],md=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.moveTo(...md(q(-1),q(0)));for(let i=0;i<n;i++)g.quadraticCurveTo(...q(i),...md(q(i),q(i+1)))},col,mask)}
  seam(P,w=.006){this.line(g=>P.forEach((p,i)=>g[i?'lineTo':'moveTo'](this.X(p[0]),this.Y(p[1]))),'rgba(0,0,0,.72)',w);return this.line(g=>P.forEach((p,i)=>g[i?'lineTo':'moveTo'](this.X(p[0])+w*this.s,this.Y(p[1])+w*this.s)),'rgba(255,255,255,.0)',w)}
  glass(a0,a1,y0,y1,r=.05,b=.03){this.box(a0-b,a1+b,y0-b,y1+b,'#060607','#008',r+b);return this.box(a0,a1,y0,y1,'#030304','#f00',r)}
- done(){this.g.restore();this.m.restore();const t=tex(this.c),m=tex(this.mc,false);return{t,m}}}
+ done(){this.g.restore();this.m.restore();const t=sent(tex(this.c),1),m=sent(tex(this.mc,false),1);return{t,m}}}
 /* give a grid of outline points (columns) by levels (rows) smooth normals and per-region sheet coordinates */
 function shellGeo(sh,pos,reg,nc,nr,wrap){const P=[],N=[],S=[],I=[],n=new Float32Array(nc*nr*3),v=(i,j)=>pos[j*nc+(i+nc)%nc],a=new V3(),b=new V3(),c=new V3();
  for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const l=v(wrap?i-1:Math.max(0,i-1),j),r=v(wrap?i+1:Math.min(nc-1,i+1),j),d=v(i,Math.max(0,j-1)),u=v(i,Math.min(nr-1,j+1));a.set(r[0]-l[0],r[1]-l[1],r[2]-l[2]);b.set(u[0]-d[0],u[1]-d[1],u[2]-d[2]);c.crossVectors(a,b);if(c.lengthSq()<1e-12)c.set(0,1,0);c.normalize();n.set([c.x,c.y,c.z],(j*nc+i)*3)}
@@ -84,4 +84,4 @@ const BUSI=MOD.length;MOD.push((()=>{const X0=-5.45,X1=5.45,H=1.26,FA=2.85,RA=-2
  q.add([-5.462,2.37,-.24],[-5.462,2.37,.24],[-5.462,2.63,.24],[-5.462,2.63,-.24],0,v0,.182,v1,st,1);q.add([3.90,1.96,-1.268],[2.95,1.96,-1.268],[2.95,2.17,-1.268],[3.90,2.17,-1.268],0,v0,U1,v1,st,1);
  {const[a0,a1]=V(2048,2176);q.add([-3.5,2.355,1.266],[2.2,2.355,1.266],[2.2,2.745,1.264],[-3.5,2.745,1.264],0,a0,1,a1,1/24);q.add([2.2,2.355,-1.266],[-3.5,2.355,-1.266],[-3.5,2.745,-1.264],[2.2,2.745,-1.264],0,a0,1,a1,1/24)}
  {const f=V(6,124),b=V(132,250),x=fx(.42,.2)+.014;q.add([x,.375,.26],[x,.375,-.26],[x,.485,-.26],[x,.485,.26],1418/2048,f[0],2038/2048,f[1],st);q.add([-5.468,.70,-.26],[-5.468,.70,.26],[-5.468,.81,.26],[-5.468,.81,-.26],1418/2048,b[0],2038/2048,b[1],st)}
- return{k:'bus',mat:vehMat({bus:1,skin,arch:[FA,WY,AR,1.02],ax:RA,dim:[1,0,1.05,0]}),body:full,lod,wheel,sign:q.geo(),signM:signMat(tex(c),{t:1}),ff:FA,wb:FA-RA,tr:1.09,wr:.48,side:1,len:10.9,x0:X0,x1:X1,w:1.26,nw:4,y1:4.3}})());
+ return{k:'bus',mat:vehMat({bus:1,skin,arch:[FA,WY,AR,1.02],ax:RA,dim:[1,0,1.05,0]}),body:full,lod,wheel,sign:q.geo(),signM:signMat(sent(tex(c)),{t:1}),ff:FA,wb:FA-RA,tr:1.09,wr:.48,side:1,len:10.9,x0:X0,x1:X1,w:1.26,nw:4,y1:4.3}})());

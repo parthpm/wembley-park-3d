@@ -1,15 +1,21 @@
 /* ---------- vehicles: packed models, one shader for paint, glass, lenses and people, plates and liveries ---------- */
-await SLO.file('wembley-cars.js');await tick('Filling the roads…');
+await SLO.file('wembley-cars.js');tick('Filling the roads…');
 const MOD=[];
 /* wembley-cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
    0 matt, 1 paint (takes the instance colour), 2 window, 3 red lens, 4 head lamp, 5 bright metal, 6 amber lens, 7 gloss trim, 8 white marker light */
-const unpackCar=async d=>{const u8=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0)),b=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),nv=d.v,ni=d.i,p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*4),ix=new Uint16Array(ni),pal=[],c=new C();
+const unpackCar=async d=>carGeo(d,await inflate(d.z)),carGeo=(d,b)=>{const nv=d.v,ni=d.i,p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*4),ix=new Uint16Array(ni),pal=[],c=new C();
  for(let i=0;i<d.c.length;i+=4){c.setRGB(d.c[i]/255,d.c[i+1]/255,d.c[i+2]/255,THREE.SRGBColorSpace);pal.push([c.r,c.g,c.b,d.c[i+3]])}
  let o=0;for(let a=0;a<3;a++){let v=0;for(let i=0;i<nv;i++){v=(v+(b[o+i]|b[o+nv+i]<<8))<<16>>16;p[i*3+a]=v/4000}o+=nv*2}
  let x=0,y=0,q=0;for(let i=0;i<nv;i++){x=(x+b[o+i])<<24>>24;y=(y+b[o+nv+i])<<24>>24;q=(q+b[o+nv*2+i])&255;let u=x/127,w=y/127,z=1-Math.abs(u)-Math.abs(w);if(z<0){const t=u;u=(1-Math.abs(w))*(t>=0?1:-1);w=(1-Math.abs(t))*(w>=0?1:-1)}const L=Math.hypot(u,w,z)||1;n[i*3]=u/L;n[i*3+1]=w/L;n[i*3+2]=z/L;k.set(pal[q],i*4)}o+=nv*3;
  let hi=-1;for(let i=0;i<ni;i++){const v=hi+1-(b[o+i]|b[o+ni+i]<<8);ix[i]=v;if(v>hi)hi=v}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('aK',new THREE.BufferAttribute(k,4));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();return g};
-const seatT=await(async()=>{const t=new THREE.Texture(await loadImg(WSEAT));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t})();
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('aK',new THREE.BufferAttribute(k,4));g.setIndex(new THREE.BufferAttribute(ix,1));return g},
+/* bodies and wheels seen from less than 40 m come in a file per model. Until then the middle version stands in for the body, with the true bounds; carIn puts the real shape into the same geometry */
+carBox=(g,b,s)=>{g.boundingBox=new THREE.Box3(new V3(b[0],b[1],b[2]),new V3(b[3],b[4],b[5]));g.boundingSphere=new THREE.Sphere(new V3(s[0],s[1],s[2]),s[3]);g.computeBoundingBox=g.computeBoundingSphere=()=>{};return g},
+carIn=(to,from)=>{for(const a in from.attributes)to.setAttribute(a,from.attributes[a]);to.setIndex(from.index)},
+CARF={},carFile=k=>CARF[k]??=(async()=>{await SLO.file('wembley-car-'+k+'.js');const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();WCARN[k]=null;return[B,carGeo(d.wheel,w)]})(),
+uSeat={value:null},uSl={value:1};
+const seatOf=async s=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};uSeat.value=await seatOf(WSEAT);
+if(!LITE)LATER.push(async()=>{await SLO.file('wembley-seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});
 /* hand-built parts, indexed so they merge with the packed ones */
 const part=(q,k)=>{if(!q.index){const n=q.attributes.position.count,i=new Uint32Array(n);for(let a=0;a<n;a++)i[a]=a;q.setIndex(new THREE.BufferAttribute(i,1))}for(const a of Object.keys(q.attributes))if(a!=='position'&&a!=='normal')q.deleteAttribute(a);const n=q.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(k,i*4);q.setAttribute('aK',new THREE.BufferAttribute(a,4));return q};
 const pbox=(w,h,d,x,y,z,k,r=.02,f)=>{const g=r>0?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)):new THREE.BoxGeometry(w,h,d);if(f)f(g);return part(g.translate(x,y,z),k)};
@@ -17,8 +23,8 @@ const pcyl=(r0,r1,h,x,y,z,ax,k,s=20)=>{const g=new THREE.CylinderGeometry(r0,r1,
 const ptube=(P,r,k,s=14,c=8)=>part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new V3(...p))),s,r,c),k);
 /* the shader. uD: cabin height, driver's hip line, half width, distance back to the last seats. BUS marches rows of seats on two decks instead */
 function vehMat(o={}){const cm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:1,clearcoatRoughness:.03,side:2}),df={};if(o.bus)df.BUS=1;if(o.skin)df.SKIN=1;if(o.cab)df.HIGHCAB=1;cm.defines={...cm.defines,...df};cm.customProgramCacheKey=()=>'veh2'+JSON.stringify(df);
- cm.onBeforeCompile=q=>{Object.assign(q.uniforms,U,{uD:{value:new THREE.Vector4(...(o.dim||[1.4,.2,.8,1.75]))},uSeat:{value:seatT},uSk:{value:o.skin?.t||null},uSm:{value:o.skin?.m||null},uArch:{value:new THREE.Vector4(...(o.arch||[0,0,0,0]))},uAx:{value:o.ax||0}});
-  q.vertexShader=`attribute vec4 aK;attribute vec3 aB;varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;
+ cm.onBeforeCompile=q=>{Object.assign(q.uniforms,U,{uD:{value:new THREE.Vector4(...(o.dim||[1.4,.2,.8,1.75]))},uSeat,uSl,uNr:o.nr||(o.nr={value:0}),uSk:{value:o.skin?.t||null},uSm:{value:o.skin?.m||null},uArch:{value:new THREE.Vector4(...(o.arch||[0,0,0,0]))},uAx:{value:o.ax||0}});
+  q.vertexShader=`attribute vec4 aK;attribute vec3 aB;uniform float uNr;varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;
 #ifdef SKIN
 attribute vec2 aS;varying vec2 vS;
 #endif
@@ -27,8 +33,8 @@ vK=aK;vP=position;
 #ifdef SKIN
 vS=aS;
 #endif
-{mat4 im=modelMatrix*instanceMatrix;vec3 c=cameraPosition-im[3].xyz;vL=transpose(mat3(im))*c;vW=(im*vec4(transformed,1.)).xyz;float b=floor(aB.x/4.+.01);vB=vec3(aB.x-b*4.,aB.yz);float f=smoothstep(35.,40.5,length(c));vFd=b<.5?0.:b<1.5?1.+f:-1.-f;}`);
-  q.fragmentShader=`varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;uniform vec4 uD,uArch;uniform float uAx;uniform sampler2D uSeat;
+{mat4 im=modelMatrix*instanceMatrix;vec3 c=cameraPosition-im[3].xyz;vL=transpose(mat3(im))*c;vW=(im*vec4(transformed,1.)).xyz;float b=floor(aB.x/4.+.01);vB=vec3(aB.x-b*4.,aB.yz);float f=max(uNr,smoothstep(35.,40.5,length(c)));vFd=b<.5?0.:b<1.5?1.+f:-1.-f;}`);
+  q.fragmentShader=`varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;uniform vec4 uD,uArch;uniform float uAx;uniform sampler2D uSeat;uniform float uSl;
 #ifdef SKIN
 varying vec2 vS;uniform sampler2D uSk,uSm;
 #endif
@@ -36,7 +42,7 @@ varying vec2 vS;uniform sampler2D uSk,uSm;
 float bx(vec3 o,vec3 d,vec3 c,vec3 h){vec3 m=1./(d+vec3(1e-5)),n=m*(o-c),k=abs(m)*h,a=-n-k,b=-n+k;float t0=max(max(a.x,a.y),a.z),t1=min(min(b.x,b.y),b.z);return t0>t1||t1<0.?-1.:t0;}
 /* a seated person as a card that turns to face you, drawn from eight sides */
 vec4 sitter(vec3 at,vec3 o,vec3 d,float id,out float t){vec2 h=normalize(d.xz+vec2(1e-5));vec3 c=at+vec3(.12,0.,0.);t=dot(c.xz-o.xz,h)/max(length(d.xz),1e-3);vec3 p=o+d*t;float s=dot(p.xz-c.xz,vec2(-h.y,h.x))/.99+.5,y=(p.y-at.y)/1.44;if(t<.02||s<.01||s>.99||y<.005||y>.995)return vec4(0.);
- float a=mod(floor(atan(-h.y,-h.x)/.785398+.5)+8.,8.);return textureLod(uSeat,vec2((a+s)/8.,(id+1.-y)/8.),clamp(log2(length(vL)*.16),0.,3.));}
+ float a=mod(floor(atan(-h.y,-h.x)/.785398+.5)+8.,8.);return textureLod(uSeat,vec2((a+s)/8.,(id+1.-y)/8.),max(clamp(log2(length(vL)*.16),0.,3.)-uSl,0.));}
 vec3 outside(vec3 d){return mix(uAmb*.30+uSunC*.014,skyCol(d),smoothstep(.06,.34,d.y))+uNight*vec3(.012,.010,.008);}
 `+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 if(abs(vFd)>.5){float dz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vFd>0.?dz<vFd-1.:dz>=-vFd-1.)discard;}
@@ -112,16 +118,17 @@ class Quads{constructor(){this.P=[];this.U=[];this.X=[]}
  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.U,2));g.setAttribute('aG',new THREE.Float32BufferAttribute(this.X,2));g.computeVertexNormals();return g}}
 /* S: where the front and rear plates of row 0 sit on the sheet, as [u0,v0,u1,v1] */
 const plateQuads=(pl,q,S)=>{for(const[e,xa,xb,ya,yb]of pl){const w=.26,z=e>0?1:-1;q.add([xa,ya,w*z],[xa,ya,-w*z],[xb,yb,-w*z],[xb,yb,w*z],...S[e>0?0:1],.125)}return q};
-const PLS=[[0,.883,.5,.992],[.5,.883,1,.992]],carSheet=(()=>{const[c,g]=canv(1024,1024);PLTX.forEach((t,i)=>{plateArt(g,0,i*128+8,512,112,t,false);plateArt(g,512,i*128+8,512,112,t,true)});return signMat(tex(c))})();
+const PLS=[[0,.883,.5,.992],[.5,.883,1,.992]],carSheet=(()=>{const[c,g]=canv(1024,1024);PLTX.forEach((t,i)=>{plateArt(g,0,i*128+8,512,112,t,false);plateArt(g,512,i*128+8,512,112,t,true)});return signMat(sent(tex(c)))})();
 /* vans: a sheet of eight liveries. Names only, as drawn lettering in each firm's own colours */
 const VANL=[['#ececea',null],['#d4131c',(g,w,h)=>{g.fillStyle='#fdd017';g.font=`italic 700 ${h*.36}px "Trebuchet MS",Arial`;g.fillText('Royal Mail',w*.5,h*.60)}],['#ececea',null],['#f1f1f0',(g,w,h)=>{g.fillStyle='#dc0032';g.beginPath();g.moveTo(w*.33,h*.28);g.lineTo(w*.39,h*.39);g.lineTo(w*.39,h*.61);g.lineTo(w*.33,h*.72);g.lineTo(w*.27,h*.61);g.lineTo(w*.27,h*.39);g.fill();g.fillStyle='#414042';g.font=`700 ${h*.42}px Arial`;g.fillText('dpd',w*.55,h*.64)}],['#5d6a74',(g,w,h)=>{g.fillStyle='#f4f6f7';g.font=`700 ${h*.40}px Arial`;g.fillText('prime',w*.5,h*.54);g.strokeStyle='#00a8e1';g.lineWidth=h*.045;g.lineCap='round';g.beginPath();g.moveTo(w*.36,h*.68);g.quadraticCurveTo(w*.5,h*.86,w*.64,h*.68);g.stroke()}],['#f3f4f4',(g,w,h)=>{g.fillStyle='#e8112d';g.font=`700 ${h*.42}px Georgia,"Times New Roman",serif`;g.fillText('TESCO',w*.5,h*.56);g.fillStyle='#00539f';for(let i=0;i<5;i++){const x=w*(.315+i*.0785);g.beginPath();g.moveTo(x,h*.72);g.lineTo(x+w*.055,h*.72);g.lineTo(x+w*.045,h*.64);g.lineTo(x+w*.012,h*.64);g.fill()}}],['#ffcc00',(g,w,h)=>{g.fillStyle='#d40511';g.font=`italic 900 ${h*.44}px "Arial Black",Arial`;g.fillText('DHL',w*.5,h*.64);for(const x of[.04,.72])for(const y of[.50,.555])g.fillRect(w*x,h*y,w*.24,h*.02)}],['#8d9296',null]];
-const vanSheet=(()=>{const k=mobile?.5:1,[c,g]=canv(2048*k,2048*k);g.scale(k,k);g.textAlign='center';VANL.forEach(([,f],i)=>{g.save();g.translate(0,i*256);g.beginPath();g.rect(0,0,1500,256);g.clip();if(f){g.scale(1500/1180,256/354);f(g,1180,354)}g.restore();plateArt(g,1530,i*256+10,500,110,PLTX[i],false);plateArt(g,1530,i*256+134,500,110,PLTX[i],true)});return signMat(tex(c),{t:1})})();
+const vanSheet=(()=>{const k=mobile?.5:1,[c,g]=canv(2048*k,2048*k);g.scale(k,k);g.textAlign='center';VANL.forEach(([,f],i)=>{g.save();g.translate(0,i*256);g.beginPath();g.rect(0,0,1500,256);g.clip();if(f){g.scale(1500/1180,256/354);f(g,1180,354)}g.restore();plateArt(g,1530,i*256+10,500,110,PLTX[i],false);plateArt(g,1530,i*256+134,500,110,PLTX[i],true)});return signMat(sent(tex(c),1),{t:1})})();
 /* couriers' boxes: the name each firm prints on its own */
-const BOXL=[['#00ccbc','deliveroo','#ffffff',(g)=>'700 92px "Trebuchet MS",Arial'],['#0d0d0e','Uber Eats','#06c167',()=>'500 92px "Helvetica Neue",Arial'],['#ff8000','JUST EAT','#ffffff',()=>'800 88px Arial']],boxSheet=(()=>{const[c,g]=canv(512,768);BOXL.forEach(([b,t,f,h],i)=>{g.fillStyle=f;g.font=h();g.textAlign='center';g.fillText(t,256,i*256+158,470)});return signMat(tex(c),{t:1,rows:3})})();
-for(const d of WCARS){const[body,lod,wheel]=await Promise.all([unpackCar(d.body),unpackCar(d.lod),unpackCar(d.wheel)]),W=d.W;body.computeBoundingBox();const bb=body.boundingBox,two=d.k==='moped',xf=two?W[0][0]:(W[0][0]+W[1][0])/2,xr=two?W[1][0]:(W[2][0]+W[3][0])/2,van_=d.k==='van',lor=d.k==='lorry';
+const BOXL=[['#00ccbc','deliveroo','#ffffff',(g)=>'700 92px "Trebuchet MS",Arial'],['#0d0d0e','Uber Eats','#06c167',()=>'500 92px "Helvetica Neue",Arial'],['#ff8000','JUST EAT','#ffffff',()=>'800 88px Arial']],boxSheet=(()=>{const[c,g]=canv(512,768);BOXL.forEach(([b,t,f,h],i)=>{g.fillStyle=f;g.font=h();g.textAlign='center';g.fillText(t,256,i*256+158,470)});return signMat(sent(tex(c)),{t:1,rows:3})})();
+const CLOD=await Promise.all(WCARS.map(d=>unpackCar(d.lod)));for(const d of WCARS)d.lod.z=null;window.WSEAT=null;
+for(const[i,d]of WCARS.entries()){const lod=CLOD[i],body=carBox(new THREE.BufferGeometry(),d.b,d.s),wheel=carBox(new THREE.BufferGeometry(),[-.5,-.5,-.3,.5,.5,.3],[0,0,0,.6]),W=d.W,nr={value:0};carIn(body,lod);for(const[a,n]of[['position',3],['normal',3],['aK',4]])wheel.setAttribute(a,new THREE.BufferAttribute(new Float32Array(n*3),n));const bb=body.boundingBox,two=d.k==='moped',xf=two?W[0][0]:(W[0][0]+W[1][0])/2,xr=two?W[1][0]:(W[2][0]+W[3][0])/2,van_=d.k==='van',lor=d.k==='lorry';
  const roof={saloon:1.44,suv:1.62,electric:1.43,hatch:1.46,estate:1.70,van:2.02,octavia:1.44,fiat:1.48,mini:1.42,p2008:1.51,lorry:2.72,moped:1.4}[d.k],dim=[roof,lor?1.62:van_?xf-.92:xf-1.32-(roof>1.6?.06:0),van_||lor?.92:.74,van_||lor?.55:1.85];
  lod.boundingSphere=body.boundingSphere;
- const m={k:d.k,mat:vehMat({dim,cab:van_||lor}),body,lod,wheel,ff:xf,wb:xf-xr,tr:two?0:(Math.abs(W[0][1])+Math.abs(W[2][1]))/2,wr:W[0][3],side:two?1:W[d.wi][1]>0?-1:1,len:bb.max.x-bb.min.x,x0:bb.min.x,x1:bb.max.x,w:van_?1.0:two?.4:bb.max.z,y1:bb.max.y+.05,nw:two?2:4,d};
+ const m={k:d.k,nr,near:async()=>{const[b,w]=await carFile(d.k);carIn(body,b);carIn(wheel,w)},mat:vehMat({dim,cab:van_||lor,nr}),body,lod,wheel,ff:xf,wb:xf-xr,tr:two?0:(Math.abs(W[0][1])+Math.abs(W[2][1]))/2,wr:W[0][3],side:two?1:W[d.wi][1]>0?-1:1,len:bb.max.x-bb.min.x,x0:bb.min.x,x1:bb.max.x,w:van_?1.0:two?.4:bb.max.z,y1:bb.max.y+.05,nw:two?2:4,d};
  const q=new Quads();if(van_){const V=(y0,y1)=>[1530/2048,1-y1/2048,2030/2048,1-y0/2048];plateQuads(d.pl,q,[V(10,120),V(134,244)]);
   const s=d.side,[x0,x1,nx]=s.x,[y0,y1,ny]=s.y;for(const e of[0,1]){const P=(i,j)=>[lerp(x0,x1,i/(nx-1)),lerp(y0,y1,j/(ny-1)),(e?1:-1)*s.w[e][j*nx+i]],Uu=i=>(e?i/(nx-1):1-i/(nx-1))*1500/2048,Vv=j=>1-256/2048*(1-j/(ny-1));for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const A=P(i,j),B=P(i+1,j),E=P(i+1,j+1),F=P(i,j+1);if(e)q.add(A,B,E,F,Uu(i),Vv(j),Uu(i+1),Vv(j+1),.125);else q.add(B,A,F,E,Uu(i+1),Vv(j),Uu(i),Vv(j+1),.125)}}
   m.sign=q.geo();m.signM=vanSheet}

@@ -3,7 +3,7 @@
    Every word on the boards and ribbons is read off photographs of the Emirates FA Cup Final, 16 May 2026 (Chelsea v Manchester City): Emirates, Emirates FA CUP, Mitre, cognizant, Carling, ClearScore, Thomas Lyte, EE, CONNECTED BY EE. */
 U.uSD={value:U.uSunD.value};
 const PY=PIT+.03,BOWL=new THREE.Group();BOWL.userData.live=1;scene.add(BOWL);
-const MDATA=()=>new Promise(r=>{const s=document.createElement('script');s.src='wembley-match.js';s.onload=()=>r(window.WMATCH);s.onerror=()=>r(null);document.head.append(s)});
+
 players.length=0; // the old 22 and their ball: replaced by 17d/17e
 const uNet={value:new THREE.Vector4(0,0,0,0)},uNetT={value:9},uFlood={value:0};
 /* Light inside the bowl. The roof has one opening (66 m either side of the centre, 42 m north, 52 m south, 70 m up), so whether a point is in sun is worked out exactly

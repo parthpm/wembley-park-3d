@@ -1,12 +1,12 @@
 /* ---------- textures & ground ---------- */
-const canv=(w,h,cpu=false)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',cpu?{willReadFrequently:true}:undefined)]};// cpu: a sheet that is read back, kept off the graphics card
+const canv=(w,h,cpu=false,solid=false)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',cpu||solid?{willReadFrequently:cpu,alpha:!solid}:undefined)]};// cpu: a sheet that is read back, kept off the graphics card
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 await tick('Painting streets and paving…');
 // albedo tints; and a class mask: R asphalt, G grass, B dark setts (none = paving)
 const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59',apron:'#5d5a56'};
 const CLS={base:'#707',resi:'#0f0',comm:'#707',grass:'#0f0',bed:'#0f0',wood:'#0f0',water:'#000',pitch:'#0f0',play:'#707',ped:'#000',rail:'#770',park:'#f00',apron:'#f00'};
 function paintGround(x0,n0,x1,n1,s,cls=false){
- const W=Math.round((x1-x0)*s),H=Math.round((n1-n0)*s),[c,g]=canv(W,H,cls),X=x=>(x-x0)*s,Y=n=>(n1-n)*s,CO=cls?CLS:COL,k=(a,b)=>cls?b:a;
+ const W=Math.round((x1-x0)*s),H=Math.round((n1-n0)*s),[c,g]=canv(W,H,cls,cls),X=x=>(x-x0)*s,Y=n=>(n1-n)*s,CO=cls?CLS:COL,k=(a,b)=>cls?b:a;
  g.fillStyle=CO.base;g.fillRect(0,0,W,H);g.fillStyle=CO.comm;g.fillRect(X(-335),Y(700),765*s,960*s);
  const path=(a,cl)=>{for(let i=0;i<a.length;i+=2)g[i?'lineTo':'moveTo'](X(a[i]),Y(a[i+1]));cl&&g.closePath()};
  const ord={resi:0,comm:1,rail:2,grass:3,wood:4,park:4,pitch:5,play:5,ped:6,apron:6.5,bed:7,water:8};
@@ -31,12 +31,18 @@ function paintGround(x0,n0,x1,n1,s,cls=false){
  band(-60,48,281,296,k('#63615f','#00f'));band(-60,48,280.2,281,k('#cfc9be','#000'));band(-60,48,296,296.8,k('#cfc9be','#000'));
  // Arena Square: dark setts with a pale diagonal strip
  g.fillStyle=k('#6d6966','#00f');g.beginPath();path([-160,268,-62,266,-62,205,-98,176,-128,199,-160,240],1);g.fill();g.strokeStyle=k('#c6c0b5','#000');g.lineWidth=1*s;g.beginPath();path([-152,262,-100,190]);g.stroke();g.beginPath();path([-66,262,-150,262]);g.stroke();
- return[tex(c,!cls),c]}
+ const t=tex(c,!cls);if(cls)t.flipY=false;/* only softMask reads it, and turns it over there: the picture then goes up as it lies in memory */return[t,c]}
 const maxT=renderer.capabilities.maxTextureSize,CR=[-330,140,240,860],gs=Math.min(mobile?2:3,maxT/1000,maxT/720),X1=TR.x0+GW,NB=TR.n0-GH;
 const[tBig,cBig]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.4),[tCore,cCore]=paintGround(CR[0],CR[1],CR[2],CR[3],gs),[tCls,cCls]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.6,true),[tCls2,cCls2]=paintGround(CR[0],CR[1],CR[2],CR[3],mobile?2:4,true);
+/* The class sheets are read back in four places (what grows, lies or rolls here?), 95 MB a time. One copy serves them all: it is brought up to date in place, and only when something has been painted since.
+   When the town is finished the sheets themselves go. */
+for(const c of[cCls,cCls2]){const g=c.getContext('2d'),read=g.getImageData.bind(g);let all=null,old=true;for(const k of['fill','stroke','fillRect','clearRect','drawImage','putImageData','fillText']){const f=g[k];g[k]=function(...a){old=true;return f.apply(g,a)}}
+ g.getImageData=(x,y,w,h)=>{if(x||y||w!==c.width||h!==c.height)return c.width?read(x,y,w,h):null;if(old){if(!all)all=read(0,0,w,h);else for(let r=0;r<h;r+=256){const m=Math.min(256,h-r);all.data.set(read(0,r,w,m).data,r*w*4)}old=false}return all};
+ c.done=()=>{if(LEAN.keep||old)return;const im=all,W=c.width,H=c.height;c.width=c.height=0;for(const[k,v]of[['width',W],['height',H]])Object.defineProperty(c,k,{value:v});/* those who ask still get the old size */g.getImageData=()=>im}}
+{const f=()=>window.READY?[cCls,cCls2].forEach(c=>c.done()):setTimeout(f,3000);f()}
 // city height map (absolute height) + facade colour map, 1 m
 {const W=GW,H=GH,[h,g]=canv(W,H,true),[c,q]=canv(W,H),X=x=>x-TR.x0,Y=n=>TR.n0-n,hs=y=>`rgb(${clamp(Math.round((y+10)/HMAX*255),0,255)},0,0)`;
- for(let j=0;j<TR.nz;j++)for(let i=0;i<TR.nx;i++){g.fillStyle=hs(th[j*TR.nx+i]/100-.6);g.fillRect(i*4-2,j*4-2,4,4)}q.fillStyle='#8a867c';q.fillRect(0,0,W,H);
+ {const im=g.createImageData(W,H),d=new Uint32Array(im.data.buffer),s=TR.s;/* each survey point fills the 4 m square round it */for(let j=0;j<TR.nz;j++)for(let i=0;i<TR.nx;i++){const v=0xff000000|clamp(Math.round((th[j*TR.nx+i]/100-.6+10)/HMAX*255),0,255),a=Math.max(0,i*s-2),b=Math.min(W,i*s+2),e=Math.min(H,j*s+2);for(let y=Math.max(0,j*s-2);y<e;y++)d.fill(v,y*W+a,y*W+b)}g.putImageData(im,0,0)}q.fillStyle='#8a867c';q.fillRect(0,0,W,H);
  const poly=(ctx,p,f)=>{ctx.fillStyle=f;ctx.beginPath();for(let i=0;i<p.length;i+=2)ctx[i?'lineTo':'moveTo'](X(p[i]),Y(p[i+1]));ctx.fill()};
  for(const t of[0]){for(let i=0;i<D.T.length;i+=3){const x=D.T[i],n=D.T[i+1],z=D.T[i+2];g.fillStyle=hs(hT(x,n)+z*.72);g.beginPath();g.arc(X(x),Y(n),z*.27,0,7);g.fill();q.fillStyle='#4d5a30';q.beginPath();q.arc(X(x),Y(n),z*.3,0,7);q.fill()}}
  for(const b of[...D.B].sort((a,b)=>a.t-b.t)){if(b.k==='canopy')continue;poly(g,b.p,hs(b.t+(b.rf?1.5:0)));const s=styleOf(b);poly(q,b.p,s.pal?s.pal[0]:s.t===1?s.c2:s.c)}
@@ -60,9 +66,9 @@ function patch(m,vp,vb,fp,rep){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,
 const M=(c,r=.8,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
 const VIS='reflectedLight.indirectDiffuse*=mix(.46,1.,gvis);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunC*.030*(1.-abs(uNight));reflectedLight.indirectSpecular*=mix(.35,1.,gvis);';
 // masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
-const softMask=(t,w,h,px)=>{const o={type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),mk=(x,y)=>new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;void main(){vec2 d=vec2(${(x/w).toFixed(8)},${(y/h).toFixed(8)})*${px.toFixed(3)};gl_FragColor=vec4((texture2D(t,v).rgb*6.+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*4.+texture2D(t,v+d*2.).rgb+texture2D(t,v-d*2.).rgb)/16.,1.);}`});
- const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;for(const[src,dst,m]of[[t,a,mk(1,0)],[a.texture,b,mk(0,1)]]){m.uniforms.t.value=src;q.material=m;renderer.setRenderTarget(dst);renderer.render(s,cm);m.dispose()}renderer.setRenderTarget(null);renderer.toneMapping=tm;a.dispose();return b.texture};
-U.uCls={value:softMask(tCls,cCls.width,cCls.height,.65)};U.uCls2={value:softMask(tCls2,cCls2.width,cCls2.height,1)};
+const softMask=(t0,w,h,px)=>{const o={type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),mk=(x,y,up)=>new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:'varying vec2 v;void main(){v='+(up?'vec2(uv.x,1.-uv.y)':'uv')+';gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;void main(){vec2 d=vec2(${(x/w).toFixed(8)},${(y/h).toFixed(8)})*${px.toFixed(3)};gl_FragColor=vec4((texture2D(t,v).rgb*6.+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*4.+texture2D(t,v+d*2.).rgb+texture2D(t,v-d*2.).rgb)/16.,1.);}`});
+ const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;for(const[src,dst,m]of[[t0,a,mk(1,0,1)],[a.texture,b,mk(0,1,0)]]){m.uniforms.t.value=src;q.material=m;renderer.setRenderTarget(dst);renderer.render(s,cm);m.dispose()}renderer.setRenderTarget(null);renderer.toneMapping=tm;a.dispose();return b.texture};
+U.uCls={value:null};U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 /* the ground itself: scanned aggregate and grass, with paving laid stone by stone so that no pattern repeats */
 const GSH=`uniform sampler2D uRF,uOW,uCls,uCls2,uCore,uBig;uniform float uDeck;
 vec3 gC,gN;float gR,gP,gJ;vec2 gT;vec2 gFw,gX,gY;float gD;

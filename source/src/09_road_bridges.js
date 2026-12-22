@@ -35,6 +35,7 @@ flushTint('#1c1e20');
  decks.push({o,y});
  for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length],L=Math.hypot(b.x-a.x,b.y-a.y),N=Math.max(1,Math.round(L/2)),P=t=>[lerp(a.x,b.x,t),lerp(a.y,b.y,t)],over=e=>railD(...e)<11;for(let k=0;k<N;k++){const p=P(k/N),q=P((k+1)/N),m=P((k+.5)/N),yp=y(...p),yq=y(...q),g=hT(...m),f=(e,h)=>[e[0],h,-e[1]],ov=railD(...m)<6.2;
    ov?RSTL.quad(f(p,yp-1.25),f(q,yq-1.25),f(q,yq+.08),f(p,yp+.08),wh):DK.quad(f(p,hT(...p)-.6),f(q,hT(...q)-.6),f(q,yq),f(p,yp),K('#d9d4c8'));
+   if(!ov&&y(...m)-g>.7)SOLQ.push([p[0],p[1],q[0],q[1],.12,-99,Math.min(yp,yq)-.45]);
    if(y(...m)-g>.55){tube(v(p[0],yp+1.1,p[1]),v(q[0],yq+1.1,q[1]),.028);for(const h of[.3,.55,.8])tube(v(p[0],yp+h,p[1]),v(q[0],yq+h,q[1]),.010);tube(v(p[0],yp,p[1]),v(p[0],yp+1.1,p[1]),.026);const near=Math.hypot(b.x-a.x,b.y-a.y)<.2;if(!near)rSolid(p[0],p[1],q[0],q[1],.4,y(...m))}}}
  flushTint('#a9adae');
  // buff bands in the paving, fanning out from the bridge

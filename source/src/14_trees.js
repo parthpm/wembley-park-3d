@@ -25,14 +25,14 @@ FADE='float dq=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.005837
 leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2});m.alphaToCoverage=true;m.userData.nrm=natT.leafN;m.userData.k=k;
  vtPatch(m,vt,LMG,{'clipping_planes_fragment':'#include <clipping_planes_fragment>\n'+FADE,
   'alphatest_fragment':'{vec2 tz=vMapUv*2048.;float lod=max(0.,.5*log2(max(dot(dFdx(tz),dFdx(tz)),dot(dFdy(tz),dFdy(tz)))));diffuseColor.a*=1.+lod*.17;}\n#include <alphatest_fragment>',
-  'color_fragment':'#include <color_fragment>\n float ls=h21(floor(vMapUv*vec2(29.,31.))+floor(vI.y*97.));diffuseColor.rgb*=mix(vec3(.80,.86,.80),vec3(1.24,1.14,.96),ls)*vec3(1.12,1.0,.98)*'+(k==='L2'?'.80':k==='L1'?'.93':'1.')+';',
+  'color_fragment':'#include <color_fragment>\n float ls=h21(floor(vMapUv*vec2(29.,31.))+floor(vI.y*97.));diffuseColor.rgb*=mix(vec3(.80,.86,.80),vec3(1.24,1.14,.96),ls)*vec3(1.16,.96,1.02)*'+(k==='L2'?'.80':k==='L1'?'.93':'1.')+';',
   'normal_fragment_begin':LEAFN(),
-  'normal_fragment_maps':'','aomap_fragment':`float gvis=texture2D(uVis,gUV(vT.xz)).r;float cao=mix(.46,1.12,vSh);reflectedLight.indirectDiffuse*=mix(.45,1.,gvis)*cao;reflectedLight.directDiffuse*=mix(.6,1.,vSh);reflectedLight.indirectSpecular*=.55*cao;
+  'normal_fragment_maps':'','aomap_fragment':`float gvis=texture2D(uVis,gUV(vT.xz)).r;float cao=mix(.72,1.12,vSh);reflectedLight.indirectDiffuse*=mix(.45,1.,gvis)*cao;reflectedLight.directDiffuse*=mix(.72,1.,vSh);reflectedLight.indirectSpecular*=.55*cao;
    {vec3 VV=normalize(cameraPosition-vT.xyz);float back=max(-dot(leafN,uSunD),0.);float thr=.35+.65*pow(max(dot(-VV,uSunD),0.),3.);vec3 tc=pow(diffuseColor.rgb,vec3(.82))*mix(vec3(.75,.55,.45),vec3(1.05,1.14,.45),smoothstep(-.02,.03,diffuseColor.g-diffuseColor.r));
    #if NUM_DIR_LIGHTS > 0
-   reflectedLight.directDiffuse+=tc*directLight.color*back*thr*.42*mix(.45,1.,vSh);
+   reflectedLight.directDiffuse+=tc*directLight.color*back*thr*.55*mix(.6,1.,vSh);
    #endif
-   reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.9,1.05,.6)*uAmb*.30*(.4+.6*vSh);}`,
+   reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.95,1.05,.7)*uAmb*.42*(.4+.6*vSh);}`,
   'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vT.xz)*uNight*.42*smoothstep(13.,1.,vT.y-hAt(vT.xz)*0.-vI.w);'},'vMapUv=a2.xy;');return m},
 leafDepth=vt=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:natT.leaf,alphaTest:.42,side:2});return vtPatch(m,vt,'',{},'vMapUv=a2.xy;')},
 barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;uniform highp sampler2DArray tBk;'+LMG,{'clipping_planes_fragment':'#include <clipping_planes_fragment>\n'+FADE,

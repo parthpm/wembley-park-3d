@@ -103,7 +103,7 @@ function pose(p,c,k,t,d2){t-=Math.floor(t);const F=t*c.n,i=Math.min(c.n-1,F|0);l
  if(p&&d2<3600){if(p.ck!==k){if(p.ck){p.fo=p.fl;p.tt=0}p.ck=k}if(p.tt<1){p.tt+=PPL_GR.dt/(p.an?.42:.28);fb=fr>.5?fb:fa;fa=p.fo;fr=Math.min(1,p.tt);fr=fr*fr*(3-2*fr);if(p.tt>=1)p.fl=fb}else p.fl=fr>.5?fb:fa}else if(p){p.ck=k;p.tt=1}PZ.a=fa;PZ.b=fb;PZ.f=fr}
 // where an ankle is right now, in the body's own frame: [forward, up, side]
 const ANK=[0,0,0];function ankle(A,s,sc){const a=(PZ.a*7+5+s)*7+4,b=(PZ.b*7+5+s)*7+4,B=A.bp,f=PZ.f;for(let i=0;i<3;i++)ANK[i]=(B[a+i]*(1-f)+B[b+i]*f)*sc;return ANK}
-function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(d2>16&&!camSees(x,y+.9,-n,d2<3600?5:1.4))return;const A=AV[av],c=A.cl[k];const t=ph;let m,q;if(p&&p.pz===PPL_GR.t){}else pose(p,c,k,t,d2);const fa=PZ.a,fb=PZ.b,fr=PZ.f;
+function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(d2>16&&!camSees(x,y+.9,-n,d2<3600?5:1.4))return;const A=AV[av],c=A.cl[k];const t=ph;let m,q;if(p&&p.pz===PPL_GR.t){}else pose(p,c,k,t,d2);const fa=PZ.a,fb=PZ.b,fr=PZ.f;
  const l=d2<LODR.r*LODR.r&&A.ct[0]<A.M[0].instanceMatrix.count?0:d2<LODR.m*LODR.m&&A.ct[1]<A.M[1].instanceMatrix.count?1:2;
  if(l<2){m=A.M[l];q=A.ct[l]++;if(l)LODR.n1++;else LODR.n0++}else{const z=d2>4900?1:0;m=PB.far[z];if(PB.n[z]>=m.instanceMatrix.count)return;q=PB.n[z]++}
  const e=m.instanceMatrix.array,o=q*16,C_=Math.cos(yaw)*sc,s=Math.sin(yaw)*sc;e[o]=C_;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=C_;e[o+11]=0;e[o+12]=x;e[o+13]=y;e[o+14]=-n;e[o+15]=1;const g=m.geometry.attributes,a=g.aI.array,T_=g.aT.array,B=g.aB.array,j=q*4;a[j]=fa+fr*.998;a[j+1]=fb;a[j+2]=hy;a[j+3]=av;for(let z=0;z<4;z++){T_[j+z]=w[z];B[j+z]=w[4+z]}
@@ -128,7 +128,7 @@ function glance(p,x,n,yaw,dt,T,mate){let g=0;const t=T*.11+p.ls,u=t-Math.floor(t
 const PPL_GR={t:0,H:new Int32Array(16384),P:[],N:new Int32Array(9000),n:0,dt:.016},BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0},PNR=[0,0,0];
 const gcell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7),gput=p=>{if(PPL_GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=PPL_GR.n++;PPL_GR.P[i]=p;PPL_GR.N[i]=PPL_GR.H[k];PPL_GR.H[k]=i};
 /* nearest person to (x,n) within r metres: [dx, dn, distance] towards them, or null. The array is reused */
-function personNear(x,n,r){let b=r*r,q=null;const m=Math.ceil(r/2);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=PPL_GR.H[gcell(x+i*2,n+j*2)];k>=0;k=PPL_GR.N[k]){const p=PPL_GR.P[k];if(p.sit)continue;const d=(p.gx-x)**2+(p.gn-n)**2;if(d<b){b=d;q=p}}if(!q)return null;PNR[0]=q.gx-x;PNR[1]=q.gn-n;PNR[2]=Math.sqrt(b);return PNR}
+function personNear(x,n,r){let b=r*r,q=null;const m=Math.ceil(r/2);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=PPL_GR.H[gcell(x+i*2,n+j*2)];k>=0;k=PPL_GR.N[k]){const p=PPL_GR.P[k];if(p.sit)continue;const d=(p.gx-x)**2+(p.gn-n)**2;if(d<b){b=d;q=p}}if(!q)return null;PNR[0]=q.gx-x;PNR[1]=q.gn-n;PNR[2]=Math.sqrt(b);PNR.p=q;return PNR}
 // will this person and the bike meet within a second and a half?
 function threat(x,n,vx,vn){const R=Math.abs(bk.v)*1.5+1.6;if((x-bk.x)**2+(n-bk.n)**2>R*R)return false;THR.d=9;for(let i=0;i<=10;i++){const t=i*.15,dx=x+vx*t-BW.x[i],dn=n+vn*t-BW.n[i],h=BW.a_[i],c=Math.cos(h),s=Math.sin(h),f=dx*c+dn*s,l=-dx*s+dn*c;if(Math.abs(f)<1.05&&Math.abs(l)<THR.d){THR.d=Math.abs(l);THR.l=l;THR.t=t;THR.h=h}}return THR.d<.62}
 // sideways room next to someone, in the direction (ux,un)
@@ -153,7 +153,8 @@ function weave(p,ca,sa,T,m){const W=WV,L=p.ld||p,X=p.gx,N=p.gn;W.p=p;W.vx=p.vx;W
   const q=Math.abs(Math.cos(bk.a)*sa-Math.sin(bk.a)*ca),R=.80+q*.62;BKO.gx=bk.x;BKO.gn=bk.n;hitting(BKO,R);const dx=bk.x-X,dn=bk.n-N,f=dx*ca+dn*sa-(1-q)*.75,l=-dx*sa+dn*ca;if(f>-.3&&f<1.7&&Math.abs(l)<R-.08)W.s=Math.min(W.s,clamp((f-.75)/.9,0,1))}
  if(W.t<9){if(!(p.sT>T))p.sS=W.l>0?-1:W.l<0?1:p.ls*31%1<.5?1:-1;p.sT=T+1.4;const good=p.sS*W.l<=0,need=good?W.r-Math.abs(W.l)+.05:W.r+Math.abs(W.l);AV_.w=p.sS*clamp(need/Math.max(.9,W.t),.08,.46)}else AV_.w=0;AV_.s=W.s;/* stuck against something: try the other way */if(p.va<.12&&p.v>.5&&!p.re){p.stk=(p.stk||0)+PPL_GR.dt;if(p.stk>1.3){p.stk=0;p.sS=-(p.sS||1);p.sT=T+3}}else p.stk=0}
 const FX={H:null,N:null,d:null};
-function fixed(){let n=0;for(const L of RG.values())n+=L.length;FX.H=new Int32Array(16384).fill(-1);FX.N=new Int32Array(n);FX.d=new Float32Array(n*3);let i=0;for(const L of RG.values())for(const q of L){FX.d.set(q,i*3);const k=gcell(q[0],q[1]);FX.N[i]=FX.H[k];FX.H[k]=i++}}
+// everything solid (20c0_solids), as rounds half a metre apart, for walkers choosing a way past
+function fixed(){const S=new Set();for(const L of SOL.values())for(const w of L)S.add(w);const C_=[];for(const w of S){const k=Math.max(0,Math.ceil(Math.sqrt(w[4])/.5));for(let i=0;i<=k;i++)C_.push(w[0]+w[2]*(k?i/k:0),w[1]+w[3]*(k?i/k:0),w[5])}const n=C_.length/3;FX.H=new Int32Array(16384).fill(-1);FX.N=new Int32Array(n);FX.d=new Float32Array(C_);for(let i=0;i<n;i++){const k=gcell(C_[i*3],C_[i*3+1]);FX.N[i]=FX.H[k];FX.H[k]=i}}
 const BKO={gx:0,gn:0,vx:0,vn:0};
 // the clear strips between the handrails on the Olympic Steps
 const stepLane=x=>typeof laneX==='function'?laneX(clamp(x,-23.77,10.1)):-23.77+2.26*Math.round(clamp((x+23.77)/2.26,0,15));
@@ -187,7 +188,7 @@ function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.posit
   let x,n,y,a;const v=p.va;
   if(p.l){p.s+=v*d*dt_;if(p.s<0||p.s>p.L){p.d*=-1;p.s=clamp(p.s,0,p.L);if(!p.ld||1)p.o*=-0+1}let r=p.s,j=2,L=0;for(;j<p.l.length;j+=2){L=Math.hypot(p.l[j]-p.l[j-2],p.l[j+1]-p.l[j-1]);if(r<=L||j===p.l.length-2)break;r-=L}const ux=(p.l[j]-p.l[j-2])/(L||1),un=(p.l[j+1]-p.l[j-1])/(L||1);x=p.l[j-2]+ux*r-un*p.o;n=p.l[j-1]+un*r+ux*p.o;y=hP(x,n);a=Math.atan2(un*p.d,ux*p.d)}
   else{const st=(p.n<SN0+1&&p.n>SN1)||p.n>764;p.n+=v*(st?.55:1)*d*dt_;/* at the turnstiles they queue while you watch, and start again from the station once you are elsewhere */if(p.n<173){if(!match){p.n=174;p.b=true}else if(p.vis&&dt)p.n=173+(p.ls*7%1)*2.4,p.va=0;else p.n=788}if(p.n>789)p.n=788,p.b=false;n=p.n;const kk=n>690?lerp(1,.62,clamp((n-690)/26,0,1)):n<SN0+16?lerp(1,1.2,clamp((SN0+16-n)/10,0,1)):1,w=T*.05+p.wi,L=n>690?lerp(17,8.6,clamp((n-690)/26,0,1)):17;x=owX(n)+clamp(p.o*kk,-L,L)+Math.sin(w)*.6;if(n<SN0+15&&n>SN1-15){if(p.lane==null){p.lane=stepLane(x);p.lj=clamp(p.ld?p.sd*.34:(p.ls%1-.5)*.7,-.42,.42)}const t=n>SN0+1.5?sst(SN0+15,SN0+2.5,n):n<SN1-1.5?sst(SN1-15,SN1-2.5,n):1;x=lerp(x,p.lane+p.lj,t)}else p.lane=null;y=n<SN0+.1||n>764.5?owY(n):hT(x,n)+.01;a=d<0?-Math.PI/2:Math.PI/2}
-  if(p.vis&&p.d0<1600&&p.lane==null)for(let k=FX.H[gcell(x,n)];k>=0;k=FX.N[k]){const o=k*3,dx=x-FX.d[o],dn=n-FX.d[o+1],R=FX.d[o+2]+.22,q=dx*dx+dn*dn;if(q<R*R){const l=-dx*Math.sin(a)+dn*Math.cos(a),e=Math.min(R-Math.sqrt(q),dt_*.6)*(l<0?-1:1);p.o+=(p.l?p.d:-d)*e;x-=Math.sin(a)*e;n+=Math.cos(a)*e;break}}
+  if(p.vis&&p.d0<1600&&p.lane==null){const q=solidPush(x,n,.22,y+.3);if(q){const l=-q[0]*Math.sin(a)+q[1]*Math.cos(a),e=Math.min(q[2],dt_*.6)*(l<0?-1:1);p.o+=(p.l?p.d:-d)*e;x-=Math.sin(a)*e;n+=Math.cos(a)*e}}
   // corners of a path are rounded off, never jumped
   if(p.vis&&p.l){p.ex=(p.ex||0);p.en=(p.en||0);const jx=p.gx+p.vx*dt_-x-p.ex,jn=p.gn+p.vn*dt_-n-p.en;if(jx*jx+jn*jn>.004&&jx*jx+jn*jn<9){p.ex+=jx;p.en+=jn}const q=Math.exp(-dt_*1.1);p.ex*=q;p.en*=q;x+=p.ex;n+=p.en}else p.ex=p.en=0;
   const d0=(x-cx)**2+(n+cz)**2,was=p.vis;p.d0=d0;p.vis=d0<3600?1:0;if(p.vis!==(p.sg!=null?1:0)||p.vis&&p.sm!==match){claim(p,0);if(p.vis)claim(p,1)}p.pa=a;let sp=p.v;
@@ -206,7 +207,7 @@ function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.posit
   if(go||p.an||p.mvd){const A=AV[p.a],home=p.cx!==undefined&&p.k>1?Math.atan2(p.cn-p.gn,p.cx-p.gx):p.y0;let want=p.yaw,sp=0;
    if(go){want=Math.atan2(p.rn,p.rx);sp=go;p.mvd=1}else if(p.mvd){let q=home-p.yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)>.55&&p.k>1&&!p.re){want=home;sp=.55}else p.mvd=0}
    p.vl+=(sp-p.vl)*(1-Math.exp(-dt*9));const wk=sp>0||p.vl>.22;
-   if(wk){let q=want-p.yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(p.ck[0]!=='w'){// start on the far foot, with the near one already swinging
+   if(wk){let q=want-p.yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if((p.ck||'i')[0]!=='w'){// start on the far foot, with the near one already swinging
      const s=Math.sin(q)>0?1:0;pose(p,A.cl[k],k,ph,dq);const a=ankle(A,s,p.sc),cw=A.cl.w1;let bv=9;for(let i=0;i<cw.n;i++){const o=((cw.f0+i)*7+5+s)*7,o2=((cw.f0+(i+1)%cw.n)*7+5+s)*7,v=Math.abs(A.bp[o+4]*p.sc-a[0])+(A.bp[o2+4]>A.bp[o+4]?5:0);if(v<bv){bv=v;p.ph=i/cw.n}}p.an=1;const c=Math.cos(p.yaw),z=Math.sin(p.yaw);p.as=s;p.ax=p.gx+a[0]*c+a[2]*z;p.aN=p.gn+a[0]*z-a[2]*c}
     p.yaw+=clamp(q*Math.min(1,dt*9),-6*dt,6*dt);p.ph+=Math.max(.3,p.vl*clamp(1.6-Math.abs(q),.35,1)*(p.tt<1?.45+.55*p.tt:1))*dt/p.st;k='w1';ph=p.ph}
    else{p.vl=0;if(p.ck===k&&p.tt>=1)p.an=0}

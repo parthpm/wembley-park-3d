@@ -8,7 +8,7 @@ for(const d of D.decks){if(d.i===12937180)continue;const o=pts(d.p);if(THREE.Sha
  if(d.i===12940713)y=()=>ST1;else if(d.i===12942437||d.i===12942438)y=x=>rampY(x);
  else if(d.i===12937180)y=(x,n)=>7.4+.066*((x+17.4)*.73+(n-755.4)*.69);
  else y=()=>d.y;
- DK.poly(o,d.h.map(pts),y,wc);const solid=d.i===12940713||d.i===12942437||d.i===12942438;decks.push({o,h:d.h.map(pts),y,s:solid});
+ DK.poly(o,d.h.map(pts),y,wc);const solid=d.i===12940713||d.i===12942437||d.i===12942438;decks.push({o,h:d.h.map(pts),y,s:solid});if(d.i===RRT.ID)continue;/* its edges, parapets and underside: 12d_royal_route.js */
  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],a=y(p.x,p.y),b=y(q.x,q.y),bt=(s,yy)=>solid?hT(s.x,s.y)-.5:yy-1.5;
   DK.quad([p.x,bt(p,a),-p.y],[q.x,bt(q,b),-q.y],[q.x,b,-q.y],[p.x,a,-p.y],K('#cfcac0'));
   const L=Math.hypot(q.x-p.x,q.y-p.y);/* open at the head of the Spanish Steps */if(d.i===12942437&&Math.hypot((p.x+q.x)/2+103,(p.y+q.y)/2-169)<4.5&&p.y+q.y>330)continue;if(L>1&&!(p.y>229&&q.y>229&&p.y<240)&&!(p.y<190&&Math.abs(p.x)<30&&q.y<190)&&d.i!==12937180){tube(v(p.x,a+1.15,p.y),v(q.x,b+1.15,q.y),.05);tube(v(p.x,a+.62,p.y),v(q.x,b+.62,q.y),.025);for(let k=0;k<=L;k+=.7)PLOB.push([lerp(p.x,q.x,k/L),lerp(p.y,q.y,k/L),.28]);for(let k=0;k<L;k+=2.2){const t=k/L,x=lerp(p.x,q.x,t),n=lerp(p.y,q.y,t),yy=lerp(a,b,t);tube(v(x,yy,n),v(x,yy+1.15,n),.03)}}}

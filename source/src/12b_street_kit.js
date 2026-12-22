@@ -122,7 +122,6 @@ const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or th
  // Hello Wembley Park (p037), on its dark plinth
  {const f=at(KC,-147,235.6,-1.05);f.box(0,0,0,4.4,.20,1.9,K('#4b5054'),[.5,.3,0,0],{b:.02});f.box(0,0,0,4.5,.10,2.0,BLK,SK_PAINT);for(let i=0;i<7;i++)f.pic(0,1.86,-.16+i*.045,4.0,2.69,A.hello,i===6?SK_WHITE:K('#101012'),i===6?[.3,0,.10,0]:SK_PAINT);for(const u of[-1.35,-.45,.45,1.35]){f.cyl([u,.2,-.12],[u,1.3,-.12],.035,INX,SK_GAL,{s:7});f.cyl([u,.2,-.75],[u,1.1,-.14],.028,INX,SK_GAL,{s:6})}for(let u=-2;u<2.1;u+=.7)f.ob([u,-.5,.45],[u,.5,.45])}
  KC.mesh();
- STREETKIT.tex.needsUpdate=true;
  // the entrance hall throws its own light: painted into the shared lamp map
  {const L=U.uLight.value,im=L.image,g=im.getContext('2d'),k=im.width/GW,pool=(x,n,r,c)=>{const X=(x-TR.x0)*k,Y=(TR.n0-n)*k,G=g.createRadialGradient(X,Y,0,X,Y,r*k);G.addColorStop(0,c);G.addColorStop(.35,c.replace(/[\d.]+\)$/,m=>parseFloat(m)*.5+')'));G.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.fillStyle=G;g.fillRect(X-r*k,Y-r*k,2*r*k,2*r*k)};g.save();g.globalCompositeOperation='lighter';for(const x of[-20,-8,4,14])pool(x,155,9,'rgba(255,232,200,.55)');g.restore();L.needsUpdate=true}}
 /* leaves and litter on the wind, moved on the graphics card */

@@ -47,7 +47,7 @@ void bone(int b,int a,int fa,int fb,float fr,vec3 v,vec3 n,float w,inout vec3 P,
  vec3 z=v+p;bool aL=b>=7&&b<=9||b>=22&&b<=36,aR=b>=11&&b<=13||b>=37;
  if(aL||aR){float A=aL?aX.z:aX.w;if(abs(A)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).xy,texelFetch(tB,e+ivec2(0,fb),0).xy,fr),d=z.xy-S;float c=cos(A),s=sin(A);z.xy=S+vec2(d.x*c-d.y*s,d.x*s+d.y*c);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);}z.z+=(aL?-1.:1.)*max(aX.y,-.2)*.030;}
  P+=w*(z+vec3(0.,.9,0.));N+=w*n;}
-`,BODYV=`vT=aT;vB=aB;vR=vec4(rp,rn.x);vA=aI.w;int fa=int(aI.x),av=int(aI.w+.5);float fr=fract(aI.x);vN0=rn;vX=vec4(aX.x,aY.x,aY.y,aX.y);vBd=0.;
+`,BODYV=`vT=aT;vB=aB;vR=vec4(rp,rn.x);vA=aI.w;int fa=int(aI.x),av=int(aI.w+.5);float fr=fract(aI.x);vN0=rn;{float q=fract(aT.w+.0005)-.0005;vX=vec4(aX.x,aY.x,q<.004?1.:q<.495?q/.49:-(q-.5)/.49,aX.y);}vBd=0.;
  {// build: narrow or broad, with a stomach. Moved by position, never by normal, so seams stay shut
   float S=uFc[av].w,b=aX.y;vec3 q=rp/S;float ar=smoothstep(.17,.25,abs(q.z))*step(.8,q.y),tw=smoothstep(.80,.98,q.y)*smoothstep(1.50,1.36,q.y)*(1.-ar),lw=smoothstep(.95,.80,q.y)*smoothstep(.12,.42,q.y),fb=max(b,0.);
   q.x+=fb*.068*exp(-(q.y-1.05)*(q.y-1.05)/.021)*smoothstep(0.,.12,q.x)*smoothstep(.20,.08,abs(q.z))*(1.-ar);
@@ -100,6 +100,7 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
   float lh=clamp((l+.004)/(Lm.w+.004),.1,3.2);vec3 t=vB.z<1.5?vec3(.017,.013,.011):vB.z<2.5?vec3(.058,.034,.020):vB.z<3.5?vec3(.16,.098,.052):vec3(.15,.145,.135);
   lh=mix(lh,1.,.45*step(2.5,vB.z));c=vB.z>0.?mix(c,t*min(lh,2.2),gHr):mix(c,max(l,.006)*vec3(1.55,.90,.55)*mix(1.,.9,step(.12,Lm.w)),gHr*.75);// only colours that hair grows in
   float fz=smoothstep(.010,.003,gPx);c*=mix(1.,(.52+.75*gSt)*(.72+.56*s2),gHr*fz);c*=mix(1.,.62+.38*smoothstep(Fc.x-.05,Fc.x+.12,q.y),gHr);}
+ if(hd>.5&&gEy<.5){c.g=min(c.g,c.r);c.b=min(c.b,c.g);}// nothing on a head is blue but the eyes
  if(gSk>.01){c=mix(c,pow(max(c,vec3(0.)),vec3(1.06))*mix(vec3(1.),vec3(.52,.42,.35),vB.y),gSk);float bl=vn(q.zy*38.+sd*11.)*.6+vn(q.xy*90.)*.4;c*=1.+gSk*(bl-.5)*vec3(.10,.17,.19);}
  {// the shade a face keeps in any light: under the brow, beside the nose, below lip and chin
   float hf=step(2.5,vC)*step(vC,3.5)*step(0.,q.x),dy=q.y-Fc.x,az=abs(q.z);float e=exp(-pow((az-.032)/.017,2.)-pow((dy-.043)/.011,2.)),b=exp(-pow((az-.034)/.020,2.)-pow((dy-.054)/.0045,2.)),lp=exp(-pow(az/.018,2.)-pow((dy+.043)/.006,2.)),nz=exp(-pow((az-.017)/.007,2.)-pow((dy-.002)/.010,2.));

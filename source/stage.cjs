@@ -2,7 +2,7 @@
 // Called by build.py:  node --expose-internals stage.cjs <src dir>   -> the joined script on stdout
 const fs=require('fs'),path=require('path');const R=process.argv[2];
 // what the first picture and the bike need. Everything else follows 21_loop.js, in number order
-const EARLY=/^(0[0-3]|04_|05|06|07|08|09|10|11|12|13|14_|17a_ridekit|17b|18_|18b_tiles|19|20|21)/;
+const EARLY=/^(0[0-3]|04_|05|06|07|08|09|10|11|12|13|14_|17a_ridekit|17b|18_|18b_tiles|18c_nature|19|20|21)/;
 const all=fs.readdirSync(R).filter(f=>/^\d.*\.js$/.test(f)).sort(),early=all.filter(f=>EARLY.test(f)),late=all.filter(f=>!EARLY.test(f));
 const read=f=>fs.readFileSync(path.join(R,f),'utf8').replace(/\n+$/,'')+'\n\n';
 let parse=null;try{parse=require('internal/deps/acorn/acorn/dist/acorn').parse}catch{process.stderr.write('stage.cjs: no parser in this node, so no pause points\n')}

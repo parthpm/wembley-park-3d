@@ -77,7 +77,7 @@ const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
   if(SLO.on||!window.READY||(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});
   else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/match.js';document.head.append(l)})}}};
 /* runs always, teams or not */
-function bowlStep(dt,T){const day=match,see=bowlSeen();MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
+function bowlStep(dt,T){const day=match,see=bowlSeen();BOWLT.near?.(cam.position,see);MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
  const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(cam.position);STG.rib(!!day);STG.layer(see&&cam.position.y<66);if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
  TEAM_.tick(dt,see);MX.step?.(dt,T,!!day,see)}
 {const f=movePeople;movePeople=(dt,T)=>{f(dt,T);bowlStep(dt,T)};if(!SLO.full){const g=SLO.mv.people;SLO.mv.people=(dt,T)=>{g(dt,T);bowlStep(dt,T)}}}

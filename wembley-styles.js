@@ -144,13 +144,11 @@ const ID={
 troub:blank(2,'#1d1e20',1.8,2.7),troubT:blank(2,'#26282a',1.8,2.4),                                    // black box, p095 and a street panorama
 garage:blank(3,'#dcd9d0',4,3),
 crescent:{...s(8,0,'#7e5f4b','#e3e2dc',2.35,3.36,.95,.52,3.6),wk:1,fc:1,nd:1},                          // College of North West London, brown brick and white window bands, p054
-parade:{...s(0,3,'#d9d5ca','#3a3431',2.9,2.75,.0,.46,0),nd:1},back:{...s(0,0,'#8b7565','#4a4541',3.6,2.8,.3,.42,0),wk:5,nd:1}, // shop terraces: rendered fronts, brick backs
 43307317:blank(3,'#d3d2cb',3.6,1.4),249344515:{...s(8,2,'#3d4143','#26282a',3.2,2.6,.7,.6,0),nd:1},     // retail park and McDonald's
 12935235:blank(2,'#202123',2.4,3.2),329960239:blank(2,'#c2a04e',4,3),                                   // Greggs block p089, Punchdrunk Enrichment p061
 1229111264:{...s(0,0,'#8c7a6b','#4d4a46',3.1,3.1,.52,.44,0),wk:1,fc:1,nd:1},                            // Crown House, two storeys of offices
 1492437720:base({gf:4.4}),1492437721:base({gf:4.4,c:'#8f8a80'}),1314249480:base({gf:2.9,c:'#8f8a80'}),  // podiums of Repton and Elvin Gardens, and east of Arthur House
-963195132:{...s(8,0,'#7a6a5e','#33322f',2.9,3.1,.55,.74,4),wk:1},
-1389540918:{...s(0,0,'#93705c','#d8d5cc',3.0,3.0,.5,.5,3.9),wk:5,bn:0}};                                 // Bridge Road parade
+963195132:{...s(8,0,'#7a6a5e','#33322f',2.9,3.1,.55,.74,4),wk:1}};
 // Only these stand in the aerial picture as real sheds with rows of pitched roofs: [direction of the ridges in degrees, their spacing, rise]. Everything else without a name is modern and flat.
 const WORKS={329960191:[57.2,11.4,2.1],163591332:[1,15.6,2.4],329960238:[91,12.4,2.0],329960175:[-1,8.2,1.9]};
 const LOW=[{...s(8,0,'#7d7066','#3a3a39',3.4,3.4,.62,.62,3.6),wk:1},{...s(8,3,'#a9a8a3','#4c5052',3.2,3.3,.66,.6,3.6),wk:3},{...s(8,2,'#54585b','#2c2f32',3.0,3.3,.6,.62,3.6),wk:1}];

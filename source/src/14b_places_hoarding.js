@@ -18,7 +18,7 @@
  let u=0,id=0,wayN=0,last=null;for(const w of SOLQ){if(w[4]!==.09||w.length!==7||Math.abs(w[6]-w[5]-3.6)>1e-6)continue;const[x0,n0,x1,n1]=w,L=Math.hypot(x1-x0,n1-n0),mx=(x0+x1)/2,mn=(n0+n1)/2;
   let S=null,bd=8;for(const z of SITE){const d=near(z.q,mx,mn);if(d<bd){bd=d;S=z}}if(!S||S.s.i===1487306455||S.s.i===163591337)continue;last=[x1,n1];
   const y=w[5]+1.2,dh=Math.abs(hP(x0,n0)-hP(x1,n1)),tx=(x1-x0)/L,tn=(n1-n0)/L,k=Math.max(1,Math.round(L/1.22)),W=L/k,ins=(x,n)=>near(S.q,x,n)*(inPoly(S.q,x,n)?-1:1);
-  for(const sg of[1,-1]){const nx=tn*sg,nn=-tx*sg,out=ins(mx+nx*.5,mn+nn*.5)>ins(mx-nx*.5,mn-nn*.5),way=out&&Math.abs(mx-owX(mn))<44&&mn>268&&mn<722&&(owX(mn)-mx)*nx>.5,o=.0315;
+  for(const sg of[1,-1]){const nx=tn*sg,nn=-tx*sg,out=ins(mx+nx*.5,mn+nn*.5)>ins(mx-nx*.5,mn-nn*.5),way=out&&Math.abs(mx-owX(mn))<44&&mn>268&&mn<722&&((owX(mn)-mx)*nx>.5||mx>-6&&mx<30&&mn>428&&mn<462),o=.0315;
    for(let i=0;i<k;i++){const t0=i/k,t1=(i+1)/k,A=[x0+(x1-x0)*t0,n0+(n1-n0)*t0],B=[x0+(x1-x0)*t1,n0+(n1-n0)*t1],[a,b]=sg>0?[A,B]:[B,A],off=p=>[p[0]+nx*o,p[1]+nn*o],m0=sg>0?u+L*t0:900-u-L*t1,num=id+i,h=hash('hd'+num);let kind=out?0:2,pic=-1;
     if(way){const run=((num/10)|0)%3===1;kind=run?4:1;if(run)pic=num%10}else if(out)pic=h>.955?0:h>.90?1:h>.86?2:h>.81?3:-1;
     sheet(off(a),off(b),y-.12,y+2.43+dh,nx,nn,m0,W,num,kind,sg>0||kind!==4?pic:9-pic)}
@@ -27,10 +27,10 @@
  if(P.length){const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',P,3],['normal',Nn,3],['aU',U_,2],['aK',C_,2],['aG',G_,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));const m0=M(0xffffff,.62,0,{side:0});m0.userData.u={uArt:{value:at}};
   const m=patch(m0,'attribute vec2 aU,aK;attribute vec3 aG;varying vec2 vU,vK;varying vec3 vG,vW,vNw;','vU=aU;vK=aK;vG=aG;vW=transformed;vNw=normal;','varying vec2 vU,vK;varying vec3 vG,vW,vNw;uniform sampler2D uArt;float hGl;vec3 hN;'+LMG,{'color_fragment':`#include <color_fragment>
    float x=vU.x,v=vU.y,W=vG.y,u=vG.x+x,px=fwidth(x)+1e-4,py=fwidth(v)+1e-4,ap=max(px,py),h=h21(vec2(vG.z,3.7)),h2=h21(vec2(vG.z,11.3)),h3=h21(vec2(vG.z,29.1)),jx=min(x,W-x),xc=x-W*.5;vec3 wr=texture(tA,vec3(u/8.+h*.4,-v/8.+h2*.3,${WEAR.wall}.)).rgb,nr_=texture(tA,vec3(vec2(u,v)/3.1,${WEAR.near}.)).rgb;float g=dot(texture(tA,vec3(vec2(v,u*.35)/1.3+h,3.)).rgb,vec3(.333));vec3 c;hGl=.6;
-   if(vK.x<.5){c=mix(vec3(.010,.125,.36),vec3(.018,.155,.41),h);c=mix(c,vec3(.016,.105,.29),step(.86,h2));
+   if(vK.x<.5){c=mix(vec3(.022,.095,.235),vec3(.034,.118,.265),h);c=mix(c,vec3(.024,.080,.19),step(.86,h2));c*=.90+.20*vn(vec2(u*.6,v*1.3));
     vec2 rc=vec2(xc-.12*(h-.5),v-.75-1.0*h2);float ro=step(.70,h3)*smoothstep(.035,-.035,max(abs(rc.x)-.30-.012*vn(vec2(v*14.,h*9.)),abs(rc.y)-.24-.16*h-.016*vn(vec2(u*17.,h*7.))));c=mix(c,c*1.35+vec3(.012,.02,.03),ro*(.4+.4*vn(vec2(u*5.,v*2.))));
     // filler and scraped paint low down
-    float sc_=smoothstep(.60,.72,vn(vec2(u*1.1,v*1.9))*.62+vn(vec2(u*7.,v*5.))*.38)*smoothstep(1.0,.25,v);c=mix(c,vec3(.36,.37,.35),sc_*.65);}
+    float sc_=smoothstep(.60,.72,vn(vec2(u*1.1,v*1.9))*.62+vn(vec2(u*7.,v*5.))*.38)*smoothstep(1.0,.25,v);c=mix(c,vec3(.20,.20,.18),sc_*.28);}
    else if(vK.x<1.5){float st=fract((u-v*1.06)/1.72),e=ap*.5;c=mix(vec3(.020,.020,.022),vec3(.72,.71,.68),smoothstep(.5+e,.5-e,abs(st-.5)*2.));hGl=.8;}
    else if(vK.x>3.5){c=texture2D(uArt,vec2((vK.y+x/W)*.1,clamp((v-.12)/2.4,.01,.99)*.49)).rgb;hGl=1.;}
    else if(vK.x>2.5){c=vec3(.03+.02*vn(vW.xz*5.));}

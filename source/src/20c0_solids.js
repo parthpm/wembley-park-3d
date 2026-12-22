@@ -3,8 +3,8 @@
    [ax, an, dx, dn, length², radius, only from this height, only up to this height, top as the drone sees it].
    Street furniture takes its shape from the model that is drawn, so nothing you can see is missing from here. */
 let SOL=new Map(),SOLB=SOL;const solK=(i,j)=>(i+400)*4000+j+400;let solN=0;
-function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:groundAt((ax+bx)/2,(an+bn)/2,60)+2.2;const dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn,w=[ax,an,dx,dn,L,r,y0,y1,top],l=Math.sqrt(L),R=r+.7,k=Math.max(1,Math.ceil(l/1.5)),put=new Set();solN++;
- for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;for(const u of[-R,0,R])for(const v_ of[-R,0,R])put.add(solK(Math.floor((x+u)/4),Math.floor((n+v_)/4)))}for(const q of put){const g=SOLB.get(q);g?g.push(w):SOLB.set(q,[w])}}
+function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:groundAt((ax+bx)/2,(an+bn)/2,60)+2.2;const dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn,w=[ax,an,dx,dn,L,r,y0,y1,top],l=Math.sqrt(L),R=r+.7,k=Math.max(1,Math.ceil(l/1.5)),put=[];solN++;
+ for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;for(const u of[-R,0,R])for(const v_ of[-R,0,R]){const c=solK(Math.floor((x+u)/4),Math.floor((n+v_)/4));if(c!==put[put.length-1]&&!put.includes(c))put.push(c)}}for(const q of put){const g=SOLB.get(q);g?g.push(w):SOLB.set(q,[w])}}
 // called once for the first part of the start and again when everything is in place
 /* built beside the map in use and swapped in at the end; it stops for breath every few hundred things */
 function*solidGen(){SOLB=new Map();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them

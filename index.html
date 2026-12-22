@@ -1209,7 +1209,7 @@ flushTint('#1c1e20');
 
 /* ---------- the parts of a building you meet at eye level: house fronts, gardens, lobbies, store doors ---------- */
 // Everything is cut from the wall shader's own "parts" and kept in 320 m tiles that switch off with distance.
-let BAT,BNEAR,BLUM,BTL,RIDGES;const DOORS=[],PLNT=[];// every entrance placed here [x, n]; pots to plant later [x, n, y, size]
+let BAT,BNEAR,BLUM,BTL,RIDGES;const DOORS=[],DSTORE=[],PLNT=[];// every entrance placed here [x, n]; pots to plant later [x, n, y, size]
 {const TL=new Map(),HR=new Soup(),near=(x,n)=>{const k=Math.floor(x/320)+','+Math.floor(n/320);let t=TL.get(k);if(!t)TL.set(k,t={f:new Fac(),x:(Math.floor(x/320)+.5)*320,n:(Math.floor(n/320)+.5)*320});return t.f},
  WHT=K('#dcdad4'),GRY=K('#8e8d88'),DRK=K('#26282a'),STN=K('#b7b1a5'),LEAD=K('#54585b'),PATH=K('#9c968b'),BRK=K('#96695a'),SOIL=K('#4a3b2c'),
  lum=(c,k)=>c.clone().multiplyScalar(k);
@@ -1307,7 +1307,7 @@ let BAT,BNEAR,BLUM,BTL,RIDGES;const DOORS=[],PLNT=[];// every entrance placed he
    g.box(w/2+.10,w/2+.26,dq,dq+.04,1.2,1.62,K('#a9acad'));g.box(w/2+.14,w/2+.22,dq+.04,dq+.045,1.45,1.55,K('#101214'));for(const s of[-1,1])g.box(s*(w/2+.18)-.05,s*(w/2+.18)+.05,dq,dq+.10,2.0,2.3,DRK);
    if(z.L>w+4&&!civic)for(const s of[-1,1]){const u=s*(w/2+1.0);if(!free(g.X(u,1),g.N(u,1),.5)||lineGap(g.X(u,1),g.N(u,1))<.1&&false)continue;g.box(u-.5,u+.5,.55,1.3,-.3,.62,K('#4b4f52'));g.box(u-.45,u+.45,.6,1.25,.6,.63,SOIL);PLOB.push([g.X(u,.95),g.N(u,.95),.6]);PLNT.push([g.X(u-.22,.92),g.N(u-.22,.92),g.y+.6,.55+sd*.3],[g.X(u+.22,.92),g.N(u+.22,.92),g.y+.6,.5+sd*.4])}}
   // bin, cycle and plant rooms: louvred steel doors on the quieter walls
-  S.sort((a,b)=>(shopAt(a.x,a.n,8)?30:0)-(shopAt(b.x,b.n,8)?30:0)-(a.s-b.s)*.05+a.tilt*9-b.tilt*9);for(let e=0;e<Math.min(4,1+(o.length>>2));e++){const z=put(z=>z.tilt<.4&&!shopAt(z.x,z.n,8),8);if(!z)break;const f=near(z.x,z.n),g=at(f,z.x,z.n,z.ux,z.un,z.g+.1),c=[K('#3a3d40'),K('#4c5357'),K('#2c3034'),dk][e%4],w=e%3===2?1.15:2.1;g.box(-w/2-.1,w/2+.1,0,.09,-.5,2.52,lum(c,.8));g.face(-w/2,w/2,.10,0,2.4,12,c);g.box(-.14,.14,0,.16,2.68,2.82,K('#d9d6cc'));if(e===0&&sd>.35){const h2=at(f,g.X(w/2+.9,0),g.N(w/2+.9,0),z.ux,z.un,z.g+.1);h2.box(-.55,.55,0,.07,0,2.3,lum(c,.8));h2.face(-.47,.47,.08,0,2.2,12,c)}}}
+  S.sort((a,b)=>(shopAt(a.x,a.n,8)?30:0)-(shopAt(b.x,b.n,8)?30:0)-(a.s-b.s)*.05+a.tilt*9-b.tilt*9);for(let e=0;e<Math.min(4,1+(o.length>>2));e++){const z=put(z=>z.tilt<.4&&!shopAt(z.x,z.n,8),8);if(!z)break;DSTORE.push([z.x,z.n]);const f=near(z.x,z.n),g=at(f,z.x,z.n,z.ux,z.un,z.g+.1),c=[K('#3a3d40'),K('#4c5357'),K('#2c3034'),dk][e%4],w=e%3===2?1.15:2.1;g.box(-w/2-.1,w/2+.1,0,.09,-.5,2.52,lum(c,.8));g.face(-w/2,w/2,.10,0,2.4,12,c);g.box(-.14,.14,0,.16,2.68,2.82,K('#d9d6cc'));if(e===0&&sd>.35){const h2=at(f,g.X(w/2+.9,0),g.N(w/2+.9,0),z.ux,z.un,z.g+.1);h2.box(-.55,.55,0,.07,0,2.3,lum(c,.8));h2.face(-.47,.47,.08,0,2.2,12,c)}}}
  // the car park beside the stadium: a black frame hung with white, red and black fins of every length
  for(const b of D.B)if(b.n==='Red Parking'){const o=pts(b.p),H=b.t-b.b;if(THREE.ShapeUtils.isClockWise(o))o.reverse();const C_=['#d3d2cc','#a3222b','#1b1c1f','#c9c8c2','#8c1d25','#26272a','#d3d2cc'].map(K);for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<6)continue;const g=at(F,p.x,p.y,(q.x-p.x)/L,(q.y-p.y)/L,b.b);let k=0;for(let u=.5;u<L-.4;u+=.72)for(let y=3.4+hash('y'+i+k)*2.4;y<H-.6;){const r=hash('f'+i+'_'+k++),r2=hash('g'+i+'_'+k),h=Math.min(1.4+r2*3.2,H+.7-y),oo=.12+hash('o'+k)*.5,c=C_[r*7|0];if(r<.93){const uu=u+(r2-.5)*.3;g.face(uu-.15,uu+.15,oo+.09,y,y+h,9,c);g.side(uu-.15,oo-.05,uu-.15,oo+.09,y,y+h,9,lum(c,.8));g.side(uu+.15,oo+.09,uu+.15,oo-.05,y,y+h,9,lum(c,.8))}y+=h+.3+r*1.3}}}
  // plant screens and lift overruns on the roofs of the taller blocks
@@ -1547,6 +1547,16 @@ let BAT,BNEAR,BLUM,BTL,RIDGES;const DOORS=[],PLNT=[];// every entrance placed he
      for(let k=cw;k+s<=nb-cw;k++){if((k+j*sg)%pat)continue;put((k+s/2)*W,j,W*(s-.08),Z.bal,dp);if(sg&&k%pat)door((k+.5)*W,j,Math.min(2.1,W*.72))}}}
    if(cb){const e=Z.cb[3]||1.5;for(const k of[0,1]){const u=k?L-cw*W/2+e/2:cw*W/2-e/2;for(let j=j0;j<fl;j++){put(u,j,cw*W+e,Z.cb,e);if(Z.t!==2)door(k?L-W*.5:W*.5,j,Math.min(2.2,W*.74))}}}}}
  console.info('balconies',N0,'->',bal.length,'doors',doors)}
+
+/* ---------- relief you can see from a saddle: floor bands, a string course over the ground floor, brick piers between its windows ---------- */
+{let nb_=0,np_=0;for(const b of D.B){if(b.rf||b.k==='canopy'||LMK.has(b.n)||b.s||WS.WORKS[b.i])continue;const Z=styleOf(b),f0=b.f0??b.b,H=b.t-f0;if(H<9||[2,3,5,6].includes(Z.t)||Z.nd)continue;const o=pts(b.p);if(!NEARBY(o[0].x,o[0].y))continue;if(THREE.ShapeUtils.isClockWise(o))o.reverse();
+  const pod=b.b-hT(o[0].x,o[0].y)>3.5,gf=pod?0:H<Z.gf+Z.fh+1?Math.min(H-.9,8.2):Math.min(Z.gf,H*.8),fl=Math.floor((H-gf-.9)/Z.fh),wc=K(Z.c),sc=wc.clone().lerp(K('#b9b4aa'),.35);let cx=0,cn=0;for(const p of o){cx+=p.x/o.length;cn+=p.y/o.length}
+  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<3)continue;const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,g=BAT(BNEAR(cx,cn),p.x,p.y,ux,un,f0),open=free(p.x+ux*L/2+un*.8,p.y+un*L/2-ux*.8,.1);
+   if(Z.bd&&H>12){const[c,ev,d,h]=Z.bd,col=K(c),G=BAT(F,p.x,p.y,ux,un,f0);for(let j=0;j<=fl;j+=ev){const y=gf+j*Z.fh;if(y<.5)continue;G.box(-d,L+d,0,d,y-h*.5,y+h*.5,col,1);nb_++}}
+   if(pod||gf<3||!open)continue;if(!Z.bd)g.box(-.13,L+.13,0,.13,gf-.16,gf+.14,sc,1);
+   const n=Math.floor(L/Z.bw+.35),W=L/Math.max(1,n);if(n<2||Z.fin&&Z.fin[2]>.35||shopNear(p.x,p.y,q.x,q.y))continue;const x0=Z.x===0;
+   for(let k=0;k<=n;k++){const u=clamp(k*W,.24,L-.24),X=g.X(u,.5),N=g.N(u,.5);if(DOORS.some(d=>Math.hypot(d[0]-X,d[1]-N)<3.9)||DSTORE.some(d=>Math.hypot(d[0]-X,d[1]-N)<1.7)||bldTop(X,N)>-90)continue;const bt=hT(X,N)-f0-.4;if(x0)g.brk(u-.24,u+.24,0,.15,bt,gf-.16,wc);else g.box(u-.2,u+.2,0,.14,bt,gf-.16,wc);np_++}}}
+ console.info('balconies relief',nb_,'bands',np_,'piers')}
 
 /* ---------- close-up building parts, one mesh per 320 m tile ---------- */
 {const TL=BTL;

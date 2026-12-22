@@ -29,7 +29,7 @@ const PAR=[];
  [247983937,'H','step',2,[['Eposdirect.co.uk','office',1]],{}],[247983965,'H','step',2,[['Star Tours','travel',1]],{ped:1}],[247983907,'H','step',2,[['Amey Kamp','office',1]],{}],[247983916,'H','step',2,[['Building Management Installations','office',1]],{}],[247983941,'H','step',2,[['Jeen Cash & Carry','convenience',1]],{}],
  // Harrow Road, 293 to 307
  [247983911,'H','edw',3,[['Meat Fellas','fast_food',1]],{tile:1}],[247983959,'H','edw',3,[['Papa Johns','fast_food',1]],{tile:0}],[247983944,'H','edw',3,[['Wembley Convenience Store','convenience',1]],{tile:0}],[247983976,'H','edw',3,[['Station 31','restaurant',1]],{tile:1,ped:1}],[247987200,'H','edw',3,[['Ipanema Restaurant and Bar','restaurant',1]],{tile:0}],[247987199,'H','edw',3,[['Arena','restaurant',1]],{tile:0}]],
- SH={neeld:3.35,edw:3.4,frame:3.35,step:3.3,mans:3.4,flat:3.3,oriel:3.3,archr:3.2,box:4.7,pub:3.4,new:3.3},TILE=['#4f443c','#7d4e41','#62463a'],
+ SH={neeld:3.35,edw:3.4,frame:3.35,step:3.3,mans:3.4,flat:3.3,oriel:3.3,archr:3.2,box:4.7,pub:3.4,new:3.3,bridge:3.45,tudor:3.05},TILE=['#4f443c','#7d4e41','#62463a'],
  WC={neeld:'#6a5343',edw:'#7a5242',frame:'#83604c',step:'#7c5a49',mans:'#7d6150',flat:'#d8d6cf',oriel:'#e4e2dc',archr:'#8d1f1c',pub:'#7d5646',box:'#c9c9c4',new:'#94704f'},EV={neeld:9.35,edw:9.5,frame:9.75,step:6.6,flat:6.7,oriel:6.55,archr:6.7};
  for(const[id,rd,kind,lv,sh,o]of T){const b=D.B.filter(q=>q.i===id).sort((a,c)=>c.t-a.t)[kind==='new'?1:0];if(!b)continue;let p=[];for(let i=0;i<b.p.length;i+=2)p.push([b.p[i],b.p[i+1]]);let ar=0;p.forEach((a,i)=>{const c=p[(i+1)%p.length];ar+=a[0]*c[1]-c[0]*a[1]});if(ar<0)p.reverse();
   // the front is the wall of shop width nearest that street
@@ -46,6 +46,26 @@ const PAR=[];
    if(bk.length>2&&Math.abs(THREE.ShapeUtils.area(bk.map(a=>new THREE.Vector2(...a))))>9)D.B.push({p:bk.flat(),h:[],b:g0,t:gy+3.1+hash(id)*.5,n:'',k:'yes',a:b.a,r:0,i:id,_s:{...st,ww:.26,wh:.36,fh:3}})}
   let u=0;const at=o.at!==undefined?o.at*L-sh[0][2]*L/2:o.door>.5?.1:0,units=sh.map(([nm,ty,w])=>{const a=at+u*L;u+=w;return{nm,ty,u0:a+.04,u1:a+w*L-.04}});
   PAR.push({id,b,kind,lv,A,B,L,ux,un,nx,nn,gy,H,dep,dA,dB,sh:own&&kind==='box'?Math.min(4.7,H-.9):SH[kind],units,tile:TILE[o.tile??0],c:o.c||(o.white?'#d3d0c8':WC[kind]),o,endA:true,endB:true})}
+ /* long terraces mapped as one outline: a point on the front, look, height, shops from left to right [name, trade, width in metres] */
+ const REG=b=>{const q=pts(b.p);let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=Math.min(a,p.x);d=Math.max(d,p.x);c=Math.min(c,p.y);e=Math.max(e,p.y)}for(let i=Math.floor(a/20);i<=Math.floor(d/20);i++)for(let j=Math.floor(c/20);j<=Math.floor(e/20);j++){const k=i*5000+j;(BGR.get(k)||BGR.set(k,[]).get(k)).push([b,q])}D.B.push(b)};
+ const ROWS=[
+ // Bridge Road 33 to 55
+ [[58,868],'bridge',9.6,11,[['Paddy Power','bookmaker',13],['Wembley Park Food Center','convenience',10.5],['Subway','fast_food',5.2],['Slamburger','fast_food',5.2],['11 Hour Express','convenience',5.4],['Selekt Chicken','fast_food',5.4],['James Crook','funeral',5.4]]],
+ // Bridge Road, the flat-roofed parade north of it: numbers from the food register, place along the row by number
+ [[90,946],'step',6.9,10,[['Fireaway Pizza','fast_food',11],['#blankG','beauty',5.6],['Costa','cafe',6.5],['#blankC','beauty',5.6],['The Crock of Gold','pub',8],['Tasty Fried Chicken','fast_food',5.6],['Spud Me','fast_food',5.6],['#blankD','gift',5.6],['#blankW','beauty',0]]],
+ // Empire Parade, 10 to 16 Empire Way
+ [[-232,576],'step',6.4,9,[['Giuliano B Pasta','fast_food',5.6],['Massage Therapy','massage',5.2],['Rice & Curry','fast_food',5.4],['Blue Check','pub',10.8],['Coral','bookmaker',5.8],['M&S Consultants','office',0]]],
+ // Wembley Park Drive, 121 to 145
+ [[-190,667.6],'tudor',5.9,8.5,[['The Wembley Tavern','pub',5.4],['Wimpy','fast_food',5.4],['Sports Bar','pub',5.4],['#blankG','gift',5.4],['Exotic Convenience','convenience',5.4],['#blankW','beauty',5.4],['#blankR','fast_food',5.4],['#shut','',5.4],['#blankC','beauty',5.4],['#blankD','cafe',5.4],['#blankG','laundry',5.4],['#blankW','office',5.4],['K K Food & Wine','convenience',5.4],['Mezze Grill','restaurant',0]]],
+ [[-137,680],'tudor',5.9,8.5,[['Wembley Tandoori','restaurant',5.6],['#blankC','beauty',5.6],['Moulin Cafe & Restaurant','cafe',5.6],['#shut','',5.6],['Lahore Flavours','restaurant',5.6],['Chicken World','fast_food',0]]]];
+ for(const[pt,kind,H,dep,sh]of ROWS){let b=null,f=-1,bd=9,p;for(const q of D.B){if(q.rfp||q.k==='canopy')continue;const o=[];for(let i=0;i<q.p.length;i+=2)o.push([q.p[i],q.p[i+1]]);let ar=0;o.forEach((a,i)=>{const c=o[(i+1)%o.length];ar+=a[0]*c[1]-c[0]*a[1]});if(ar<0)o.reverse();o.forEach((a,i)=>{const c=o[(i+1)%o.length],dx=c[0]-a[0],dn=c[1]-a[1],L=Math.hypot(dx,dn);if(L<24)return;const u=clamp(((pt[0]-a[0])*dx+(pt[1]-a[1])*dn)/L/L,0,1),d=Math.hypot(pt[0]-a[0]-dx*u,pt[1]-a[1]-dn*u)-(q.t-q.b)*.05;if(d<bd){bd=d;b=q;f=i;p=o}})}if(!b)continue;
+  const A=p[f],B=p[(f+1)%p.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,un=(B[1]-A[1])/L,nx=un,nn=-ux,sum=sh.reduce((q,e)=>q+e[2],0),free_=sh.filter(e=>!e[2]).length||0,rest=free_?(L-sum)/free_:0,k=free_?1:L/sum,at=(u,o)=>[A[0]+ux*u-nx*o,A[1]+un*u-nn*o],g0=hT(...at(L/2,-1));
+  // whatever was mapped behind drops to one storey, pulled in from the new front
+  for(const q of D.B){if(q!==b&&!(b.i&&q.i===b.i)||q.low)continue;q.low=1;delete q.rf;delete q._q;q.t=Math.min(q.t,Math.max(q.b,g0)+3.3);if(q.b>g0+1)q.b=g0;for(let i=0;i<q.p.length;i+=2){const d=-(q.p[i]-A[0])*nx-(q.p[i+1]-A[1])*nn;if(d<1.2&&d>-1.2){q.p[i]-=nx*(1.2-d);q.p[i+1]-=nn*(1.2-d)}}q._s={...WS.HOUSE[0],t:0,x:0,c:'#8a6555',c2:'#c9c2b4',bw:3,fh:3,ww:.26,wh:.36,gf:0,wk:5,bal:null,pal:null,lg:0,fin:null}}
+  let u=0;sh.forEach(([nm,ty,w],i)=>{w=w?w*k:rest;if(w<3)return;const a=at(u,0),e=at(u+w,0),gy=hT(...at(u+w/2,-.7)),x=kind==='tudor'?3:0,c=kind==='bridge'?'#79483a':kind==='tudor'?'#dcd8cc':'#7f5a48',id=Math.round(pt[0]*7+i*131),nb={p:[...a,...e,...at(u+w,dep),...at(u,dep)],h:[],b:g0-.5,t:gy+H,n:'',k:'yes',a:b.a||0,r:0,i:0,rfp:1,_s:{...WS.HOUSE[0],t:0,x,c,c2:'#c9c2b4',bw:2.7,fh:2.8,ww:.34,wh:.46,gf:0,wk:5,bal:null,pal:null,lg:0,fin:null}};REG(nb);
+   PAR.push({id,b:nb,kind,lv:kind==='bridge'?3:2,A:a,B:e,L:w,ux,un,nx,nn,gy,H,dep,dA:[-nx,-nn,dep],dB:[-nx,-nn,dep],sh:SH[kind],units:[{nm,ty,u0:.04,u1:w-.04}],tile:kind==='bridge'?'#5b3d33':TILE[(i*7+3)%5?0:1],c,o:{ped:kind==='bridge'?i===0:i%4===1},endA:true,endB:true});u+=w})}
  for(const a of PAR)for(const b of PAR)if(a!==b){if(Math.hypot(a.A[0]-b.B[0],a.A[1]-b.B[1])<.7&&Math.abs(a.H-b.H+a.gy-b.gy)<1.4)a.endA=false;if(Math.hypot(a.B[0]-b.A[0],a.B[1]-b.A[1])<.7&&Math.abs(a.H-b.H+a.gy-b.gy)<1.4)a.endB=false}
  // these names now stand in a parade: take them out of the loose list, with the two the sources say have gone
- const inP=new Set(PAR.flatMap(p=>p.units.map(u=>u.nm)));D.shops=D.shops.filter(q=>!(inP.has(q[2])&&q[1]<-200))}
+ D.shops=D.shops.filter(q=>!PAR.some(p=>p.units.some(u=>u.nm===q[2])&&Math.hypot(p.A[0]-q[0],p.A[1]-q[1])<45)&&
+  // gone from the map and from the food register; Sam's Chicken, the music shop and the pharmacy at 29 Bridge Road
+  !["Sam's Chicken",'Wembley Music Centre','Optipharm Pharmacy & Opticians','Station 31'].includes(q[2]))}

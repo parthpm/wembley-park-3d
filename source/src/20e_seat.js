@@ -6,4 +6,6 @@ function seatStep(dt){const s=SEATS[SEAT.i],k=1-Math.exp(-dt*13);yaw+=(ty-yaw)*k
 // near the ground on a match day, or hovering over the bowl
 const nearGate=()=>mode==='ride'?Math.hypot(bk.x+6,bk.n-262)<42:mode==='walk'?Math.hypot(me.x+6,me.n-262)<42:mode==='drone'?Math.hypot(cam.position.x,cam.position.z+10)<210:false;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.repeat)return;if(mode==='seat'){if(e.code==='KeyE'||e.code==='Tab'){e.preventDefault();e.stopImmediatePropagation();leaveSeat()}else if(e.code==='KeyD'||e.code==='ArrowRight')goSeat(SEAT.i+1);else if(e.code==='KeyA'||e.code==='ArrowLeft')goSeat(SEAT.i-1);else if(/^Digit[1-6]$/.test(e.code))goSeat(+e.code[5]-1)}else if(e.code==='KeyE'&&match&&nearGate()){e.stopImmediatePropagation();goSeat(0)}},true);
+/* no camera of any kind may sit below the grass or inside a stand: whatever moved it, it ends above the floor of the bowl */
+{const f=navigate;navigate=dt=>{f(dt);const p=cam.position;if(p.y<66&&Math.hypot(p.x,p.z)<128){const y=bowlFloor(p.x,-p.z)+(mode==='seat'?.2:.9);if(p.y<y)p.y=y}}}
 $('#watch').onclick=()=>{goSeat(0);$('#settings').hidden=true;el.focus();audioOn();capture()};

@@ -7,9 +7,9 @@ let last=performance.now(),T=40,ft=[],lvl=0;
 function step(dt){T+=dt;U.uTime.value=T;moveTrains(T);moveSignals(T);moveCars(dt);movePeople(dt,T);moveLife(dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=T*.03);
  navigate(dt);guide(dt);cullTiles();minimap();audio();rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;shadows();drawLabels()}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
-let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0,bad=0,seen=0,holdT=0,cap=5.2e6,good=0;
-function setPx(px){PX=clamp(px,8e5,5.2e6);const w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,Math.sqrt(PX/(w*h)));if(Math.abs(r-renderer.getPixelRatio())/r<.02)return;renderer.setPixelRatio(r);size()}
-let cpuMs=0;function calibrate(budget=12.2){const gl=renderer.getContext(),b=new Uint8Array(4),rd=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b),run=px=>{setPx(px);const t=[],q=[];for(let i=0;i<14;i++){const a=performance.now();step(.004);comp.render();const c=performance.now();rd();t.push(performance.now()-c);q.push(c-a)}cpuMs=Math.min(...q.slice(4));return Math.min(...t.slice(4))};const a=run(1e6),c=run(3e6),k=Math.max(.05,(c-a)/2),z=a-k;{const q=(budget-z)/k*1e6;setPx(a<16&&!mobile?clamp(q,1.7e6,2.3e6):Math.min(q,2.3e6))}return{gpu1:a,gpu3:c,cpu:cpuMs,px:PX}}
+let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0,bad=0,seen=0,holdT=0,cap=5.6e6,good=0;
+function setPx(px){PX=clamp(px,8e5,5.6e6);const w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,Math.sqrt(PX/(w*h)));if(Math.abs(r-renderer.getPixelRatio())/r<.02)return;renderer.setPixelRatio(r);size()}
+let cpuMs=0;function calibrate(budget=13.4){const gl=renderer.getContext(),b=new Uint8Array(4),rd=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b),run=px=>{setPx(px);const t=[],q=[];for(let i=0;i<14;i++){const a=performance.now();step(.004);comp.render();const c=performance.now();rd();t.push(performance.now()-c);q.push(c-a)}cpuMs=Math.min(...q.slice(4));return Math.min(...t.slice(4))};const a=run(1.5e6),c=run(4.5e6),k=Math.max(.12,(c-a)/3),z=a-k*1.5;{const q=(budget-z)/k*1e6;setPx(a<16&&!mobile?clamp(q,1.9e6,5.4e6):Math.min(q,2.3e6))}return{gpu1:a,gpu3:c,cpu:cpuMs,px:PX}}
 addEventListener('resize',()=>setPx(PX*1.0001));
 function frame(now){requestAnimationFrame(frame);const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
  // fast screens get every second refresh: an even 60 feels smoother than anything that wobbles

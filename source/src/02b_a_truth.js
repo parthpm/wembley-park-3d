@@ -18,5 +18,9 @@ const LEVELP=[[179,185.2,9.8,6.45,5]],LAND=[],HARDSITE=[],PLAYTENT=pts([-242.3,3
  D.B=D.B.filter(b=>b.i!==1543187515);const hardPlay=pts([-240,30,-222,8,-187.5,8,-188,55,-196,63,-214,62,-222,64]);
  // 5, 19, 25: trees standing on play surfaces
  cut((x,n)=>inPoly(PLAYTENT,x,n)||inPoly(hardPlay,x,n)&&x<-190||box(-47.6,297,-25.6,352)(x,n)||Math.hypot(x-179,n-185)<9.4||box(233,205,248,224)(x,n));
+ // tree cover seen in the aerial where the laser survey has none: back gardens west of Elmside Road, the belt behind the flats, the railway bank by South Way, the old gardens north of the curved block
+ [[-333,757,-318,761,-308,752,-298,739,-290,734,-298,722,-306,712,-314,704,-326,721,-333,734],[-283,772,-276,792,-262,800,-240,790,-236,772,-252,764,-268,764],[130,-156,216,-156,216,-149,130,-147],[216,-140,335,-150,335,-156,216,-156],[196,664,212,676,226,674,246,668,238,656,222,648,206,652],[262,699,276,700,276,690,262,688],[205,693,214,705,226,704,224,690],[-312,560,-296,560,-296,584,-312,588],[122,690,140,706,150,700,140,684],[60,615,74,612,74,598,62,600]].forEach((p,i)=>Q.W.push({i:900200+i,k:'wood',p,n:''}));
+ // surface car parks in the picture that the map lacks
+ [[141.5,543,141.5,566,161,566,161,543],[-309,744,-317,776,-300,782,-280,752,-289,741],[214,-133,214,-112,262,-112,262,-134],[300,-132,300,-113,334,-113,334,-132],[78,540.5,78,552,95,552,95,540.5]].forEach((p,i)=>Q.W.push({i:900300+i,k:'cars',p,n:''}));
  // 16. Olympic Square: two of the mature trees on the bank behind the sculpture (photograph p100)
  D.T.push(-60.6,757.4,13,-57.6,748.4,14.5,-60.8,765,12,-54.8,743.6,12.5)}

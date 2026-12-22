@@ -123,7 +123,7 @@ const V={
 'Arlington Building':{cb:['#b8624e',0,3,1.5,1]},'Edgewater Building':{cb:['#857642',0,3,1.5,1]},'Solar':{cb:['#6d3a2f',0,3,1.5,1]},'The Robinson East':{cb:['#1e1e1f',0,2,1.5,1]},'The Robinson West':{cb:['#1e1e1f',0,2,1.5,1]},'Achillea House':{cb:['#c4a67a',0,2,1.4,1]},'Galium House':{run:[4,1],sg:1},'Quadrant Court':{run:[3,1]},'Forum House':{sg:1}};
 // sixth pass: relief on the plainest blocks. fin: piers as before · bd: bands that stand out at floor level [colour, every nth storey, depth, height]
 const G6={
-'Canvas - Arthur House':{fin:['#ab8764',1,.30,.62],bd:['#ab8764',2,.30,.55]},'Canvas Wembley - Barnard Point':{fin:['#7a5a45',1,.26,.55],bd:['#6a4d3b',2,.26,.4]},
+'Canvas - Arthur House':{fin:['#ab8764',1,.30,.62],bd:['#ab8764',2,.30,.55]},'Canvas Wembley - Barnard Point':{c:'#ab8c68',fin:['#ab8c68',1,.26,.62]},
 'Scape Student Living':{fin:['#e6e4de',1,.34,.5],bd:['#e6e4de',3,.34,.6]},'Hilton London Wembley':{fin:['#262b31',2,.42,.16],bd:['#3a4047',4,.30,.35]},
 'York House':{fin:['#d8d7d1',1,.38,.42],bd:['#dedcd6',1,.30,.42]},'Olympic House':{bd:['#dfddd5',1,.34,.62],fin:['#d9d7ce',3,.18,.3]},'Fridman House':{bd:['#e4e3de',1,.42,.50]},'Merevale House':{bd:['#e4e3de',1,.42,.50]},
 'Holiday Inn London Wembley':{bd:['#dfe0da',1,.40,.55]},'Quadrant Court':{bd:['#dedcd5',1,.22,.35]},'Forum House':{bd:['#dedcd5',1,.22,.35]},'ARK Wembley':{bd:['#dcd9d1',1,.20,.40]},'Birch Heights':{bd:['#dcd9d1',1,.20,.40]},'Carrick Heights':{bd:['#dcd9d1',1,.20,.40]},
@@ -142,6 +142,7 @@ const ENT=[[-139.9,635.9],[358,1122.9],[-2.7,150.2],[-103.6,756.4],[-400.1,-31.7
 const base=(o)=>({...s(8,1,'#aca79e','#4b4a47',4.2,9,.84,.8,5.4),...o}),blank=(x,c,bw,fh)=>({...s(8,x,c,'#3a3b3c',bw,fh,0,.5,0),nd:1});
 const ID={
 troub:blank(2,'#1d1e20',1.8,2.7),troubT:blank(2,'#26282a',1.8,2.4),                                    // black box, p095 and a street panorama
+garage:blank(3,'#dcd9d0',4,3),
 crescent:{...s(8,0,'#7e5f4b','#e3e2dc',2.35,3.36,.95,.52,3.6),wk:1,fc:1,nd:1},                          // College of North West London, brown brick and white window bands, p054
 parade:{...s(0,3,'#d9d5ca','#3a3431',2.9,2.75,.0,.46,0),nd:1},back:{...s(0,0,'#8b7565','#4a4541',3.6,2.8,.3,.42,0),wk:5,nd:1}, // shop terraces: rendered fronts, brick backs
 43307317:blank(3,'#d3d2cb',3.6,1.4),249344515:{...s(8,2,'#3d4143','#26282a',3.2,2.6,.7,.6,0),nd:1},     // retail park and McDonald's

@@ -46,6 +46,8 @@ for b in by(1229111264):b['t']=12.4
 # the triangle east of Arthur House is a planted podium in the picture of August 2025, not a block
 for b in by(1314249480):b['t']=4.4
 for b in by(329960239):b['t']=6.2      # Punchdrunk Enrichment: eaves measured on photograph p061
+# the tyre garage in Fulton Road (street panorama of 2026): white walls, two gables to the yard, roofs added in 09f
+for b in by(963034213):b.pop('rf',None);b['s']='garage';b['b']=.2;b['t']=3.9
 # 3: Crescent House, still standing behind scaffold in May 2026 (outline from OpenStreetMap way 1389637157)
 new([-89.7,660.5,-80.9,649.5,-70.9,656.4,-63.3,658.7,-45.4,658.9,-45.8,674,-62.4,673.8,-70.1,672.5,-75.5,670.8,-80.6,668],.2,23.9,'crescent','College of North West London',1389637157,'college')
 # 15: terraces with shops on Wembley Park Drive, in place of one detected outline

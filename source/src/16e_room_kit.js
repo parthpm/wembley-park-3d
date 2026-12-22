@@ -8,9 +8,10 @@ const RK=RO.L.length?(()=>{
  const g1=cv1.getContext('2d',{willReadFrequently:true}),g2=cv2.getContext('2d',{willReadFrequently:true}),g3=cv3.getContext('2d',{willReadFrequently:true});
  const R_=(x,y,w,h)=>[(x+.6)/A1,(y+h-.6)/A1,(x+w-.6)/A1,(y+.6)/A1];// left, bottom, right, top: pictures are stored top row first
  const PACK=[],SETS={},ARTS={};let sd=77;const rn=()=>(sd=sd*16807%2147483647)/2147483647,pk=a=>a[rn()*a.length|0];
- const avg=(g,x,y,w,h)=>{const d=g.getImageData(x,y,w,h).data;let r=0,q=0,b=0,n=0;for(let i=0;i<d.length;i+=16){r+=d[i];q+=d[i+1];b+=d[i+2];n++}return'#'+[r,q,b].map(v=>Math.round(v/n*.8).toString(16).padStart(2,'0')).join('')};
+ // the average colour of each packet, for the plain shelf far away: worked out from one read of the finished sheet
+ const avgAll=()=>{const D_=g1.getImageData(0,0,A1,A1).data;for(const p of PACK){let r=0,q=0,b=0,n=0;for(let y=p.y|0,e=(p.y+p.ph)|0;y<e;y+=2)for(let x=p.x|0,z=(p.x+p.pw)|0;x<z;x+=2){const i=(y*A1+x)*4;r+=D_[i];q+=D_[i+1];b+=D_[i+2];n++}p.c='#'+[r,q,b].map(v=>Math.round(v/(n||1)*.8).toString(16).padStart(2,'0')).join('')}};
  const drawPacks=(im,D)=>{const g=g1;g.fillStyle='#777';g.fillRect(0,0,A1,A1);g.drawImage(im,0,0);
-  const add=(k,x,y,w,h,o)=>{const i=PACK.length;PACK.push({k,r:R_(x,y,w,h),x,y,pw:w,ph:h,c:avg(g,x,y,w,h),...o});(SETS[k]=SETS[k]||[]).push(i);return i};
+  const add=(k,x,y,w,h,o)=>{const i=PACK.length;PACK.push({k,r:R_(x,y,w,h),x,y,pw:w,ph:h,c:'#888888',...o});(SETS[k]=SETS[k]||[]).push(i);return i};
   for(const q of D.r.bottle)add('bottle',...q,{t:'bot',w:.066,h:.235,d:.066});for(const q of D.r.carton)add('carton',...q,{t:'box',w:.17+rn()*.05,h:.23+rn()*.04,d:.07});for(const q of D.r.shoebox)add('shoebox',...q,{t:'box',w:.30,h:.125,d:.20});
   for(const q of D.r.tray)add('tray',...q,{t:'tray',w:.34,h:.10,d:.22});for(const q of D.r.salad)add('salad',...q,{t:'tub',w:.14,h:.08,d:.14});
   for(const q of D.r.toilet)for(let i=0;i<13;i++)add('toilet',q[0]+4+i*25,q[1]+4,24,q[3]-14,{t:i%3?'bot2':'box',w:.055,h:.15+rn()*.04,d:.045});
@@ -70,19 +71,18 @@ const RK=RO.L.length?(()=>{
   cell('denim',640,784,126,126,(w,h)=>{g.fillStyle='#8f8f8f';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${rn()<.5?'255,255,255':'0,0,0'},.13)`;g.fillRect(rn()*w,rn()*h,1,6)}});
   cell('tap',768,784,126,126,(w,h)=>{g.fillStyle='#2a1c12';g.fillRect(0,0,w,h);for(let i=0;i<3;i++){g.fillStyle=['#c8a24a','#b8242c','#1f4f8c'][i];g.beginPath();g.ellipse(22+i*41,50,15,22,0,0,7);g.fill();g.fillStyle='#f3ead4';g.fillRect(12+i*41,46,20,5)}})};
  // surfaces that repeat: scans first, then a few drawn or borrowed: 9 white wall tiles, 10 ceiling grid, 11 render, 12 brick, 13 concrete
- const drawSurf=async D=>{const n=14,S=mobile?256:512,[c,g]=canv(S,S),d=new Uint8Array(S*S*4*n),ims=await Promise.all([...D.s.map(q=>loadImg(q[0])),loadImg(WTEX.A[LY.brick]),loadImg(WTEX.A[LY.conc])]);RO.rep=[...D.s.map(q=>q[1]),.60,1.2,2.5,3.1,3.1];const get=i=>d.set(g.getImageData(0,0,S,S).data,i*S*S*4),k=S/512;
-  for(let i=0;i<9;i++){g.drawImage(ims[i],0,0,S,S);get(i)}
+ const drawSurf=async D=>{const n=14,S=mobile?256:512,[c,g]=canv(S,S,true,true),t=arrNew(S,n),ims=await Promise.all([...D.s.map(q=>bmp(q[0],S)),bmp(WTEX.A[LY.brick],S),bmp(WTEX.A[LY.conc],S)]);RO.rep=[...D.s.map(q=>q[1]),.60,1.2,2.5,3.1,3.1];const get=i=>arrPut(t,i,c),k=S/512;
+  for(let i=0;i<9;i++)arrPut(t,i,ims[i]);
   g.save();g.scale(k,k);g.fillStyle='#a9aaa6';g.fillRect(0,0,512,512);for(let j=0;j<8;j++)for(let i=-1;i<4;i++){const v=214+rn()*16|0;g.fillStyle=`rgb(${v},${v},${v-3})`;g.fillRect(i*128+(j&1?64:0)+2,j*64+2,124,60);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(i*128+(j&1?64:0)+4,j*64+4,120,4)}get(9);
   g.fillStyle='#c8c9c7';g.fillRect(0,0,512,512);for(let i=0;i<2600;i++){g.fillStyle=`rgba(60,60,58,${.1+rn()*.25})`;g.fillRect(rn()*512,rn()*512,2,2)}g.fillStyle='#f2f2ef';for(const q of[0,256]){g.fillRect(q,0,9,512);g.fillRect(0,q,512,9)}g.fillStyle='rgba(40,40,40,.45)';for(const q of[0,256]){g.fillRect(q+9,0,2,512);g.fillRect(0,q+9,512,2)}get(10);
   g.fillStyle='#c2c2c0';g.fillRect(0,0,512,512);for(let i=0;i<340;i++){const x=rn()*512,y=rn()*512,r=20+rn()*60,q=g.createRadialGradient(x,y,0,x,y,r),w=rn()<.5;q.addColorStop(0,w?'rgba(255,255,255,.05)':'rgba(0,0,0,.035)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}get(11);g.restore();
-  for(const i of[0,1]){g.filter='brightness(1.35)';g.drawImage(ims[9+i],0,0,S,S);g.filter='none';get(12+i)}return[d,S,n]};
+  for(const i of[0,1]){g.filter='brightness(1.35)';g.drawImage(ims[9+i],0,0,S,S);g.filter='none';get(12+i)}for(const m of ims)m.close();c.width=c.height=1;arrMip(t);return t};
  const tick0=async()=>{if(SLO.end<performance.now())await breathe(0)};
- const arr=(d,s,n,rep)=>{const t=new THREE.DataArrayTexture(d,s,s,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
  RO.load=async()=>{const D=window.WROOMS;window.WROOMS=null;if(!D){console.error('wembley-rooms.js is missing');return}
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;RO.M={};for(const k in D.m){const m=D.m[k],p=new Uint16Array(b(m.p)),t=new Uint16Array(b(m.u)),n=p.length/3,P=new Float32Array(n*3),T=new Float32Array(n*2);for(let i=0;i<n;i++){for(let j=0;j<3;j++)P[i*3+j]=m.lo[j]+p[i*3+j]/65535*m.sc[j];T[i*2]=t[i*2]/65535;T[i*2+1]=t[i*2+1]/65535}RO.M[k]={n,p:P,t:T,nn:new Int8Array(b(m.n)),ix:new Uint16Array(b(m.i)),f:m.f?new Uint8Array(b(m.f)):null}}
-  const[ma,ph]=await Promise.all([loadImg(D.a),loadImg(D.ph)]);drawPacks(ph,D);await tick0();drawRows();await tick0();drawArt(ph,D);await tick0();
-  const S=A1*mm,d=new Uint8Array(S*S*16),[c0,g0]=canv(S,S);for(const[i,m]of[ma,cv1,cv2,cv3].entries()){g0.drawImage(m,0,0,S,S);d.set(g0.getImageData(0,0,S,S).data,i*S*S*4)}
-  const sf=await drawSurf(D);RO.uA.value=arr(d,S,4);RO.uS.value=arr(...sf,1);if(Q.has('shot'))RO.cv=[cv1,cv2,cv3];else for(const c of[cv1,cv2,cv3])c.width=c.height=1;c0.width=c0.height=1;
+  const[ma,ph]=await Promise.all([bmp(D.a),bmp(D.ph)]);drawPacks(ph,D);await tick0();drawRows();await tick0();drawArt(ph,D);await tick0();
+  avgAll();const S=A1*mm,tA=arrNew(S,4,false);if(mm<1){const[c0,g0]=canv(S,S,true);for(const[i,m]of[ma,cv1,cv2,cv3].entries()){g0.clearRect(0,0,S,S);g0.drawImage(m,0,0,S,S);arrPut(tA,i,c0)}c0.width=1}else for(const[i,m]of[ma,cv1,cv2,cv3].entries())arrPut(tA,i,m);arrMip(tA);RO.uA.value=tA;
+  await tick0();RO.uS.value=await drawSurf(D);ma.close();ph.close();if(Q.has('shot'))RO.cv=[cv1,cv2,cv3];else for(const c of[cv1,cv2,cv3])c.width=c.height=1;
   const f=$('#credits');if(f){f.append('Inside the shops: furniture, plants, food and surfaces by Poly Haven (CC0). Faces of packets, bottles and shoe boxes cut from: ');D.cr.forEach((p,i)=>{const a=document.createElement('a');a.href=p[4];a.target='_blank';a.rel='noopener';a.textContent=p[2]+' ('+p[3]+')';f.append(i?', ':'',a)});f.append('. Shop signs are drawn for this project; the names and marks belong to their owners. ')}
   await RO.prep();RO.ready=true};
  /* ---- parts ---- */

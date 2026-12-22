@@ -157,5 +157,13 @@ const KEEP=/Novotel|Brookline|Arlington|Outlet|Red Parking|Pink/;
 const grey=h=>{if(!h||h[0]!=='#')return h;const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mx=Math.max(...v),mn=Math.min(...v),d=mx-mn;if(d<8||v[0]!==mx||v[2]!==mn)return h;const hue=60*(v[1]-v[2])/d,k=hue>27?.52:hue>18?.68:.86,l=v[0]*.3+v[1]*.59+v[2]*.11;return'#'+v.map(q=>Math.round(l+(q-l)*k).toString(16).padStart(2,'0')).join('')};
 for(const[n,q]of[...Object.entries(N),...RES.map((q,i)=>['',q])]){if(KEEP.test(n)||q.x>1)continue;q.c=grey(q.c);if(q.wk!==4)q.c2=grey(q.c2);if(q.fin)q.fin=[grey(q.fin[0]),...q.fin.slice(1)];if(q.bd)q.bd=[grey(q.bd[0]),...q.bd.slice(1)];for(const b of['bal','lb','cb'])if(q[b]&&q[b][5]){q[b]=[...q[b]];q[b][5]=grey(q[b][5])}}
 for(const k of['Madison West - Quintain Living','Madison East - Quintain Living'])Object.assign(N[k],{c:'#4b4743',c2:'#c8c1b4',fin:['#c8c1b4',1,.75,.62]});N['Madison base'].c='#c8c1b4';
+// eighth pass: Canada Gardens. Thomson, the three east blocks and the lower links between them share one mixed brick (fc 4) with dark metal balconies; Heward, Lismer and Collyer are
+// dark brown with a pale band every third storey, the top three storeys pale (tp: [colour, storeys]) and balconies set into two corners. nd 2: no made-up doors, bands kept ·
+// j0: balconies from the first storey · bk: [storeys, other balcony lower down] · bf(L, bay): which bays have one. Photographs of the front, of Thomson from below and of the deck.
+{const MX='#7f7067',MT='#2b2a2a',mix={x:0,c:MX,c2:'#2a2a2b',fc:4,bn:0,wk:0,grp:0,lg:0,lb:null,cb:null,sg:0,run:null,fin:null},bar=[MT,2,0,1.5,1,MT];
+ Object.assign(N['Thomson'],mix,{t:0,bw:2.98,fh:3.05,ww:.46,wh:.80,nd:2,j0:1,bal:['#93a9a6',2,1,1.5,1,MT],bk:[8,bar],bf:(L,k)=>L<20?k%2===0:k===4||k===7||k===10,bd:['#77665f',3,.09,.34]});
+ for(const k of['Varley','Jackson','Seath'])Object.assign(N[k],mix,{t:0,bw:3.0,fh:3.0,ww:.46,wh:.76,bal:[MT,3,0,1.5,1,MT],bd:['#a39c92',3,.07,.34]});
+ N['Canada link']={...N['Varley'],fh:2.9,bal:[MT,4,0,1.5,1,MT],bd:['#a39c92',3,.07,.34],nd:2};
+ for(const k of['Heward','Lismer','Collyer'])Object.assign(N[k],{t:8,x:0,c:'#5d4d44',c2:'#2c2a29',fc:0,bn:0,wk:0,grp:3,bw:2.3,fh:2.95,ww:.46,wh:.80,lg:0,lb:null,cb:null,sg:0,run:null,fin:null,nd:2,tp:['#bdb9b1',3],bal:[MT,4,0,1.4,1,MT],bf:(L,k)=>L>20&&k%4===1,bd:['#cdc8be',3,.07,.40]})}
 window.WSTYLES={N,RES,HOUSE,SHED,AT,NUM,HN,ENT,ID,WORKS,LOW};})();
 if(typeof module!=='undefined')module.exports=window.WSTYLES;

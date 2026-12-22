@@ -54,4 +54,4 @@ const NEWT=[];{const T0=[];for(let i=0;i<D.T.length;i+=3)T0.push([D.T[i],D.T[i+1
  for(const o of PLK('wood'))for(const p of scatter(ringOf(o),Math.min(260,areaOf(o)/(o.i>=900200?52:26)),o.i>=900200?5.5:4,(x,n)=>lineGap(x,n)>1.5&&free(x,n,2)&&far_(x,n,4)))add(p[0],p[1],7+rnd()*8);
  for(const o of PLK('treerow'))for(let i=2;i<o.p.length;i+=2){const L=Math.hypot(o.p[i]-o.p[i-2],o.p[i+1]-o.p[i-1]);for(let t=2;t<L;t+=6){const x=lerp(o.p[i-2],o.p[i],t/L),n=lerp(o.p[i-1],o.p[i+1],t/L);if(far_(x,n,4))add(x,n,6)}}
  for(const o of PODIUM)for(const p of scatter(ringOf(o),areaOf(o)/62,5.2,(x,n)=>clearDeck(o,x,n,2.6)&&KCL.every(k=>Math.hypot(k[0]-x,k[1]-n)>k[2])))NEWT.push([p[0],p[1],4+rnd()*3.2,o.y]);
- for(const t of NEWT)if(t[3]===undefined)D.T.push(+t[0].toFixed(1),+t[1].toFixed(1),+t[2].toFixed(1))}
+ CG.trees(NEWT);for(const t of NEWT)if(t[3]===undefined)D.T.push(+t[0].toFixed(1),+t[1].toFixed(1),+t[2].toFixed(1))}

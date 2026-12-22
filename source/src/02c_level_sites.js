@@ -1,5 +1,8 @@
 /* ---------- level the ground round the bigger buildings, as a contractor would: paving meets the plinth, slopes happen further out ---------- */
 function NEARBY0(x,n){return x>-470&&x<510&&n>-300&&n<940}
+// facades of single buildings. An unnamed low building used to fall into the brick shed style by accident; now only the ones that really are sheds do.
+{const near=b=>b.p[0]>-340&&b.p[0]<340&&b.p[1]>-160&&b.p[1]<900;for(const b of D.B){const q=WS.ID[b.s]||WS.ID[b.i];if(q)b._s=q;else if(!b.rf&&b.k!=='canopy'&&!WS.WORKS[b.i]&&(near(b)||/Court|House|Point/.test(b.n))&&WS.SHED.includes(styleOf(b)))b._s=WS.LOW[hash(b.i||b.p[0])*WS.LOW.length|0]}
+ for(const b of D.B)if(b.i===1314249480||b.i===852414429)PODIUM.push({p:b.p,y:b.t,b})}
 {const W=new Map(),bigs=[];for(const b of D.B){if(b.rf||b.k==='canopy'||b.t-b.b<8||!NEARBY0(b.p[0],b.p[1]))continue;const q=pts(b.p);if(Math.abs(THREE.ShapeUtils.area(q))<120)continue;let g=[];for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length],L=Math.hypot(r.x-p.x,r.y-p.y);for(let t=0;t<L;t+=4)g.push(hT(lerp(p.x,r.x,t/L),lerp(p.y,r.y,t/L)))}g.sort((a,c)=>a-c);const mid=g[g.length>>1];if(b.b-mid>3)continue;const lo=g[g.length*.08|0],hi=g[g.length*.92|0],band=Math.max(.06,(hi-lo)*.16);bigs.push([b,q,mid,band])}
  // the covered play park next to Madison stands on level ground
  const pads=[[81.6,278.3,98.2,269.8,93.2,259.8,76.4,268.1]].map(p=>{const q=pts(p),h=q.map(o=>hT(o.x,o.y)).sort((a,b)=>a-b);return[{p},q,(h[1]+h[2])/2,.05]});
@@ -9,5 +12,5 @@ function NEARBY0(x,n){return x>-470&&x<510&&n>-300&&n<940}
  // the finished ground floor: just above the highest ground that touches the wall
  for(const[b,q]of bigs){let hi=-99,lo=99;for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length],L=Math.hypot(r.x-p.x,r.y-p.y);for(let t=.5;t<L;t+=2){const g=hT(lerp(p.x,r.x,t/L),lerp(p.y,r.y,t/L));hi=Math.max(hi,g);lo=Math.min(lo,g)}}b.f0=clamp(Math.min(hi+.08,lo+2.4),b.b-2,b.b+3.4)}
  // single-storey bases on Olympic Way and Elvin Gardens are glazed frontages in stone, not brick sheds; industrial sheds in brick
- const mk=(o)=>({t:8,x:1,c:'#b7ab98',c2:'#4b4a47',bw:4.2,fh:9,ww:.84,wh:.8,gf:5.4,bal:null,pal:null,wk:0,...o});for(const b of D.B)if([852414429].includes(b.i)||!b.n&&!b.rf&&b.k!=='canopy'&&b.p[0]>-100&&b.p[0]<285&&b.p[1]>120&&b.p[1]<440&&b.t-b.b<12&&b.t-b.b>3.4&&styleOf(b).t===3)b._s=mk({gf:Math.min(5.4,Math.max(3.1,b.t-(b.f0??b.b)-.9)),c:hash(b.i||1)>.5?'#b7ab98':'#8f8a80'});
+ const mk=(o)=>({t:8,x:1,c:'#aca79e',c2:'#4b4a47',bw:4.2,fh:9,ww:.84,wh:.8,gf:5.4,bal:null,pal:null,wk:0,...o});for(const b of D.B)if([852414429].includes(b.i)||!WS.ID[b.i]&&!b.s&&!WS.WORKS[b.i]&&!b.n&&!b.rf&&b.k!=='canopy'&&b.p[0]>-100&&b.p[0]<285&&b.p[1]>120&&b.p[1]<440&&b.t-b.b<12&&b.t-b.b>3.4&&(styleOf(b).t===3||WS.LOW.includes(styleOf(b))))b._s=mk({gf:Math.min(5.4,Math.max(3.1,b.t-(b.f0??b.b)-.9)),c:hash(b.i||1)>.5?'#aca79e':'#8f8a80'});
 }

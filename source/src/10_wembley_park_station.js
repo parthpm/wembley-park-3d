@@ -17,8 +17,8 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
  flushTint('#2b5f55');
  // Bridge Road front: pantiled booking hall of the 1920s, glass awning, terracotta bays
  {const P=[-6.5,785.5],Q_=[19.6,828.5],l=Math.hypot(Q_[0]-P[0],Q_[1]-P[1]),e=[(Q_[0]-P[0])/l,(Q_[1]-P[1])/l],o=[e[1],-e[0]],g=(u,w,y)=>[P[0]+e[0]*u+o[0]*w,y,-(P[1]+e[1]*u+o[1]*w)],ra=Math.atan2(e[1],e[0]),q=(u0,u1,w,y0,y1,S_,c)=>S_.quad(g(u0,w,y0),g(u1,w,y0),g(u1,w,y1),g(u0,w,y1),c),tl=K('#8f4a31');
-  q(0,l,.35,7.5,13.2,RCLD,terra);q(0,l,.37,7.5,HALL_Y+.75,RCLD,K('#39322f'));R.quad(g(-.4,1.0,12.9),g(l+.4,1.0,12.9),g(l+.4,-5.5,17.3),g(-.4,-5.5,17.3),tl);R.quad(g(l+.4,-12,12.9),g(-.4,-12,12.9),g(-.4,-5.5,17.3),g(l+.4,-5.5,17.3),tl);
-  for(const u of[0,l]){RSTL.tri(g(u,.5,13),g(u,-11.5,13),g(u,-5.5,17.1),rw);RSTL.quad(g(u,.5,HALL_Y),g(u,-11.5,HALL_Y),g(u,-11.5,13),g(u,.5,13),rw)}
+  q(0,l,.35,7.5,13.2,RCLD,terra);q(0,l,.37,7.5,HALL_Y+.75,RCLD,K('#39322f'));R.quad(g(-.4,1.0,12.9),g(l+.4,1.0,12.9),g(l+.4,-5.5,17.3),g(-.4,-5.5,17.3),tl);R.quad(g(l+.4,-12,13.9),g(-.4,-12,13.9),g(-.4,-5.5,17.3),g(l+.4,-5.5,17.3),tl);
+  for(const u of[0,l]){RSTL.quad(g(u,.6,13.35),g(u,-11.9,13.35),g(u,-11.9,13.9),g(u,-5.5,17.2),rw);RSTL.tri(g(u,.6,13.35),g(u,-5.5,17.2),g(u,.6,13.1),rw)}
   for(let k=0;k<7;k++){const u=2.5+k*7.2;if(k===1||k===4||k===5){q(u,u+5.2,.42,HALL_Y,12.2,RSTL,K('#15171a'));for(let j=1;j<14;j++)tube(new V3(...g(u+j*.37,.46,HALL_Y)),new V3(...g(u+j*.37,.46,11.4)),.018);const c=g(u+2.6,.5,11.5);RSG.put(RSGN.station,c[0],11.5,-c[2],ra,5,.42,false,.3,.7);RAIL_LIT.box(c[0]-o[0]*.8,-c[2]-o[1]*.8,12.05,3.6,.2,.08,ra,K('#fff2d8'))}else{const c=g(u+1.3,.42,HALL_Y+1);RSG.put(RSGN.map,c[0],HALL_Y+1.05,-c[2],ra,1.7,1.24);const d=g(u+3.6,.42,0);RSG.put(k%2?RSGN.sorted:RSGN.every,d[0],HALL_Y+1.0,-d[2],ra,1.0,1.4)}
    for(const j of[0,5.9]){const c=g(u-.5+j,2.7,0);tube(new V3(...g(u-.5+j,.4,11.6)),new V3(...g(u-.5+j,3.0,12.5)),.05)}}
   RGRN.quad(g(-.3,.4,12.3),g(l+.3,.4,12.3),g(l+.3,3.3,12.75),g(-.3,3.3,12.75),K('#7f9a92'));RSTL.quad(g(-.3,3.3,12.62),g(l+.3,3.3,12.62),g(l+.3,3.3,12.85),g(-.3,3.3,12.85),K('#5e6b69'));flushTint('#4a5150');

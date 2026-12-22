@@ -4,7 +4,7 @@
 const th=new Int16Array(Uint8Array.from(atob(TR.b64),c=>c.charCodeAt(0)).buffer);
 var yardH=null;// set in 02c_m_yard.js: exact heights either side of the yard's retaining wall
 function hT(x,n){if(yardH!==null){const h=yardH(x,n);if(h!==undefined)return h}const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
- return((th[k]*(1-u)+th[k+1]*u)*(1-v)+(th[k+TR.nx]*(1-u)+th[k+TR.nx+1]*u)*v)/100}
+ /* the same two triangles the ground is drawn with, so nothing floats or sinks where it bends */const b=th[k+TR.nx],d=th[k+1];return(u+v<=1?th[k]+(d-th[k])*u+(b-th[k])*v:th[k+TR.nx+1]+(b-th[k+TR.nx+1])*(1-u)+(d-th[k+TR.nx+1])*(1-v))/100}
 const pts=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(new THREE.Vector2(a[i],a[i+1]));return o};
 function inPoly(p,x,n){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a.y>n)!=(b.y>n)&&x<(b.x-a.x)*(n-a.y)/(b.y-a.y)+a.x)c=!c}return c}
 // Olympic Way centreline (OSM way 287131757)

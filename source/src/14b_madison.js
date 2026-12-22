@@ -36,6 +36,7 @@
  const edge=(t,L,k)=>{const q=(t+1)/2*k,z=q-Math.floor(q);return 1-.13*Math.sin(Math.min(1,z)*Math.PI)*(4/L)*1.2};
  const top=(u,w)=>{let h=2.75;for(const p of PK){const r=Math.hypot(u-p,w*1.05);h+=3.0*Math.exp(-r/1.75)}const e=Math.max(Math.abs(u)/W,Math.abs(w)/Dp);return h-.25*e*e*Math.cos((Math.abs(u)/W-Math.abs(w)/Dp)*3)};
  for(let j=0;j<=NW;j++)for(let i=0;i<=NU;i++){const s=i/NU*2-1,t=j/NW*2-1,u=s*W*(1-(1-edge(t,Dp,2))*Math.abs(s)**3),w=t*Dp*(1-(1-edge(s,W,3))*Math.abs(t)**3),q=f.p(u,w,Math.min(5.7,top(u,w)));P.push(...q);U_.push(i/NU*6,j/NW*4);if(i<NU&&j<NW){const k=j*(NU+1)+i;I.push(k,k+1,k+NU+2,k,k+NU+2,k+NU+1)}}
+ FLYR.push({o:[[-W,-Dp],[W,-Dp],[W,Dp],[-W,Dp]].map(([u,w])=>new THREE.Vector2(f.X(u,w),f.N(u,w))),y:f.y+4.4});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));g.setIndex(I);g.computeVertexNormals();
  const m=new THREE.Mesh(g,M(0xf2f3f0,.62,0,{side:2,emissive:0xdfe8ee,emissiveIntensity:.05}));m.castShadow=m.receiveShadow=true;scene.add(m);
  for(const p of PK){f.rod(p,0,-.1,p,0,5.75,.11,ST_,16);f.ob(p,0,.2);for(let i=0;i<8;i++){const t=i*.785;f.rod(p,0,5.3,p+Math.cos(t)*.62,Math.sin(t)*.62,Math.min(5.6,top(p+Math.cos(t)*.62,Math.sin(t)*.62)-.02),.018,ST_,5)}}

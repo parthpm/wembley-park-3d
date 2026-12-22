@@ -47,11 +47,11 @@ await tick('Filling the ponds and planting the parks…');
  /* furniture */
  let bi=0;const obs=(x,n,a,L)=>{const c=Math.cos(a),q=Math.sin(a);for(const[u,w,r]of L)PLOB.push([x+u*c-w*q,n+u*q+w*c,r])},
  clearOf=(x,n,r=1.9)=>PITEMS.every(q=>Math.abs(q[1]-x)>r||Math.abs(q[2]-n)>r||q[0]==='pit'||q[0]==='chair'),
- bench=(x,n,a,y)=>{if(!clearOf(x,n))return;pStand(y===undefined&&hash(x+'b'+n)<.3?'beam':'bench',x,n,a,y??hP(x,n));obs(x,n,a,[[-.5,0,.45],[.5,0,.45]])},
+ bench=(x,n,a,y)=>{if(!clearOf(x,n)||y===undefined&&ctrGap(x,n)[0]<.85)return;pStand(y===undefined&&hash(x+'b'+n)<.3?'beam':'bench',x,n,a,y??hP(x,n));obs(x,n,a,[[-.5,0,.45],[.5,0,.45]])},
  bin=(x,n,a=0,y)=>{if(!clearOf(x,n,1.2))return;pStand('bin',x,n,a,y??hP(x,n));obs(x,n,a,[[0,0,.4]])},
  rack=(x,n,a)=>{pStand('rack',x,n,a,hP(x,n));obs(x,n,a,[-2,-1,0,1,2].map(i=>[i*.95,0,.45]))},
  planter=(x,n,a,L=2.2,y)=>{if(!clearOf(x,n,2.4)||TREES.some(t=>Math.abs(t[0]-x)<1.5&&Math.abs(t[1]-n)<1.5))return;const sq=y===undefined&&hash(x+'p'+n)<.5,Y=y??hP(x,n),h=sq?.78:.42,W_=sq?.55:.28,l=sq?.55:1;pStand(sq?'boxplant':'trough',x,n,a,Y);const c=Math.cos(a),q=Math.sin(a),P=(u,w)=>[x+u*c-w*q,n+u*q+w*c],kk=[[4,3,9],[5,9,3],[6,9,0],[14,9,10],[10,13,9]][hash(n+'k'+x)*5|0];for(let i=0;i<(sq?12:13);i++){const[X,N]=P(nu(-l,l),nu(-W_,W_));TUFT.push([X,N,kk[nr()*3|0],nu(.6,.95),Y+h])}if(sq)bush.push([x,n,1.15,1.15,Y+h-.1,[0,1,2][hash(n+''+x)*3|0]]);else bush.push([...P(nu(-.5,.5),0),.5,.6,Y+h,4]);obs(x,n,a,[[-L*.3,0,.6],[L*.3,0,.6]])},
- table=(x,n,a,y)=>{const Y=y??hP(x,n);pStand('table',x,n,a,Y,90,26);for(let i=0;i<3;i++){const t=a+i*2.09+nu(-.3,.3),r=nu(.58,.74);pStand('chair',x+Math.cos(t)*r,n+Math.sin(t)*r,t+Math.PI/2+nu(-.25,.25),Y,90,26);if(i<2)(window.SEAT_||=[]).push([x+Math.cos(t)*r,n+Math.sin(t)*r,t+Math.PI,Y])}PLOB.push([x,n,.95])},
+ table=(x,n,a,y)=>{if(y===undefined&&ctrGap(x,n)[0]<1.35)return;const Y=y??hP(x,n);pStand('table',x,n,a,Y,90,26);for(let i=0;i<3;i++){const t=a+i*2.09+nu(-.3,.3),r=nu(.58,.74);pStand('chair',x+Math.cos(t)*r,n+Math.sin(t)*r,t+Math.PI/2+nu(-.25,.25),Y,90,26);if(i<2)(window.SEAT_||=[]).push([x+Math.cos(t)*r,n+Math.sin(t)*r,t+Math.PI,Y])}PLOB.push([x,n,.95])},
  brolly=(x,n,c,y)=>stand(brollyP('#'+c.getHexString(),c.getHexString()),x+.0,n,nu(0,1),y??hP(x,n)),
  picnic=(x,n,a,y)=>{pStand('picnic',x,n,a,y??hP(x,n));obs(x,n,a,[[-.4,0,1],[.4,0,1]]);const Y=y??hP(x,n),c=Math.cos(a),q=Math.sin(a);for(const s of[-1,1])for(const e of[-.42,.42])(window.SEAT_||=[]).push([x+e*c-s*.7*q,n+e*q+s*.7*c,a-s*1.5708,Y,1])};
  const faceLine=(x,n)=>{let b=1e9,a=0;for(const e of[0,.785,1.571,2.356,3.14,-2.356,-1.571,-.785]){const g=lineGap(x+Math.cos(e)*1.6,n+Math.sin(e)*1.6);if(g<b){b=g;a=e}}return a-Math.PI/2};

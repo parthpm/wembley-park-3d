@@ -4,7 +4,7 @@ Object.assign(APP,{VS,laneOff});
 for(const _ of solidGen())SLO.k; // a pause between batches
 clsD=clsRead();
 findLeaves();setMatch(SLO.full?false:match);
-SLO.world=true;await SLO.show();
+await SLO.show();SLO.movers();
 SLO.on=false;SLO.end=1e18;if(SLO.add)scene.add=SLO.add;$('#late')?.remove();
 if(SLO.full){if(!Q.has('shot'))ride1();else{comp.render();$('#load').remove()}}
 SLO.t2=performance.now();window.READY=true;

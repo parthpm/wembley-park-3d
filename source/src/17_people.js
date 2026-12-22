@@ -48,7 +48,7 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
  const FD=near=>`varying vec4 vT,vB,vR;varying vec3 vPw;varying float vC,vA;uniform sampler2D tM,tPr;uniform vec4 uLm[${nA}];float gSk,gHr,gCl,gEy;\n`+LMG,
  COLR=near=>`#include <color_fragment>
  {vec4 nm=texture2D(tM,vMapUv);vec2 k_=${near?'nm.ba':'nm.rg'};gSk=smoothstep(.3,.7,k_.x);float rec=smoothstep(.3,.75,k_.y),hd=step(2.5,vC);gHr=hd*rec*(1.-gSk);gCl=(1.-hd)*(1.-gSk);gEy=step(2.5,vC)*step(vC,3.5)*(1.-gSk)*(1.-gHr)*step(vMapUv.y,.185)*step(vMapUv.x,.79);vec4 Lm=uLm[int(vA+.5)];
- vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.6,.1)),md=floor(vT.w+.001),top=step(.5,vC)*step(vC,1.5),bot=step(1.5,vC)*step(vC,2.5);
+ vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.6,.1)),md0=floor(vT.w+.001),kt=step(4.5,md0),md=md0-kt*3.,top=step(.5,vC)*step(vC,1.5),bot=step(1.5,vC)*step(vC,2.5);
  float lt=(l+.012)/(Lm.x+.012),lb=(l+.012)/(Lm.y+.012);
  if(md>.5){vec3 t=vT.rgb;float w=rec*top;vec4 r=vR;
   if(md>1.5&&md<3.5){// a football shirt: body, sleeves, collar, side panel, print
@@ -59,7 +59,8 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
   if(md>3.5){float vst=smoothstep(.215,.205,abs(r.z))*smoothstep(.98,.99,r.y)*(1.-gSk)*(1.-hd)*step(vC,2.5);float bd=step(abs(r.y-1.10),.026)+step(abs(r.y-1.24),.026)+step(abs(abs(r.z)-.125),.022)*step(1.24,r.y);vec3 hv=vT.rgb*(.62+.38*clamp(lt,.3,1.6));hv=mix(hv,vec3(.55,.57,.58),min(bd,1.));
    ${near?`if(r.w<0.){vec2 q=vec2(r.z,r.y-1.36)/.30+.5;if(q.x>0.&&q.x<1.&&q.y>.2&&q.y<.8){float a=texture2D(tPr,vec2((step(.5,fract(vB.w*7.))+q.x)*.25,1.-(2.9-q.y)*.25)).a;hv=mix(hv,vec3(.02,.03,.05),a*.95);}}`:''}
    c=mix(c,hv,vst);}}
- if(vB.x>=0.){vec3 t=vec3(floor(vB.x/65536.),mod(floor(vB.x/256.),256.),mod(vB.x,256.))/255.;t*=t;c=mix(c,t*clamp(lb,.15,2.1),rec*bot);}
+ if(vB.x>=0.){vec3 t=vec3(floor(vB.x/65536.),mod(floor(vB.x/256.),256.),mod(vB.x,256.))/255.;t*=t;c=mix(c,t*clamp(lb,.15,2.1),rec*bot);
+  if(kt>.5&&bot>.5){vec3 sk_=vec3(.42,.24,.16)*mix(vec3(1.),vec3(.40,.30,.24),vB.y);c=mix(c,vR.y<.44?(md<2.5?vec3(.70):vT.rgb)*clamp(lb,.5,1.3):sk_*clamp(lb,.7,1.2),step(vR.y,.53));}}
  if(vB.z>0.){float lh=clamp((l+.004)/(Lm.w+.004),.1,3.2);vec3 t=vB.z<1.5?vec3(.013,.010,.009):vB.z<2.5?vec3(.055,.030,.018):vB.z<3.5?vec3(.16,.092,.045):vec3(.13,.128,.122);c=mix(c,t*min(lh,2.2),gHr);}
  c=mix(c,pow(max(c,vec3(0.)),vec3(1.06))*mix(vec3(1.),vec3(.52,.42,.35),vB.y),gSk);
  ${near?`float fd=smoothstep(7.,1.5,vViewPosition.z);c*=1.+fd*gCl*(vn(vMapUv*vec2(1100.,760.))-.5)*.22;`:''}

@@ -20,5 +20,7 @@ function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'l
 const T=process.env.FT?f=>`(window.FT??=[]).push(['${f}',performance.now()]);\n`:()=>'';
 // after these files, what has been made so far goes on show
 const SHOW=/^(04b_far|17e_match|17g|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
-process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\n'+late.map(f=>pauses(read(f),all.indexOf(f))+see(f)+T(f)).join(''));
+// what phones do without: the city beyond the site, relief, and the map that wet glass is mirrored from
+const FARF=/^(04a|04b|18a|18c_far|18d)/,out=f=>pauses(read(f),all.indexOf(f))+see(f)+T(f),last=late.filter(f=>/^22/.test(f)),near=late.filter(f=>!FARF.test(f)&&!/^22/.test(f)),far=late.filter(f=>FARF.test(f));
+process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\n'+near.map(out).join('')+'if(!mobile){\n'+far.map(out).join('')+'}\n'+last.map(out).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

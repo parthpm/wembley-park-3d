@@ -18,12 +18,38 @@ const BRDG=(()=>{
  const at=(x,n)=>{let bd=1e9,r=null;for(let i=1;i<C.length;i++){const a=C[i-1],b=C[i],dx=b[0]-a[0],dn=b[1]-a[1],t=clamp(((x-a[0])*dx+(n-a[1])*dn)/(dx*dx+dn*dn),0,1),ex=x-a[0]-dx*t,en=n-a[1]-dn*t,d=ex*ex+en*en;if(d<bd){bd=d;r=[lerp(a.s,b.s,t),ex*dn-en*dx>0?Math.sqrt(d):-Math.sqrt(d),lerp(a[2],b[2],t),lerp(a[3],b[3],t)]}}return r};
  // distance from the centre line to an edge, along the cross line at centre point c
  const edge=(P,c,s)=>{let best=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],nx=c[5]*s,nn=-c[4]*s,ex=b[0]-a[0],en=b[1]-a[1],D_=nx*en-nn*ex;if(Math.abs(D_)<1e-6)continue;const u=((a[0]-c[0])*en-(a[1]-c[1])*ex)/D_,v=((a[0]-c[0])*nn-(a[1]-c[1])*nx)/D_;if(u>3&&v>=-1e-6&&v<=1+1e-6&&(best===null||u<best))best=u}return best};
- // North End Road leaves on the east side: no kerb across its mouth
- const mouth=(x,n)=>{const dx=38.7,dn=-24.9,L=46.02,u=((x+14.2)*dx+(n-745.8)*dn)/L,v=(-(x+14.2)*dn+(n-745.8)*dx)/L;return u>-9&&Math.abs(v)<4.1},
+ // North End Road leaves on the east side (NER below): no kerb across its mouth
+ const mouth=(x,n)=>NER.kerb(x,n)<0,
   // surface to stand or ride on: a kerb's height more on the pavements, dropped at the crossing
   drop=(x,n)=>{const u=(x-17.3)*.47+(n-803.1)*.883,v=(x-17.3)*.883-(n-803.1)*.47;return Math.abs(v)<9?sst(1.5,2.4,Math.abs(u)):1},
-  top=(x,n)=>{const h=y(x,n),[,o,w,e]=at(x,n),k=o>0?o-e:-o-w;return k<-.1||o>0&&mouth(x,n)?h:h+.13*sst(-.1,.1,k)*drop(x,n)};
+  top=(x,n)=>{const h=y(x,n),[,o,w,e]=at(x,n),k=o>0?Math.min(o-e,NER.kerb(x,n)):-o-w;return k<-.1?h:h+.13*sst(-.1,.1,k)*drop(x,n)*NER.drop(x,n)+NER.isl(x,n)};
  return{E,W,RE,C,y,top,at,edge,mouth,drop,o:[...E,...W.slice().reverse()].map(p=>new THREE.Vector2(...p))}})();
+/* North End Road, joined to Bridge Road in 2021: from the level junction steadily down to the old street, two lanes, a pavement on either side.
+   u: metres along it from the mapped junction, v: metres to its left (north-east). Kerbs at 3.75, backs of the pavements at 5.95; the corners are rounded into Bridge Road's kerb */
+const NER=(()=>{const X0=-14.2,N0=745.8,dx=.841,dn=-.541,HW=3.75,FW=5.95,U1=58,R=5,E=BRDG.E;
+ const uv=(x,n)=>[(x-X0)*dx+(n-N0)*dn,-(x-X0)*dn+(n-N0)*dx],xy=(u,v)=>[X0+dx*u-dn*v,N0+dn*u+dx*v];
+ // where the bridge's edge crosses the line v
+ const ue=v=>{for(let i=4;i<7;i++){const a=uv(...E[i-1]),b=uv(...E[i]);if(v>=a[1]&&v<=b[1])return lerp(a[0],b[0],(v-a[1])/(b[1]-a[1]))}return v<0?3.3:4.5};
+ // level at the mouth, a short round-over, then 1 in 10.5, as the survey of the old street's height asks; it settles on the street's own ground
+ const P=u=>{const t=Math.max(0,u-5);return 7.24-(t<6?.095*t*t/12:.095*(t-3))},
+  y=(x,n)=>{const[u,v]=uv(x,n),e=ue(v);if(u<=e)return BRDG.y(x,n);const g=hT(x,n)+.03-.1*sst(U1-1.6,U1,u),p=Math.max(P(u),hT(...xy(u,0))+.03);return lerp(lerp(BRDG.y(x,n),p,sst(e,20,u)),g,sst(47,U1,u))};
+ // Bridge Road's east kerb here, near enough a straight line: a point on it and the direction, both in u and v; then the two rounded corners
+ const C=BRDG.C,near=(x,n)=>{const s=BRDG.at(x,n)[0];let i=1;while(i<C.length-1&&C[i].s<s)i++;const a=C[i-1],b=C[i],t=(s-a.s)/(b.s-a.s),c=[0,1,2,3,4,5].map(k=>lerp(a[k],b[k],t));return[[c[0]+c[5]*c[3],c[1]-c[4]*c[3]],[c[4],c[5]]]},[k0,kd]=near(...xy(-3,0)),K0=uv(...k0),KD=[kd[0]*dx+kd[1]*dn,-kd[0]*dn+kd[1]*dx];
+ const corner=g=>{/* centre at R from both kerbs */const v=g*(HW+R),off=[KD[1],-KD[0]],u=K0[0]+(R-(v-K0[1])*off[1])/off[0],c=[u,v],T1=[u-off[0]*R,v-off[1]*R],T2=[u,g*HW];let a0=Math.atan2(T1[1]-v,T1[0]-u),a1=Math.atan2(T2[1]-v,T2[0]-u);while(a1-a0>Math.PI)a1-=2*Math.PI;while(a1-a0<-Math.PI)a1+=2*Math.PI;return{c,T1,T2,arc:Array.from({length:9},(_,i)=>{const a=lerp(a0,a1,i/8);return[u+Math.cos(a)*R,v+Math.sin(a)*R]})}},A=[corner(-1),corner(1)];
+ // metres from the kerb, negative on the road (for points east of Bridge Road's kerb)
+ const kerb=(x,n)=>{const[u,v]=uv(x,n);if(u<-9||u>U1||Math.abs(v)>16)return 9;const k=Math.abs(v)-HW,q=A[v>0?1:0],a=q.T1[0]-q.c[0],b=q.T1[1]-q.c[1],c=q.T2[0]-q.c[0],d=q.T2[1]-q.c[1],D_=a*d-b*c,p=u-q.c[0],w=v-q.c[1],s=(p*d-w*c)/D_,t=(a*w-b*p)/D_;return s>0&&t>0?R-Math.hypot(p,w):k},
+  // the signal crossing over the mouth: kerbs dropped
+  XU=7.2,drop=(x,n)=>{const[u,v]=uv(x,n);if(u<3&&v<-6){const[s,o]=BRDG.at(x,n);return o>0?sst(1.4,2.3,Math.abs(s-NER.sX)):1}return Math.abs(v)<7?sst(1.4,2.3,Math.abs(u-XU))*(1-sst(U1-3,U1,u)):1},
+  top=(x,n)=>{const h=y(x,n),k=kerb(x,n);return k<-.1?h:h+.13*sst(-.1,.1,k)*drop(x,n)};
+ // the crossing of Bridge Road south of the mouth, and the two refuges beside it in the middle of the road: [metres along Bridge Road, half length], half a metre and a bit either side
+ const sN=BRDG.at(...xy(...A[1].T1))[0]+.4,sS=BRDG.at(...xy(...A[0].T1))[0]-.4,sX=sS-2.7,ISL=[[sX-4.7,3.2],[sX+2.75,1.25]],IW=.72,
+  isl=(x,n)=>{if(x>-14||x<-45||n>768||n<728)return 0;const[s,o]=BRDG.at(x,n);if(Math.abs(o)>IW)return 0;for(const[c,h]of ISL)if(Math.abs(s-c)<h)return .12;return 0};
+ // the corner by the steps: the pavement's back runs into the raised path there
+ const S0=[-12.75,737.8],o=[E[4],E[5],xy(ue(FW),FW),xy(U1,FW),xy(U1,-FW),S0].map(p=>new THREE.Vector2(...p));
+ return{uv,xy,ue,y,top,kerb,drop,A,HW,FW,U1,XU,S0,o,sN,sS,sX,ISL,IW,isl,in:(x,n)=>x>-16&&x<42&&n>700&&n<752&&inPoly(o,x,n)}})();
+// the drawn slope of the mapped line gives way to this one: same record, the true heights, nothing drawn from it (09i_c draws). The raised path starts at the corner, down five steps
+for(const r of D.ribs){if(r.nm==='North End Road'){r.own=1;r.pw=2.2;if(r.solid){const q=[];for(let u=0;u<=NER.U1;u+=2){const e=NER.xy(u,0);q.push(...e,NER.y(...e)-.06)}r.r=q;r.w=7.5}}
+ else if(r.c==='footway'&&Math.abs(r.r[0]+14)<.2&&Math.abs(r.r[1]-748)<.3){const q=r.r.slice(9),t=NER.top(-14,738)-.16;q[2]=6.12;for(let i=5;i<q.length&&q[i-2]>723.5;i+=3)q[i]=Math.min(q[i],6.12-(q[2-2+1]-q[i-1])*.022);r.r=[-14,738.05,t,-14,737.75,t,-13.88,736.1,t-.8,...q];r.p=r.r.filter((_,i)=>i%3<2);r.st=1}}
 // the mapped paths beside this road are a metre or two out: keep them on their pavement, clear of kerb and parapet; the road's own height goes to the traffic
 {const o=BRDG.o,push=(P,k)=>{for(let i=0;i<P.length;i+=k){const x=P[i],n=P[i+1];if(n<765||n>851||x<-14||x>44)continue;const[s,off,w,e]=BRDG.at(x,n);if(Math.abs(off)>12||Math.abs(off)<4)continue;const c=BRDG.C.reduce((a,b)=>Math.abs(b.s-s)<Math.abs(a.s-s)?b:a),g=off>0?1:-1,far=BRDG.edge(g>0?BRDG.E:BRDG.W,c,g);if(!far)continue;const q=clamp(Math.abs(off),(g>0?e:w)+.95,far-.75),m=(q-Math.abs(off))*g;P[i]=x+c[5]*m;P[i+1]=n-c[4]*m}};
  for(const l of[...D.lines,...D.ribs])if(l.c==='footway'){push(l.p,2);if(l.r)push(l.r,3)}

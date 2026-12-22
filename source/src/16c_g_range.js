@@ -1,0 +1,4 @@
+/* ---------- cars standing in yards, courts and car parks are hidden by buildings from the street: at street level they are only drawn when near; from the air they are all there ----------
+   16c_fleet_draw.js walks PKC; this keeps that list short. On-street parking is never touched. */
+{const ALL=PKC.slice(),lots=[...PLK('cars'),...PLK('hsite')].map(ringOf),off=ALL.map(c=>lots.some(q=>inPoly(q,c.x,-c.z))||KXP.some(k=>Math.abs(k[0]-c.x)<.1&&Math.abs(k[1]+c.z)<.1&&lineGap(k[0],k[1],true)>.8)),lp=new V3(1e9,0,0);let hi=null;
+ NATF.push(()=>{const p=cam.position,h=p.y-hT(clamp(p.x,TR.x0+9,X1-9),clamp(-p.z,NB+9,TR.n0-9))>22;if(p.distanceToSquared(lp)<9&&h===hi)return;lp.copy(p);hi=h;const R=h?420:165;let n=0;for(let i=0;i<ALL.length;i++){const c=ALL[i];if(!off[i]||(c.x-p.x)**2+(c.z-p.z)**2<R*R)PKC[n++]=c}PKC.length=n})}

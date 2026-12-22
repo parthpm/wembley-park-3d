@@ -52,7 +52,7 @@ await tick('Loading scanned brick, stone and paving…');
 const TAS=mobile?512:1024,TA0=mobile?0:1;U.tA.value=arrNew(TAS,WTEX.A.length+3);for(const[i,m]of(await Promise.all(WTEX.A.map(q=>bmp(q)))).entries()){arrPut(U.tA.value,i,m,TA0);m.close()}
 // flat until the relief arrives (04a_relief.js)
 {const d=new Uint8Array(4*WTEX.A.length).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,WTEX.A.length);t.needsUpdate=true;U.tN.value=t}
-const skyTex={};for(const s of WTEX.sky){const t=new THREE.Texture(await loadImg(s.img));t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}}
+const skyTex={};for(const s of WTEX.sky){let im=await loadImg(s.img);if(mobile){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}}
 /* shared GLSL: city height map lets glass, water and shade know what stands around them */
 const HMAX=175;
 const LMG=`uniform sampler2D uLight,uH,uHC,uVis,uS0,uS1;uniform highp sampler2DArray tA,tN;uniform vec4 uSK;uniform vec3 uE0,uE1,uSunD,uSunC,uAmb,uFog;uniform float uNight,uTime,uWet,uRefl;

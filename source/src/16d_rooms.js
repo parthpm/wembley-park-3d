@@ -24,12 +24,12 @@ if(RO.L.length)(()=>{
   // (3) the pane: what it mirrors, plus its own dirt. The room shows through by what is left
   const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});m.userData.u={uRm,uRo};
   const vd='varying vec2 vP;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
-  patch(m,RD+'attribute vec2 aP;attribute float aR;'+vd,'vP=aP;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG,{'opaque_fragment':`float gA;{
+  patch(m,RD+'attribute vec2 aP;attribute float aR;'+vd,'vP=aP;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG+GREF,{'opaque_fragment':`float gA;{
    vec3 N=vNw,rd=vW-cameraPosition;float dist=length(rd);rd/=dist;vec3 Tg=vec3(N.z,0.,-N.x);vec4 a2=rm(vI,2),a3=rm(vI,3);float sd=h21(vec2(float(vI),3.7));
    // sheets of glass are never quite flat, and each hangs at its own slight angle
    float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
    float nv=max(-dot(rd,Ng),0.),F=.085+.915*pow(1.-nv,5.);
-   vec3 rf=dist<260.?envRay(vW+N*1.2,R,.5):skyCol(R)*.7;rf*=1.-.5*uNight;
+   vec3 rf=dist<260.?glassRef(vW+N*1.2,R,dist):skyCol(R)*.7;rf*=1.-.5*uNight;
    // breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door
    float h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-pow((vP.y-1.15)*2.2,2.));
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);

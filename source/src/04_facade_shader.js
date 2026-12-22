@@ -6,17 +6,18 @@ const FTC=canv(2048,1024),FTN=new Map(),FTX=(()=>{const[c,g]=FTC;g.fillStyle='#0
 const nameRow=n=>{if(!FTN.has(n)){const i=FTN.size;if(i>90)return 0;FTN.set(n,i+1);const g=FTC[1];g.font='600 31px Helvetica,Arial,sans-serif';g.fillText(n,(i%4)*512+256,104+(i>>2)*40+21,500);FTX.needsUpdate=true}return FTN.get(n)};
 /* aA bay width, storey height, window width and height (fractions) · aB type, seed, wall height, ground floor height · aS surface, palette row, window kind + 10*storeys per frame + 1000*frame colour, shopfront wall */
 const FAC=`varying float vGr;varying vec2 vF;varying vec4 vA,vB,vS;varying vec3 vC2;varying vec3 vW,vNw;uniform sampler2D uPal,uFtx;`;
-const FACF=`
-float aal(float d,float w,float px){return smoothstep(w+px,w-px*.5,d)*min(1.,w*2.2/px);} // a line that thins out instead of shimmering
-float numb(vec2 p,float h,float n){vec2 q=vec2(p.x/(h*.54),p.y/h+.5);float k=n>99.5?3.:n>9.5?2.:1.;q.x+=k*.5;if(n<.5||q.x<0.||q.x>=k||q.y<0.||q.y>1.)return 0.;float i=floor(q.x),d=mod(floor(n/pow(10.,k-1.-i)+.001),10.);return textureLod(uFtx,vec2((d+.12+fract(q.x)*.76)*.048828,1.-(1.-q.y)*.0977),clamp(log2(fwidth(p.y)/h*100.),0.,4.)).r;}
-/* what a window mirrors: the 1 m city, marched as before but with soft outlines, so nothing turns blocky */
-vec3 glassRef(vec3 p,vec3 d,float dist){vec3 sk=skyCol(d);if(uRefl<.5||dist>420.){return mix(sk,uAmb*.35+uSunC*.03,smoothstep(.22,.0,d.y)*.7);}
+const GREF=`vec3 glassRef(vec3 p,vec3 d,float dist){vec3 sk=skyCol(d);if(uRefl<.5||dist>420.){return mix(sk,uAmb*.35+uSunC*.03,smoothstep(.22,.0,d.y)*.7);}
  float t=3.,st=3.,k=1.,tp=0.;for(int i=0;i<22;i++){vec3 q=p+d*t;if(q.y>120.&&d.y>0.)break;float h=hAt(q.xz),cl=q.y-h;if(cl<0.){float a=tp,b=t;for(int j=0;j<5;j++){float m=(a+b)*.5;vec3 r=p+d*m;if(hAt(r.xz)>r.y)b=m;else a=m;}q=p+d*b;
    vec2 g=vec2(hAt(q.xz+vec2(3.,0.))-hAt(q.xz-vec2(3.,0.)),hAt(q.xz+vec2(0.,3.))-hAt(q.xz-vec2(0.,3.)));float gl=length(g),wl=smoothstep(3.,9.,gl);vec3 n=normalize(vec3(-g.x,.001+6.*(1.-wl),-g.y));vec2 o=n.xz*2.;vec3 c=(textureLod(uHC,gUV(q.xz-o),0.).rgb+textureLod(uHC,gUV(q.xz-o*1.8+o.yx),0.).rgb+textureLod(uHC,gUV(q.xz-o*1.8-o.yx),0.).rgb)/3.;c*=c;
    vec3 l=c*(uSunC*max(dot(n,uSunD),0.)*.31831+uAmb*.8);float fl=smoothstep(.16,.30,abs(fract(q.y/3.1)-.5));l*=1.-.34*wl*(1.-fl)*smoothstep(160.,40.,b);l+=wl*(1.-fl)*uNight*vec3(1.,.68,.38)*.035;l=mix(l,uFog,1.-exp(-b*.0012));return mix(sk,l,.93);}
   k=min(k,cl/t);tp=t;t+=st;st*=1.19;}
  float hz=smoothstep(.05,.0,k)*.6;return mix(sk,uAmb*.4+uSunC*.03,hz)+uSunC*smoothstep(.9994,.9999,dot(d,uSunD))*16.;}
-`;
+`;// shop windows use it too (16d_rooms.js)
+const FACF=`
+float aal(float d,float w,float px){return smoothstep(w+px,w-px*.5,d)*min(1.,w*2.2/px);} // a line that thins out instead of shimmering
+float numb(vec2 p,float h,float n){vec2 q=vec2(p.x/(h*.54),p.y/h+.5);float k=n>99.5?3.:n>9.5?2.:1.;q.x+=k*.5;if(n<.5||q.x<0.||q.x>=k||q.y<0.||q.y>1.)return 0.;float i=floor(q.x),d=mod(floor(n/pow(10.,k-1.-i)+.001),10.);return textureLod(uFtx,vec2((d+.12+fract(q.x)*.76)*.048828,1.-(1.-q.y)*.0977),clamp(log2(fwidth(p.y)/h*100.),0.,4.)).r;}
+/* what a window mirrors: the 1 m city, marched as before but with soft outlines, so nothing turns blocky */
+${GREF}`;
 const facRep={'color_fragment':`#include <color_fragment>
  float ty=vB.x,seed=vB.y,H=vB.z,gf=vB.w,bw=vA.x,fh=vA.y,ww=vA.z,wh=vA.w,v=vF.y,lay=vS.x;vec3 wall=diffuseColor.rgb;
  float wk=mod(vS.z,10.),grp=mod(floor(vS.z/10.),10.),fcol=floor(vS.z/1000.+.01);bool part=ty>8.5;

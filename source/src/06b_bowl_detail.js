@@ -74,7 +74,7 @@ const uBrd={value:0},BRD=(()=>{const W=1024,H=96,n=8,[c,g]=canv(W,H*n),t=(s,x,y,
  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));q.setIndex(I);const me=new THREE.Mesh(q,m);BOWL.add(me);return me})();
 /* ---------- the terraces: stepped rows, red seats, aisles, ways in ---------- */
 const bRing=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};
-const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],CROWD=[];// x, y, n, facing, tier, row, angle
+const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],BSEAT=[];// x, y, n, facing, tier, row, angle
 const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0,0,0)};
 {const oldBowl=scene.children.find(o=>o.isMesh&&o.geometry.attributes.aS);BOWL.userData.old=oldBowl;
  const P=[],C_=[],K_=[],I=[],red=[.40,.008,.012],con=[.30,.30,.295],conD=[.20,.20,.20],teal=[.05,.42,.42],dark=[.012,.013,.015],yel=[.55,.42,.05];
@@ -93,7 +93,7 @@ const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0
     const g0=isV(k)&&r>=vr[0]&&r<vr[1]?2.0:.62,g1=isV((k+1)%NS)&&r>=vr[0]&&r<vr[1]?2.0:.62,ns=Math.floor((Ln-g0-g1)/.52);if(ns<2)continue;const s0=g0+(Ln-g0-g1-ns*.52)/2;
     // seats: one strip a bay, cut into seats by the shader
     const M_=N+1;let ps=null;for(let i=0;i<=M_;i++){const s=s0+ns*.52*i/M_,a=ang(s),f=bRing(ta,a),b=bRing(tb,a),q=[lerp(f[0],b[0],.74),lerp(f[1],b[1],.74)],w=[lerp(f[0],b[0],.86),lerp(f[1],b[1],.86)];if(ps)quad(at3(ps.q,y+.10),at3(q,y+.10),at3(w,y+.84),at3(ps.w,y+.84),red,[[ps.u,1],[ns*i/M_,1],[ns*i/M_,2],[ps.u,2]]);ps={q,w,u:ns*i/M_}}
-    for(let i=0;i<ns;i++){const a=ang(s0+(i+.5)*.52),f=bRing(ta,a),b=bRing(tb,a);const dx=f[0]-b[0],dn=f[1]-b[1];CROWD.push(lerp(f[0],b[0],.55),y,lerp(f[1],b[1],.55),Math.atan2(dn,dx),ti,r,a)}}
+    for(let i=0;i<ns;i++){const a=ang(s0+(i+.5)*.52),f=bRing(ta,a),b=bRing(tb,a);const dx=f[0]-b[0],dn=f[1]-b[1];BSEAT.push(lerp(f[0],b[0],.55),y,lerp(f[1],b[1],.55),Math.atan2(dn,dx),ti,r,a)}}
    }
   // ways in: sloping concrete cheeks, teal lining, dark doorway
   for(let k=0;k<NS;k++)if(isV(k)){const a=ANG[k],r0=vr[0],r1=vr[1],c0=bRing(Tt(r0),a),c1=bRing(Tt(r1),a),dx=c1[0]-c0[0],dn=c1[1]-c0[1],D_=Math.hypot(dx,dn),sx=-dn/D_,sn=dx/D_,p=(q,s,yy)=>[q[0]+sx*s,yy,-(q[1]+sn*s)],ya=Y(r0),yb=Y(r1);

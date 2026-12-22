@@ -926,7 +926,7 @@ const uBrd={value:0},BRD=(()=>{const W=1024,H=96,n=8,[c,g]=canv(W,H*n),t=(s,x,y,
  const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));q.setIndex(I);const me=new THREE.Mesh(q,m);BOWL.add(me);return me})();
 /* ---------- the terraces: stepped rows, red seats, aisles, ways in ---------- */
 const bRing=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};
-const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],CROWD=[];// x, y, n, facing, tier, row, angle
+const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],BSEAT=[];// x, y, n, facing, tier, row, angle
 const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0,0,0)};
 {const oldBowl=scene.children.find(o=>o.isMesh&&o.geometry.attributes.aS);BOWL.userData.old=oldBowl;
  const P=[],C_=[],K_=[],I=[],red=[.40,.008,.012],con=[.30,.30,.295],conD=[.20,.20,.20],teal=[.05,.42,.42],dark=[.012,.013,.015],yel=[.55,.42,.05];
@@ -945,7 +945,7 @@ const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0
     const g0=isV(k)&&r>=vr[0]&&r<vr[1]?2.0:.62,g1=isV((k+1)%NS)&&r>=vr[0]&&r<vr[1]?2.0:.62,ns=Math.floor((Ln-g0-g1)/.52);if(ns<2)continue;const s0=g0+(Ln-g0-g1-ns*.52)/2;
     // seats: one strip a bay, cut into seats by the shader
     const M_=N+1;let ps=null;for(let i=0;i<=M_;i++){const s=s0+ns*.52*i/M_,a=ang(s),f=bRing(ta,a),b=bRing(tb,a),q=[lerp(f[0],b[0],.74),lerp(f[1],b[1],.74)],w=[lerp(f[0],b[0],.86),lerp(f[1],b[1],.86)];if(ps)quad(at3(ps.q,y+.10),at3(q,y+.10),at3(w,y+.84),at3(ps.w,y+.84),red,[[ps.u,1],[ns*i/M_,1],[ns*i/M_,2],[ps.u,2]]);ps={q,w,u:ns*i/M_}}
-    for(let i=0;i<ns;i++){const a=ang(s0+(i+.5)*.52),f=bRing(ta,a),b=bRing(tb,a);const dx=f[0]-b[0],dn=f[1]-b[1];CROWD.push(lerp(f[0],b[0],.55),y,lerp(f[1],b[1],.55),Math.atan2(dn,dx),ti,r,a)}}
+    for(let i=0;i<ns;i++){const a=ang(s0+(i+.5)*.52),f=bRing(ta,a),b=bRing(tb,a);const dx=f[0]-b[0],dn=f[1]-b[1];BSEAT.push(lerp(f[0],b[0],.55),y,lerp(f[1],b[1],.55),Math.atan2(dn,dx),ti,r,a)}}
    }
   // ways in: sloping concrete cheeks, teal lining, dark doorway
   for(let k=0;k<NS;k++)if(isV(k)){const a=ANG[k],r0=vr[0],r1=vr[1],c0=bRing(Tt(r0),a),c1=bRing(Tt(r1),a),dx=c1[0]-c0[0],dn=c1[1]-c0[1],D_=Math.hypot(dx,dn),sx=-dn/D_,sn=dx/D_,p=(q,s,yy)=>[q[0]+sx*s,yy,-(q[1]+sn*s)],ya=Y(r0),yb=Y(r1);
@@ -3770,13 +3770,13 @@ window.MATCH=MATCH;window.SEATS=SEATS;window.MSIM=FB;
 
 /* ---------- the crowd: every seat holds a person, drawn from pictures of ten Rocketbox avatars in seven poses seen from five sides ---------- */
 if(WMD&&MX.ready){await tick('Filling the stands…');
-const n=CROWD.length/7,ci=await loadImg(WMD.tex.crowd),mi=await loadImg(WMD.tex.crowdm);const tC=new THREE.Texture(ci);tC.colorSpace=THREE.SRGBColorSpace;tC.anisotropy=4;tC.needsUpdate=true;const tM=new THREE.Texture(mi);tM.needsUpdate=true;
+const n=BSEAT.length/7,ci=await loadImg(WMD.tex.crowd),mi=await loadImg(WMD.tex.crowdm);const tC=new THREE.Texture(ci);tC.colorSpace=THREE.SRGBColorSpace;tC.anisotropy=4;tC.needsUpdate=true;const tM=new THREE.Texture(mi);tM.needsUpdate=true;
 const A=new Float32Array(n*4),Cc=new Uint8Array(n*4),Sd=new Uint8Array(n*4);let k=0;
 // Chelsea had the east of the ground, City the west; club guests and neutrals in the middle tier
 const hexs=a=>a.map(s=>{const v=parseInt(s.slice(1),16);return[v>>16,v>>8&255,v&255]}),DRK=hexs(['#15171b','#1c2028','#23262b','#101114','#2a2d33','#1a2233','#32363c','#26303f','#3a3a3c','#1e2a26']),MISC=hexs(['#8b8f94','#c9cac8','#e6e6e2','#5b6470','#7a2c2c','#9b8a6d','#40583f','#b9a98f','#46536b','#d8d2c4','#6d4a38','#31507e']),CLB=[hexs(['#1238ac','#1540bd','#0f2f8e','#1a49c8']),hexs(['#78bbe4','#86c5ea','#69addb','#9bd0ef'])];
-for(let i=0;i<n;i++){const o=i*7,x=CROWD[o],y=CROWD[o+1],q=CROWD[o+2],ti=CROWD[o+4];const bx=x+(rnd()-.5)*5,side=bx>0?0:1,neu=ti===1?.7:Math.abs(x)<22&&ti===0&&q>0?.7:.08;const royal=ti===1&&q>60&&Math.abs(x)<13;if(rnd()<(ti===1?.13:ti===0?.02:.04))continue;// a few empty seats
+for(let i=0;i<n;i++){const o=i*7,x=BSEAT[o],y=BSEAT[o+1],q=BSEAT[o+2],ti=BSEAT[o+4];const bx=x+(rnd()-.5)*5,side=bx>0?0:1,neu=ti===1?.7:Math.abs(x)<22&&ti===0&&q>0?.7:.08;const royal=ti===1&&q>60&&Math.abs(x)<13;if(rnd()<(ti===1?.13:ti===0?.02:.04))continue;// a few empty seats
  const t=rnd()<neu?2:side,u=rnd(),club=t<2&&u<.34,c=royal?DRK[rnd()*4|0]:club?CLB[t][rnd()*4|0]:rnd()<.62?DRK[rnd()*DRK.length|0]:MISC[rnd()*MISC.length|0],av=royal?5:rnd()<.24?7+(rnd()*3|0):rnd()*7|0,b=.8+rnd()*.35;
- A[k*4]=x;A[k*4+1]=y;A[k*4+2]=-q;A[k*4+3]=CROWD[o+3]+(rnd()-.5)*.35;for(let j=0;j<3;j++)Cc[k*4+j]=Math.min(255,c[j]*b);Cc[k*4+3]=t<2&&rnd()<.22?255:0;Sd[k*4]=av;Sd[k*4+1]=t;Sd[k*4+2]=rnd()*255;Sd[k*4+3]=(Math.abs(x)>50&&ti===0&&Math.abs(q+5)<44||rnd()<.02)?1:0;k++}
+ A[k*4]=x;A[k*4+1]=y;A[k*4+2]=-q;A[k*4+3]=BSEAT[o+3]+(rnd()-.5)*.35;for(let j=0;j<3;j++)Cc[k*4+j]=Math.min(255,c[j]*b);Cc[k*4+3]=t<2&&rnd()<.22?255:0;Sd[k*4]=av;Sd[k*4+1]=t;Sd[k*4+2]=rnd()*255;Sd[k*4+3]=(Math.abs(x)>50&&ti===0&&Math.abs(q+5)<44||rnd()<.02)?1:0;k++}
 const g=new THREE.InstancedBufferGeometry(),pl=new THREE.PlaneGeometry(1.2,2.1);pl.translate(0,1.05,0);g.index=pl.index;for(const a of['position','normal','uv'])g.setAttribute(a,pl.attributes[a]);g.setAttribute('iP',new THREE.InstancedBufferAttribute(A.subarray(0,k*4),4));g.setAttribute('iC',new THREE.InstancedBufferAttribute(Cc.subarray(0,k*4),4,true));g.setAttribute('iS',new THREE.InstancedBufferAttribute(Sd.subarray(0,k*4),4));g.instanceCount=k;
 const m=new THREE.MeshLambertMaterial({color:0xffffff,alphaTest:.42,side:2});m.alphaToCoverage=true;m.customProgramCacheKey=()=>'crowd';
 m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:U.uTime,uNight:U.uNight,uAmb:U.uAmb,uSunC:U.uSunC,uCrw,uNC,uFlood,tC:{value:tC},tM:{value:tM}});s.vertexShader=`attribute vec4 iP,iC,iS;uniform float uTime;uniform vec4 uCrw,uNC;varying vec2 vC,vL;varying vec4 vT;varying float vSd,vPh;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n`+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 tc=cameraPosition-iP.xyz;vec2 td=normalize(tc.xz+1e-5);vec3 objectNormal=normalize(vec3(td.x*.55,.75,td.y*.55));`).replace('#include <begin_vertex>',`

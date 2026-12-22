@@ -2,11 +2,14 @@
    Every species and variant lives in one float texture, and one instanced draw per level of detail reads its vertices from there:
    sixteen different trees cost the same number of draw calls as one. */
 await tick('Planting trees where the laser found them…');
-await new Promise((r,j)=>{const s=document.createElement('script');s.src='wembley-nature.js';s.onload=r;s.onerror=j;document.head.append(s)});
+await SLO.file('wembley-nature.js');
+// packed data: base64 to bytes, then inflated. Many at once, and the loops that unpack them are plain functions, so the engine compiles them once
+const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 const NAT=window.WNAT,natT={},GROVES=[],NATF=[];
 {const im=async(s,srgb)=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};[natT.leaf,natT.leafN,natT.plant,natT.plantN]=await Promise.all([im(NAT.leaf,true),im(NAT.leafN),im(NAT.plant,true),im(NAT.plantN)]);natT.bark=await arrTex(NAT.bark,mobile?256:512)}
 // own random stream, so planting never shifts the rest of the town
-let _ns=4242;const nr=()=>{_ns=(_ns*16807)%2147483647;return _ns/2147483647},nu=(a,b)=>a+(b-a)*nr();
+// (x*16807)%(2^31-1) without the slow remainder: the product is exact in a double, so one rounded division and a correction give the same number
+let _ns=4242;const lehm=s=>{const p=s*16807,r=p-Math.floor(p*4.656612875245797e-10)*2147483647;return r<0?r+2147483647:r>=2147483647?r-2147483647:r},lehmer=s=>()=>(s=lehm(s))/2147483647,nr=()=>(_ns=lehm(_ns))/2147483647,nu=(a,b)=>a+(b-a)*nr();
 const LEAFN=(w='vT.xyz',k='.72')=>`vec3 faceDirection=vec3(0.,0.,1.);vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;vec3 leafN;{vec3 q0=dFdx(${w}),q1=dFdy(${w});vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 gn=normalize(cross(q0,q1));vec3 VV0=normalize(cameraPosition-${w});if(dot(gn,VV0)<0.)gn=-gn;float dt=s0.x*s1.y-s1.x*s0.y;vec3 tt=normalize((q0*s1.y-q1*s0.y)*sign(dt)+1e-7),bb=normalize((q1*s0.x-q0*s1.x)*sign(dt)+1e-7);vec3 mn=texture2D(tNrm,vMapUv).xyz*2.-1.;leafN=normalize(tt*mn.x+bb*mn.y+gn*max(mn.z,.25));float nk=clamp(1.15-length(cameraPosition-${w})*.012,.22,${k});normal=normalize(mix(normal,normalize((viewMatrix*vec4(leafN,0.)).xyz),nk));}`,
 VTW=1024,
 /* geometry packed as three texels a vertex: [x y z flex] [nx ny nz shade] [u v phase flutter] */

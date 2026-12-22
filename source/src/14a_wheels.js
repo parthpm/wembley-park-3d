@@ -1,12 +1,12 @@
 /* ---------- things on wheels that stand at the kerb: delivery scooters, hire bikes, bins, skips, diggers ----------
    Openly licensed models (wembley-wheels.js names each author), turned into kit parts, so they are drawn, faded and made solid like every other prop and add no draw call. */
 await SLO.file('wembley-wheels.js');
-{const un=async d=>{const u8=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0)),b=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=d.v,m=d.i,p=new Float32Array(n*3),N=new Float32Array(n*3),k=new Uint8Array(n),uv=d.t?new Float32Array(n*2):null,ix=new Uint16Array(m);let o=0;
+{const un=async d=>un_(d,await inflate(d.z)),un_=(d,b)=>{const n=d.v,m=d.i,p=new Float32Array(n*3),N=new Float32Array(n*3),k=new Uint8Array(n),uv=d.t?new Float32Array(n*2):null,ix=new Uint16Array(m);let o=0;
   const s16=f=>{let v=0;for(let i=0;i<n;i++){v=(v+(b[o+i]|b[o+n+i]<<8))&65535;f(i,v)}o+=n*2};for(let a=0;a<3;a++)s16((i,v)=>p[i*3+a]=(v>32767?v-65536:v)/3000);
   let x=0,y=0,q=0;for(let i=0;i<n;i++){x=(x+b[o+i])<<24>>24;y=(y+b[o+n+i])<<24>>24;q=(q+b[o+n*2+i])&255;let u=x/127,w=y/127,z=1-Math.abs(u)-Math.abs(w);if(z<0){const t=u;u=(1-Math.abs(w))*(t>=0?1:-1);w=(1-Math.abs(t))*(w>=0?1:-1)}const L=Math.hypot(u,w,z)||1;N[i*3]=u/L;N[i*3+1]=w/L;N[i*3+2]=z/L;k[i]=q}o+=n*3;
   if(uv)for(let a=0;a<2;a++)s16((i,v)=>uv[i*2+a]=v/4095);let hi=-1;for(let i=0;i<m;i++){const v=hi+1-(b[o+i]|b[o+m+i]<<8);ix[i]=v;if(v>hi)hi=v}
   const pal=[];for(let i=0;i<d.c.length;i+=4){const c=new C().setRGB(d.c[i]/255,d.c[i+1]/255,d.c[i+2]/255,THREE.SRGBColorSpace);c._m=d.c[i+3];pal.push(c)}return{p,N,k,uv,ix,pal}};
- const MD={};await Promise.all(Object.entries(WWHEEL.m).map(async([k,d])=>{const[a,b]=await Promise.all([un(d.near),un(d.far)]);MD[k]=[b,a]}));
+ const MD={};await Promise.all(Object.entries(WWHEEL.m).map(async([k,d])=>MD[k]=await Promise.all([un(d.far),un(d.near)])));
  const pic=await loadImg(WWHEEL.atlas),R_=PRINT.add('wheels',1024,1024,(g,w,h)=>g.drawImage(pic,0,0,w,h));
  // copy a model into the kit being built; A and B are the two colours it can be asked for in, tint recolours a photographed skin
  const put=(k,hi,o={})=>{const d=MD[k][hi?1:0],K_=SP.tgt,{p,N,ix,uv}=d,T_=o.tint?KM(o.tint,'pic'):null,pal=d.pal.map(c=>c._m===100?o.A:c._m===101?o.B||o.A:c._m===17&&T_?T_:c);for(let i=0;i<ix.length;i++){const j=ix[i],x=p[j*3],y=p[j*3+1],z=p[j*3+2],c=pal[d.k[j]],P=[x+(o.u||0),y+(o.h||0),z],n=[N[j*3],N[j*3+1],N[j*3+2]];uv?K_.vt(P,n,c,R_[0]+uv[j*2]*R_[2],R_[1]+uv[j*2+1]*R_[3]):K_.vt(P,n,c,x+z*.7,y+z*.3)}},

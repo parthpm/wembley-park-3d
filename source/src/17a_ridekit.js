@@ -1,7 +1,7 @@
 /* ---------- things seen from half a metre away: gloves, sleeves, cockpit fittings, basket, drone ---------- */
-await new Promise(r=>{if(window.WKIT)return r();const s=document.createElement('script');s.src='wembley-kit.js';s.onload=s.onerror=r;document.head.append(s)});
+await SLO.file('wembley-kit.js');
 const KIT_={};
-{const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;for(const k in window.WKIT||{}){const q=WKIT[k],P=new Int16Array(b64(q.p)),p=new Float32Array(P.length);for(let i=0;i<P.length;i++)p[i]=P[i]/20000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b64(q.n)),3,true));g.setAttribute('aG',new THREE.BufferAttribute(new Uint8Array(b64(q.a)),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(q.i)),1));KIT_[k]=g}}
+{const b64=s=>unB64(s).buffer;for(const k in window.WKIT||{}){const q=WKIT[k],P=new Int16Array(b64(q.p)),p=new Float32Array(P.length);for(let i=0;i<P.length;i++)p[i]=P[i]/20000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b64(q.n)),3,true));g.setAttribute('aG',new THREE.BufferAttribute(new Uint8Array(b64(q.a)),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(q.i)),1));KIT_[k]=g}}
 // left hand from the right one: mirror across the bike, turn the triangles back round
 const mirrorZ=(g,dz)=>{const a=g.clone().translate(0,0,dz),b=a.clone(),p=b.attributes.position,n=b.attributes.normal,I=b.index.array;for(let i=0;i<p.count;i++){p.setZ(i,-p.getZ(i));n.setZ(i,-n.getZ(i))}for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}return mergeGeometries([a,b])};
 // bump from a height in metres, faded out once a pixel covers more than the pattern

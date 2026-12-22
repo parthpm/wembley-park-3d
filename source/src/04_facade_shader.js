@@ -13,14 +13,14 @@ float numb(vec2 p,float h,float n){vec2 q=vec2(p.x/(h*.54),p.y/h+.5);float k=n>9
 vec3 glassRef(vec3 p,vec3 d,float dist){vec3 sk=skyCol(d);if(uRefl<.5||dist>420.){return mix(sk,uAmb*.35+uSunC*.03,smoothstep(.22,.0,d.y)*.7);}
  float t=3.,st=3.,k=1.,tp=0.;for(int i=0;i<22;i++){vec3 q=p+d*t;if(q.y>120.&&d.y>0.)break;float h=hAt(q.xz),cl=q.y-h;if(cl<0.){float a=tp,b=t;for(int j=0;j<5;j++){float m=(a+b)*.5;vec3 r=p+d*m;if(hAt(r.xz)>r.y)b=m;else a=m;}q=p+d*b;
    vec2 g=vec2(hAt(q.xz+vec2(3.,0.))-hAt(q.xz-vec2(3.,0.)),hAt(q.xz+vec2(0.,3.))-hAt(q.xz-vec2(0.,3.)));float gl=length(g),wl=smoothstep(3.,9.,gl);vec3 n=normalize(vec3(-g.x,.001+6.*(1.-wl),-g.y));vec2 o=n.xz*2.;vec3 c=(textureLod(uHC,gUV(q.xz-o),0.).rgb+textureLod(uHC,gUV(q.xz-o*1.8+o.yx),0.).rgb+textureLod(uHC,gUV(q.xz-o*1.8-o.yx),0.).rgb)/3.;c*=c;
-   vec3 l=c*(uSunC*max(dot(n,uSunD),0.)*.31831+uAmb*.8);float fl=smoothstep(.16,.30,abs(fract(q.y/3.1)-.5));l*=1.-.34*wl*(1.-fl)*smoothstep(160.,40.,b);l+=wl*(1.-fl)*uNight*vec3(1.,.68,.38)*.16*step(.35,vn(floor(q.xz*.25)+floor(q.y/3.1)*7.));l=mix(l,uFog,1.-exp(-b*.0012));return mix(sk,l,.93);}
+   vec3 l=c*(uSunC*max(dot(n,uSunD),0.)*.31831+uAmb*.8);float fl=smoothstep(.16,.30,abs(fract(q.y/3.1)-.5));l*=1.-.34*wl*(1.-fl)*smoothstep(160.,40.,b);l+=wl*(1.-fl)*uNight*vec3(1.,.68,.38)*.035;l=mix(l,uFog,1.-exp(-b*.0012));return mix(sk,l,.93);}
   k=min(k,cl/t);tp=t;t+=st;st*=1.19;}
  float hz=smoothstep(.05,.0,k)*.6;return mix(sk,uAmb*.4+uSunC*.03,hz)+uSunC*smoothstep(.9994,.9999,dot(d,uSunD))*16.;}
 `;
 const facRep={'color_fragment':`#include <color_fragment>
  float ty=vB.x,seed=vB.y,H=vB.z,gf=vB.w,bw=vA.x,fh=vA.y,ww=vA.z,wh=vA.w,v=vF.y,lay=vS.x;vec3 wall=diffuseColor.rgb;
  float wk=mod(vS.z,10.),grp=mod(floor(vS.z/10.),10.),fcol=floor(vS.z/1000.+.01);bool part=ty>8.5;
- vec3 Nw=normalize(vNw),Vd=cameraPosition-vW;float dist=length(Vd);vec3 Vv=Vd/dist;vec3 Tg=vec3(Nw.z,0.,-Nw.x);float vz=max(dot(Vv,Nw),.12);vec2 vt=vec2(dot(Vv,Tg),Vv.y)/vz;
+ vec3 Nw=normalize(vNw),Vd=cameraPosition-vW;/* courtyard walls come wound the other way */if(dot(Vd,Nw)<0.)Nw=-Nw;float dist=length(Vd);vec3 Vv=Vd/dist;vec3 Tg=vec3(Nw.z,0.,-Nw.x);float vz=max(dot(Vv,Nw),.12);vec2 vt=vec2(dot(Vv,Tg),Vv.y)/vz;
  bool g0=!part&&gf>.01&&v<gf;float hh=g0?gf:fh;vec2 cs=vec2(bw,hh);float row=g0?-1.:floor((v-gf)/fh);vec2 f=vec2(fract(vF.x),g0?v/gf:fract((v-gf)/fh));vec2 id=vec2(floor(vF.x),row);
  float um=vF.x*bw,px=fwidth(um),py=fwidth(v);vec2 fw=vec2(px/bw,py/hh)+1e-4;float far=clamp(max(fw.x,fw.y)*1.7-.25,0.,1.);
  float r0=h21(id+seed*91.),r1=h21(id*1.7+seed*37.+4.),colr=h21(vec2(id.x,seed*77.));
@@ -123,7 +123,7 @@ const facRep={'color_fragment':`#include <color_fragment>
 'roughnessmap_fragment':'float roughnessFactor=mix(clamp(sN.z*(lay>1.5?.75:1.),.25,1.),.35,uWet*.5);if(ty==3.)roughnessFactor*=.7;if(ty==7.)roughnessFactor=.48;roughnessFactor=mix(roughnessFactor,.35,max(fr,span*.8));roughnessFactor=mix(roughnessFactor,.95,open*(1.-gz)*(1.-fr));if(part)roughnessFactor=.62;','metalnessmap_fragment':'float metalnessFactor=(lay>1.5&&lay<2.5?.25:0.)*(1.-gz)*(1.-open);if(part)metalnessFactor=0.;',
 'normal_fragment_maps':`if(part)normal=normalize((viewMatrix*vec4(Nw,0.)).xyz);else{vec2 bn=(sN.xy*2.-1.)*relief*(1.-open)*(lay<.5?.35:1.);vec3 Nb=normalize(Nw+Tg*bn.x+vec3(0.,bn.y,0.));if(bl<.5&&open>.5&&gz<.5&&fr<.5&&far<.5&&gk!=2.&&!bk){vec2 sf=cg-c,q=(hs-sign(sf)*c)/max(abs(sf),vec2(1e-4));Nb=q.x<q.y?normalize(-Tg*sign(c.x)+Nw*.2):normalize(vec3(0.,-sign(c.y),0.)+Nw*.2);}normal=normalize((viewMatrix*vec4(Nb,0.)).xyz);}`,
 'aomap_fragment':VIS,
-'emissivemap_fragment':`totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz+Nw.xz*1.5)*uNight*.6*exp(-max(v,0.)*.14);if(ty==6.)totalEmissiveRadiance+=open*vec3(.9,.95,1.)*uNight*.12;if(fas>.5)totalEmissiveRadiance+=diffuseColor.rgb*uNight*.12;totalEmissiveRadiance+=glowT*vec3(1.,.95,.85)*uNight*.9;
+'emissivemap_fragment':`vec3 lampW=vec3(0.);if(uNight>.01){vec2 lp=vW.xz+Nw.xz*1.6,lt=Tg.xz;lampW=lampAt(lp)*.28+(lampAt(lp+lt*1.5)+lampAt(lp-lt*1.5))*.22+(lampAt(lp+lt*3.2)+lampAt(lp-lt*3.2))*.14;lampW=mix(lampW,vec3(dot(lampW,vec3(.34))),.45);}totalEmissiveRadiance+=diffuseColor.rgb*lampW*uNight*.6*exp(-max(v,0.)*.14);if(ty==6.)totalEmissiveRadiance+=open*vec3(.9,.95,1.)*uNight*.12;if(fas>.5)totalEmissiveRadiance+=diffuseColor.rgb*uNight*.12;totalEmissiveRadiance+=glowT*vec3(1.,.95,.85)*uNight*.9;
  vec3 gcol=vec3(0.);if(gz>.004){
   if(part&&ty!=11.)cs=vec2(max(bw,1.6),2.6);
   vec3 rd=-Vv;vec3 td=vec3(dot(rd,Tg),rd.y,max(-dot(rd,Nw),.05));vec3 rm=vec3(cs*(ty==2.?vec2(3.,1.):vec2(1.)),ty==2.?9.:g0?6.5:ty==5.?3.6:4.6);vec3 p0=vec3((ty==2.?fract(vF.x/3.)*3.:f.x)*bw,f.y*hh,0.);p0.xy=clamp(p0.xy,vec2(.02),rm.xy-.02);
@@ -172,7 +172,7 @@ const facRep={'color_fragment':`#include <color_fragment>
   // each pane leans and bows by a hair; Fresnel over two surfaces
   vec2 wob=(vec2(vn(vec2(um*1.7,v*1.1)+r0*40.),vn(vec2(um*.9,v*2.1)+r1*40.))-.5)*.0085*nr*mix(1.,.45,uNight);vec3 Ng=normalize(Nw+Tg*((r0-.5)*.018+wob.x)+vec3(0.,(r1-.5)*.016+wob.y,0.));vec3 R=reflect(-Vv,Ng);float nv=max(dot(Vv,Ng),0.);float F0=ty==2.?.15:ty==11.?.13:g0?.075:.085,F=F0+(1.-F0)*pow(1.-nv,5.);
   vec3 rf=glassRef(vW+Nw*1.4,R,dist);vec3 tint=ty==2.?mix(vec3(.62,.80,.80),vC2,.12):vec3(.88,.94,.92);
-  gcol=mix(inside*tint,uAmb*.22+lampC*br*uNight*.12*step(.6,r0),far*.7)*(1.-F)+rf*F;gcol*=mix(1.,.90+.1*vn(vec2(um*3.,v*1.2)+seed),nr);}`,
+  gcol=mix(inside*tint,uAmb*.22+lampC*br*uNight*.12*step(.6,r0),far*.7)*(1.-F)+rf*F*mix(1.,.30,uNight);gcol*=mix(1.,.90+.1*vn(vec2(um*3.,v*1.2)+seed),nr);}`,
 'opaque_fragment':'outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'};
 const mFac=M(0xffffff,.86,0,{vertexColors:true,side:2});mFac.userData.u={uPal:{value:palTex.t},uFtx:{value:FTX}};patch(mFac,'attribute vec2 aF;attribute float aG;attribute vec4 aA,aB,aS;attribute vec3 aC;'+FAC,'vF=aF;vGr=aG;vA=aA;vB=aB;vC2=aC;vS=aS;vW=transformed;vNw=normal;',FAC+LMG+FACF,facRep);
 const mRoof=patch(M(0xffffff,.93,0,{vertexColors:true,side:2}),'varying vec3 vW,vN0;','vW=transformed;vN0=normal;','varying vec3 vW,vN0;'+LMG,{'color_fragment':`#include <color_fragment>

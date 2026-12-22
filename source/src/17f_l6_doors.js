@@ -18,7 +18,7 @@ if(LSC){const{actor,scene,door,at,wrap,R,unseen,enter,exit,dp}=LSC,M_=k=>AX['Mal
   s.pre=(s,dt)=>{LRIDE.tick(c,b,dt);if(s.f.bag===1&&!c.hd[0].tw){/* held a little out from the leg */}};
   s.draw=()=>{LRIDE.draw(b);if(c.show){const A=AV[c.a],q=c.hd;joint(A,c.fa,0,_kp,_kq);const cc=Math.cos(c.yaw),z=Math.sin(c.yaw);toWorld(c.x,c.y,c.n,cc,z,c.sc);LPROP.q.setFromAxisAngle(_ky,c.yaw).multiply(_kq);LPROP.set('box',_kp.x,_kp.y+.05,-_kp.z,c.sc)}if(s.f.bag===1)inHand(c,'sbag',0,0);else if(s.f.bag===2&&h.show)inHand(h,'sbag',0,1)};return s};
  courier('courier',141.9,348.9,.04,[168,372,160,366,151,357.5,146.8,352.6],[147.5,345,152,338,166,330,184,325],{});
- keep.push([-7,656,2.2],[0,645,2.6]);courier('courier2',16.6,642.9,-1.54,[-9,662,-4,652,4,641,11.6,638.4],[18,636,24,630,24,600],{a:M_('04'),b:M_('10'),col:'#25425e'});
+ keep.push([3.6,652,1.6]);courier('courier2',16.6,642.9,-1.54,[3,668,3.6,652,4.2,645,4.6,640.5],[4,634,2.2,626,2,598],{a:M_('04'),b:M_('10'),col:'#25425e'});
  /* ---- home again, and out: people at the doors of the flats ---- */
  const flat=(id,x,n,a,out,A)=>{const s=scene(id,{x:x+Math.cos(a)*3,n:n+Math.sin(a)*3,r:3,gap:14,when:()=>day(6.5,23.5)}),p=actor(s,{a:A[0],gait_:'w2'}),q=actor(s,{a:A[1],gait_:'wb'});s.A=[p,q];keep.push([x+Math.cos(a)*1.6,n+Math.sin(a)*1.6,2.1]);const d=lobby(s,x,n,a);
   p.script=function*(p){p.show=false;yield 2+R()*4;yield*exit(p,d);p.pr=PR_.PHONE;p.rest('tx');yield p.go(...dp(d,3,-.4));yield 2.6;p.pr=0;p.rest('i1');yield*leave(p,out[0],out[1])};

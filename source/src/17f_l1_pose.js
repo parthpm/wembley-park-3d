@@ -95,7 +95,8 @@ const LPOSE=LDATA?(()=>{
     else{f.pw=NaN;f.ve=undefined;const k=a.spd>.2?.11:0,y=(Math.max(hP(wx,wn),hP(wx+cy*.17,wn+sy*.17),k?hP(wx+cy*a.spd*k,wn+sy*a.spd*k):-99)-a.gy)/sc+.014-lo;f.mh=(f.mh===f.mh&&f.mh!==undefined?f.mh+clamp(y-f.mh,-2.2*dt,2.6*dt):y);if(f.ty<f.mh)f.ty=f.mh}if(con)f.mh=NaN}}
   // 3 trunk: hips where they are asked to be, back bent, head turned up or down
   P[1]+=lift+a.hy_;P[0]+=a.hx_;if(a.hipW>0){P[0]+=(a.hip[0]-P[0])*a.hipW;P[1]+=(a.hip[1]-P[1])*a.hipW;P[2]+=(a.hip[2]-P[2])*a.hipW}
-  if(a.pp)turn(0,0,0,1,-a.pp);if(a.pr_)turn(0,1,0,0,a.pr_);
+  // the hips tip, the feet stay flat
+  if(a.pp||a.pr_){for(let k=0;k<8;k++){fk_[k]=S[64+k];fk_[8+k]=S[80+k]}if(a.pp)turn(0,0,0,1,-a.pp);if(a.pr_)turn(0,1,0,0,a.pr_);for(let k=0;k<8;k++){S[64+k]=fk_[k];S[80+k]=fk_[8+k]}}
   if(a.ln)for(let b=1;b<4;b++)turn(b,0,0,1,-a.ln/3);if(a.sd_)for(let b=1;b<4;b++)turn(b,1,0,0,a.sd_/3);if(a.tw)for(let b=1;b<4;b++)turn(b,0,1,0,a.tw/3);if(a.nod){turn(4,0,0,1,-a.nod*.4);turn(5,0,0,1,-a.nod*.6)}
   joints(hd);
   for(let s=0;s<2;s++){const f=a.ft[s],E=a.fT[s],h=(14+s*4)*3;if(E.w>0){f.tx+=(E.x-f.tx)*E.w;f.ty+=(E.y-f.ty)*E.w;f.tz+=(E.z-f.tz)*E.w}
@@ -134,6 +135,6 @@ const LPOSE=LDATA?(()=>{
   a.fa=fa;return true}
  // which way fingers and thumb close
  for(const A of AV)for(const H of A.hb){H.fx=new V3().crossVectors(H.d,H.n0).normalize();H.tx=new V3().copy(H.fx).multiplyScalar(.5).addScaledVector(H.d,A.hb.indexOf(H)?-.5:.5).normalize()}
- const clr_=[0,0];const gl=renderer.getContext();
+ const clr_=[0,0],fk_=new Float32Array(16);const gl=renderer.getContext();
  return{CL,solve,newFoot,newHand,ROWS,used,P,S,begin(){used.fill(0)},
   flush(){let n=0;for(let i=0;i<COL;i++)n=Math.max(n,used[i]);if(!n)return;const t=renderer.properties.get(tex).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,8);gl.texSubImage2D(gl.TEXTURE_2D,0,0,H0,TW,Math.min(ROWS,n),gl.RGBA,gl.HALF_FLOAT,LIVE,0)}}})():null;

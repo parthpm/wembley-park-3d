@@ -6,9 +6,9 @@
 const SCN={on:false,acts:[],scenes:[],ms:0,dbg:null};
 // the ground under someone's feet. The podium in front of the turnstiles is a deck: the land runs on underneath it
 const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
-const LDATA=mobile?null:await new Promise(r=>{const s=document.createElement('script');s.src='wembley-life.js';s.onload=()=>r(window.WLIFE||null);s.onerror=()=>r(null);document.head.append(s)});
+if(!mobile)await SLO.file('wembley-life.js');const LDATA=mobile?null:window.WLIFE||null;
 const GY=(a,x,n)=>a.yf?a.yf(x,n):HG(x,n);
-const LPOSE=LDATA?(()=>{
+const LPOSE=LDATA?await(async()=>{
  const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,hf=THREE.DataUtils.toHalfFloat;
  /* the shared bone texture, with room for live rows underneath */
  const sh={uniforms:{},vertexShader:'',fragmentShader:''};AV[0].M[0].material.onBeforeCompile(sh);const uB=sh.uniforms.tB,old=uB.value,TW=old.image.width,H0=old.image.height,OD=old.image.data;
@@ -19,11 +19,11 @@ const LPOSE=LDATA?(()=>{
  const X={Q:new Int16Array(b64(LDATA.q)),H:new Int16Array(b64(LDATA.h)),F:new Int16Array(b64(LDATA.f))},LOOP=new Set(['d1','d2','te','tf','lk','rm','rf']);
  LDATA.c.forEach(([k,g,f0,n,dur,st],i)=>{const c={k,s:X,f0,n,dur,st,fi:i*120,hip:PD.an[g].hip,loop:LOOP.has(k)};CL.m[k]=CL.f[k]=c});
  /* bodies: rest joints, inverse rest turns, soles, limb lengths */
- AV.forEach((A,ai)=>{const B=new Float32Array(b64(WPPL[ai].b)),Bi=new Float32Array(BN*4),h=A.hd,V=(i,j)=>Math.hypot(h[i*3]-h[j*3],h[i*3+1]-h[j*3+1],h[i*3+2]-h[j*3+2]);
+ for(const[ai,A]of AV.entries()){const B=new Float32Array(b64(WPPL[ai].b)),Bi=new Float32Array(BN*4),h=A.hd,V=(i,j)=>Math.hypot(h[i*3]-h[j*3],h[i*3+1]-h[j*3+1],h[i*3+2]-h[j*3+2]);
   for(let b=0;b<BN;b++){Bi[b*4]=-B[b*4+1];Bi[b*4+1]=-B[b*4+2];Bi[b*4+2]=-B[b*4+3];Bi[b*4+3]=B[b*4]}
   const k=h[1]/.92,off=(ai/COL|0)*(F+1),top=H0+ROWS-off,bp=new Float32Array(top*49),bs=A.bs?new Float32Array(top*4):null;bp.set(A.bp);A.bp=bp;if(bs){bs.set(A.bs);A.bs=bs}
   // sole points in the rest pose: heel and ball turn with the foot, the tip with the toes
-  A.lv={Bi,k,col:ai%COL,off,leg:V(14,15)+V(15,16),arm:V(7,8)+V(8,9),run:{},sole:[16,20].map(f=>[[h[f*3]-.055*k,0,h[f*3+2]],[h[f*3+3],0,h[f*3+5]],[h[f*3+3]+.075*k,0,h[f*3+5]]])}});
+  A.lv={Bi,k,col:ai%COL,off,leg:V(14,15)+V(15,16),arm:V(7,8)+V(8,9),run:{},sole:[16,20].map(f=>[[h[f*3]-.055*k,0,h[f*3+2]],[h[f*3+3],0,h[f*3+5]],[h[f*3+3]+.075*k,0,h[f*3+5]]])}}
  const W=new Float32Array(BN*4),W2=new Float32Array(BN*4),S=new Float32Array(BN*4),P=new Float32Array(BN*3),h1=[0,0,0],h2=[0,0,0],FL=new Float32Array(120),FL2=new Float32Array(120),t3=[0,0,0],u3=[0,0,0],q4=[0,0,0,1],qa=[0,0,0,1];
  const KIDS=PAR.map((_,i)=>{const o=[i];for(let j=i+1;j<NB;j++)if(o.includes(PAR[j]))o.push(j);return o}).slice(0,NB);
  // o[oi] = a * b

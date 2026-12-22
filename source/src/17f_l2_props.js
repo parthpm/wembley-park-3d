@@ -1,6 +1,6 @@
 /* ---------- life, part 2: the things people hold, push, play and sell ----------
    All of them are cut from the street kit's materials and drawn in one go. Colours are plain; nothing carries a maker's name. */
-const LPROP=LPOSE?(()=>{
+const LPROP=LPOSE?await(async()=>{
  const km=scene.children.find(m=>m.isBatchedMesh&&m.material.userData.u?.tPr),G={},CAP=150;if(!km)return null;
  const mk=(k,fn)=>{const t=new Kit(),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0));SP.tgt=o;G[k]=t.geo()};
  const WH=KM('#d9d9d4','paint'),CR=KM('#cfc8b8','plastic'),KRAFT=KM('#a9825a','ply'),TAPE=KM('#c9a878','plastic'),RED=KM('#8f2226','cloth'),NAVY=KM('#1c2740','cloth'),BLU=KM('#14307c','cloth'),SKY=KM('#5b9bc6','cloth'),CREAM=KM('#d8d4c8','cloth'),GRN=KM('#2f5b41','plastic'),HON=KM('#b9793a','wood'),DRKW=KM('#3a2417','wood'),EBO=KM('#17130f','wood'),STRG=KM('#c9c6bc','steel'),HIV=KM('#b9d418','plastic'),GLS=KM('#2a3a42','glass'),PAPR=KM('#e4e1d6','cloth');
@@ -89,8 +89,9 @@ const LPROP=LPOSE?(()=>{
 /* what you see through an open door: a room with depth, worked out for every point of the opening from where you stand (floor, walls, ceiling and what is in it), with no geometry behind the wall.
    kinds: 0 hall of a block of flats, 1 gym, 2 inside a bus, 3 the load space of a van, 4 the concourse behind the turnstiles */
 /* every glazed entrance in the walls: the middle of its foot, which way it faces, its size and seed */
-const LENT=[];if(LPROP)scene.traverse(m=>{const g=m.isMesh&&m.material===mFac&&m.geometry.attributes;if(!g||!g.aB)return;const B=g.aB,p=g.position,A=g.aA,N=g.normal;for(let i=0;i+3<B.count;i+=4)if(B.getX(i)===11)LENT.push({x:(p.getX(i)+p.getX(i+1))/2,y:(p.getY(i)+p.getY(i+1))/2,n:-(p.getZ(i)+p.getZ(i+1))/2,a:Math.atan2(-N.getZ(i),N.getX(i)),w:A.getX(i),h:A.getY(i),seed:B.getY(i)})});
-const LROOM=LPROP?(()=>{const N=18,g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),A=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);g.setAttribute('aR',A);const A2=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4),m=M(0x000000,1,0);g.setAttribute('aE',A2);
+const LENT=[],LWM=[];if(LPROP)scene.traverse(m=>{if(m.isMesh&&m.material===mFac&&m.geometry.attributes.aB)LWM.push(m.geometry.attributes)});
+for(const g of LWM){const B=g.aB,p=g.position,A=g.aA,N=g.normal;for(let i=0;i+3<B.count;i+=4)if(B.getX(i)===11)LENT.push({x:(p.getX(i)+p.getX(i+1))/2,y:(p.getY(i)+p.getY(i+1))/2,n:-(p.getZ(i)+p.getZ(i+1))/2,a:Math.atan2(-N.getZ(i),N.getX(i)),w:A.getX(i),h:A.getY(i),seed:B.getY(i)})}
+const LROOM=LPROP?await(async()=>{const N=18,g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),A=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);g.setAttribute('aR',A);const A2=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4),m=M(0x000000,1,0);g.setAttribute('aE',A2);
  patch(m,'attribute vec4 aR,aE;flat varying vec4 vR,vE;varying vec3 vP,vC;','{vR=aR;vE=aE;vP=vec3(position.x*aR.y,position.y*aR.z,0.);mat3 R=mat3(normalize(instanceMatrix[0].xyz),vec3(0.,1.,0.),normalize(instanceMatrix[2].xyz));vC=transpose(R)*(cameraPosition-instanceMatrix[3].xyz);}',LMG+`flat varying vec4 vR,vE;varying vec3 vP,vC;
 float box2(vec2 p,vec2 a,vec2 b){vec2 w=fwidth(p)*.6+1e-4,q=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return q.x*q.y;}
 float bars(float x,float p,float w){float f=fwidth(x)/p+1e-4,q=abs(fract(x/p)-.5);return mix(smoothstep(.5-w*.5/p+f,.5-w*.5/p-f,q),1.-w/p,smoothstep(.4,1.2,f));}

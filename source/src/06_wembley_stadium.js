@@ -86,7 +86,7 @@ const arch=t=>{const x=157*t,q=1-t*t;return v(x-3*q,POD+131.8*q,47+52*q)};let ar
  const pm=M(0xffffff,.95);pm.map=tex(c);pm.emissiveMap=pm.map;pm.emissive=new C(1,1,1);pm.emissiveIntensity=0;pitchMat=pm;const pg=new THREE.PlaneGeometry(126,86);pg.rotateX(-Math.PI/2);const pp=new THREE.Mesh(pg,pm);pp.position.set(0,PIT+.02,5);pp.receiveShadow=true;scene.add(pp);
  const sub=new THREE.Mesh(new THREE.CircleGeometry(140,64).rotateX(-Math.PI/2),M(0x8c8c88,.9));sub.position.set(0,PIT-.05,-6);sub.receiveShadow=true;scene.add(sub);
  for(const e of[-1,1]){const g=e*52.5;tube(v(g,PIT,-5-3.66),v(g,PIT+2.44,-5-3.66),.06);tube(v(g,PIT,-5+3.66),v(g,PIT+2.44,-5+3.66),.06);tube(v(g,PIT+2.44,-5-3.66),v(g,PIT+2.44,-5+3.66),.06)}flushTubes(M(0xffffff,.4));
- for(const e of[-1,1]){const sc=new THREE.Mesh(new THREE.PlaneGeometry(26,9),new THREE.MeshBasicMaterial({side:2}));sc.position.copy(v(e*92,64-1,-3));sc.rotation.y=-e*Math.PI/2;screens.push(sc);scene.add(sc)}
+ for(const e of[-1,1]){const sc=new THREE.Mesh(new THREE.PlaneGeometry(26,9),new THREE.MeshBasicMaterial({side:2}));sc.position.copy(v(e*95.6,41.6,-3));sc.rotation.y=-e*Math.PI/2;screens.push(sc);scene.add(sc)}
  const pl=[[-51,0],[-36,-22],[-38,-7],[-38,7],[-36,22],[-20,-10],[-22,8],[-14,0],[-8,-24],[-4,3],[-8,22],[51,0],[36,-22],[38,-7],[38,7],[36,22],[20,-10],[22,8],[14,2],[9,-23],[5,-3],[9,21]];pl.forEach((p,i)=>players.push({x:p[0],n:p[1],hx:p[0],hn:p[1],t:i<11?0:1,k:i%11===0,ph:rnd()*9}))}
 
 

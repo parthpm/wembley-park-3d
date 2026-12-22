@@ -2,7 +2,7 @@
    What can be seen from the start is made before the ride. Every other place follows once you are riding, the nearest to you first; on phones only
    when you come near it, so that a phone never holds the whole town. ZONE.at(x,n,fn): fn makes and adds everything of the place at (x,n). It may be
    async and should `await ZONE.rest()` every few milliseconds. Walls you can bump into, ground heights and paths are NOT for here: those are known from the start. */
-const ZONE={q:[],R:mobile?300:1e9,done:0,busy:false,
+const ZONE={q:[],R:mobile?250:1e9,done:0,busy:false,
  seen:(x,n,r=0)=>Math.hypot(x+13.2,n-596)<200+r||Math.abs(x+13)<60+r&&n>280-r&&n<620,
  at(x,n,fn,r=0){if(SLO.full||ZONE.seen(x,n,r))return fn();ZONE.q.push([x,n,fn,r])},
  rest:()=>SLO.on&&SLO.end<performance.now()?breathe(1):null,
@@ -19,7 +19,7 @@ const PARK={on:LITE>0&&typeof CompressionStream!=='undefined'&&!LEAN.keep,L:[],o
  zip:async a=>new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()),
  unzip:async u=>new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(),
  async look(){if(PARK.busy||SLO.on||document.hidden)return;PARK.busy=true;try{for(let k=0,b=0;k<8&&b<3e6&&PARK.on;k++){const e=await PARK.one();if(!e)break;b+=e.b}}catch(x){console.warn('park',x);PARK.on=false}finally{PARK.busy=false}},
- async one(){const p=cam.position,back=20+Math.min(40,PIC.v)*4;let far=null,fd=back+50,near=null,nd=back;for(const e of PARK.L){const d=Math.hypot(e.x-p.x,e.n+p.z)-e.r-e.lim;if(!e.st){if(d>fd){fd=d;far=e}}else if(d<nd){nd=d;near=e}}
+ async one(){const p=cam.position,back=15+Math.min(40,PIC.v)*4;let far=null,fd=back+35,near=null,nd=back;for(const e of PARK.L){const d=Math.hypot(e.x-p.x,e.n+p.z)-e.r-e.lim;if(!e.st){if(d>fd){fd=d;far=e}}else if(d<nd){nd=d;near=e}}
   if(near){const e=near;for(const a of PARK.parts(e.g))if(a.zip){const z=a.zip;a.array=new z.T(await PARK.unzip(z.u));a.zip=null}e.m.layers.mask=e.mask;e.st=0;PARK.mb-=e.b/1e6;return e}
   if(!far)return null;const e=far,gl=renderer.getContext(),P=PARK.parts(e.g),Z=[];if(!e.m.parent){PARK.L.splice(PARK.L.indexOf(e),1);return e}
   // made, but never sent: it has not been looked at yet. Its numbers are still here

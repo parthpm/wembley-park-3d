@@ -15,12 +15,14 @@ const LSC=LPROP?(()=>{
   gC[s]=0;gF[s]=-1;push(s,0);let ok=false;for(let g=0;hn&&g<7000;g++){const c=pop();if(gS[c]===2)continue;gS[c]=2;if(c===t){ok=true;break}const cx=c%GN,cn=c/GN|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const nx=cx+i,nn=cn+j;if(nx<0||nn<0||nx>=GN||nn>=GN)continue;const q=nn*GN+nx;if(gS[q]===2)continue;const x=X(q),n=N(q);if(q!==t&&Math.hypot(x-ax,n-an)>.5&&Math.hypot(x-bx,n-bn)>.5&&!okAt(x,n,r+.04,hP(x,n))){gS[q]=2;continue}let k=gC[c]+Math.hypot(i,j)*cs*(lineGap(x,n,true)<-.1?5:1);if(k<gC[q]){gC[q]=k;gF[q]=c;push(q,k+Math.hypot(x-bx,n-bn))}}}
   if(!ok){SCN.err('no way from '+[ax,an,bx,bn].map(v=>v.toFixed(1)));return[bx,bn]}
   const P=[];for(let c=t;c>=0;c=gF[c])P.push(c);P.reverse();const o=[];let px=ax,pn=an,i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!clear(px,pn,j===P.length-1?bx:X(P[j]),j===P.length-1?bn:N(P[j]),r))j--;px=j===P.length-1?bx:X(P[j]);pn=j===P.length-1?bn:N(P[j]);o.push(px,pn);i=j}return o}
- SCN.errs=[];SCN.w={DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
+ SCN.errs=[];SCN.w={TUFT,DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
  const memo=new Map();const way=(ax,an,bx,bn)=>{const k=(ax*4|0)+','+(an*4|0)+','+(bx*4|0)+','+(bn*4|0);let p=memo.get(k);if(!p)memo.set(k,p=plan(ax,an,bx,bn));return p};
  /* ---- an actor ---- */
  const PROTO_A={
   // walk to a place; how: gait, speed as a share of its natural one
   go(x,n,o){const p=way(this.x,this.n,x,n);this.path=p;this.pi=0;this.st0=1;const g=o?.g||this.gait_;if(this.gc!==g){this.gc=g}this.vk=o?.v||1;this.end=o?.f??null;this.nar=o?.tight||0;return this.there},
+  // the same, along points already known to be clear
+  line(P,o){this.go_=0;this.path=P;this.pi=0;this.gc=o?.g||this.gait_;this.vk=o?.v||1;this.end=o?.f??null;this.nar=1;return this.there},
   // a few inches or a step or two without turning round
   shift(x,n){this.sx=x;this.sn=n;this.sh=1;return this.shifted},
   face(a){this.ty=a;return this.faced},
@@ -71,7 +73,7 @@ const LSC=LPROP?(()=>{
  function body(a,dt){a.cp+=dt/a.c.dur*a.cr;if(a.one&&a.cp>=1){a.one=false;a.rest(null,.4)}
   a.up+=dt/(a.u?a.u.dur:1)*a.ur;a.uw+=clamp(a.uT-a.uw,-dt*3,dt*3);a.hipW+=clamp(a.hipT-a.hipW,-dt*2.2,dt*2.2);for(const e of a.fT)e.w+=clamp(e.tw-e.w,-dt*2.6,dt*2.6);
   ease(a,'ln','lnT',5,dt);ease(a,'tw','twT',5,dt);ease(a,'pp','ppT',5,dt);ease(a,'sd_','sdT',5,dt);
-  if(!a.flat){const g=hP(a.x,a.n);a.gy=a.gy0===undefined?g:a.gy+(g-a.gy)*(1-Math.exp(-dt*11));a.gy0=1}a.y=a.gy;
+  if(!a.flat){const g=a.yf?a.yf(a.x,a.n):hP(a.x,a.n);a.gy=a.gy0===undefined?g:a.gy+(g-a.gy)*(1-Math.exp(-dt*11));a.gy0=1}a.y=a.gy;
   // eyes: a person, a thing, or the bike going by
   let hy=a.hyT,nd=a.nodT;const e=a.eye;if(a.look>T&&bk.on){hy=clamp(wrap(Math.atan2(bk.n-a.n,bk.x-a.x)-a.yaw),-1.2,1.2)}else if(e){const ex=e.x-a.x,en=e.n-a.n,d=Math.hypot(ex,en);hy=clamp(wrap(Math.atan2(en,ex)-a.yaw-a.tw),-1.25,1.25);const H=(AV[a.a].hd[16])*a.sc+.07,ty=e.act?e.y+(AV[e.a].hd[16]+.07)*e.sc+(e.hy_||0)+(e.drp||0):e.y!==undefined?e.y:a.y+H;nd=clamp(-Math.atan2(ty-(a.y+H),Math.max(.3,d)),-.75,.8)}
   else if(a.spd<.1&&!a.still)hy+=Math.sin(T*.5+a.ls)*Math.sin(T*.23+a.ls*3)*.4;
@@ -79,24 +81,31 @@ const LSC=LPROP?(()=>{
  function draw(a,dt){const dx=a.x-cam.position.x,dn=a.n+cam.position.z,dy=a.y+1-cam.position.y,d2=dx*dx+dn*dn+dy*dy;a.d0=d2;const seen=SCN.all||camSees(a.x,a.y+1,-a.n,d2<1600?4:2);if(!seen){a.hid=1;return}if(a.hid){a.hid=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}for(const h of a.hd)h.on=0}
   if(!LPOSE.solve(a,dt))return;PZ.a=PZ.b=a.fa;PZ.f=0;a.pz=PPL_GR.t;a.lk='i1';const s=a.sit_?1:0;a.sit=s;put(a.a,a.x,a.y,a.n,a.yaw,a.sc,'i1',0,match?a.wm:a.w,d2,a.hy,a.pr,a);a.sit=0}
  /* ---- scenes ---- */
- const DOORS_=[];
+ const DOORS_=0;
  function scene_(id,o){const s=Object.assign({id,on:false,t:0,runs:0,x:0,n:0,A:[],D:[],r:0,gap:6,f:{},when:()=>true},o);SCN.scenes.push(s);return s}
  // a door that really opens: hinge point, the way its face looks, which way along the wall it runs
- const door=(s,x,n,a,o={})=>{const d={x,n,a,y:hP(x+Math.cos(a)*.6,n+Math.sin(a)*.6)+(o.dy||0),k:o.k||'leaf',w:o.w||.92,sd:o.sd||1,op:0,tg:0,h:o.h||2.42,pair:o.pair||0,off:o.off??.06,always:o.always!==false,slide:o.slide||0};s.D.push(d);return d};
+ const door=(s,x,n,a,o={})=>{const d={x,n,a,y:hP(x+Math.cos(a)*.6,n+Math.sin(a)*.6)+(o.dy||0),k:o.k||'leaf',w:o.w||.92,sd:o.sd||1,op:0,tg:0,h:o.h||2.42,pair:o.pair||0,off:o.off??.06,always:o.always!==false,slide:o.slide||0,bk:o.bk};s.D.push(d);return d};
  function drawDoor(d,dt){d.op+=clamp(d.tg-d.op,-dt*1.1,dt*1.5);const e=d.op*d.op*(3-2*d.op);if(!d.always&&d.op<.004)return;const c=Math.cos(d.a),z=Math.sin(d.a),ax=-z*d.sd,an=c*d.sd,X=d.x+c*d.off,N=d.n+z*d.off,W_=d.pair?1.84:.92,s=d.w/.92;
   // the hinge runs along (ax,an); a leaf swings out towards the street
-  if(d.op>.004)LPROP.at('void',X-c*.03+ax*W_*s/2,d.y+.02,N-z*.03+an*W_*s/2,d.a+Math.PI/2,W_*s,d.h,1);
+  if(d.op>.004)LPROP.at(d.bk||'void',X-c*.03+ax*W_*s/2,d.y+.02,N-z*.03+an*W_*s/2,d.a+Math.PI/2,W_*s,d.h,1);
   const a0=Math.atan2(an,ax);if(d.slide){const m=e*W_*s*.5;LPROP.at(d.k,X-ax*m,d.y,N-an*m,a0,s,1,1);LPROP.at(d.k,X+ax*(W_*s+m),d.y,N+an*(W_*s+m),a0+Math.PI,s,1,1);return}
   LPROP.at(d.k,X,d.y,N,a0-e*1.45*d.sd,s,1,1);if(d.pair)LPROP.at(d.k,X+ax*W_*s,d.y,N+an*W_*s,a0+Math.PI+e*1.45*d.sd,s,1,1)}
- function begin(s,off=0){s.on=true;s.t=0;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
-  s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}if(off)SCN.skip=[s,off]}
+ // where the handle of the first leaf is now
+ const HD_=[0,0,0];function handle(d){const e=d.op*d.op*(3-2*d.op),c=Math.cos(d.a),z=Math.sin(d.a),a0=Math.atan2(c*d.sd,-z*d.sd)-(d.slide?0:e*1.45*d.sd),u=.80*d.w/.92,ox=Math.cos(a0),on=Math.sin(a0),m=d.slide?-e*d.w*.9:0;HD_[0]=d.x+c*d.off+ox*(u+m)+on*d.sd*.07;HD_[1]=d.y+1.12;HD_[2]=d.n+z*d.off+on*(u+m)-ox*d.sd*.07;return HD_}
+ // a place in front of a door: out metres from it, along metres from the hinge
+ const dp=(d,out,al)=>[d.x+Math.cos(d.a)*out-Math.sin(d.a)*d.sd*al,d.n+Math.sin(d.a)*out+Math.cos(d.a)*d.sd*al];
+ function*enter(a,d,o={}){const W_=d.w,s=d.sd>0?0:1;yield a.go(...dp(d,.66,W_*1.30),{f:d.a+Math.PI,tight:1});yield()=>!d.use;d.use=1;if(!d.slide){a.hdl=[d,s];yield .55;d.tg=1;yield()=>d.op>.62;a.hdl=null;a.drop(s)}else{d.tg=1;yield()=>d.op>.6}
+  yield a.line([...dp(d,.55,W_*.5),...dp(d,-.95,W_*.5)],{v:.85});a.show=false;d.tg=0;d.use=0}
+ function*exit(a,d){yield()=>!d.use;d.use=1;d.tg=1;at(a,...dp(d,-1.0,d.w*.5),d.a);a.show=true;yield .45;yield a.line([...dp(d,.4,d.w*.5),...dp(d,1.5,d.w*.72)],{v:.9});d.tg=0;d.use=0}
+ function begin(s,off=0){s.on=true;s.t=0;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.hdl=null;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
+  for(const d of s.D){d.op=d.tg=0;d.use=0}s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}if(off)SCN.skip=[s,off]}
  function end(s){s.on=false;for(const a of s.A){a.vis=0;a.show=false;claim(a,0)}s.stop?.(s)}
  const at=(a,x,n,yaw=a.yaw)=>{a.x=a.gx=x;a.n=a.gn=n;a.yaw=yaw;a.gy0=undefined;a.show=true;a.ty=null;a.path=null;a.spd=0;a.c2w=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}};
  function resume(a,dt){if(!a.gen)return;const w=a.wait;if(typeof w==='number'){if(w>0){a.wait=w-dt;return}}else if(w&&!w())return;for(let g=0;g<9;g++){const r=a.gen.next();if(r.done){a.gen=null;a.dead=true;return}a.wait=r.value??0;const q=a.wait;if(typeof q==='number'?q>0:!q())return}}
  function run(s,dt){s.t+=dt;let live=false;for(const a of s.A){resume(a,dt);if(a.gen)live=true}s.tick?.(s,dt);for(const a of s.A){if(!a.show){if(a.vis){a.vis=0;claim(a,0)}continue}if(!a.vis){a.vis=1;claim(a,1)}else if(a.sm!==match){claim(a,0);claim(a,1)}
    if(BW.mv&&!a.fix&&!a.ride&&!a.re&&(a.gx-bk.x)**2+(a.gn-bk.n)**2<900&&threat(a.gx,a.gn,a.vx,a.vn)){if(!a.rd)a.rd=T+.05+(a.ls*5%1)*.2;else if(T>=a.rd){react(a,a.vx,a.vn,T);a.rd=0;if(a.re!==1){a.re=0;a.look=T+1.2}}}else a.rd=0;
    if(!a.ride)step(a,dt);else{a.vx=dt>0?(a.x-a.gx)/dt:0;a.vn=dt>0?(a.n-a.gn)/dt:0;a.gx=a.x;a.gn=a.n}body(a,dt)}
-  s.pre?.(s,dt);for(const a of s.A)if(a.show)draw(a,dt);for(const d of s.D)drawDoor(d,dt);s.draw?.(s,dt);
+  s.pre?.(s,dt);for(const a of s.A)if(a.hdl){const h=handle(a.hdl[0]);a.hand(a.hdl[1],0,h[0],h[1],h[2],.8,{e:[-.4,-1,0],rt:3})}for(const a of s.A)if(a.show)draw(a,dt);for(const d of s.D)drawDoor(d,dt);s.draw?.(s,dt);
   if(!live){s.idle+=dt;if(s.idle>s.gap){if(s.when())begin(s);else end(s)}}}
  // someone may appear or vanish here without being seen to
  const unseen=(x,n)=>{if(SCN.dbg)return true;const d=(x-cam.position.x)**2+(n+cam.position.z)**2;return d>2900||d>60&&!camSees(x,hP(x,n)+1,-n,4)};
@@ -122,13 +131,14 @@ const LSC=LPROP?(()=>{
   try{let quiet=0;for(let i=0;i<max/dt&&s.on;i++){T+=dt;PPL_GR.dt=dt;PPL_GR.t++;PPL_GR.H.fill(-1);PPL_GR.n=0;for(const a of s.A)if(a.show)gput(a);for(const q of STILL)if(Math.abs(q.gx-s.x)+Math.abs(q.gn-s.n)<90)gput(q);LPOSE.begin();LPROP.begin();for(const B of LBIKE)B.n=0;KIT.nb=0;for(const S of KIT.S)S.n=0;for(const A of AV)A.ct[0]=A.ct[1]=0;PB.n[0]=PB.n[1]=0;DOGS.n=0;
    const r0=s.runs;run(s,dt);o.t=s.t;if(s.runs!==r0)break;let live=false;
    for(let j=0;j<s.A.length;j++){const a=s.A[j];if(a.gen)live=true;if(!a.show)continue;if(!(a.x===a.x&&a.n===a.n&&a.yaw===a.yaw&&P_ok(a)))throw Error('actor '+j+' is not a number at '+s.t.toFixed(1));
+    if(SCN.trace&&SCN.trace[0]===j&&s.t>SCN.trace[1]&&s.t<SCN.trace[2])(o.tr||=[]).push([s.t.toFixed(2),a.spd.toFixed(2),a.c2.k,a.c2w.toFixed(2),(a.c2p%1).toFixed(2),'y'+a.y.toFixed(3),...a.ft.map(f=>[f.on,'c'+(f.c??9).toFixed(3),'h'+(f.h??9).toFixed(3),'D'+Math.hypot(f.dx,f.dn).toFixed(2),'p'+f.pt,'k'+f.tp,'g'+f.gy.toFixed(3),'st'+f.st.toFixed(2),((f.sl||0)*100).toFixed(1)].join(' '))].join(' | '));
     if(a.slide>.03&&!a.slid){a.slid=1;o.err.push('foot of '+j+' slides '+(a.slide*100).toFixed(1)+' cm at '+s.t.toFixed(1)+' v '+a.spd.toFixed(2)+' '+a.c.k+'/'+a.c2.k+' w'+a.c2w.toFixed(2)+' '+a.ft.map(f=>f.on+':'+f.st.toFixed(2)+':'+Math.hypot(f.dx,f.dn).toFixed(2)))}o.slide=Math.max(o.slide,a.slide);
     if(!a.fix&&!a.ride){const q=solidPush(a.x,a.n,.10,a.gy+.3);if(q&&q[2]>.06&&!a.sol){a.sol=1;o.solid.push([j,+a.x.toFixed(1),+a.n.toFixed(1),+s.t.toFixed(1),+q[2].toFixed(2)])}}
     const near=(b,k,m)=>{const d=Math.hypot(a.x-b.gx,a.n-b.gn);if(d<m&&Math.abs((b.gy??a.gy)-a.gy)<1){const e=j+'-'+k;if(!o['_'+e]){o['_'+e]=1;o.over.push([e,+d.toFixed(2),+s.t.toFixed(1)])}}};
-    for(let k=j+1;k<s.A.length;k++){const b=s.A[k];if(b.show)near(b,k,a.near===b||b.near===a?.24:.38)}for(const q of STILL)if(Math.abs(q.gx-a.x)<1&&Math.abs(q.gn-a.n)<1)near(q,'still',.38)}
+    for(let k=j+1;k<s.A.length;k++){const b=s.A[k];if(b.show)near(b,k,a.near===b||b.near===a?.24:.38)}for(const q of STILL)if(Math.abs(q.gx-a.x)<1&&Math.abs(q.gn-a.n)<1)near(q,'still',.35)}
    if(!live&&s.A.some(a=>a.script)){if((quiet+=dt)>.5)break}}
    o.sunk=+Math.max(...s.A.map(a=>a.sunk||0)).toFixed(1);if(s.A.some(a=>a.gen)&&!s.loop)o.err.push('not finished after '+max+' s: '+s.A.map((a,i)=>a.gen?i:'').join(' '))}catch(e){o.err.push(e.message+' '+(e.stack||'').split('\n').slice(1,3).join(' ').replace(/file:[^ ]*index.html\?shot/g,''))}
   for(const a of s.A)a.slid=a.sol=0;if(s.on)end(s);o.err.push(...SCN.errs.slice(n0));SCN.dbg=keep[0];SCN.all=keep[1];for(const k in o)if(k[0]==='_')delete o[k];return o};
  const P_ok=a=>LPOSE.P[1]===LPOSE.P[1]&&a.lp[1]===a.lp[1]&&a.lp[4]===a.lp[4];
  {const mp=movePeople;movePeople=function(dt,T_){mp(dt,T_);tick(dt,T_)}}
- return SCN.api={actor,scene:scene_,door,at,way,okAt,wrap,R,begin,end,CL,step,body,unseen,clear}})():null;
+ return SCN.api={enter,exit,dp,actor,scene:scene_,door,at,way,okAt,wrap,R,begin,end,CL,step,body,unseen,clear}})():null;

@@ -59,7 +59,7 @@ const LPOSE=LDATA?(()=>{
  const toS=Bi=>{for(let b=0;b<NB;b++){const o=b*4;mul(S,o,W[o],W[o+1],W[o+2],W[o+3],Bi[o],Bi[o+1],Bi[o+2],Bi[o+3])}};
  // how low a running body comes, so that it can leave the ground between steps
  function runLow(A,c){let v=A.lv.run[c.k];if(v===undefined){v=9;for(let i=0;i<c.n;i++){sample(c,i/c.n,W2,h2,FL2,A.hd[1]);W.set(W2.subarray(0,88));toS(A.lv.Bi);P[0]=h2[0];P[1]=h2[1];P[2]=h2[2];joints(A.hd);soles(A);v=Math.min(v,SO[0],SO[2])}A.lv.run[c.k]=v}return v}
- const newFoot=()=>({on:0,pt:0,px:0,pn:0,pyaw:0,dx:0,dn:0,dy:0,st:0,d0x:0,d0n:0,d0y:0,gy:0,lift:0,wx:0,wn:0,sl:0});
+ const newFoot=()=>({on:0,pw:NaN,mh:NaN,pt:0,px:0,pn:0,pyaw:0,dx:0,dn:0,dy:0,st:0,d0x:0,d0n:0,d0y:0,gy:0,lift:0,wx:0,wn:0,sl:0});
  const newHand=()=>({w:0,tw:0,rt:4,fr:0,x:0,y:0,z:0,or:0,d:[1,0,0],n:[0,-1,0],g:0,ga:0,q:[0,0,0,1],ex:0,ey:-1,ez:0,ew:.6,lx:0,ly:0,lz:0,kx:0,ky:0,kz:0,off:.085});
  /* one person. a.x a.n a.y a.yaw say where they are; the rest is read off the fields set by the scenes */
  function solve(a,dt){const A=AV[a.a],L=A.lv,hd=A.hd,sc=a.sc,cy=Math.cos(a.yaw),sy=Math.sin(a.yaw);
@@ -79,17 +79,20 @@ const LPOSE=LDATA?(()=>{
    if(E.w>0&&E.w>=1||free){f.on=0;f.dx=f.dn=f.dy=0;f.st=0;f.tx=P[j];f.ty=P[j+1]+lift;f.tz=P[j+2];continue}
    const clr=SO[s*2]+lift,k=SO[s*2+1],pt=SP_[s],ax=P[j],az=P[j+2],AX=a.x+(ax*cy+az*sy)*sc,AN=a.n+(ax*sy-az*cy)*sc;// where the ankle would be
    const pos=(i,o)=>{const yw=a.yaw+f.dy,c=Math.cos(yw),z=Math.sin(yw),dx=(pt[i][0]-ax)*sc,dz=(pt[i][2]-az)*sc;o[0]=AX+dx*c+dz*z;o[1]=AN+dx*z-dz*c};
-   let con=clr<(run?.035:.022)*L.k;f.lift=0;
+   clr_[s]=clr;let con=clr<(run?.035:.022)*L.k;if(a.spd>.3&&dt>0){/* a foot that is swinging past is not standing, however low it comes */const u=Math.hypot(AX-f.ax,AN-f.an)/dt;if(u<20&&u>a.spd*1.35+.35)con=false}f.ax=AX;f.an=AN;f.lift=0;
    if(f.st>0){f.st+=dt/(f.sT||a.stT);if(f.st>=1){f.st=0;f.on=0;f.dx=f.dn=f.dy=0}else{const e=sst(.13,.87,f.st);f.dx=f.d0x*(1-e);f.dn=f.d0n*(1-e);f.dy=f.d0y*(1-e);f.lift=Math.pow(Math.sin(f.st*Math.PI),.62)*(.035+Math.min(.05,Math.hypot(f.d0x,f.d0n)*.16));con=false}}
    if(con){if(!f.on){pos(k,t3);f.on=1;f.pt=k;f.px=t3[0];f.pn=t3[1];f.pyaw=a.yaw+f.dy}
     let d=f.pyaw-a.yaw;f.dy=Math.atan2(Math.sin(d),Math.cos(d));pos(f.pt,t3);f.dx=f.px-t3[0];f.dn=f.pn-t3[1];if(k!==f.pt){pos(k,t3);f.pt=k;f.px=t3[0]+f.dx;f.pn=t3[1]+f.dn}
     // standing on a foot that is in the wrong place: lift it and put it where it belongs, one at a time
-    if(!a.ft[1-s].st){const e=Math.hypot(f.dx,f.dn),m=a.spd>.06;if(e>(m?.13:a.busy?.10:.055)||Math.abs(f.dy)>(m?.7:a.busy?.5:.22)){f.st=1e-4;f.sT=m?.24:0;f.d0x=f.dx;f.d0n=f.dn;f.d0y=f.dy;f.on=0}}}
+    if(!a.ft[1-s].st&&!run){const e=Math.hypot(f.dx,f.dn),m=a.spd>.06;if(e>(m?.13:a.busy?.10:.055)||Math.abs(f.dy)>(m?.7:a.busy?.5:.22)){f.st=1e-4;f.sT=m?.24:0;f.d0x=f.dx;f.d0n=f.dn;f.d0y=f.dy;f.on=0}}}
    else if(!f.st){f.on=0;const e=Math.exp(-dt*(run?7:9));f.dx*=e;f.dn*=e;f.dy*=e}
-   f.up=(f.up||0)+clamp((con||f.st?0:.016)-(f.up||0),-.25*dt,.25*dt);f.lift+=f.up;
+   f.up=(f.up||0)+clamp((con||f.st?0:.016+Math.max(0,.026-clr))-(f.up||0),-.4*dt,.8*dt);f.lift+=f.up;
    // back into the body's frame, on the ground that is really there
-   const wx=AX+f.dx,wn=AN+f.dn,g=a.flat?0:clamp((hP(wx,wn)-a.gy)/sc,-.22,.3);if(f.gy!==f.gy)f.gy=g;f.gy+=(g-f.gy)*(1-Math.exp(-dt*(con?30:14)));f.wx=con?f.px:NaN;f.wn=f.pn;
-   const qx=wx-a.x,qn=wn-a.n;f.tx=(qx*cy+qn*sy)/sc;f.tz=(qx*sy-qn*cy)/sc;f.ty=P[j+1]+lift+f.gy+f.lift}
+   const wx=AX+f.dx,wn=AN+f.dn,g=a.flat?0:clamp((hP(wx,wn)-a.gy)/sc,-.22,.3);if(f.gy!==f.gy)f.gy=g;f.gy+=(g-f.gy)*(1-Math.exp(-dt*(g>f.gy?55:con?30:12)));f.wx=con?f.px:NaN;f.wn=f.pn;
+   const qx=wx-a.x,qn=wn-a.n;f.tx=(qx*cy+qn*sy)/sc;f.tz=(qx*sy-qn*cy)/sc;f.ty=P[j+1]+lift+f.gy+f.lift;
+   if(!a.flat){const lo=SO[s*2]-P[j+1];/* the sole itself: exactly on the ground while it stands, clear of it (and of a kerb just ahead) while it swings */
+    if(con&&f.on){if(f.pw!==f.pw)f.pw=hP(f.px,f.pn);const y=(f.pw-a.gy)/sc+Math.max(0,clr)-lo;f.ve=(f.ve??(f.ty-y))*Math.exp(-dt*22);f.ty=y+f.ve}
+    else{f.pw=NaN;f.ve=undefined;const k=a.spd>.2?.11:0,y=(Math.max(hP(wx,wn),hP(wx+cy*.17,wn+sy*.17),k?hP(wx+cy*a.spd*k,wn+sy*a.spd*k):-99)-a.gy)/sc+.014-lo;f.mh=(f.mh===f.mh&&f.mh!==undefined?f.mh+clamp(y-f.mh,-2.2*dt,2.6*dt):y);if(f.ty<f.mh)f.ty=f.mh}if(con)f.mh=NaN}}
   // 3 trunk: hips where they are asked to be, back bent, head turned up or down
   P[1]+=lift+a.hy_;P[0]+=a.hx_;if(a.hipW>0){P[0]+=(a.hip[0]-P[0])*a.hipW;P[1]+=(a.hip[1]-P[1])*a.hipW;P[2]+=(a.hip[2]-P[2])*a.hipW}
   if(a.pp)turn(0,0,0,1,-a.pp);if(a.pr_)turn(0,1,0,0,a.pr_);
@@ -104,8 +107,8 @@ const LPOSE=LDATA?(()=>{
    const c=Math.cos(f.dy/2),q=Math.sin(f.dy/2);mul(S,o,0,q,0,c,x,y,z,w);mul(S,o+4,0,q,0,c,x2,y2,z2,w2);
    if(E.w>0){const p=E.p,c2=Math.cos(p/2),q2=-Math.sin(p/2);/* toe pitched by p, foot pointing ahead */const cw=Math.cos(E.yw/2),sw=Math.sin(E.yw/2);mul(q4,0,0,sw,0,cw,0,0,q2,c2);for(let k=0;k<2;k++){const i=o+k*4,s_=q4[0]*S[i]+q4[1]*S[i+1]+q4[2]*S[i+2]+q4[3]*S[i+3]<0?-E.w:E.w,u=1-E.w,X_=S[i]*u+q4[0]*s_,Y=S[i+1]*u+q4[1]*s_,Z=S[i+2]*u+q4[2]*s_,V=S[i+3]*u+q4[3]*s_,l=1/Math.hypot(X_,Y,Z,V);S[i]=X_*l;S[i+1]=Y*l;S[i+2]=Z*l;S[i+3]=V*l}}
    const e=(b+1)*3;rot(t3,S,o,hd[e]-hd[b*3],hd[e+1]-hd[b*3+1],hd[e+2]-hd[b*3+2]);for(let k=0;k<3;k++)P[e+k]=P[b*3+k]+t3[k]}
-  if(SCN.dbg&&!a.fix&&!a.ride){// for the test: anything within a centimetre of the ground is standing on it, and may not move
-   soles(A);for(let s=0;s<2;s++){const f=a.ft[s],k=SO[s*2+1],o=SP_[s][k],x=a.x+(o[0]*cy+o[2]*sy)*sc,n=a.n+(o[0]*sy-o[2]*cy)*sc,h=o[1]*sc+a.gy-(a.flat?a.gy:hP(x,n));if(h>.010||h<-.12||f.tp!==k&&!(h<.010)){f.tp=-1;continue}if(f.tp!==k){f.tp=k;f.sl=0}else{f.sl+=Math.hypot(x-f.tx0,n-f.tn0);if(f.sl>(a.slide||0))a.slide=f.sl}f.tx0=x;f.tn0=n;const u=-h*100;if(u>(a.sunk||0))a.sunk=u}}
+  if(SCN.dbg&&(a.fix||a.ride))a.ft[0].tp=a.ft[1].tp=-1;if(SCN.dbg&&!a.fix&&!a.ride){// for the test: anything within a centimetre of the ground is standing on it, and may not move
+   soles(A);for(let s=0;s<2;s++){const f=a.ft[s],k=SO[s*2+1],o=SP_[s][k],x=a.x+(o[0]*cy+o[2]*sy)*sc,n=a.n+(o[0]*sy-o[2]*cy)*sc,h=o[1]*sc+a.gy-(a.flat?a.gy:hP(x,n));f.h=h;f.c=clr_[s];if(a.fT[s].w>0||h>.010||h<-.12||f.tp!==k&&!(h<.010)){f.tp=-1;continue}if(f.tp!==k){f.tp=k;f.sl=0}else{f.sl+=Math.hypot(x-f.tx0,n-f.tn0);if(f.sl>(a.slide||0))a.slide=f.sl}f.tx0=x;f.tn0=n;const u=-h*100;if(u>(a.sunk||0))a.sunk=u}}
   // 5 arms
   for(let s=0;s<2;s++){const h=a.hd[s];h.w+=clamp(h.tw-h.w,-dt*h.rt,dt*h.rt);const w0=h.w;if(w0<=0){h.on=0;continue}const w=w0*w0*(3-2*w0),b=(9+s*4),j=b*3;let x=h.x,y=h.y,z=h.z,dx=h.d[0],dy=h.d[1],dz=h.d[2],nx=h.n[0],ny=h.n[1],nz=h.n[2];
    if(h.fr===0){const X_=x-a.x,N=z-a.n;x=(X_*cy+N*sy)/sc;z=(X_*sy-N*cy)/sc;y=(y-a.y)/sc;if(h.or){const v=dx*cy+dz*sy,q=dx*sy-dz*cy;dx=v;dz=q;const v2=nx*cy+nz*sy,q2=nx*sy-nz*cy;nx=v2;nz=q2}}// world: x east, y up, z north
@@ -131,6 +134,6 @@ const LPOSE=LDATA?(()=>{
   a.fa=fa;return true}
  // which way fingers and thumb close
  for(const A of AV)for(const H of A.hb){H.fx=new V3().crossVectors(H.d,H.n0).normalize();H.tx=new V3().copy(H.fx).multiplyScalar(.5).addScaledVector(H.d,A.hb.indexOf(H)?-.5:.5).normalize()}
- const gl=renderer.getContext();
+ const clr_=[0,0];const gl=renderer.getContext();
  return{CL,solve,newFoot,newHand,ROWS,used,P,S,begin(){used.fill(0)},
   flush(){let n=0;for(let i=0;i<COL;i++)n=Math.max(n,used[i]);if(!n)return;const t=renderer.properties.get(tex).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,8);gl.texSubImage2D(gl.TEXTURE_2D,0,0,H0,TW,Math.min(ROWS,n),gl.RGBA,gl.HALF_FLOAT,LIVE,0)}}})():null;

@@ -29,5 +29,5 @@ for b in('Bark007','Bark002','Bark004','Bark014'):
   im=Image.open(f'dl/ac/{b}/{b}_1K-JPG_Color.jpg').convert('RGB').resize((512,512),Image.LANCZOS);o=io.BytesIO();im.save(o,'WEBP',quality=62,method=6);print(b,len(o.getvalue())//1024);bk.append('data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode())
 W=dict(leaf=enc(LC,66,'RGBA'),leafN=enc(LN,58,'RGB'),plant=enc(PC,68,'RGBA'),plantN=enc(PN,58,'RGB'),asp=asp,bark=bk)
 js='// Foliage and bark: composed from CC0 scans by ambientCG.com (LeafSet001-030, Foliage001/002, Bark002/004/007/014), https://ambientcg.com, licence CC0 1.0. Sprays and plants modelled and rendered for this project.\nwindow.WNAT='+json.dumps(W,separators=(',',':'))+';\n'
-open('out/wembley-nature.js','w').write(js);print('total',len(js)//1024,'KB',asp)
+open(sys.argv[1],'w').write(js);print('total',len(js)//1024,'KB',asp)
 Image.fromarray(LC).save('LC.png');Image.fromarray(PC).save('PC.png');Image.fromarray(LN).save('LN.png')

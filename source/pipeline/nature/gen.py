@@ -1,7 +1,7 @@
 import bpy,math,random,json,sys,os
 import numpy as np
 from mathutils import Vector as V
-R='/path/to/work/nat/'
+R=os.environ['NAT'].rstrip('/')+'/' # folder with latlas.png, latlas.json and cards/
 only=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 p=bpy.context.preferences.addons['cycles'].preferences;p.compute_device_type='METAL';p.get_devices()
@@ -70,17 +70,17 @@ def lin(h):
   h=h.lstrip('#');return tuple(((int(h[i:i+2],16)/255)**2.2) for i in(0,2,4))
 def tint(c,a=.15):k=u(1-a,1+a);return(c[0]*k*u(1-a*.6,1+a*.6),c[1]*k,c[2]*k*u(1-a*.6,1+a*.6))
 BR=lin('#5b4a38')
-def spray(k,l,n,sidew=.42,droop=.0,tone=(1,1,1),va=.18,ang=.9,depth=.10,levels=9,hang=0,flat=.55,sub=True,wid=1,stem=BR,top=.40):
+def spray(k,l,n,sidew=.42,droop=.0,tone=(1,1,1),va=.18,ang=.9,depth=.10,levels=9,hang=0,flat=.55,sub=True,wid=1,stem=BR,top=.40,t0=0.,n2=(3,5),in_=.462):
   g=G();ax=[];q=V((0,0,-.5));a=u(-.08,.08)
   for i in range(14):ax.append(q.copy());a+=u(-.09,.09);q=q+V((math.sin(a),u(-.15,.15)*depth*3,math.cos(a)))*((top+.5)/14)
   g.tube(ax,.010,.003,stem);tw=[(ax,.2)]
   for i in range(levels):
-    t=(i+.7)/levels*.93;j=int(t*13);p=ax[j];sd=1 if i%2 else -1;ln=sidew*(math.sin(math.pi*(t*.8+.18))**.7)*u(.8,1.1);aa=sd*(ang*(1.05-t*.55)+u(-.12,.12));P=[p.copy()];c=p.copy();y=u(-1,1)*depth*3
+    t=t0+(1-t0)*(i+.7)/levels*.93;j=int(t*13);p=ax[j];sd=1 if i%2 else -1;ln=sidew*(math.sin(math.pi*(t*.8+.18))**.7)*u(.8,1.1);aa=sd*(ang*(1.05-t*.55)+u(-.12,.12));P=[p.copy()];c=p.copy();y=u(-1,1)*depth*3
     for z in range(8):c=c+V((math.sin(aa),y,math.cos(aa)))*(ln/8);aa+=sd*(.05+droop)*(1-hang)+hang*(math.copysign(math.pi,aa)-aa)*.22;P.append(c.copy())
     g.tube(P,.005,.0015,stem,4);tw.append((P,.05))
     if sub:
-      for e in(3,5):
-        P2=[P[e].copy()];c=P[e].copy();a2=aa+(1 if e==3 else -1)*u(.5,.9)
+      for e in n2:
+        P2=[P[e].copy()];c=P[e].copy();a2=aa+(1 if e%2 else -1)*u(.5,.9)
         for z in range(5):c=c+V((math.sin(a2),u(-1,1)*depth*2,math.cos(a2)))*(ln*.42/5);P2.append(c.copy())
         g.tube(P2,.003,.001,stem,3);tw.append((P2,.0))
   tot=sum(len(P)-1 for P,_ in tw)
@@ -89,6 +89,8 @@ def spray(k,l,n,sidew=.42,droop=.0,tone=(1,1,1),va=.18,ang=.9,depth=.10,levels=9
     for i in range(c):
       t=st+(1-st)*(i+.6)/c;f=t*(len(P)-1);z=min(int(f),len(P)-2);p=P[z].lerp(P[z+1],f-z);d=(P[z+1]-P[z]).normalized();s=1 if i%2 else -1;sv=V((d.z,0,-d.x))*s
       if i==c-1:sv=sv*.1
+      
+      if abs(p.x)>in_ or p.z<-in_ or p.z>in_:continue
       dd=(d*.75+sv*u(.7,1.2)+V((0,u(-.7,.5),-.15-droop*2-hang*1.2)));nn=V((u(-1,1)*flat,-1,u(.0,1)*flat+.25));g.leaf(k if isinstance(k,str) else r.choice(k),p,dd,nn,l*u(.72,1.12),tint(tone,va),bend=u(.1,.6),cup=u(.05,.22),wid=wid)
   return g
 def needles(n=26):
@@ -107,12 +109,12 @@ def needles(n=26):
   return g
 def clump(k,l,N,tone,va=.2,shape='broad',hang=0):
   g=G();puffs=[]
-  for i in range(15 if shape!='pine' else 12):
-    a=u(0,6.28);d=math.sqrt(u(0,1))*.31;puffs.append((V((math.cos(a)*d*1.15,u(-.12,.12),math.sin(a)*d*.95)),u(.10,.17)))
+  for i in range(44 if shape!='pine' else 14):
+    a=u(0,6.28);d=math.sqrt(u(.04,1))*.355;puffs.append((V((math.cos(a)*d*1.15,u(-.12,.12),math.sin(a)*d*.95)),u(.035,.105)))
   g.tube([V((0,.05,-.5)),V((.02,.05,-.2)),V((-.03,.05,.15))],.012,.005,BR)
   for p,_ in puffs:g.tube([V((0,.05,-.3)).lerp(p,.0),V((0,.06,-.12)).lerp(p,.5),p],.006,.002,BR,4)
   for i in range(N):
-    p,R_=puffs[i%len(puffs)];o=V((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized();q=p+o*R_*u(.55,1.05);q.z-=hang*u(0,.12);n=(o+V((u(-.8,.8),-.7,.5+u(-.8,.8))));d=V((u(-1,1),u(-.6,.2),u(-1.2,.35)-hang)).normalized()
+    p,R_=puffs[i%len(puffs)];o=V((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized();q=p+o*R_*u(.25,1.25);q.z-=hang*u(0,.12);n=(o+V((u(-.8,.8),-.7,.5+u(-.8,.8))));d=V((u(-1,1),u(-.6,.2),u(-1.2,.35)-hang)).normalized()
     if shape=='pine':g.tube([q,q+(o+V((0,0,.6))).normalized()*l],.0035,.002,tint(tone,va),3)
     else:g.leaf(k if isinstance(k,str) else r.choice(k),q,d,n,l*u(.75,1.15),tint(tone,va),bend=u(.1,.5))
   return g
@@ -149,15 +151,15 @@ def lv(P,g,k,l,n,t0=.05,t1=.7,tone=(.7,.8,.6),wid=1):
     f=(t0+(t1-t0)*i/n)*(len(P)-1);z=int(f);p=P[z].lerp(P[z+1],f-z);a=u(0,6.28);g.leaf(k,p,V((math.cos(a),math.sin(a),u(-.1,.9))),V((0,0,1)),l*(1-.5*i/n)*u(.8,1.2),tint(tone),bend=.5,wid=wid)
 def plant(i):
   r.seed(100+i);g=G()
-  if i==0:g=grass(230,.62,1.5,.011,straw=.06)
-  elif i==1:g=grass(150,.62,1.4,.010,straw=.25);stems(g,22,.88,.16,lambda P:seed(P,g),.5,St[1])
+  if i==0:g=grass(330,.62,1.5,.0075,straw=.04)
+  elif i==1:g=grass(260,.62,1.4,.0070,straw=.07);stems(g,34,.88,.17,lambda P:seed(P,g,l=.13,c=(.80,.86,.62)),.5,lin('#8f9a5a'))
   elif i==2:
     for p in base(34,.2):
       H=u(.6,.86);P=g.blade(p,H,u(.02,.25),.014,tint(Dk[0]),tint(Gr[0]),curl=.5,tipw=.5)
       for z in range(6):q=P[1+z];a=u(0,6.28);g.blade(q.copy(),u(.18,.3),u(.7,1.5),.016,tint(Dk[1]),tint(r.choice(Gr)),az=a)
       if r.random()<.5:seed(P,g,l=.2,c=(.75,.55,.5))
   elif i==3:
-    g=grass(300,.7,1.7,.0055,cols=[lin('#93a05a'),lin('#a9a862'),lin('#7f8f4c')],straw=.35,ww=.10);stems(g,46,.96,.09,lambda P:seed(P,g,l=.17,c=(1.25,1.1,.85)),.8,St[0])
+    g=grass(380,.7,1.7,.0050,cols=[lin('#86985a'),lin('#93a060'),lin('#6f8648')],straw=.14,ww=.11);stems(g,46,.96,.10,lambda P:seed(P,g,l=.13,c=(.98,.98,.74)),.8,lin('#a3a56c'))
   elif i==4:
     g=grass(150,.36,.9,.009,cols=[lin('#8a9a7c'),lin('#76896a')],straw=.0,ww=.2);stems(g,60,.72,.2,lambda P:spike(P,g,16,.24,[lin('#7a68b8'),lin('#6551a4'),lin('#8f80c8')],.0085),.45,lin('#8a9a7c'))
   elif i==5:
@@ -165,12 +167,12 @@ def plant(i):
   elif i==6:
     stems(g,26,.8,.19,lambda P:(lv(P,g,'003',.13,8,.0,.7,(.7,.82,.55)),g.flower(P[-1],V((u(-.7,.7),-.8,u(.5,1.2))),.04 if u(0,1)<.6 else .028,13,lin('#d99a24'),lin('#33201a'),-.15,.5)),.35)
   elif i==7:
-    g=grass(120,.5,1.2,.008,straw=.08);stems(g,24,.72,.19,lambda P:(lv(P,g,'020',.07,3,.05,.5),g.flower(P[-1],V((u(-.7,.7),-.8,u(.4,1.3))),.026,16,lin('#f4f2ea'),lin('#e2b52c'),0,.55)),.4)
+    g=grass(230,.52,1.2,.0065,straw=.05);stems(g,30,.76,.21,lambda P:(lv(P,g,'020',.05,4,.05,.6),g.flower(P[-1],V((u(-.7,.7),-u(.2,.9),u(.7,1.5))),u(.011,.0165),18,lin('#e4e2d6'),lin('#d9a420'),u(-.1,.25),.40)),.45)
   elif i==8:
-    g=grass(110,.6,1.2,.008,straw=.15)
+    g=grass(230,.6,1.2,.0065,straw=.07)
     def fl(P):
-      c=r.choice(['#c8321f','#c8321f','#5a70c0','#e8e4da','#e8e4da','#a9588e']);g.flower(P[-1],V((u(-.7,.7),-.8,u(.5,1.3))),.022 if c!='#c8321f' else .031,5 if c=='#c8321f' else 11,lin(c),lin('#2a2420'),.35,.62)
-    stems(g,30,.8,.2,fl,.5);stems(g,8,.8,.18,lambda P:seed(P,g),.5)
+      c=r.choice(['#b8301f','#4f64b4','#4f64b4','#d8d4c8','#c9a52a','#a9588e','#c9a52a']);g.flower(P[-1],V((u(-.7,.7),-.8,u(.5,1.3))),.0125 if c!='#c8321f' else .021,5 if c=='#c8321f' else 11,lin(c),lin('#2a2420'),.35,.62)
+    stems(g,34,.8,.2,fl,.5);stems(g,8,.8,.18,lambda P:seed(P,g),.5)
   elif i==9:
     stems(g,120,.42,.26,lambda P:g.leaf('025',P[-1]-V((0,0,.03)),V((u(-1,1),u(-1,.4),u(-.1,.5))),V((u(-.4,.4),-.5,1)),.10*u(.8,1.2),tint((.62,.78,.55)),bend=.3),.9);stems(g,26,.56,.26,lambda P:g.flower(P[-1],V((u(-.6,.6),-.8,u(.3,1))),.024,5,lin('#8a72c0'),lin('#e8dff0'),.25,.75),.7)
   elif i==10:
@@ -194,25 +196,25 @@ def plant(i):
   elif i==15:
     g=grass(150,.26,1.4,.007,straw=.05,ww=.3);stems(g,60,.2,.3,lambda P:g.leaf('020',P[0],V((u(-1,1),u(-1,1),u(.3,1))),V((0,0,1)),.16,tint((.7,.8,.5)),bend=.6),.6);stems(g,16,.34,.28,lambda P:g.flower(P[-1],V((u(-.4,.4),-.8,1)),.018,18,lin('#e3bf2c'),lin('#e0ac10'),.2,.6),.5)
   return g
-T={'plane':lambda:spray('010',.235,40,.46,.02,(.60,.74,.42),.16,levels=8,wid=1.1,stem=lin('#7a6a4c')),
-'birch':lambda:spray('024',.085,270,.42,.05,(.95,1.02,.62),.2,levels=10,hang=.55,depth=.12,stem=lin('#5b4038')),
-'hornbeam':lambda:spray(['001','024','014'],.128,120,.44,.02,(.72,.80,.50),.2,levels=10,flat=.4),
-'maple':lambda:spray('010',.13,105,.44,.02,(.66,.76,.44),.2,levels=10,wid=1.1),
-'cherry':lambda:spray(['003','001'],.15,95,.42,.10,(.80,.86,.52),.2,levels=9,stem=lin('#4a2f2a')),
+T={'plane':lambda:spray('010',.118,190,.47,.02,(.56,.70,.40),.24,levels=11,wid=1.1,stem=lin('#6a5d44'),t0=.10,n2=(2,4,6),depth=.14,flat=.75),
+'birch':lambda:spray('024',.052,520,.42,.05,(.92,1.02,.60),.24,levels=13,hang=.55,depth=.12,stem=lin('#4b3630'),t0=.10,n2=(2,4,6)),
+'hornbeam':lambda:spray(['001','024','014'],.074,330,.46,.02,(.68,.80,.48),.24,levels=12,flat=.6,t0=.10,n2=(2,4,6)),
+'maple':lambda:spray('010',.090,240,.46,.02,(.62,.74,.42),.24,levels=11,wid=1.1,t0=.10,n2=(2,4,6),depth=.13,flat=.7),
+'cherry':lambda:spray(['003','001'],.080,300,.45,.08,(.74,.84,.50),.24,levels=11,stem=lin('#4a2f2a'),t0=.10,n2=(2,4,6)),
 'pine':lambda:needles(),
-'willow':lambda:spray('013',.17,150,.40,.0,(.95,1.0,.75),.2,levels=11,hang=.95,stem=lin('#8a8444')),
-'laurel':lambda:spray(['022','018'],.17,85,.40,.0,(.50,.62,.44),.2,levels=9,flat=.8,stem=lin('#66743c')),
-'privet':lambda:spray('002',.17,95,.36,.0,(.72,.80,.56),.25,levels=10,flat=.8,ang=.7),
-'beechred':lambda:spray('015',.15,80,.42,.0,(.55,.5,.5),.2,levels=9),
-'far_broad':lambda:clump(['010','024'],.072,900,(.62,.74,.42)),
-'far_fine':lambda:clump(['024','014'],.045,1500,(.85,.95,.55),hang=.8),
+'willow':lambda:spray('013',.095,420,.42,.0,(.82,.95,.66),.22,levels=13,hang=.95,stem=lin('#8a8444'),t0=.08,n2=(2,4,6)),
+'laurel':lambda:spray(['022','018'],.150,120,.42,.0,(.46,.60,.40),.2,levels=10,flat=.8,stem=lin('#66743c'),t0=.08),
+'privet':lambda:spray('002',.090,300,.42,.0,(.66,.78,.50),.25,levels=13,flat=.8,ang=.7,t0=.06,n2=(2,4,6)),
+'beechred':lambda:spray('015',.082,250,.45,.0,(.52,.46,.46),.24,levels=11,t0=.10,n2=(2,4,6)),
+'far_broad':lambda:clump(['010','024'],.044,2100,(.58,.70,.40),va=.26),
+'far_fine':lambda:clump(['024','014'],.030,3200,(.82,.94,.54),va=.26,hang=.8),
 'far_pine':lambda:clump('x',.05,3000,lin('#5d8455'),shape='pine'),
-'litter':litter,'lily':lily,'oak':lambda:spray('016',.17,85,.44,.0,(.55,.66,.36),.2,levels=9)}
+'litter':litter,'lily':lily,'oak':lambda:spray('016',.095,230,.46,.0,(.52,.64,.36),.24,levels=11,t0=.10,n2=(2,4,6))}
 def render(name,g,rx,ry,scale):
   me=bpy.data.meshes.new(name);me.from_pydata([tuple(v) for v in g.v],[],g.f);uv=me.uv_layers.new(name='UV');uv.data.foreach_set('uv',np.array(g.uv,dtype=np.float32).ravel());ca=me.color_attributes.new('Col','FLOAT_COLOR','CORNER');ca.data.foreach_set('color',np.array(g.c,dtype=np.float32).ravel());me.materials.append(m);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));o=bpy.data.objects.new(name,me);sc.collection.objects.link(o)
   sc.render.resolution_x=rx;sc.render.resolution_y=ry;cam.data.ortho_scale=scale
   for k in(0,1):
-    sc.cycles.samples=16 if k else 96;sc.view_settings.view_transform='Raw' if k else 'Standard'
+    sc.cycles.samples=16 if k else 48;sc.view_settings.view_transform='Raw' if k else 'Standard'
     L((em if k else ms).outputs[0],fin.inputs[2]);sc.render.filepath=R+f'cards/{name}_{"n" if k else "c"}.png';bpy.ops.render.render(write_still=True)
   bpy.data.objects.remove(o);bpy.data.meshes.remove(me);print('DONE',name,len(g.v))
 names=list(T)

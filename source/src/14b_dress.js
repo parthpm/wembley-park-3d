@@ -20,7 +20,7 @@ let DRESS_PAVED=null,DRESS_CUT=null;
    const hit=gI(g.x,g.n,RR,q=>{if(own.has(q)||dead.has(q))return false;const e=EXT[String(q[0]).replace(/^d_(?!euro|boll)/,'')];if(!e)return false;const c=Math.cos(q[3]),s=Math.sin(q[3]);for(let i=-1;i<=1;i+=.5)for(const j of[-1,0,1]){const[a,b]=loc(q[1]+c*e[0]*i-s*e[1]*j,q[2]+s*e[0]*i+c*e[1]*j);if(a<.18&&b<.18)return true}return false})
     ||gP(g.x,g.n,RR,q=>{if(own.has(q)||dead.has(q))return false;const[a,b]=loc(q[0],q[1]);return a<q[2]*.7&&b<q[2]*.7})||gD(g.x,g.n,RR,d=>{const[a,b]=loc(d[0],d[1]);return a<d[2]*.5+.35&&b<2.0})||gT(g.x,g.n,RR,t=>{const[a,b]=loc(t[0],t[1]);return a<.35&&b<.35});
    if(hit){cut++;for(const q of[...g.I,...g.P,...g.T])dead.add(q)}}
-  for(const A of[PITEMS,PLOB,TUFT]){let k=0;for(let i=0;i<A.length;i++)if(!dead.has(A[i]))A[k++]=A[i];A.length=k}DRESS_CUT=[cut,GRP_.length];await draw()}}
+  for(const A of[PITEMS,PLOB,TUFT]){let k=0;for(let i=0;i<A.length;i++)if(!dead.has(A[i]))A[k++]=A[i];A.length=k}DRESS_CUT=[cut,GRP_.length];GRP_.length=0;await draw()}}
  const CNT={wall:0,spot:0},green=(x,n,a,L)=>grp(x,n,a,1.15,.4,()=>{const y=hP(x,n);stand(own('trough'),x,n,a,y);const c=Math.cos(a),q=Math.sin(a);for(let i=0;i<13;i++){const u=ru(-1,1),w=ru(-.28,.28);TUFT.push([x+u*c-w*q,n+u*q+w*c,pick([4,3,9,5,6]),ru(.6,.95),y+.42])}for(const u of[-.7,0,.7])PLOB.push([x+u*c,n+u*q,.45])}),
   box_=(x,n,a)=>grp(x,n,a,.78,.78,()=>{const y=hP(x,n);stand(own('boxplant'),x,n,a,y);for(let i=0;i<14;i++)TUFT.push([x+ru(-.55,.55),n+ru(-.55,.55),pick([14,9,10,13,3]),ru(.7,1.1),y+.78]);PLOB.push([x,n,.95])});
  /* walls. Items sit on the piers between window bays, or anywhere on a wall without windows */

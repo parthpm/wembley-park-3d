@@ -3,13 +3,16 @@
 const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16,pic:17,gloss:18},
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
- PRINT=(()=>{const[c,g]=canv(4096,4096);g.fillStyle='#888';g.fillRect(0,0,4096,4096);let x=0,y=0,h=0;const memo=new Map();const P_={c,used:0,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>4096){x=0;y+=h+4;h=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/4096,1-(y+H)/4096,w/4096,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},tex(){const t=tex(c);t.generateMipmaps=true;return t}};return P_})();
+ /* places are given on a sheet 4096 high; the real one is only as tall as it has to be (PRINT.k puts that right in the shader) and half the size in light mode */
+ PRINT=(()=>{const z=LITE?.5:1;let hc=2880,[c,g]=canv(4096*z,hc*z);const bg=(y,h)=>{g.scale(z,z);g.fillStyle='#888';g.fillRect(0,y,4096,h)};bg(0,hc);let x=0,y=0,h=0;const memo=new Map();
+  const P_={used:0,k:0,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>4096){x=0;y+=h+4;h=0}if(y+H>hc&&hc<4096){const o=c;[c,g]=canv(4096*z,4096*z);bg(0,4096);g.drawImage(o,0,0,4096,hc);o.width=o.height=0;hc=4096}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/4096,1-(y+H)/4096,w/4096,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},
+   /* the drawing is let go of as soon as it is on the card */tex(){const t=tex(c);t.generateMipmaps=true;P_.k=4096/hc;t.onUpdate=()=>{t.onUpdate=null;if(LEAN.keep)return;const o={width:c.width,height:c.height};c.width=c.height=0;t.source.data=o};return t}};return P_})();
 /* corners go straight into typed arrays that double when full, so nothing is left behind for the collector. A model that is still bent after it is built (14a_wheels) keeps full precision until then: fine=1.
    P place, N normal x127, A colour as bytes and material x10, U sheet position; n corners so far */
 let KCr=-9,KCg=-9,KCb=-9,KBr=0,KBg=0,KBb=0;const KBY=v=>Math.round(255*Math.pow(clamp(v,0,1),1/2.2));
 class Kit{constructor(fine){this.n=0;this.cap=0;this.fine=fine;this.P=this.N=this.A=this.U=null;this.grow(fine?384:1536)}
  grow(c){const F=(T,o,k)=>{const q=new T(c*k);if(o)q.set(o);return q},H=this.fine?Float64Array:0;this.P=F(H||Float32Array,this.P,3);this.N=F(H||Int8Array,this.N,3);this.A=F(Uint8Array,this.A,4);this.U=F(Float32Array,this.U,2);this.cap=c}
- v8(x,y,z,nx,ny,nz,c,u,v){const i=this.n++;if(i>=this.cap)this.grow(this.cap*2);const a=i*3,b=i*4,P=this.P,N=this.N,A=this.A;P[a]=x;P[a+1]=y;P[a+2]=z;N[a]=nx*127;N[a+1]=ny*127;N[a+2]=nz*127;
+ v8(x,y,z,nx,ny,nz,c,u,v){const i=this.n++;if(i>=this.cap)this.grow(this.cap*(this.cap>6e4?1.5:2)|0);const a=i*3,b=i*4,P=this.P,N=this.N,A=this.A;P[a]=x;P[a+1]=y;P[a+2]=z;N[a]=nx*127;N[a+1]=ny*127;N[a+2]=nz*127;
   /* neighbours share a colour: work it out only when it changes */if(c.r!==KCr)KBr=KBY(KCr=c.r);if(c.g!==KCg)KBg=KBY(KCg=c.g);if(c.b!==KCb)KBb=KBY(KCb=c.b);A[b]=KBr;A[b+1]=KBg;A[b+2]=KBb;A[b+3]=(c._m||0)*10;this.U[i*2]=u;this.U[i*2+1]=v}
  vt(p,n,c,u,v){this.v8(p[0],p[1],p[2],n[0],n[1],n[2],c,u,v)}
  quad(a,b,c,d,col,uv){this.q12(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2],col,uv)}
@@ -17,7 +20,8 @@ class Kit{constructor(fine){this.n=0;this.cap=0;this.fine=fine;this.P=this.N=thi
   let u0,v0,u1,v1,u2,v2,u3,v3;if(uv){u0=u3=uv[0];v0=v1=uv[1];u1=u2=uv[0]+uv[2];v2=v3=uv[1]+uv[3]}else{const w=Math.hypot(e0,e1,e2),h=Math.hypot(f0,f1,f2),s=nr()*40,t=nr()*40;u0=s;v0=t;if(w>=h){u1=u2=s+w;v1=t;v2=v3=t+h;u3=s}else{u1=s;v1=v2=t+w;u2=u3=s+h;v3=t}}
   this.v8(ax,ay,az,n0,n1,n2,col,u0,v0);this.v8(bx,by,bz,n0,n1,n2,col,u1,v1);this.v8(cx,cy,cz,n0,n1,n2,col,u2,v2);this.v8(ax,ay,az,n0,n1,n2,col,u0,v0);this.v8(cx,cy,cz,n0,n1,n2,col,u2,v2);this.v8(dx,dy,dz,n0,n1,n2,col,u3,v3)}
  tri(a,b,c,col){const e0=b[0]-a[0],e1=b[1]-a[1],e2=b[2]-a[2],g0=c[0]-a[0],g1=c[1]-a[1],g2=c[2]-a[2];let n0=e1*g2-e2*g1,n1=e2*g0-e0*g2,n2=e0*g1-e1*g0;const l=Math.hypot(n0,n1,n2)||1;n0/=l;n1/=l;n2/=l;const k=Math.abs(n1)>.6?2:1;this.v8(a[0],a[1],a[2],n0,n1,n2,col,a[0],a[k]);this.v8(b[0],b[1],b[2],n0,n1,n2,col,b[0],b[k]);this.v8(c[0],c[1],c[2],n0,n1,n2,col,c[0],c[k])}
- geo(){const g=new THREE.BufferGeometry(),m=this.n,S=(T,a,k)=>a instanceof T?a.slice(0,m*k):new T(a.subarray(0,m*k));g.setAttribute('position',new THREE.BufferAttribute(S(Float32Array,this.P,3),3));g.setAttribute('normal',new THREE.BufferAttribute(S(Int8Array,this.N,3),3,true));g.setAttribute('aM',new THREE.BufferAttribute(S(Uint8Array,this.A,4),4,true));g.setAttribute('aU',new THREE.BufferAttribute(S(Float32Array,this.U,2),2));this.P=this.N=this.A=this.U=null;return g}}
+ /* view=true: for a reader who copies it at once, so no copy is made here */
+ geo(view){const g=new THREE.BufferGeometry(),m=this.n,S=(T,a,k)=>a instanceof T?view?a.subarray(0,m*k):a.slice(0,m*k):new T(a.subarray(0,m*k));g.setAttribute('position',new THREE.BufferAttribute(S(Float32Array,this.P,3),3));g.setAttribute('normal',new THREE.BufferAttribute(S(Int8Array,this.N,3),3,true));g.setAttribute('aM',new THREE.BufferAttribute(S(Uint8Array,this.A,4),4,true));g.setAttribute('aU',new THREE.BufferAttribute(S(Float32Array,this.U,2),2));this.P=this.N=this.A=this.U=null;return g}}
 /* SP keeps the old drawing calls (box, quad, tri, poly) but sorts what it is given into map tiles; SP.fine=1 marks parts that only matter close up */
 const RODC=new Float64Array(600),SP={fine:0,tgt:null,Z:new Map(),n:0,of(x,z){if(this.tgt)return this.tgt;const k=Math.floor(x/80)+','+Math.floor(z/80)+','+this.fine;let q=this.Z.get(k);if(!q)this.Z.set(k,q=new Kit());return q},
  tri(a,b,c,col){this.of(a[0],a[2]).tri(a,b,c,col)},quad(a,b,c,d,col,uv){this.of(a[0],a[2]).quad(a,b,c,d,col,uv)},
@@ -68,7 +72,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==4){vec3 s=surfA(1.,vU/2.3);kc*=mix(vec3(1.),s,.75);kc*=.80+.36*fbm(vU*.9);kc*=1.-.30*smoothstep(.5,.8,vn(vec2(vU.x*2.6,vU.y*.35)));vec2 hp=fract(vU/vec2(1.2,.6))-.5;kRo=mix(.92,.4,uWet);}
  else if(id==5){vec2 gp=mod(vW.xz*170.,512.);float sp=hb(gp)*.6+hb(gp*.5+3.)*.4;kc*=mix(1.,.45+1.1*sp,smoothstep(11.,2.,ds));kc*=.9+.2*vn(vW.xz*14.);kc*=.86+.24*dirt;kRo=.95;}
  else if(id==6){kc*=.84+.26*vn(vec2(vU.x*2.6,vU.y*.8))+(.5-abs(fract(vU.x*420.)-.5))*.06*nk;kRo=.92;}
- else if(id==7){kc=pow(texture2D(tPr,vU).rgb,vec3(1.));kc*=.90+.14*dirt;kRo=.34;}
+ else if(id==7){kc=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*${PRINT.k.toFixed(6)})).rgb,vec3(1.));kc*=.90+.14*dirt;kRo=.34;}
  else if(id==8){float r_=rustN(vU*.8+vW.y*.4);kMe=.55;kc=mix(kc*(.72+.36*vn(vU*30.)),vec3(.52,.53,.52),.35*smoothstep(.45,.62,r_));kc=mix(kc,vec3(.15,.072,.036)*(.6+.8*vn(vU*44.)),.7*smoothstep(.76,.84,r_));kRo=.52+.25*smoothstep(.45,.62,r_);}
  else if(id==9){float fo=vn(vec2(vU.x*1.4,vU.y*.35));kc*=.45+.4*fo;vec2 q=abs(fract(vU*46.)-.5);float hole=smoothstep(.30,.36,min(q.x,q.y)*2.);diffuseColor.a=mix(.80,1.-hole*.72,smoothstep(12.,4.,ds));kRo=.9;}
  else if(id==10){float s=fbm(vW.xz*7.);kc*=.45+1.1*s;kc=mix(kc,kc*vec3(1.35,1.2,1.),step(.86,vn(vW.xz*31.)));kRo=mix(1.,1.5,uWet);kHt=s*.05;}
@@ -77,7 +81,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==13){vec2 pc=vec2(.05,.2),q=vU/pc,fw=fwidth(q)+1e-4;vec2 l=vec2(.0045)/pc,d=abs(fract(q-.5)-.5);vec2 a2=clamp((l*.5-d)/fw+.5,0.,1.);a2=mix(a2,l,smoothstep(.25,.9,fw));diffuseColor.a=clamp(max(a2.x,a2.y)*1.1,0.,1.);kRo=.5;kMe=.3;}
  else if(id==14){kRo=.07;kMe=.25;}
  else if(id==16){float fa=smoothstep(50.,82.,ds);if(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>fa)discard;float a=fbm(vW.xz*.33),b=vn(vW.xz*2.7);kc=mix(vec3(.115,.150,.040),vec3(.27,.225,.115),smoothstep(.35,.62,a+.25*(b-.5)));kc=mix(kc,vec3(.42,.40,.33),step(.80,vn(vW.xz*3.3+9.))*smoothstep(.45,.6,fbm(vW.xz*.2+40.))*.6);kc*=.55+.8*b*vn(vW.xz*6.1);kRo=.95;}
- else if(id==17){vec3 t=pow(texture2D(tPr,vU).rgb,vec3(1.));float w=step(2.98,vA.r+vA.g+vA.b);kc=mix(kc*dot(t,vec3(.25,.45,.40))*5.2,t,w);kc*=.80+.30*dirt;kRo=.62;}
+ else if(id==17){vec3 t=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*${PRINT.k.toFixed(6)})).rgb,vec3(1.));float w=step(2.98,vA.r+vA.g+vA.b);kc=mix(kc*dot(t,vec3(.25,.45,.40))*5.2,t,w);kc*=.80+.30*dirt;kRo=.62;}
  else if(id==18){kc*=.92+.12*dirt;kc=mix(kc,vec3(.20,.19,.17),.35*smoothstep(.60,.80,vn(vU*vec2(26.,19.)))*smoothstep(.5,.7,dirt)*nk);kRo=.20+.22*dirt;}
  else {kc*=.88+.24*dirt;}
  if(id!=7&&id!=13&&id!=18)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
@@ -85,11 +89,11 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  'normal_fragment_maps':`{vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(kHt)*r1+dFdy(kHt)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),nk));}`,
  'aomap_fragment':'float gvis=texture2D(uVis,gUV(vW.xz)).r;gvis=max(gvis,smoothstep(4.,14.,vW.y-hAt(vW.xz)*0.-0.)*0.);'+VIS+`
   if(id==6||id==9){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,cameraPosition-vW)<0.)fn=-fn;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*max(-dot(fn,uSunD),0.)*.09;}`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.55;'});
- const list=[];for(const[k,q]of SP.Z){if(!q.n)continue;list.push([q.geo(),+k.split(',')[2]])}
- let nv=list.reduce((a,l)=>a+l[0].attributes.position.count,0);for(const p of PROTO.values())p.g=p.G_.map(q=>{const g=q.geo();nv+=g.attributes.position.count;return g}),p.foot=footOf(p.g[p.g[0].attributes.position.count>6000?1:0]);
+ // counted first, then handed over one at a time, so the corners are never all in memory twice
+ const list=[];let nv=0;for(const[k,q]of SP.Z)if(q.n){list.push([q,+k.split(',')[2]]);nv+=q.n}for(const p of PROTO.values())nv+=p.G_[0].n+p.G_[1].n;
  const B=new THREE.BatchedMesh(list.length+PITEMS.length*2,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;const T_=[],mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0);
- for(const[g,fine]of list){g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt.identity());T_.push({i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
- for(const p of PROTO.values()){p.id=p.g.map(g=>B.addGeometry(g));p.g=p.G_=null}
+ for(const[q_,fine]of list){const g=q_.geo(true);g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt.identity());T_.push({i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
+ for(const p of PROTO.values()){const G=p.G_.map(q=>q.geo(true));p.foot=footOf(G[G[0].attributes.position.count>6000?1:0]);p.id=G.map(g=>B.addGeometry(g));p.G_=null}
  for(const[k,x,n,a,y,s]of PITEMS){const p=PROTO.get(k);for(let l=0;l<2;l++){const i=B.addInstance(p.id[l]);B.setMatrixAt(i,mt.compose(new V3(x,y,-n),q.setFromAxisAngle(Y,a),new V3(s,s,s)));T_.push({i,x,y,z:-n,r:0,a:l?p.nr:-1e9,b:l?p.far:p.nr,v:true})}}
  const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};B.customDepthMaterial=dm;scene.add(B);
  const lp=new V3(1e9,0,0);NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(lp)<.5)return;lp.copy(p);for(let j=0;j<T_.length;j++){const t=T_[j],d=Math.hypot(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;B.setVisibleAt(t.i,w)}}});

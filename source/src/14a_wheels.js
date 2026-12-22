@@ -42,4 +42,4 @@ await SLO.file('wembley-wheels.js');
  for(const k of['skip','skipg'])if(SZ_[k])SZ_[k]=[215,40];
 }
 // callers ask for one of three scooters; the street gets one of eight, picked by where it stands
-const MOPK=(k,x,n)=>/^moped\d$/.test(k)?'moped'+(hash('mk'+x.toFixed(1)+','+n.toFixed(1))*8|0):k;
+const MOPK=(k,x,n)=>/^moped\d$/.test(k)?'moped'+(LITE?[0,6,7][hash('mk'+x.toFixed(1)+','+n.toFixed(1))*3|0]:hash('mk'+x.toFixed(1)+','+n.toFixed(1))*8|0):k;

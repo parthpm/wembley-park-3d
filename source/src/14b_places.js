@@ -144,4 +144,4 @@ await tick('Filling the ponds and planting the parks…');
  for(const[a,b,c,d,h,y0,y1]of FN){SOLQ.push([a,b,c,d,.07,Math.min(y0,y1)-.6,Math.max(y0,y1)+h]);const L=Math.hypot(c-a,d-b);SP.quad([a,y0,-b],[c,y1,-d],[c,y1+h,-d],[a,y0+h,-b],KM('#2f3437','mesh'),[0,0,L,h])}
  {const KD=[[2,2,2,11],[7,0,1,8,0,12],[4,9,5,3,14,10,6,13],[1,0,3,1]];T4.forEach((L,k)=>{for(const[x,n,h,w,y]of L)TUFT.push([x,n,drift(x,n,KD[k]),nu(.72,1.18),y])})}
  for(const[x,n,y,h]of PLNT)bush.push([x,n,h*1.1,h*1.1,y,hash(x+'z'+n)<.6?1:0]);paintCls([...CLSP,...HOLES.map(h=>[h,'#f0f'])]);cutGround();await dressTrees();await kitMesh();launchDucks();plantBushes(bush);await plantTufts(TUFT);await plantLitter(LITTER);
- console.info('places',JSON.stringify({tufts:T4.map(l=>l.length),bush:bush.length,tris:SP.count(),tuft:TUFT.length,trees:NEWT.length,podium:PODIUM.length}))}
+ console.info('places',JSON.stringify({tufts:T4.map(l=>l.length),bush:bush.length,tris:SP.count(),tuft:TUFT.length,trees:NEWT.length,podium:PODIUM.length}));/* planted: the lists are done with */TUFT.length=LITTER.length=BUSH.length=0;T4.forEach(l=>l.length=0)}

@@ -1,7 +1,7 @@
 /* ---------- tree pits, fallen leaves, and the ducks ---------- */
 /* what the ground is at a place: [road, grass, setts]. Everybody who asks compares with one of a few levels (road 90, 150, 200; grass 60, 120; setts 85), so a byte a pixel keeps what matters of the two sheets (24 MB for 95) and they are read in strips.
    Another level to compare with has to be added here */
-const groundCls=(()=>{const rd=c=>{const g=c.getContext('2d'),w=c.width,h=c.height,o=new Uint8Array(w*h);for(let y=0;y<h;y+=512){const m=Math.min(512,h-y),d=g.getImageData(0,y,w,m).data,e=w*m;for(let i=0,k=0,p=y*w;i<e;i++,k+=4,p++){const r=d[k],q=d[k+1];o[p]=(r<90?0:r<150?1:r<200?2:3)|(q<60?0:q<120?4:q<121?8:12)|(d[k+2]>85?16:0)}}return{d:o,w,h}},g2=rd(cCls2),g1=rd(cCls),
+const groundCls=(()=>{const R_=Uint8Array.from({length:256},(_,r)=>r<90?0:r<150?1:r<200?2:3),G_=Uint8Array.from({length:256},(_,q)=>q<60?0:q<120?4:q<121?8:12),B_=Uint8Array.from({length:256},(_,b)=>b>85?16:0),rd=c=>{const g=c.getContext('2d'),w=c.width,h=c.height,o=new Uint8Array(w*h);for(let y=0;y<h;y+=512){const m=Math.min(512,h-y),d=new Uint32Array(g.getImageData(0,y,w,m).data.buffer),e=w*m,a=y*w;for(let i=0;i<e;i++){const v=d[i];o[a+i]=R_[v&255]|G_[v>>>8&255]|B_[v>>>16&255]}}return{d:o,w,h}},g2=rd(cCls2),g1=rd(cCls),
  A_=Array.from({length:32},(_,i)=>[[0,90,150,255][i&3],[0,60,120,255][i>>2&3],i&16?255:0]);return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=c?g2:g1,i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0;return A_[G.d[j*G.w+i]]}})();
 const LKND=[0,2,3,5,6,8,9,10,11,14,15,1,13];
 async function dressTrees(){const gr=GRATE(),

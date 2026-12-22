@@ -110,7 +110,7 @@ const uBrd={value:0},BRD=(()=>{const W=1024,H=96,n=8,[c,g]=canv(W,H*n),t=(s,x,y,
    part way up the other two; block numbers run clockwise from the north; WEMBLEY is spelt in navy and white seats at both ends; the big screens stand in the front of the upper tier. */
 const bRing=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};
 const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],BSEAT=[];// x, y, n, facing, tier, row, angle
-const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0,0,0)},SCRW=17.6,TUNR=8,TUNW=3.6;// half width of the bay cut out for a big screen
+const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uCrL={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0,0,0)},SCRW=17.6,TUNR=8,TUNW=3.6;// half width of the bay cut out for a big screen
 const BOWLT={VR:[[15,20],[4,8],[13,17]],NS:[32,44,52],mouths:[]};
 const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)**1.12)},atScreen=(ti,r,x,n)=>ti===2&&r<12&&Math.abs(n+3)<SCRW&&Math.abs(x)>60;
 {const oldBowl=scene.children.find(o=>o.isMesh&&o.geometry.attributes.aS);BOWL.userData.old=oldBowl;

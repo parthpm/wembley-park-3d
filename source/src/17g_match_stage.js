@@ -1,6 +1,26 @@
 /* ---------- round the match: the crowd's mood, benches, stewards, photographers, the fans beside you, the groundsmen on other days ---------- */
-// mood of each set of fans follows the game: everyone leans in near goal, one end explodes when it goes in
-MX.mood=dt=>{const S=FB.S,c=uCrw.value,at=S.own?S.own.t:S.last?S.last.t:0;for(const t of[0,1]){let w=clamp(S.intensity*(t===at?1:.72),0,.79);if(S.cele){const a=S.T-S.cele.at;w=S.cele.t===t?(a<12?1:.84):(a<1?.4:0)}else if(S.ev&&S.ev.type==='goal'&&S.T-S.ev.t<26&&S.ev.side===t)w=.7;const v=t?c.y:c.x,q=v+(w-v)*(1-Math.exp(-dt*(w>v?4:.6)));t?c.y=q:c.x=q;MATCH.crowd[t]=q}};
+/* The mood of each set of fans follows what happens on the grass, not a clock. x, y: how high each side is now; the second pair trails half a second behind,
+   and everybody sits somewhere between the two, so a rise runs through a stand instead of lifting it like a lid.
+   Midfield is quiet. A chance lifts the side that has it, and the others lean in. A shot brings people to their feet; if it is saved or goes wide they hang there a moment,
+   then drop back into their seats while the other end applauds. Corners are clapped in, fouls are shouted at, a goal empties one half of the ground of everything but noise. */
+{const M_=[0,1].map(()=>({q:0,at:-99,for_:0,lv:0,down:-99})),lift=(t,lv,sec)=>{const m=M_[t];if(lv>=m.q||FB.S.T-m.at>m.for_){m.lv=lv;m.at=FB.S.T;m.for_=sec}},cue=(k,side)=>{const C=MATCH.cues;C.push({k,side,t:performance.now()});if(C.length>12)C.shift()};MATCH.cues=[];let seen=0,sh=null,tk=0,sang=-60,song=null,ph='';
+MX.mood=dt=>{const S=FB.S,T=S.T,c=uCrw.value,lag=uCrL.value,at=S.att>=0?S.att:S.own?S.own.t:S.last?S.last.t:0;
+ if(S.evs.length<seen)seen=0;for(;seen<S.evs.length;seen++){const e=S.evs[seen],a=e.side,o=1-a;if(T-e.t>1.5)continue;
+  if(e.type==='shot'){lift(a,.90,1.5);lift(o,.52,1.1);sh={t:T,a};cue('gasp',a)}
+  else if(e.type==='save'){sh=null;lift(e.side,.60,4.5);M_[1-e.side].down=T+.9;M_[1-e.side].for_=.9;cue('ooh',1-e.side)}
+  else if(e.type==='corner'){lift(a,.64,16);cue('clap',a)}
+  else if(e.type==='foul'){lift(a,.62,3.2);cue('jeer',a)}
+  else if(e.type==='goal'){sh=null;cue('goal',a)}
+  else if(e.type==='kickoff'&&S.score[0]+S.score[1]===0)lift(0,.62,9),lift(1,.62,9)}
+ if(sh&&S.phase==='goal')sh=null;if(sh&&(T-sh.t>1.5||S.phase==='dead')){M_[sh.a].down=T+.5;M_[sh.a].at=T;M_[sh.a].for_=.5;M_[sh.a].lv=.72;lift(1-sh.a,.50,2.6);cue('ooh',sh.a);sh=null}// wide, over or blocked
+ if(S.stats.tkl!==tk){if(S.stats.tkl>tk&&S.last){lift(S.last.t,.50,1.8)}tk=S.stats.tkl}
+ if(S.phase!==ph){if(S.phase==='ht'||S.phase==='ft')for(const t of[0,1])lift(t,S.phase==='ht'?.56:S.score[t]>=S.score[1-t]?.97:.2,S.phase==='ht'?14:60);ph=S.phase}
+ // when nothing much is on, one end starts to sing, and the other answers another time
+ if(!song&&S.intensity<.34&&T-sang>42&&S.phase!=='goal'&&!S.cele){song={t:Math.sin(T*7.3)>0?0:1,at:T};cue('song',song.t)}if(song&&(T-song.at>24||S.cele)){sang=T+Math.abs(Math.sin(T))*30;song=null}
+ for(const t of[0,1]){const m=M_[t];let w=clamp(t===at?S.intensity*.72+(S.chance||0)*.22:S.intensity*.46,.03,.78);if(song&&song.t===t)w=Math.max(w,.57);if(T-m.at<m.for_)w=Math.max(w,m.lv);
+  if(T>m.down&&T-m.down<3.5)w=Math.min(w,.20);// back down with a groan
+  if(S.cele){const a=T-S.cele.at;w=S.cele.t===t?(a<14?1:.86):(a<.7?.5:.02)}else if(S.ev&&S.ev.type==='goal'&&T-S.ev.t<75)w=S.ev.side===t?Math.max(w,.66):Math.min(w,.30);
+  m.q+=(w-m.q)*(1-Math.exp(-dt*(w>m.q?(w>.8?7:2.6):w<.25&&m.q>.5?2.2:.75)));const k=t?'y':'x';c[k]=m.q;lag[k]+=(m.q-lag[k])*(1-Math.exp(-dt*2.4));MATCH.crowd[t]=m.q}}}
 /* the people who work the match */
 if(MX.ready){const st=MX.st,hx_=s=>{const n=parseInt(s.slice(1),16);return[n>>16,n>>8&255,n&255]},navy=hx_('#141c33'),cb=hx_('#16388f'),sky_=hx_('#6fb4e0'),blk=hx_('#15161a'),org=hx_('#ff6a1c'),yel=hx_('#d9ee2a'),pol=hx_('#1d2230');
  for(const s of[-1,1]){const t=s>0?0:1;for(let r=0;r<2;r++)for(let i=0;i<11;i++){if(r===0&&(i===0||i===7)||r===1&&i>8)continue;const x=s*(10.6+i*.78),sub=r===1;const A=st(x,40.28+r*1.15,-Math.PI/2+(rnd()-.5)*.3,rnd()<.5?'sit':'sit2',{top:sub?(rnd()<.3?navy:t?sky_:cb):rnd()<.25?blk:navy,bot:navy,tone:rnd()*5|0,b:rnd()<.5?0:2,arm:rnd()*6|0,sc:.93+rnd()*.10},r*.32);A.head=A.b;A.kit=A.b?7:5+t;A.num=0;A.look=1}
@@ -32,11 +52,11 @@ if(MX.ready){const st=MX.st,hx_=s=>{const n=parseInt(s.slice(1),16);return[n>>16
   // the others: written with the same hand as the people outside, into a list of their own
   write=L=>{const far=PB.far,n=PB.n,l=PST.l,I=PST.I;PB.far=[FM_,far[1]];PB.n=[0,0];PST.l=PST.I=0;for(const p of L){const A=AV[p.a];pose(null,A.cl[p.cm],p.cm,p.wp+T/A.cl[p.cm].dur*p.r,9e3);emit(A,p.a,2,1,p.x,p.yb,p.n,p.yaw,p.sc,p.w,p.hs*.85,p,0,0)}FM_.count=PB.n[0];PB.far=far;PB.n=n;PST.l=l;PST.I=I;REST.length=0;REST.push(...L);if(FM_.count){up_(FM_.instanceMatrix,FM_.count);for(const k of['aI','aT','aB','aX','aY'])up_(FM_.geometry.attributes[k],FM_.count)}};
  // sit, stand, clap, sing, with their own end; heads follow the ball more often than not
- const act=p=>{const c=uCrw.value,e=p.t===0?c.x:p.t===1?c.y:Math.max(c.x,c.y)*.6,up=e>.42&&p.sd<sst(.42,.95,e),u=p.sd*13%1,k=e>.85&&up?(u<.7?'c1':'cl'):up?(u<e*.6?'cl':u<.8?'i1':'ls'):['s1','s2','sb','sr','s1'][p.sd*7%1*5|0];if(p.cm!==k)p.c=p.cm=k;const B=FB.S.ball;let h=Math.atan2(B.z-5-p.n,B.x-p.x)-p.yaw;h=Math.atan2(Math.sin(h),Math.cos(h));p.hs=clamp(h,-1,1)/.85;return up?1:0};let turn_=0;
+ const eOf=p=>{const c=uCrw.value,l=uCrL.value,k=p.sd*7.7%1,x=c.x+(l.x-c.x)*k,y=c.y+(l.y-c.y)*k;return p.t===0?x:p.t===1?y:Math.max(x,y)*.6},act=p=>{const e=eOf(p),up=e>.42&&p.sd<sst(.42,.95,e),u=p.sd*13%1,k=e>.85&&up?(u<.7?'c1':'cl'):up?(u<e*.6?'cl':u<.8?'i1':'ls'):['s1','s2','sb','sr','s1'][p.sd*7%1*5|0];if(p.cm!==k)p.c=p.cm=k;const B=FB.S.ball;let h=Math.atan2(B.z-5-p.n,B.x-p.x)-p.yaw;h=Math.atan2(Math.sin(h),Math.cos(h));p.hs=clamp(h,-1,1)/.85;return up?1:0};let turn_=0;
  STG.clear=()=>{if(HERE.length||REST.length){swapIn([]);write([]);STG.pick.set(1e9,0,0);uNC.value.w=0}};
  STG.fans=()=>{const c=cam.position,q=STG.pick;if(Math.abs(c.x-q.x)+Math.abs(c.y-q.y)+Math.abs(c.z-q.z)>=.6){q.copy(c);let n=0,R=26;const A=MX.seatA;for(;;){n=0;const R2=R*R;for(let i=0;i<MX.nCrowd&&n<1400;i++){const dx=A[i*4]-c.x;if(dx>R||dx<-R)continue;const dy=A[i*4+1]+1-c.y,dz=A[i*4+2]-c.z,d=dx*dx+dy*dy+dz*dz;if(d<R2){D2[n]=d;ID[n]=i;n++}}if(n<=NF+CP)break;R*=Math.max(.6,Math.min(.95,Math.sqrt((NF+CP)/n)))}
    const o=[...Array(n).keys()].sort((a,b)=>D2[a]-D2[b]),L=[],M_=[],sy=Math.sin(yaw),cy=Math.cos(yaw);uNC.value.set(c.x,c.y-1,c.z,n?R:0);for(let j=0;j<n;j++){const e=o[j],i=ID[e],dx=A[i*4]-c.x,dz=A[i*4+2]-c.z;if(D2[e]<.55||mode==='seat'&&D2[e]<2.2&&-dx*sy-dz*cy>.15&&Math.abs(dx*cy-dz*sy)<.62)continue;const p=who(i);if(p.up===undefined)p.up=act(p);(j<NF?L:M_).push(p)}swapIn(L);write(M_)}
-  const S=FB.S,cr=uCrw.value;for(const p of HERE){const st=act(p),e=p.t===0?cr.x:p.t===1?cr.y:0;p.up+=(st-p.up)*.12;p.x=p.gx+Math.cos(p.yaw)*.10*p.up;p.n=p.gn+Math.sin(p.yaw)*.10*p.up;p.yy=p.yb+(e>.93&&st?Math.abs(Math.sin(S.T*(5.2+p.sd*2)))*.12:0)}
+  const S=FB.S;for(const p of HERE){const st=act(p),e=p.t<2?eOf(p):0;p.up+=(st-p.up)*.12;p.x=p.gx+Math.cos(p.yaw)*.10*p.up;p.n=p.gn+Math.sin(p.yaw)*.10*p.up;p.yy=p.yb+(e>.93&&st?Math.abs(Math.sin(S.T*(5.2+p.sd*2)))*.12:0)}
   if(REST.length){const a=FM_.geometry.attributes.aI,v=a.array;turn_=(turn_+1)%4;for(let i=turn_;i<REST.length;i+=4){const p=REST[i];if((i>>2)%16===(T*15|0)%16)act(p);const C=AV[p.a].cl[p.cm],w=p.wp+T/C.dur*p.r,F=(w-Math.floor(w))*C.n,b=Math.min(C.n-1,F|0);v[i*4]=C.f0+b+(F-b)*.998;v[i*4+1]=C.f0+(b+1)%C.n+.5;v[i*4+2]+=(p.hs*.85*.8-v[i*4+2])*.08}up_(a,REST.length)}}}
 /* no match on: two groundsmen walk mowers up and down the bands, the rest of the place is still */
 if(MX.ready){const gs=[];for(let i=0;i<2;i++){const A=MX.st(-30+i*22,0,1.57,null,{top:[38,44,40],bot:[34,36,40],tone:i,b:2,head:2,sc:1});A.gs=1;A.arm=3;const g=[],bx=(x,y,z,w,h,d,c,rz=0)=>{const q=new THREE.BoxGeometry(w,h,d).toNonIndexed();if(rz)q.rotateZ(rz);q.translate(x,y,z);q.deleteAttribute('uv');const n=q.attributes.position.count,k=new Float32Array(n*3);for(let e=0;e<n;e++)k.set(c,e*3);q.setAttribute('color',new THREE.BufferAttribute(k,3));g.push(q)},cy=(x,y,r,w,c)=>{const q=new THREE.CylinderGeometry(r,r,w,16).toNonIndexed();q.rotateX(1.5708);q.translate(x,y,0);q.deleteAttribute('uv');const n=q.attributes.position.count,k=new Float32Array(n*3);for(let e=0;e<n;e++)k.set(c,e*3);q.setAttribute('color',new THREE.BufferAttribute(k,3));g.push(q)};

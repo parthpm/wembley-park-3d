@@ -132,7 +132,7 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
 #mark .in svg{top:auto;bottom:-8.43%;height:96.15%}
 #load.set .cut,#load.set .in{transition-duration:.7s}
 #load.go{opacity:0;pointer-events:none;transition:opacity 1.1s cubic-bezier(.4,0,.3,1)}#load.go.quick{transition-duration:.65s}
-#load.near #mark,#load.near .veil,#load.go #mark{opacity:0}
+#load.go #mark{opacity:0}
 #say{position:absolute;left:50%;bottom:calc(max(7vh,28px) + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));padding:18px 20px;border-radius:16px;background:rgba(13,19,26,.86);text-align:center;visibility:hidden}
 #load.stop #say{visibility:visible}#load.stop #mark{bottom:auto;top:calc(max(12vh,40px) + env(safe-area-inset-top))}#load.stop .veil{inset:0;height:auto;background:rgba(8,13,19,.45)}
 #msg{margin:0;font-size:15px;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
@@ -145,10 +145,10 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
 /* ---------- the entrance ----------
    The first picture of the opening shot is the background of #load, so it is there before any script. The film goes on top of it as soon as that does not slow down the town:
    at once when the line is fast or the files are in the browser's store, otherwise when the town's own files have come. Where it cannot play, the picture stays and moves slowly.
-   ENT.ready(f) is called when the town can be ridden: a key or touch goes straight there, otherwise the film runs on, faster, to its end. f(why) then starts the ride. */
+   ENT.ready(f) is called when the town can be ridden: a key or touch goes straight there, and so does everybody else, softly: nobody waits for the film. Only when it is within a second of its end it comes to rest first. f(why) starts the ride. */
 {const L=document.getElementById('load'),pic=L.firstChild,cut=L.querySelector('.cut'),inn=L.querySelector('.in'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,net=navigator.connection||{},
  tall=matchMedia('(max-aspect-ratio:7/10)').matches,noFilm=calm||net.saveData||/2g|3g/.test(net.effectiveType||'')||/[?&](shot|nofilm)\b/.test(location.search),t0=performance.now();
-let v=null,wish=0,live=0,gone=0,part=0,n=0,rate=1,seen=0,seenAt=0,drift=null,dEnd=0,began=0,ran=0,cb=null,near=0;
+let v=null,wish=0,live=0,gone=0,part=0,n=0,seen=0,seenAt=0,drift=null,dEnd=0,ran=0,cb=null;
 const now=()=>performance.now(),left=()=>v&&seen>0&&!v.error?(v.duration||9)-v.currentTime:0,
  scale=()=>{const m=/matrix\(([\d.]+)/.exec(getComputedStyle(pic).transform);return m?+m[1]:1},
  // the slow move of the picture itself. wait: how long it stands still first, for a film that is still running
@@ -161,21 +161,19 @@ const start=why=>{if(v||noFilm||live||window.STOPPED)return;
  const late=now()-t0>2500;if(late)try{if(localStorage.getItem('wpu-seen')===document.lastModified)return}catch{}v=document.createElement('video');v.muted=v.autoplay=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.disableRemotePlayback=true;v.preload='auto';v.src='data/intro-'+(tall?'tall':'wide')+'.mp4'+(late?'#t=2.5':'');if(late){v.style.opacity=0;v.addEventListener('playing',()=>v.animate?.([{opacity:0},{opacity:1}],{duration:1100,fill:'forwards'}),{once:true})}pic.append(v);const p=v.play();if(p)p.catch(e=>log('no film',e.name));log('film asked',why)};
 // enough of the first files here to know how fast the line is? bytes over time, the page itself not counted
 const line=()=>{const r=performance.getEntriesByType('resource').filter(e=>e.responseEnd&&e.encodedBodySize);let b=0,a=1e9,z=0,far=0;for(const e of r){b+=e.encodedBodySize;a=Math.min(a,e.startTime);z=Math.max(z,e.responseEnd);far+=e.transferSize}if(b<15e4)return;if(!far||b*8/(z-a)/1e3>9)start(far?'fast line':'stored')};
-/* the speed of the film: on time for the town if it is late, quicker once the town waits. Small steps, so nobody sees them */
-const steer=()=>{try{steer_()}catch(e){log('steer',e.message)}},steer_=()=>{if(gone)return;{const T=now();if(T-ran>350)seenAt=T;ran=T}/* the page was busy, not the film */if(!v){if(!live)line();return}const t=v.currentTime,T=now();if(t>seen+.001){const first=!seen;seen=t;if(first){began=T;log('film runs');move(left()*1e3-900)}seenAt=T}if(!seen)return;const r=left();let want=1;
- if(live)want=r>2.6?2.2:1+1.2*Math.max(0,r-.4)/2.2;else if(t>v.duration*.5&&part>.2){const e=Math.max(900,(T-t0)*(1-part)/part*1.15);want=Math.min(1,Math.max(.55,r*1e3/e))}
- rate+=(want-rate)*.22;const q=Math.round(rate*20)/20;if(Math.abs(q-v.playbackRate)>.04)v.playbackRate=q;const end=T+r*1e3/rate-900;if(r>1.4&&Math.abs(end-dEnd)>350)move(Math.max(0,end-T));
- if(live&&r<1.7&&!near){near=1;L.classList.add('near')}if(live&&(r<.14||v.ended||T-seenAt>900))go('end')};
+/* looks after the film. Its speed is never touched: Safari then jumps back to an earlier picture */
+const steer=()=>{try{steer_()}catch(e){log('steer',e.message)}},steer_=()=>{if(gone)return;{const T=now();if(T-ran>350)seenAt=T;ran=T}/* the page was busy, not the film */if(!v){if(!live)line();return}const t=v.currentTime,T=now();if(t>seen+.001){const first=!seen;seen=t;if(first){log('film runs');move(left()*1e3-900)}seenAt=T}if(!seen)return;const r=left(),end=T+r*1e3-900;if(r>1.4&&Math.abs(end-dEnd)>350)move(Math.max(0,end-T));
+ if(live&&(r<.14||v.ended||T-seenAt>900))go('end')};
 const go=why=>{if(gone||!cb)return;gone=1;clearInterval(iv);log('ride',why,+left().toFixed(2));const s=scale(),film=v&&seen&&left()<.6?v.videoWidth/v.videoHeight:0;cb({film,why});
  // the live picture takes over the size the still one has drifted to, and both settle together
  const c=document.getElementById('c'),o={duration:1500,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'};if(film&&s>1.0005&&pic.animate){const k=[{transform:`scale(${s})`},{transform:'none'}];c.style.transformOrigin='50% 45%';pic.animate(k,o);c.animate(k,{...o,fill:'none'})}
- {L.classList.add('go');if(why!=='end')L.classList.add('quick');document.body.classList.remove('cover');window.RIDE=now();setTimeout(()=>{if(v){v.pause();v.removeAttribute('src');v.load()}L.remove()},1300)}};
+ {L.classList.add('go');if(why==='key')L.classList.add('quick');document.body.classList.remove('cover');window.RIDE=now();setTimeout(()=>{if(v){v.pause();v.removeAttribute('src');v.load()}L.remove()},1300)}};
 const iv=setInterval(steer,90);move(0);LP(.015);
 const say=()=>{wish=1;if(live)go('key')};
 addEventListener('keydown',e=>{if(!gone&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.code!=='Escape'&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)/.test(e.key)&&!e.target.closest?.('.again'))say()},true);addEventListener('pointerup',e=>{if(!gone&&!e.target.closest?.('.again'))say()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v&&!gone&&v.paused&&!v.ended)v.play().catch(()=>{})});
 window.ENT={start,part:()=>part,
- ready(f){if(live)return;live=1;cb=f;LP(1);L.classList.add('set');if(wish)go('key');else if(!v||!seen||now()-began<900)setTimeout(()=>go('no film'),120);else steer()},
+ ready(f){if(live)return;live=1;cb=f;LP(1);L.classList.add('set');if(wish)go('key');else{const r=left();if(r>0&&r<1.2||v&&v.ended)steer();else setTimeout(()=>go(r?'ready':'no film'),120)}},
  stop(){L.classList.add('stop')}}}
 </script>
 <canvas id="c" tabindex="0" aria-label="3D view of Wembley Park"></canvas><canvas id="melt" aria-hidden="true"></canvas>

@@ -4,9 +4,9 @@ const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,s
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
  /* places are given on a sheet 4096 high; the real one is only as tall as it has to be (PRINT.k puts that right in the shader) and half the size in light mode */
- PRINT=(()=>{const z=LITE?.5:1;let hc=2880,[c,g]=canv(4096*z,hc*z);const bg=(y,h)=>{g.scale(z,z);g.fillStyle='#888';g.fillRect(0,y,4096,h)};bg(0,hc);let x=0,y=0,h=0;const memo=new Map();
-  const P_={used:0,k:0,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>4096){x=0;y+=h+4;h=0}if(y+H>hc&&hc<4096){const o=c;[c,g]=canv(4096*z,4096*z);bg(0,4096);g.drawImage(o,0,0,4096,hc);o.width=o.height=0;hc=4096}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/4096,1-(y+H)/4096,w/4096,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},
-   /* the drawing is let go of as soon as it is on the card */tex(){const t=tex(c);t.generateMipmaps=true;P_.k=4096/hc;t.onUpdate=()=>{t.onUpdate=null;if(LEAN.keep)return;const o={width:c.width,height:c.height};c.width=c.height=0;t.source.data=o};return t}};return P_})();
+ PRINT=(()=>{const z=LITE?.5:1,ROWS=[1024,1536,2048,3072,4096];let hc,c,g,x,y,h,memo;const start=()=>{hc=ROWS[0];[c,g]=canv(4096*z,hc*z);bg(0,hc);x=y=h=0;memo=new Map();P_.used=0},bg=(y,h)=>{g.scale(z,z);g.fillStyle='#888';g.fillRect(0,y,4096,h)};
+  const P_={used:0,add(key,w,H,draw){if(!c)start();if(memo.has(key))return memo.get(key);if(x+w+4>4096){x=0;y+=h+4;h=0}if(y+H>hc&&hc<4096){const o=c,oh=hc;hc=ROWS.find(q=>q>=y+H)||4096;[c,g]=canv(4096*z,hc*z);bg(0,hc);g.drawImage(o,0,0,4096,oh);o.width=o.height=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/4096,1-(y+H)/4096,w/4096,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},
+   /* hands the sheet over and starts a new one for whoever prints later; the drawing is let go of as soon as it is on the card */tex(){if(!c)start();const q=c,t=tex(q),k=4096/hc;c=null;t.generateMipmaps=true;t.onUpdate=()=>{t.onUpdate=null;if(LEAN.keep)return;const o={width:q.width,height:q.height};q.width=q.height=0;t.source.data=o};return{t,k}}};return P_})();
 /* corners go straight into typed arrays that double when full, so nothing is left behind for the collector. A model that is still bent after it is built (14a_wheels) keeps full precision until then: fine=1.
    P place, N normal x127, A colour as bytes and material x10, U sheet position; n corners so far */
 let KCr=-9,KCg=-9,KCb=-9,KBr=0,KBg=0,KBb=0;const KBY=v=>Math.round(255*Math.pow(clamp(v,0,1),1/2.2));
@@ -58,10 +58,13 @@ function footOf(g){const p=g.attributes.position.array,I=g.index?.array,c=I?I.le
  for(let i=0;i<c;i+=3){const a=(I?I[i]:i)*3,b=(I?I[i+1]:i+1)*3,d=(I?I[i+2]:i+2)*3,ax=p[a],ay=p[a+1],az=p[a+2],bx=p[b],by=p[b+1],bz=p[b+2],dx=p[d],dy=p[d+1],dz=p[d+2],y0=Math.min(ay,by,dy),y1=Math.max(ay,by,dy);if(y1<.24||y0>1.75)continue;const e=Math.max(Math.hypot(ax-bx,ay-by,az-bz),Math.hypot(dx-bx,dy-by,dz-bz),Math.hypot(ax-dx,ay-dy,az-dz)),q=clamp(Math.ceil(e/.14),1,60);let lj=NaN,li=NaN,S;
   for(let u=0;u<=q;u++)for(let v_=0;v_<=q-u;v_++){const s=u/q,t=v_/q,r=1-s-t,y=ay*r+by*s+dy*t;if(y<.24||y>1.75)continue;const j=Math.round(-(az*r+bz*s+dz*t)/C),i_=Math.round((ax*r+bx*s+dx*t)/C);if(j!==lj){S=R.get(j);if(!S)R.set(j,S=new Set());lj=j}else if(i_===li)continue;li=i_;S.add(i_)}}
  const o=[];for(const[j,S]of R){const L=[...S].sort((a,b)=>a-b);let s=L[0],e=s;for(let i=1;i<=L.length;i++){if(L[i]<=e+2){e=L[i];continue}o.push([s*C,e*C,j*C,top]);s=e=L[i]}}return o}
-const proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){const G_=[1,0].map(hi=>{const t=new Kit(1),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0),hi);SP.tgt=o;return t.pack()});PROTO.set(k,{G_,far,nr:nr_})}return k},
+/* a model is only noted here. It has two shapes, 0 for close up and 1 for further off, and each is built when it first has to be shown (bake), from its own run of random numbers */
+const proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k))PROTO.set(k,{fn,far,nr:nr_,G_:[],id:[],B:[],foot:null});return k},
+ bake=(k,l)=>{const p=PROTO.get(k);if(p.G_[l]||p.B[l])return p;const keep=_ns,o=SP.tgt,t=new Kit(1);_ns=1+Math.floor(hash('proto'+k+l)*2e9);SP.tgt=t;p.fn(kFrame(0,0,0,0),1-l);SP.tgt=o;_ns=keep;p.G_[l]=t.pack();return p},
  stand=(k,x,n,a,y,s=1)=>PITEMS.push([k,x,n,a,y,s]);
-async function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:tP}};
- patch(m,'attribute vec4 aM;attribute vec2 aU;varying vec4 vA;varying vec2 vU;varying vec3 vW;','vA=aM;vU=aU;vW=(batchingMatrix*vec4(transformed,1.)).xyz;',`varying vec4 vA;varying vec2 vU;varying vec3 vW;uniform sampler2D tPr;float kRo,kMe,kHt;
+let KDEP=null;
+function kitMat(){const P=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:P.t},uPk:{value:P.k}};
+ patch(m,'attribute vec4 aM;attribute vec2 aU;varying vec4 vA;varying vec2 vU;varying vec3 vW;','vA=aM;vU=aU;vW=(batchingMatrix*vec4(transformed,1.)).xyz;',`varying vec4 vA;varying vec2 vU;varying vec3 vW;uniform sampler2D tPr;uniform float uPk;float kRo,kMe,kHt;
 `+LMG+`float hb(vec2 p){return fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.547);}
 float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
 `,{'color_fragment':`#include <color_fragment>
@@ -74,7 +77,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==4){vec3 s=surfA(1.,vU/2.3);kc*=mix(vec3(1.),s,.75);kc*=.80+.36*fbm(vU*.9);kc*=1.-.30*smoothstep(.5,.8,vn(vec2(vU.x*2.6,vU.y*.35)));vec2 hp=fract(vU/vec2(1.2,.6))-.5;kRo=mix(.92,.4,uWet);}
  else if(id==5){vec2 gp=mod(vW.xz*170.,512.);float sp=hb(gp)*.6+hb(gp*.5+3.)*.4;kc*=mix(1.,.45+1.1*sp,smoothstep(11.,2.,ds));kc*=.9+.2*vn(vW.xz*14.);kc*=.86+.24*dirt;kRo=.95;}
  else if(id==6){kc*=.84+.26*vn(vec2(vU.x*2.6,vU.y*.8))+(.5-abs(fract(vU.x*420.)-.5))*.06*nk;kRo=.92;}
- else if(id==7){kc=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*${PRINT.k.toFixed(6)})).rgb,vec3(1.));kc*=.90+.14*dirt;kRo=.34;}
+ else if(id==7){kc=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*uPk)).rgb,vec3(1.));kc*=.90+.14*dirt;kRo=.34;}
  else if(id==8){float r_=rustN(vU*.8+vW.y*.4);kMe=.55;kc=mix(kc*(.72+.36*vn(vU*30.)),vec3(.52,.53,.52),.35*smoothstep(.45,.62,r_));kc=mix(kc,vec3(.15,.072,.036)*(.6+.8*vn(vU*44.)),.7*smoothstep(.76,.84,r_));kRo=.52+.25*smoothstep(.45,.62,r_);}
  else if(id==9){float fo=vn(vec2(vU.x*1.4,vU.y*.35));kc*=.45+.4*fo;vec2 q=abs(fract(vU*46.)-.5);float hole=smoothstep(.30,.36,min(q.x,q.y)*2.);diffuseColor.a=mix(.80,1.-hole*.72,smoothstep(12.,4.,ds));kRo=.9;}
  else if(id==10){float s=fbm(vW.xz*7.);kc*=.45+1.1*s;kc=mix(kc,kc*vec3(1.35,1.2,1.),step(.86,vn(vW.xz*31.)));kRo=mix(1.,1.5,uWet);kHt=s*.05;}
@@ -83,7 +86,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==13){vec2 pc=vec2(.05,.2),q=vU/pc,fw=fwidth(q)+1e-4;vec2 l=vec2(.0045)/pc,d=abs(fract(q-.5)-.5);vec2 a2=clamp((l*.5-d)/fw+.5,0.,1.);a2=mix(a2,l,smoothstep(.25,.9,fw));diffuseColor.a=clamp(max(a2.x,a2.y)*1.1,0.,1.);kRo=.5;kMe=.3;}
  else if(id==14){kRo=.07;kMe=.25;}
  else if(id==16){float fa=smoothstep(50.,82.,ds);if(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>fa)discard;float a=fbm(vW.xz*.33),b=vn(vW.xz*2.7);kc=mix(vec3(.115,.150,.040),vec3(.27,.225,.115),smoothstep(.35,.62,a+.25*(b-.5)));kc=mix(kc,vec3(.42,.40,.33),step(.80,vn(vW.xz*3.3+9.))*smoothstep(.45,.6,fbm(vW.xz*.2+40.))*.6);kc*=.55+.8*b*vn(vW.xz*6.1);kRo=.95;}
- else if(id==17){vec3 t=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*${PRINT.k.toFixed(6)})).rgb,vec3(1.));float w=step(2.98,vA.r+vA.g+vA.b);kc=mix(kc*dot(t,vec3(.25,.45,.40))*5.2,t,w);kc*=.80+.30*dirt;kRo=.62;}
+ else if(id==17){vec3 t=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*uPk)).rgb,vec3(1.));float w=step(2.98,vA.r+vA.g+vA.b);kc=mix(kc*dot(t,vec3(.25,.45,.40))*5.2,t,w);kc*=.80+.30*dirt;kRo=.62;}
  else if(id==18){kc*=.92+.12*dirt;kc=mix(kc,vec3(.20,.19,.17),.35*smoothstep(.60,.80,vn(vU*vec2(26.,19.)))*smoothstep(.5,.7,dirt)*nk);kRo=.20+.22*dirt;}
  else {kc*=.88+.24*dirt;}
  if(id!=7&&id!=13&&id!=18)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
@@ -91,12 +94,32 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  'normal_fragment_maps':`{vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(kHt)*r1+dFdy(kHt)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),nk));}`,
  'aomap_fragment':'float gvis=texture2D(uVis,gUV(vW.xz)).r;gvis=max(gvis,smoothstep(4.,14.,vW.y-hAt(vW.xz)*0.-0.)*0.);'+VIS+`
   if(id==6||id==9){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,cameraPosition-vW)<0.)fn=-fn;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*max(-dot(fn,uSunD),0.)*.09;}`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.55;'});
+ return m}
+/* everything of the kit that is on the map: what is drawn from how near to how far */
+const KSEE=[],KLP=new V3(1e9,0,0);
+NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(KLP)<.5)return;KLP.copy(p);for(let j=0;j<KSEE.length;j++){const t=KSEE[j],d=Math.hypot(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;t.B.setVisibleAt(t.i,w)}}});
+/* shapes that stand where they were drawn (tiles: [kit, fine]) and models (names: [model, 0 or 1]) with n places to put them, in one draw */
+function kitBatch(m,tiles,names=[],n=0){let nv=0;for(const[q]of tiles)nv+=q.n;for(const[k,l]of names)nv+=bake(k,l).G_[l].n;
  // counted first, then handed over one at a time, so the corners are never all in memory twice
- const list=[];let nv=0;for(const[k,q]of SP.Z)if(q.n){list.push([q,+k.split(',')[2]]);nv+=q.n}for(const p of PROTO.values())nv+=p.G_[0].n+p.G_[1].n;
- const B=new THREE.BatchedMesh(list.length+PITEMS.length*2,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;const T_=[],mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0);
- for(const[q_,fine]of list){const g=q_.geo(true);g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt.identity());T_.push({i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
- for(const p of PROTO.values()){const G=p.G_.map(q=>q.geo(true));p.foot=footOf(G[G[0].attributes.position.count>6000?1:0]);p.id=G.map(g=>B.addGeometry(g));p.G_=null}
- for(const[k,x,n,a,y,s]of PITEMS){const p=PROTO.get(k);for(let l=0;l<2;l++){const i=B.addInstance(p.id[l]);B.setMatrixAt(i,mt.compose(new V3(x,y,-n),q.setFromAxisAngle(Y,a),new V3(s,s,s)));T_.push({i,x,y,z:-n,r:0,a:l?p.nr:-1e9,b:l?p.far:p.nr,v:true})}}
- const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};B.customDepthMaterial=dm;scene.add(B);
- const lp=new V3(1e9,0,0);NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(lp)<.5)return;lp.copy(p);for(let j=0;j<T_.length;j++){const t=T_[j],d=Math.hypot(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;B.setVisibleAt(t.i,w)}}});
- console.info('kit',JSON.stringify({tiles:list.length,items:PITEMS.length,verts:nv}));return B}
+ const B=new THREE.BatchedMesh(tiles.length+n,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;const mt=new THREE.Matrix4();
+ for(const[q,fine]of tiles){const g=q.geo(true);g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
+ for(const[k,l]of names){const p=PROTO.get(k),c=p.G_[l].n,g=p.G_[l].geo(true);/* what it takes up on the ground: from the close-up shape, unless that is very fine */if(!p.foot||l===0&&c<=6000)p.foot=footOf(g);p.id[l]=B.addGeometry(g);p.B[l]=B;p.G_[l]=null}
+ if(!KDEP){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};KDEP=dm}B.customDepthMaterial=KDEP;KLP.set(1e9,0,0);scene.add(B);return B}
+const kitPut=(()=>{const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0),A=new V3(),S=new V3();return([k,x,n,a,y,s],l)=>{const p=PROTO.get(k),B=p.B[l],i=B.addInstance(p.id[l]);B.setMatrixAt(i,mt.compose(A.set(x,y,-n),q.setFromAxisAngle(Y,a),S.set(s,s,s)));B.setVisibleAt(i,false);KSEE.push({B,i,x,y,z:-n,r:0,a:l?p.nr:-1e9,b:l?p.far:p.nr,v:false})}})();
+/* a place further off: when its turn comes (00d_zone.js) */
+const later=(x,n,r,fn)=>ZONE.q.push([x,n,fn,r]);
+/* whatever fn draws with SP becomes a batch of its own */
+const kitLate=async fn=>{const Z=SP.Z;SP.Z=new Map();const mine=SP.Z;await fn();SP.Z=Z;const L=[...mine].filter(e=>e[1].n).map(([k,q])=>[q,+k.split(',')[2]]);if(L.length)kitBatch(KMAT,L)};
+let KMAT=null;
+async function kitMesh(){// what can be seen from the start now, the rest in blocks of 240 m
+ const near=[],G=new Map();for(const[k,q]of SP.Z){if(!q.n)continue;const[i,j,f]=k.split(',').map(Number),x=i*80+40,n=-j*80-40;if(SLO.full||ZONE.seen(x,n,60)){near.push([q,f]);continue}const a=Math.floor(x/240),b=Math.floor(n/240),g=a+','+b;(G.get(g)||G.set(g,[]).get(g)).push([q,f])}
+ const by=new Map();for(const q of PITEMS){const g=by.get(q[0]);g?g.push(q):by.set(q[0],[q])}
+ const now=[],then=[],at0=(q,r)=>Math.hypot(q[1]+13.2,q[2]-596)<r||r>200&&ZONE.seen(q[1],q[2],0);let n=0;
+ for(const[k,L]of by)for(const l of[0,1])if(SLO.full||L.some(q=>at0(q,l?210:PROTO.get(k).nr+25))){now.push([k,l]);n+=L.length}else then.push([k,l]);
+ for(const[k,l]of now)bake(k,l);
+ KMAT=kitMat();kitBatch(KMAT,near,now,n);const wait=[];for(const[k,l]of now)for(const q of by.get(k))SLO.full||at0(q,420)?kitPut(q,l):wait.push([q,l]);
+ for(const[g,L]of G){const[a,b]=g.split(',').map(Number);later(a*240+120,b*240+120,170,()=>{kitBatch(KMAT,L)})}
+ // the rest of the models, first thing after the start: their places, their prints, and what you can bump into
+ if(!SLO.full)later(0,0,1e5,async()=>{for(let i=0;i<wait.length;i++){if(i%400===0)await ZONE.rest();kitPut(...wait[i])}KLP.set(1e9,0,0);let m=0;for(const[k,l]of then){m+=by.get(k).length;bake(k,l);await ZONE.rest()}if(!m)return;kitBatch(kitMat(),[],then,m);let i=0;for(const[k,l]of then)for(const q of by.get(k)){if(i++%400===0)await ZONE.rest();kitPut(q,l);if(!l)solItem(q)}KLP.set(1e9,0,0)});
+ console.info('kit',JSON.stringify({tiles:near.length,items:PITEMS.length,models:now.length,later:then.length}))}
+

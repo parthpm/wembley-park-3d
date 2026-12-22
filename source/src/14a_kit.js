@@ -1,6 +1,6 @@
 /* ---------- a kit of parts for everything made by hand: timber, steel, paint, concrete, cloth, print ----------
    Colours carry a material. All of it goes into one batched mesh: map tiles for one-off things, prototypes for repeated ones, each with a near and a far version. */
-const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15},
+const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16},
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
  PRINT=(()=>{const[c,g]=canv(2048,2048);g.fillStyle='#888';g.fillRect(0,0,2048,2048);let x=0,y=0,h=0;const memo=new Map();return{c,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>2048){x=0;y+=h+4;h=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/2048,1-(y+H)/2048,w/2048,H/2048];x+=w+4;h=Math.max(h,H);memo.set(key,r);if(y+H>2048)console.warn('print sheet full');return r},tex(){const t=tex(c);t.generateMipmaps=true;return t}}})();
@@ -36,7 +36,8 @@ const PROTO=new Map(),PITEMS=[],proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){
  stand=(k,x,n,a,y,s=1)=>PITEMS.push([k,x,n,a,y,s]);
 function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:tP}};
  patch(m,'attribute vec4 aM;attribute vec2 aU;varying vec4 vA;varying vec2 vU;varying vec3 vW;','vA=aM;vU=aU;vW=(batchingMatrix*vec4(transformed,1.)).xyz;',`varying vec4 vA;varying vec2 vU;varying vec3 vW;uniform sampler2D tPr;float kRo,kMe,kHt;
-`+LMG+`float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
+`+LMG+`float hb(vec2 p){return fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.547);}
+float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
 `,{'color_fragment':`#include <color_fragment>
  float ds=length(cameraPosition-vW),nk=1.-smoothstep(18.,70.,ds);int id=int(vA.a*25.5+.5);vec3 kc=pow(vA.rgb,vec3(2.2));kRo=.7;kMe=0.;kHt=0.;float up=clamp(normalize(cross(dFdx(vW),dFdy(vW))).y,-1.,1.);up=abs(up);
  float dirt=fbm(vW.xz*1.3+vW.y*.9);
@@ -45,7 +46,7 @@ function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCov
  else if(id==2){float br=vn(vec2(vU.x*3.,vU.y*150.));kMe=.85;kRo=.30+.22*fbm(vU*5.)+.08*br*nk;kc*=.92+.12*br*nk;}
  else if(id==3){float r_=fbm(vU*vec2(5.,2.2)+vW.xz*.3)*.72+vn(vU*vec2(31.,13.))*.28;float ch=smoothstep(.735,.765,r_)*nk;kc*=.88+.22*dirt;kc*=1.-.14*smoothstep(.45,.8,vn(vec2(vU.y*9.,vU.x*.6)+3.));kc=mix(kc,mix(vec3(.14,.055,.022),vec3(.26,.11,.045),vn(vU*60.)),ch*.85);kRo=mix(.42+.2*dirt,.9,ch);}
  else if(id==4){vec3 s=surfA(1.,vU/2.3);kc*=mix(vec3(1.),s,.75);kc*=.80+.36*fbm(vU*.9);kc*=1.-.30*smoothstep(.5,.8,vn(vec2(vU.x*2.6,vU.y*.35)));vec2 hp=fract(vU/vec2(1.2,.6))-.5;kRo=mix(.92,.4,uWet);}
- else if(id==5){float sp=vn(vW.xz*85.)*.6+vn(vW.xz*190.+7.)*.4;kc*=mix(1.,.45+1.1*sp,smoothstep(11.,2.,ds));kc*=.9+.2*vn(vW.xz*14.);kc*=.86+.24*dirt;kRo=.95;}
+ else if(id==5){vec2 gp=mod(vW.xz*170.,512.);float sp=hb(gp)*.6+hb(gp*.5+3.)*.4;kc*=mix(1.,.45+1.1*sp,smoothstep(11.,2.,ds));kc*=.9+.2*vn(vW.xz*14.);kc*=.86+.24*dirt;kRo=.95;}
  else if(id==6){kc*=.84+.26*vn(vec2(vU.x*2.6,vU.y*.8))+(.5-abs(fract(vU.x*420.)-.5))*.06*nk;kRo=.92;}
  else if(id==7){kc=pow(texture2D(tPr,vU).rgb,vec3(1.));kc*=.90+.14*dirt;kRo=.34;}
  else if(id==8){float r_=rustN(vU*.8+vW.y*.4);kMe=.55;kc=mix(kc*(.75+.4*vn(vU*30.)),vec3(.15,.062,.028)*(.6+.8*vn(vU*44.)),smoothstep(.52,.66,r_));kRo=.55+.3*smoothstep(.5,.65,r_);}
@@ -55,6 +56,7 @@ function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCov
  else if(id==12){kc*=surfA(0.,vU/1.9)*1.1;kRo=.92;}
  else if(id==13){vec2 pc=vec2(.05,.2),q=vU/pc,fw=fwidth(q)+1e-4;vec2 l=vec2(.0045)/pc,d=abs(fract(q-.5)-.5);vec2 a2=clamp((l*.5-d)/fw+.5,0.,1.);a2=mix(a2,l,smoothstep(.25,.9,fw));diffuseColor.a=clamp(max(a2.x,a2.y)*1.1,0.,1.);kRo=.5;kMe=.3;}
  else if(id==14){kRo=.07;kMe=.25;}
+ else if(id==16){float fa=smoothstep(50.,82.,ds);if(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>fa)discard;float a=fbm(vW.xz*.33),b=vn(vW.xz*2.7);kc=mix(vec3(.115,.150,.040),vec3(.27,.225,.115),smoothstep(.35,.62,a+.25*(b-.5)));kc=mix(kc,vec3(.42,.40,.33),step(.80,vn(vW.xz*3.3+9.))*smoothstep(.45,.6,fbm(vW.xz*.2+40.))*.6);kc*=.55+.8*b*vn(vW.xz*6.1);kRo=.95;}
  else {kc*=.88+.24*dirt;}
  if(id!=7&&id!=13)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
  'alphatest_fragment':'if(diffuseColor.a<.02)discard;','roughnessmap_fragment':'float roughnessFactor=clamp(mix(kRo,kRo*.6,uWet),.05,1.);','metalnessmap_fragment':'float metalnessFactor=kMe;',
@@ -67,6 +69,6 @@ function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCov
  for(const[g,fine]of list){g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt.identity());T_.push({i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
  for(const p of PROTO.values()){p.id=p.g.map(g=>B.addGeometry(g));p.g=p.G_=null}
  for(const[k,x,n,a,y,s]of PITEMS){const p=PROTO.get(k);for(let l=0;l<2;l++){const i=B.addInstance(p.id[l]);B.setMatrixAt(i,mt.compose(new V3(x,y,-n),q.setFromAxisAngle(Y,a),new V3(s,s,s)));T_.push({i,x,y,z:-n,r:0,a:l?p.nr:-1e9,b:l?p.far:p.nr,v:true})}}
- const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};B.customDepthMaterial=dm;scene.add(B);
+ const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};B.customDepthMaterial=dm;scene.add(B);
  const lp=new V3(1e9,0,0);NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(lp)<.5)return;lp.copy(p);for(let j=0;j<T_.length;j++){const t=T_[j],d=Math.hypot(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;B.setVisibleAt(t.i,w)}}});
  console.info('kit',JSON.stringify({tiles:list.length,items:PITEMS.length,verts:nv}));return B}

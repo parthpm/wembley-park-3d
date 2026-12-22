@@ -25,7 +25,7 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
   const z=g(l+.45,-5.5,13.6);SG.put(SGN.under,z[0],13.7,-z[2],ra+Math.PI/2,2.6,2.17,true)}
  // the steps: grey stone, dark nosings, paired stainless rails, green mesh balustrades
  {let py=2.15;const tr=K('#96928a'),ri=K('#5f5c57'),nos=K('#3b3a38');for(let i=0;i<NS;i++){const t0=i/NS*L,t1=(i+1)/NS*L,y=2.15+(HALL_Y-2.15)*(i+1)/NS;DK.quad(V(W,t0,py),V(-W,t0,py),V(-W,t0,y),V(W,t0,y),ri);DK.quad(V(W,t0,y),V(-W,t0,y),V(-W,t1,y),V(W,t1,y),tr);DK.quad(V(W,t0+.01,y+.004),V(-W,t0+.01,y+.004),V(-W,t0+.07,y+.004),V(W,t0+.07,y+.004),nos);py=y}}
- decks.push({o:[[1,0],[1,1],[-1,1],[-1,0]].map(([s,t])=>new THREE.Vector2(a[0]+dx*t+px*W*s,a[1]+dn*t+pn*W*s)),y:(x,n)=>clamp(2.2+(n-764.5)/16.7*(HALL_Y-2.2),2.2,HALL_Y)});
+ decks.push({o:[[1,0],[1,1],[-1,1],[-1,0]].map(([s,t])=>new THREE.Vector2(a[0]+dx*t+px*W*s,a[1]+dn*t+pn*W*s)),y:(x,n)=>clamp(2.2+(n-764.5)/16.7*(HALL_Y-2.2),2.2,HALL_Y),s:1});
  {const yS=t=>2.15+(HALL_Y-2.15)*clamp(t/L,0,1);for(let k=-3;k<=3;k++)for(const[t0,t1]of[[.1,7.9],[8.9,L-.2]]){for(const o of[-.24,.24]){const s=k*3.25+o;tube(T3(s,t0,yS(t0)+.95),T3(s,t1,yS(t1)+.95),.024);tube(T3(s,t0,yS(t0)+.62),T3(s,t1,yS(t1)+.62),.018);for(let j=0;j<4;j++){const t=lerp(t0+.25,t1-.25,j/3);tube(T3(s,t,yS(t)-.1),T3(s,t,yS(t)+.95),.022)}}
    for(const t of[t0,t1]){tube(T3(k*3.25-.24,t,yS(t)+.95),T3(k*3.25+.24,t,yS(t)+.95),.024);tube(T3(k*3.25-.24,t,yS(t)+.62),T3(k*3.25-.24,t,yS(t)+.95),.024);tube(T3(k*3.25+.24,t,yS(t)+.62),T3(k*3.25+.24,t,yS(t)+.95),.024)}const p=SP(k*3.25,t0),q=SP(k*3.25,t1);solidLine(p[0],p[1],q[0],q[1],.26)}
   flushTint('#c3c7ca');

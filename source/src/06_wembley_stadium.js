@@ -8,7 +8,7 @@ if(THREE.ShapeUtils.isClockWise(podO))podO.reverse();
 DK.poly(podO,[circ(0,10,137)],POD,wc);decks.push({o:podO,y:()=>POD});
 for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];const north=p.y>150&&q.y>150&&Math.abs(p.x)<60;const gate=p.y>146&&q.y>146&&Math.max(Math.abs(p.x),Math.abs(q.x))<28;F.wall(p.x,p.y,q.x,q.y,Math.min(hT(p.x,p.y),hT(q.x,q.y))-1,gate?ST1-.02:POD,{...S(6,'#b5b1a8',7,5.2,.94,.9),x:1,seed:.2});if(gate){GATE.push(p.x<q.x?[p.x,p.y,q.x,q.y]:[q.x,q.y,p.x,p.y]);continue}tube(v(p.x,POD+1.1,p.y),v(q.x,POD+1.1,q.y),.05);tube(v(p.x,POD+.6,p.y),v(q.x,POD+.6,q.y),.025)}
 // the podium steps forward ten metres over the entrance: stone flanks, open middle
-{const E=GATE.sort((a,b)=>a[0]-b[0]),o=[];for(const e of E)o.push([e[0],e[1]]);o.push([E.at(-1)[2],E.at(-1)[3]]);const O2=o.map(([x,n],i)=>[x,n+APR+2.2*Math.cos(clamp((x+5)/26,-1,1)*1.4)]),pl=[...o,...O2.slice().reverse()].map(p=>new THREE.Vector2(...p));DK.poly(pl,[],POD,wc);decks.push({o:pl,y:()=>POD});
+{const E=GATE.sort((a,b)=>a[0]-b[0]),o=[];for(const e of E)o.push([e[0],e[1]]);o.push([E.at(-1)[2],E.at(-1)[3]]);const O2=o.map(([x,n],i)=>[x,n+APR+2.2*Math.cos(clamp((x+5)/26,-1,1)*1.4)]),pl=[...o,...O2.slice().reverse()].map(p=>new THREE.Vector2(...p));DK.poly(pl,[],POD,wc);decks.push({o:pl,y:()=>POD,s:1});
  const st={...S(6,'#b5b1a8',7,5.2,.94,.9),x:1,seed:.2},wl=(a,b)=>F.wall(a[0],a[1],b[0],b[1],6,POD,st);wl(O2[0],o[0]);wl(o.at(-1),O2.at(-1));
  GATE.length=0;for(let i=1;i<O2.length;i++)GATE.push([...O2[i-1],...O2[i]]);
  const cut=(x)=>{for(const e of GATE)if(x>=e[0]&&x<=e[2])return[x,lerp(e[1],e[3],(x-e[0])/(e[2]-e[0]))]};for(const[a,b]of[[E0X=O2[0][0]+.01,-23.3],[13.05,E1X=O2.at(-1)[0]-.01]]){const p=cut(a),q=cut(b);F.wall(q[0],q[1],p[0],p[1],6,POD,st)}

@@ -68,7 +68,7 @@
   for(const[x,n,r]of[[233.9,220.9,.42],[234.6,217.9,.5],[235.4,213.4,.48],[234.2,211.2,.42],[244.4,220.6,.36],[243.6,211,.4]])for(let k=0;k<5;k++){const b=k*1.2566+x,c=b+.6283,d=b-.6283,p=(a,q)=>[x+Math.cos(a)*q,Z+.066,-(n+Math.sin(a)*q)];SP.tri(p(d,r*.4),p(b,r),p(c,r*.4),ORG);SP.tri([x,Z+.066,-n],p(d,r*.4),p(c,r*.4),ORG)}
   SP.box(233.2,214.4,Z,.14,17,.42,.065,WOOD);SP.box(239.2,223,Z,13,.14,.42,0,WOOD)}
  /* the pirate ship: a slatted hull with a pointed bow, a taller stern with a lookout, two masts with red and white striped sails, a net and a ramp */
- {const f=local(239.0,216.3,-1.02),H1=KM('#8a5f3c','wood'),H2=KM('#a08d74','wood'),RED=KM('#8f2f2e','cloth'),WH=KM('#e9e4da','cloth'),ROPE=KM('#3a332b','net');
+ {const f=local(239.0,216.3,-1.02),H1=KM('#8a5f3c','wood'),H2=KM('#a08d74','wood'),RED=KM('#6f423c','cloth'),WH=KM('#c9c1b5','cloth'),ROPE=KM('#3a332b','net');
   // half-width along the length, stern at -3.4, bow at 3.6
   const S=[[-3.4,1.35],[-1.8,1.5],[.2,1.5],[1.8,1.15],[2.9,.6],[3.6,.04]],base=.74,h=(u)=>1.05+(u<-1.7?.55:0)+Math.max(0,u-1.2)*.16;
   for(let k=0;k<7;k++)for(const e of[-1,1])for(let i=1;i<S.length;i++){const[a,w]=S[i-1],[b,v]=S[i],y0=k/7,y1=(k+.86)/7,q=(u,w_,t)=>[u,e*w_*lerp(base,1,t),.08+t*h(u)];const P=[q(a,w,y0),q(b,v,y0),q(b,v,y1),q(a,w,y1)];e<0?f.quad(...P,k%3===1?H2:H1):f.quad(P[1],P[0],P[3],P[2],k%3===1?H2:H1)}

@@ -4,6 +4,8 @@
    crowd is drawn from. So they are drawn, lit, dressed and shadowed by exactly the same code as everyone else.
    Extra motion capture: wembley-life.js (Microsoft Rocketbox, MIT). */
 const SCN={on:false,acts:[],scenes:[],ms:0,dbg:null};
+// the ground under someone's feet. The podium in front of the turnstiles is a deck: the land runs on underneath it
+const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
 const LDATA=mobile?null:await new Promise(r=>{const s=document.createElement('script');s.src='wembley-life.js';s.onload=()=>r(window.WLIFE||null);s.onerror=()=>r(null);document.head.append(s)});
 const LPOSE=LDATA?(()=>{
  const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,hf=THREE.DataUtils.toHalfFloat;
@@ -88,11 +90,11 @@ const LPOSE=LDATA?(()=>{
    else if(!f.st){f.on=0;const e=Math.exp(-dt*(run?7:9));f.dx*=e;f.dn*=e;f.dy*=e}
    f.up=(f.up||0)+clamp((con||f.st?0:.016+Math.max(0,.026-clr))-(f.up||0),-.4*dt,.8*dt);f.lift+=f.up;
    // back into the body's frame, on the ground that is really there
-   const wx=AX+f.dx,wn=AN+f.dn,g=a.flat?0:clamp((hP(wx,wn)-a.gy)/sc,-.22,.3);if(f.gy!==f.gy)f.gy=g;f.gy+=(g-f.gy)*(1-Math.exp(-dt*(g>f.gy?55:con?30:12)));f.wx=con?f.px:NaN;f.wn=f.pn;
+   const wx=AX+f.dx,wn=AN+f.dn,g=a.flat?0:clamp((HG(wx,wn)-a.gy)/sc,-.22,.3);if(f.gy!==f.gy)f.gy=g;f.gy+=(g-f.gy)*(1-Math.exp(-dt*(g>f.gy?55:con?30:12)));f.wx=con?f.px:NaN;f.wn=f.pn;
    const qx=wx-a.x,qn=wn-a.n;f.tx=(qx*cy+qn*sy)/sc;f.tz=(qx*sy-qn*cy)/sc;f.ty=P[j+1]+lift+f.gy+f.lift;
    if(!a.flat){const lo=SO[s*2]-P[j+1];/* the sole itself: exactly on the ground while it stands, clear of it (and of a kerb just ahead) while it swings */
-    if(con&&f.on){if(f.pw!==f.pw)f.pw=hP(f.px,f.pn);const y=(f.pw-a.gy)/sc+Math.max(0,clr)-lo;f.ve=(f.ve??(f.ty-y))*Math.exp(-dt*22);f.ty=y+f.ve}
-    else{f.pw=NaN;f.ve=undefined;const k=a.spd>.2?.11:0,y=(Math.max(hP(wx,wn),hP(wx+cy*.17,wn+sy*.17),k?hP(wx+cy*a.spd*k,wn+sy*a.spd*k):-99)-a.gy)/sc+.014-lo;f.mh=(f.mh===f.mh&&f.mh!==undefined?f.mh+clamp(y-f.mh,-2.2*dt,2.6*dt):y);if(f.ty<f.mh)f.ty=f.mh}if(con)f.mh=NaN}}
+    if(con&&f.on){if(f.pw!==f.pw)f.pw=HG(f.px,f.pn);const y=(f.pw-a.gy)/sc+Math.max(0,clr)-lo;f.ve=(f.ve??(f.ty-y))*Math.exp(-dt*22);f.ty=y+f.ve}
+    else{f.pw=NaN;f.ve=undefined;const k=a.spd>.2?.11:0,y=(Math.max(HG(wx,wn),HG(wx+cy*.17,wn+sy*.17),k?HG(wx+cy*a.spd*k,wn+sy*a.spd*k):-99)-a.gy)/sc+.014-lo;f.mh=(f.mh===f.mh&&f.mh!==undefined?f.mh+clamp(y-f.mh,-2.2*dt,2.6*dt):y);if(f.ty<f.mh)f.ty=f.mh}if(con)f.mh=NaN}}
   // 3 trunk: hips where they are asked to be, back bent, head turned up or down
   P[1]+=lift+a.hy_;P[0]+=a.hx_;if(a.hipW>0){P[0]+=(a.hip[0]-P[0])*a.hipW;P[1]+=(a.hip[1]-P[1])*a.hipW;P[2]+=(a.hip[2]-P[2])*a.hipW}
   // the hips tip, the feet stay flat
@@ -109,7 +111,7 @@ const LPOSE=LDATA?(()=>{
    if(E.w>0){const p=E.p,c2=Math.cos(p/2),q2=-Math.sin(p/2);/* toe pitched by p, foot pointing ahead */const cw=Math.cos(E.yw/2),sw=Math.sin(E.yw/2);mul(q4,0,0,sw,0,cw,0,0,q2,c2);for(let k=0;k<2;k++){const i=o+k*4,s_=q4[0]*S[i]+q4[1]*S[i+1]+q4[2]*S[i+2]+q4[3]*S[i+3]<0?-E.w:E.w,u=1-E.w,X_=S[i]*u+q4[0]*s_,Y=S[i+1]*u+q4[1]*s_,Z=S[i+2]*u+q4[2]*s_,V=S[i+3]*u+q4[3]*s_,l=1/Math.hypot(X_,Y,Z,V);S[i]=X_*l;S[i+1]=Y*l;S[i+2]=Z*l;S[i+3]=V*l}}
    const e=(b+1)*3;rot(t3,S,o,hd[e]-hd[b*3],hd[e+1]-hd[b*3+1],hd[e+2]-hd[b*3+2]);for(let k=0;k<3;k++)P[e+k]=P[b*3+k]+t3[k]}
   if(SCN.dbg&&(a.fix||a.ride))a.ft[0].tp=a.ft[1].tp=-1;if(SCN.dbg&&!a.fix&&!a.ride){// for the test: anything within a centimetre of the ground is standing on it, and may not move
-   soles(A);for(let s=0;s<2;s++){const f=a.ft[s],k=SO[s*2+1],o=SP_[s][k],x=a.x+(o[0]*cy+o[2]*sy)*sc,n=a.n+(o[0]*sy-o[2]*cy)*sc,h=o[1]*sc+a.gy-(a.flat?a.gy:hP(x,n));f.h=h;f.c=clr_[s];if(a.fT[s].w>0||h>.010||h<-.12||f.tp!==k&&!(h<.010)){f.tp=-1;continue}if(f.tp!==k){f.tp=k;f.sl=0}else{f.sl+=Math.hypot(x-f.tx0,n-f.tn0);if(f.sl>(a.slide||0))a.slide=f.sl}f.tx0=x;f.tn0=n;const u=-h*100;if(u>(a.sunk||0))a.sunk=u}}
+   soles(A);for(let s=0;s<2;s++){const f=a.ft[s],k=SO[s*2+1],o=SP_[s][k],x=a.x+(o[0]*cy+o[2]*sy)*sc,n=a.n+(o[0]*sy-o[2]*cy)*sc,h=o[1]*sc+a.gy-(a.flat?a.gy:HG(x,n));f.h=h;f.c=clr_[s];if(a.fT[s].w>0||h>.010||h<-.12||f.tp!==k&&!(h<.010)){f.tp=-1;continue}if(f.tp!==k){f.tp=k;f.sl=0}else{f.sl+=Math.hypot(x-f.tx0,n-f.tn0);if(f.sl>(a.slide||0))a.slide=f.sl}f.tx0=x;f.tn0=n;const u=-h*100;if(u>(a.sunk||0))a.sunk=u}}
   // 5 arms
   for(let s=0;s<2;s++){const h=a.hd[s];h.w+=clamp(h.tw-h.w,-dt*h.rt,dt*h.rt);const w0=h.w;if(w0<=0){h.on=0;continue}const w=w0*w0*(3-2*w0),b=(9+s*4),j=b*3;let x=h.x,y=h.y,z=h.z,dx=h.d[0],dy=h.d[1],dz=h.d[2],nx=h.n[0],ny=h.n[1],nz=h.n[2];
    if(h.fr===0){const X_=x-a.x,N=z-a.n;x=(X_*cy+N*sy)/sc;z=(X_*sy-N*cy)/sc;y=(y-a.y)/sc;if(h.or){const v=dx*cy+dz*sy,q=dx*sy-dz*cy;dx=v;dz=q;const v2=nx*cy+nz*sy,q2=nx*sy-nz*cy;nx=v2;nz=q2}}// world: x east, y up, z north

@@ -60,9 +60,9 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--hot)}
 #where{font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}#about{font-size:15px;color:#eef1f3;margin-top:4px;text-wrap:pretty}#found{font-size:13px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}#about:empty,#found:empty{display:none}
 /* map in the corner, and the whole map */
 #mini{position:fixed;left:var(--l);bottom:var(--b);width:148px;height:148px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 6px 22px rgba(6,10,16,.38);cursor:pointer;outline:none;transition:opacity .6s}body[data-mode=cine] #mini{display:none}
-#map{position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:rgba(12,17,23,.80);animation:in .25s}@media(hover:hover){#map{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}@keyframes in{from{opacity:0}}
-#mapc{width:min(calc(100vw - 24px),calc((100dvh - 48px)*.82));height:calc(100dvh - 24px - var(--t) - var(--b));border-radius:18px;cursor:crosshair;box-shadow:0 12px 50px rgba(0,0,0,.4)}
-#mapt{left:50%;bottom:calc(var(--b) + 12px);transform:translateX(-50%);padding:9px 16px;white-space:nowrap;pointer-events:none}#mapx{right:calc(var(--r) + 4px);top:calc(var(--t) + 4px);min-height:42px;padding:0 17px}
+#map{position:fixed;inset:0;z-index:12;display:grid;place-items:end center;padding:calc(var(--t) + 54px) var(--r) var(--b) var(--l);background:rgba(12,17,23,.80);animation:in .25s}@media(hover:hover){#map{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}@keyframes in{from{opacity:0}}
+#mapc{width:min(100%,calc((100dvh - 90px)*1.36));height:100%;min-height:0;border-radius:18px;cursor:crosshair;box-shadow:0 12px 50px rgba(0,0,0,.4)}
+#mapt{left:var(--l);top:var(--t);padding:0 4px;line-height:42px;font-size:17px;font-weight:600;white-space:nowrap;pointer-events:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}#mapx{right:var(--r);top:var(--t);min-height:42px;padding:0 18px}
 /* somewhere to go */
 #way{position:fixed;left:0;top:0;pointer-events:none;text-align:center;font-size:14px;line-height:1.25;text-shadow:0 0 2px rgba(8,12,18,.75),0 1px 8px rgba(8,12,18,.85);will-change:transform;padding-bottom:19px;transition:opacity .5s}#way b{display:block;font-weight:600;font-size:15px}#way i{font-style:normal;font-weight:500;font-variant-numeric:tabular-nums}
 #way::after{content:"";position:absolute;left:50%;bottom:0;width:11px;height:11px;margin-left:-5.5px;background:var(--hot);border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 0 1.5px rgba(20,16,6,.55),0 2px 8px rgba(0,0,0,.5)}
@@ -93,7 +93,7 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--hot)}
 #attr{position:fixed;right:var(--r);bottom:4px;font-size:11px;color:rgba(255,255,255,.86);text-shadow:0 0 3px rgba(0,0,0,.9);transition:opacity .3s;z-index:1}#attr a{color:inherit;text-decoration:none}@media(hover:hover){#attr a:hover{text-decoration:underline}}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:600;text-shadow:0 0 2px rgba(8,12,18,.8),0 1px 7px rgba(8,12,18,.9);padding:0 0 12px 6px;border-left:1.5px solid rgba(255,255,255,.85)}
 /* what shows when */
-body.play #c{cursor:none}body.fresh #bar,body.moving #bar,body.play #bar{opacity:0;pointer-events:none;transform:translate(-50%,14px)}body.moving #attr,body.play #attr{opacity:0;pointer-events:none}
+body.play #c{cursor:none}body:not(.play):not(.moving):not(.fresh) #sw,body:has(#settings:not([hidden])) #resume{opacity:0;pointer-events:none}body.fresh #bar,body.moving #bar,body.play #bar{opacity:0;pointer-events:none;transform:translate(-50%,14px)}body.moving #attr,body.play #attr{opacity:0;pointer-events:none}
 body.film>:not(#c):not(#melt):not(#toast):not(script){opacity:0!important;pointer-events:none!important;transition:opacity .6s}
 body.clean>:not(#c):not(#melt):not(#toast):not(#map):not(#load):not(script){display:none!important}
 body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:none!important}
@@ -160,17 +160,17 @@ const line=()=>{const r=performance.getEntriesByType('resource').filter(e=>e.res
 const steer=()=>{try{steer_()}catch(e){log('steer',e.message)}},steer_=()=>{if(gone)return;if(!v){if(!live)line();return}const t=v.currentTime,T=now();if(t>seen+.001){const first=!seen;seen=t;if(first){log('film runs');move(left()*1e3-900)}seenAt=T}if(!seen)return;const r=left();let want=1;
  if(live)want=r>2.6?2.2:1+1.2*Math.max(0,r-.4)/2.2;else if(t>v.duration*.5&&part>.2){const e=Math.max(900,(T-t0)*(1-part)/part*1.15);want=Math.min(1,Math.max(.55,r*1e3/e))}
  rate+=(want-rate)*.22;const q=Math.round(rate*20)/20;if(Math.abs(q-v.playbackRate)>.04)v.playbackRate=q;const end=T+r*1e3/rate-900;if(r>1.4&&Math.abs(end-dEnd)>350)move(Math.max(0,end-T));
- if(live&&r<1.7&&!near){near=1;L.classList.add('near')}if(live&&(r<.3||v.ended||T-seenAt>700))go('end')};
+ if(live&&r<1.7&&!near){near=1;L.classList.add('near')}if(live&&(r<.14||v.ended||T-seenAt>700))go('end')};
 const go=why=>{if(gone||!cb)return;gone=1;clearInterval(iv);log('ride',why,+left().toFixed(2));const s=scale(),film=v&&seen&&left()<.6?v.videoWidth/v.videoHeight:0;cb({film,why});
  // the live picture takes over the size the still one has drifted to, and both settle together
  const c=document.getElementById('c'),o={duration:1500,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'};if(film&&s>1.0005&&pic.animate){const k=[{transform:`scale(${s})`},{transform:'none'}];c.style.transformOrigin='50% 45%';pic.animate(k,o);c.animate(k,{...o,fill:'none'})}
- requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.add('go');if(why!=='end')L.classList.add('quick');document.body.classList.remove('cover');window.RIDE=now();setTimeout(()=>{if(v){v.pause();v.removeAttribute('src');v.load()}L.remove()},1300)}))};
+ {L.classList.add('go');if(why!=='end')L.classList.add('quick');document.body.classList.remove('cover');window.RIDE=now();setTimeout(()=>{if(v){v.pause();v.removeAttribute('src');v.load()}L.remove()},1300)}};
 const iv=setInterval(steer,90);move(0);LP(.015);
 const say=()=>{wish=1;if(live)go('key')};
 addEventListener('keydown',e=>{if(!gone&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.code!=='Escape'&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)/.test(e.key)&&!e.target.closest?.('.again'))say()},true);addEventListener('pointerup',e=>{if(!gone&&!e.target.closest?.('.again'))say()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v&&!gone&&v.paused&&!v.ended)v.play().catch(()=>{})});
 window.ENT={start,part:()=>part,
- ready(f){if(live)return;live=1;cb=f;LP(1);L.classList.add('set');if(wish)go('key');else if(!v||!seen||now()-seenAt>1500)setTimeout(()=>go('no film'),700);else steer()},
+ ready(f){if(live)return;live=1;cb=f;LP(1);L.classList.add('set');if(wish)go('key');else if(!v||!seen||now()-seenAt>1500)setTimeout(()=>go('no film'),120);else steer()},
  stop(){L.classList.add('stop')}}}
 </script>
 <canvas id="c" tabindex="0" aria-label="3D view of Wembley Park"></canvas><canvas id="melt" aria-hidden="true"></canvas>

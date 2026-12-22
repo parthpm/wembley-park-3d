@@ -9,7 +9,7 @@ const LESSON={ride:[{k:['W'],t:'Hold to ride',on:()=>bk.v>2.2,need:.5},{k:['A','
 const LIT={W:['KeyW','ArrowUp'],A:['KeyA','ArrowLeft'],D:['KeyD','ArrowRight'],S:['KeyS','ArrowDown'],Space:['Space','KeyE'],C:['KeyC','KeyQ'],E:['KeyE'],Tab:['Tab'],R:['KeyR']};
 function tip(id,k,t){const o=$('#tip');if(GUIDE.cur!==id){GUIDE.cur=id;o.classList.remove('done');o.textContent='';for(const q of k){const b=document.createElement('kbd');b.textContent=q;o.append(b)}const s=document.createElement('span');s.textContent=t;o.append(s);o.classList.toggle('show',!!id)}for(const b of o.querySelectorAll('kbd'))b.classList.toggle('on',(LIT[b.textContent]||[]).some(c=>keys[c]))}
 $('#sw').onclick=()=>{setMode(mode==='drone'?'ride':'drone');el.focus();audioOn();capture()};
-function guide(dt){if(!window.RIDE)return;const G=GUIDE,L=LESSON[mode];place(dt);swChip();if(touch||!L||document.body.classList.contains('clean')||!$('#map').hidden){if(G.cur)tip('',[],'');return}
+function guide(dt){if(!window.RIDE)return;const G=GUIDE,L=LESSON[mode];place(dt);swChip();if(touch||!L||document.body.classList.contains('clean')||!$('#map').hidden||!$('#keys').hidden/* all keys are on show already */){if(G.cur)tip('',[],'');return}
  const input=Object.keys(keys).some(k=>keys[k])||T-dLook<.3||mb.go||mb.back;G.idle=input?0:G.idle+dt;
  // wedged against something with the pedals turning: offer a way out, then simply take it
  if(mode==='ride'){const push=rin.f>0&&Math.abs(bk.v)<.6&&bk.air<=0;G.stuck=push?G.stuck+dt:Math.max(0,G.stuck-dt*3);if(G.stuck>4.2){G.stuck=0;const r=toRoad(bk.x,bk.n);if(r){mount(...r);toast('Back on the road')}}else if(G.stuck>1.5){tip('stuck',['R'],'Back to the road');return}}

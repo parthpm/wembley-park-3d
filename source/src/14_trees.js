@@ -33,7 +33,7 @@ leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2
    reflectedLight.directDiffuse+=tc*directLight.color*back*thr*.50*mix(.25,1.,vSh);
    #endif
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.95,1.05,.7)*uAmb*.42*(.4+.6*vSh);}`,
-  'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vT.xz)*uNight*.42*smoothstep(13.,1.,vT.y-hAt(vT.xz)*0.-vI.w);'},'vMapUv=a2.xy;');return m},
+  'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.7)*lampAt(vT.xz)*uNight*.16*mix(.25,1.,vSh)*smoothstep(12.,1.,vT.y-vI.w);'},'vMapUv=a2.xy;');return m},
 leafDepth=vt=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:natT.leaf,alphaTest:.42,side:2});return vtPatch(m,vt,'',{},'vMapUv=a2.xy;')},
 barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;uniform highp sampler2DArray tBk;'+LMG,{'clipping_planes_fragment':'#include <clipping_planes_fragment>\n'+FADE,
  'color_fragment':`#include <color_fragment>
@@ -45,7 +45,7 @@ barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;unifo
  /* city bark is grey-brown and dusty: never orange */{float g=dot(bk,vec3(.30,.55,.15));bk=mix(vec3(g)*vec3(1.05,1.,.92),bk,.36);bk=min(bk,vec3(.42,.40,.36))*(ly<.5?1.:.85);}
  diffuseColor.rgb*=bk*mix(.45,1.,vSh)*(1.-.35*uWet);`,
  'normal_fragment_maps':`{float hh=dot(texture(tBk,vec3(vB.xy,min(ly,3.))).rgb,vec3(.33))*step(ly,3.5)*(ly<.5?.010:.030);vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),clamp(1.3-length(vViewPosition)*.05,0.,1.)));}`,
- 'aomap_fragment':'float gvis=texture2D(uVis,gUV(vT.xz)).r;'+VIS,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vT.xz)*uNight*.55;'},'float iH=length(instanceMatrix[1].xyz);vB=vec4(a2.x*iH*1.1,a2.y*iH*.42,0.,0.);vB.w=floor(iV.x*.5)<.5?0.:floor(iV.x*.5)<1.5?4.:floor(iV.x*.5)<4.5&&floor(iV.x*.5)>3.5?3.:floor(iV.x*.5)<5.5&&floor(iV.x*.5)>4.5?2.:1.;');
+ 'aomap_fragment':'float gvis=texture2D(uVis,gUV(vT.xz)).r;'+VIS,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vT.xz)*uNight*.30*smoothstep(12.,0.,vT.y-vI.w);'},'float iH=length(instanceMatrix[1].xyz);vB=vec4(a2.x*iH*1.1,a2.y*iH*.42,0.,0.);vB.w=floor(iV.x*.5)<.5?0.:floor(iV.x*.5)<1.5?4.:floor(iV.x*.5)<4.5&&floor(iV.x*.5)>3.5?3.:floor(iV.x*.5)<5.5&&floor(iV.x*.5)>4.5?2.:1.;');
 const barkFix=m=>{const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader='varying vec4 vB;varying vec2 vB2;'+s.vertexShader};return m};
 /* species: [clear stem, limbs, limb length, steep at base, steep at top, crown shape, droop, spray cell, far cell, spray size, sprays bend down, trunk radius] */
 const SPEC=[

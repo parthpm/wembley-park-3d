@@ -17,7 +17,7 @@ function plantTufts(list){const P=[],UV=[],N=[];for(let i=0;i<4;i++){const a=i*M
   #if NUM_DIR_LIGHTS > 0
   reflectedLight.directDiffuse+=pow(diffuseColor.rgb,vec3(.85))*vec3(1.05,1.1,.5)*directLight.color*thr*.16*ga;
   #endif
-  }`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.42;'});
+  }`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.24;'});
  const q=new THREE.InstancedMesh(g,m,list.length),o=new THREE.Object3D(),c=new C();list.forEach(([x,n,k,h,y,ws=1],i)=>{const H=h*NAT_H[k],w=H*NAT.asp[k]*ws*nu(.85,1.2);o.position.set(x,y-.02,-n);o.rotation.set(nu(-.08,.08),nr()*6.283,nu(-.08,.08));o.scale.set(w,H,w);o.updateMatrix();q.setMatrixAt(i,o.matrix);const b=nu(.72,1.12);q.setColorAt(i,c.setRGB(b*nu(.94,1.08),b,k+.5,THREE.LinearSRGBColorSpace))});q.castShadow=false;q.receiveShadow=true;q.userData.x='tuft';scene.add(q)}
 const NAT_H=PH_;
 /* fallen leaves, lily pads: flat cards lying where they landed. list: [x, n, y, cell 0-15 or 16-19 for pads, size, tilt] */

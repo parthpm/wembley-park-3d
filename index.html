@@ -1207,7 +1207,7 @@ function shade(A,f,x,y,n,yaw,sc,k){const c=Math.cos(yaw),s=Math.sin(yaw),B=KIT.b
 const LODR={r:6.5,m:17,n0:0,n1:0};
 function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(d2>16&&!camSees(x,y+.9,-n,d2<3600?5:1.4))return;const A=AV[av],c=A.cl[k];let t=ph%1;if(t<0)t+=1;const F=t*c.n,i=Math.min(c.n-1,F|0);let fa=c.f0+i,fb=c.f0+(i+1)%c.n,fr=F-i,m,q;
  // a change of what someone is doing is eased in over a quarter of a second
- if(p&&d2<3600){if(p.ck!==k){if(p.ck){p.fo=p.fl;p.tt=0}p.ck=k}if(p.tt<1){p.tt+=GR.dt/.26;fb=fr>.5?fb:fa;fa=p.fo;fr=Math.min(1,p.tt);fr=fr*fr*(3-2*fr)}else p.fl=fr>.5?fb:fa}else if(p){p.ck=k;p.tt=1}
+ if(p&&d2<3600){if(p.ck!==k){if(p.ck){p.fo=p.fl;p.tt=0}p.ck=k}if(p.tt<1){p.tt+=PPL_GR.dt/.26;fb=fr>.5?fb:fa;fa=p.fo;fr=Math.min(1,p.tt);fr=fr*fr*(3-2*fr)}else p.fl=fr>.5?fb:fa}else if(p){p.ck=k;p.tt=1}
  const l=d2<LODR.r*LODR.r&&A.ct[0]<A.M[0].instanceMatrix.count?0:d2<LODR.m*LODR.m&&A.ct[1]<A.M[1].instanceMatrix.count?1:2;
  if(l<2){m=A.M[l];q=A.ct[l]++;if(l)LODR.n1++;else LODR.n0++}else{const z=d2>4900?1:0;m=PB.far[z];if(PB.n[z]>=m.instanceMatrix.count)return;q=PB.n[z]++}
  const e=m.instanceMatrix.array,o=q*16,C_=Math.cos(yaw)*sc,s=Math.sin(yaw)*sc;e[o]=C_;e[o+1]=0;e[o+2]=-s;e[o+3]=0;e[o+4]=0;e[o+5]=sc;e[o+6]=0;e[o+7]=0;e[o+8]=s;e[o+9]=0;e[o+10]=C_;e[o+11]=0;e[o+12]=x;e[o+13]=y;e[o+14]=-n;e[o+15]=1;const g=m.geometry.attributes,a=g.aI.array,T_=g.aT.array,B=g.aB.array,j=q*4;a[j]=fa+fr*.998;a[j+1]=fb;a[j+2]=hy;a[j+3]=av;for(let z=0;z<4;z++){T_[j+z]=w[z];B[j+z]=w[4+z]}
@@ -1255,14 +1255,14 @@ let match=true;const GRD=new Map(),avatar={on:false,ph:0,yaw:0,sp:0,w:(()=>{cons
 function glance(p,x,n,yaw,dt,T,mate){let g=0;const t=T*.11+p.ls,u=t-Math.floor(t);if(u<.30)g=(Math.sin(p.ls*7+Math.floor(t)*2.4))*.75;if(mate&&u>.42&&u<.85)g=mate*.85;if(p.c==='wt'||p.c==='tx'||p.c==='st')g*=.12;
  const ox=bk.on?bk.x:cam.position.x,on=bk.on?bk.n:-cam.position.z,dx=ox-x,dn=on-n,d=dx*dx+dn*dn;if(d<(p.look>T?200:30)&&d>.6&&(p.look>T||bk.on&&BW.mv&&(p.ls*13|0)%3!==0)){let q=Math.atan2(dn,dx)-yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.35)g=clamp(q,-1.05,1.05)*.9}p.hy+=(g-p.hy)*Math.min(1,dt*3.2);return p.hy}
 /* --- how people share the ground. A light hash grid finds neighbours; the bike's path is predicted from its steering --- */
-const GR={H:new Int32Array(16384),P:[],N:new Int32Array(9000),n:0,dt:.016},BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0},PNR=[0,0,0];
-const gcell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7),gput=p=>{if(GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=GR.n++;GR.P[i]=p;GR.N[i]=GR.H[k];GR.H[k]=i};
+const PPL_GR={t:0,H:new Int32Array(16384),P:[],N:new Int32Array(9000),n:0,dt:.016},BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0},PNR=[0,0,0];
+const gcell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7),gput=p=>{if(PPL_GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=PPL_GR.n++;PPL_GR.P[i]=p;PPL_GR.N[i]=PPL_GR.H[k];PPL_GR.H[k]=i};
 /* nearest person to (x,n) within r metres: [dx, dn, distance] towards them, or null. The array is reused */
-function personNear(x,n,r){let b=r*r,q=null;const m=Math.ceil(r/2);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=GR.H[gcell(x+i*2,n+j*2)];k>=0;k=GR.N[k]){const p=GR.P[k];if(p.sit)continue;const d=(p.gx-x)**2+(p.gn-n)**2;if(d<b){b=d;q=p}}if(!q)return null;PNR[0]=q.gx-x;PNR[1]=q.gn-n;PNR[2]=Math.sqrt(b);return PNR}
+function personNear(x,n,r){let b=r*r,q=null;const m=Math.ceil(r/2);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=PPL_GR.H[gcell(x+i*2,n+j*2)];k>=0;k=PPL_GR.N[k]){const p=PPL_GR.P[k];if(p.sit)continue;const d=(p.gx-x)**2+(p.gn-n)**2;if(d<b){b=d;q=p}}if(!q)return null;PNR[0]=q.gx-x;PNR[1]=q.gn-n;PNR[2]=Math.sqrt(b);return PNR}
 // will this person and the bike meet within a second and a half?
 function threat(x,n,vx,vn){const R=Math.abs(bk.v)*1.5+1.6;if((x-bk.x)**2+(n-bk.n)**2>R*R)return false;THR.d=9;for(let i=0;i<=10;i++){const t=i*.15,dx=x+vx*t-BW.x[i],dn=n+vn*t-BW.n[i],h=BW.a_[i],c=Math.cos(h),s=Math.sin(h),f=dx*c+dn*s,l=-dx*s+dn*c;if(Math.abs(f)<1.05&&Math.abs(l)<THR.d){THR.d=Math.abs(l);THR.l=l;THR.t=t;THR.h=h}}return THR.d<.62}
 // sideways room next to someone, in the direction (ux,un)
-function roomy(p,ux,un){const X=p.gx+ux*.75,N=p.gn+un*.75;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=GR.H[gcell(X+i*2,N+j*2)];k>=0;k=GR.N[k]){const q=GR.P[k];if(q!==p&&(q.gx-X)**2+(q.gn-N)**2<.3)return false}return true}
+function roomy(p,ux,un){const X=p.gx+ux*.75,N=p.gn+un*.75;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=PPL_GR.H[gcell(X+i*2,N+j*2)];k>=0;k=PPL_GR.N[k]){const q=PPL_GR.P[k];if(q!==p&&(q.gx-X)**2+(q.gn-N)**2<.3)return false}return true}
 // decide once what to do about the bike, then stick to it. 1 step clear, 2 stop and let it by, 3 hurry on
 function react(p,vx,vn,T){const u=p.ls*17%1,sn=-Math.sin(THR.h),cn=Math.cos(THR.h),dx=p.gx-bk.x,dn=p.gn-bk.n,now=dx*sn+dn*cn,vp=vx*sn+vn*cn;let s=Math.abs(THR.l)<.12?(u<.5?1:-1):Math.sign(THR.l);
  if(Math.abs(vp)>.55){if(Math.abs(now)>.95&&now*vp<0){p.re=2;p.rt=T+2.6;return}if(THR.t>.35||now*vp>0){p.re=3;p.rt=T+1.5;return}s=Math.sign(vp)}
@@ -1271,21 +1271,25 @@ function react(p,vx,vn,T){const u=p.ls*17%1,sn=-Math.sin(THR.h),cn=Math.cos(THR.
 // how far to one side of the bike's line someone now is; negative ahead means it has gone past
 const PPL_BL={f:0,l:0};function bikeLine(x,n){const dx=x-bk.x,dn=n-bk.n,c=Math.cos(bk.a),s=Math.sin(bk.a);PPL_BL.f=dx*c+dn*s;PPL_BL.l=-dx*s+dn*c;const v=Math.max(1,Math.abs(bk.v)),f=clamp(PPL_BL.f,0,12);PPL_BL.l-=.5*BW.w/v*f*f}
 // walking among others: choose a side once, keep to it, and ease off if there is nowhere to go
-const AV_={w:0,s:1};function weave(p,vx,vn,ca,sa,T,far){let bt=9,bl=0,bs=0,slow=1,al=0;const X=p.gx,N=p.gn,m=far?1:2,L=p.ld||p;
- for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=GR.H[gcell(X+i*2,N+j*2)];k>=0;k=GR.N[k]){const q=GR.P[k];if(q===p||q.sit||q.ld===L||q===L)continue;hitting(p,q,.58,vx,vn,ca,sa)}
- function hitting(p,q,rad,vx,vn,ca,sa){const dx=q.gx-X,dn=q.gn-N,f=dx*ca+dn*sa;if(f<-.25||f>6)return;const wx_=q.vx-vx,wn=q.vn-vn,ww=wx_*wx_+wn*wn,t=ww>.01?clamp(-(dx*wx_+dn*wn)/ww,0,2.4):0,ex=dx+wx_*t,en=dn+wn*t;if(ex*ex+en*en>rad*rad||t>=2.4)return;const l0=-dx*sa+dn*ca,l=-ex*sa+en*ca;if(t<bt){bt=t;bl=Math.abs(l)>.06?l:l0;bs=rad}const same=q.vx*ca+q.vn*sa;if(f>0&&f<1.25&&Math.abs(l0)<.5)slow=Math.min(slow,same>.3?clamp(same/Math.max(.4,p.v)*(.55+f*.4),.2,1):clamp(f-.35,.15,1))}
- if(mode==='walk'||mode==='cine')hitting(p,ME_,mode==='cine'?1.5:.75,vx,vn,ca,sa);
+const AV_={w:0,s:1},WV={p:null,vx:0,vn:0,ca:1,sa:0,t:9,l:0,r:0,s:1};
+function hitting(q,rad){const W=WV,dx=q.gx-W.p.gx,dn=q.gn-W.p.gn,f=dx*W.ca+dn*W.sa;if(f<-.25||f>6)return;const wx_=q.vx-W.vx,wn=q.vn-W.vn,ww=wx_*wx_+wn*wn,t=ww>.01?clamp(-(dx*wx_+dn*wn)/ww,0,2.4):0,ex=dx+wx_*t,en=dn+wn*t;if(ex*ex+en*en>rad*rad||t>=2.4)return;const l0=-dx*W.sa+dn*W.ca,l=-ex*W.sa+en*W.ca;if(t<W.t){W.t=t;W.l=Math.abs(l)>.06?l:l0;W.r=rad}const same=q.vx*W.ca+q.vn*W.sa;if(f>0&&f<1.25&&Math.abs(l0)<.5)W.s=Math.min(W.s,same>.3?clamp(same/Math.max(.4,W.p.v)*(.55+f*.4),.2,1):clamp(f-.35,.15,1))}
+function weave(p,ca,sa,T,m){const W=WV,L=p.ld||p,X=p.gx,N=p.gn;W.p=p;W.vx=p.vx;W.vn=p.vn;W.ca=ca;W.sa=sa;W.t=9;W.s=1;
+ for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++){if(m>1&&i*ca+j*sa<-1.1)continue;for(let k=PPL_GR.H[gcell(X+i*2,N+j*2)];k>=0;k=PPL_GR.N[k]){const q=PPL_GR.P[k];if(q===p||q.sit||q.ld===L||q===L)continue;hitting(q,.58)}}
+ if(mode==='walk'||mode==='cine')hitting(ME_,mode==='cine'?1.5:.75);
  if(bk.on&&!BW.mv){// a stopped bike is furniture: curve round whichever end is nearer
-  const q=Math.abs(Math.cos(bk.a)*sa-Math.sin(bk.a)*ca),R=.80+q*.62;BKO.gx=bk.x;BKO.gn=bk.n;hitting(p,BKO,R,vx,vn,ca,sa);const dx=bk.x-X,dn=bk.n-N,f=dx*ca+dn*sa-(1-q)*.75,l=-dx*sa+dn*ca;if(f>-.3&&f<1.7&&Math.abs(l)<R-.08)slow=Math.min(slow,clamp((f-.75)/.9,0,1))}
- if(bt<9){if(!(p.sT>T)){p.sS=bl>0?-1:bl<0?1:p.ls*31%1<.5?1:-1}p.sT=T+1.4;const good=p.sS*bl<=0,need=good?bs-Math.abs(bl)+.06:bs+Math.abs(bl);AV_.w=p.sS*clamp(need/Math.max(.55,bt),.12,far?.4:.62)}else AV_.w=0;AV_.s=slow}
+  const q=Math.abs(Math.cos(bk.a)*sa-Math.sin(bk.a)*ca),R=.80+q*.62;BKO.gx=bk.x;BKO.gn=bk.n;hitting(BKO,R);const dx=bk.x-X,dn=bk.n-N,f=dx*ca+dn*sa-(1-q)*.75,l=-dx*sa+dn*ca;if(f>-.3&&f<1.7&&Math.abs(l)<R-.08)W.s=Math.min(W.s,clamp((f-.75)/.9,0,1))}
+ if(W.t<9){if(!(p.sT>T))p.sS=W.l>0?-1:W.l<0?1:p.ls*31%1<.5?1:-1;p.sT=T+1.4;const good=p.sS*W.l<=0,need=good?W.r-Math.abs(W.l)+.05:W.r+Math.abs(W.l);AV_.w=p.sS*clamp(need/Math.max(.9,W.t),.08,.46)}else AV_.w=0;AV_.s=W.s}
 const BKO={gx:0,gn:0,vx:0,vn:0};
 const TURN=(p,a,dt,k,mx)=>{if(p.yaw==null)p.yaw=a;let d=a-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const s=clamp(d*Math.min(1,dt*k),-mx*dt,mx*dt);p.yaw+=s;return Math.abs(d)};
-function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y,wet=wx==='rain';GR.dt=dt;LODR.r+=((LODR.n0>(mobile?6:15)?LODR.r*.86:7.5)-LODR.r)*.2;LODR.m+=((LODR.n1>(mobile?20:75)?LODR.m*.9:mobile?12:19)-LODR.m)*.12;LODR.n0=LODR.n1=0;for(const A of AV)A.ct[0]=A.ct[1]=0;PB.n[0]=PB.n[1]=0;KIT.S[0].n=KIT.S[1].n=KIT.nb=DOGS.n=0;
+function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y,wet=wx==='rain';PPL_GR.dt=dt;LODR.r+=((LODR.n0>(mobile?6:15)?LODR.r*.86:7.5)-LODR.r)*.2;LODR.m+=((LODR.n1>(mobile?20:75)?LODR.m*.9:mobile?12:19)-LODR.m)*.12;LODR.n0=LODR.n1=0;for(const A of AV)A.ct[0]=A.ct[1]=0;PB.n[0]=PB.n[1]=0;KIT.S[0].n=KIT.S[1].n=KIT.nb=DOGS.n=0;
  {const k=dt>0?Math.min(1,dt*7):0;let d=bk.a-BW.a;d=Math.atan2(Math.sin(d),Math.cos(d));BW.a=bk.a;if(Math.abs(d)>.5)d=0;if(dt>0)BW.w+=(d/dt-BW.w)*k;BW.mv=bk.on&&Math.abs(bk.v)>(BW.mv?.8:1);let x=bk.x,n=bk.n,h=bk.a;for(let i=0;i<=10;i++){BW.x[i]=x;BW.n[i]=n;BW.a_[i]=h;h+=BW.w*.15*Math.max(0,1-i*.06);x+=Math.cos(h)*bk.v*.15;n+=Math.sin(h)*bk.v*.15}
   const mx_=mode==='cine'?cx:me.x,mn_=mode==='cine'?-cz:me.n;ME_.vx=dt>0?clamp((mx_-ME_.gx)/dt,-4,4):0;ME_.vn=dt>0?clamp((mn_-ME_.gn)/dt,-4,4):0;ME_.gx=mx_;ME_.gn=mn_}
  const bell=bk.on&&T-(bk.bell||-9)<2.6;
- GR.H.fill(-1);GR.n=0;for(const p of people)if(p.vis)gput(p);for(const p of STILL)if((p.gx-cx)**2+(p.gn+cz)**2<4200)gput(p);
- for(let i=0;i<NP;i++){const p=people[i];if(!p.l&&!match&&!p.keep){p.vis=0;continue}const d=p.l?p.d:match?-1:p.b?1:-1;let va=p.v,vl=0,lead=1;
+ PPL_GR.H.fill(-1);PPL_GR.n=0;PPL_GR.t++;for(const p of people)if(p.vis)gput(p);for(const p of STILL)if((p.gx-cx)**2+(p.gn+cz)**2<4200)gput(p);
+ for(let i=0;i<NP;i++){const p=people[i];if(!p.l&&!match&&!p.keep){p.vis=0;p.gt=-9;continue}
+  if(!p.vis&&p.gt===PPL_GR.t-1&&(PPL_GR.t+i)%3&&dt<.04){// far away: move every third frame, draw every frame
+   const dx=p.gx-cx,dn=p.gn+cz,dq=dx*dx+dn*dn+(p.gy-cy)**2;p.owe=(p.owe||0)+dt;p.gt=PPL_GR.t;if(dq>4300){put(p.a,p.gx,p.gy,p.gn,p.yaw,p.sc,p.lk||'w1',p.ph+p.v*p.owe/p.st,match?p.wm:p.w,dq,0,0,p);continue}}
+  let dt_=dt;if(p.owe){dt_+=p.owe;p.owe=0}p.gt=PPL_GR.t;const d=p.l?p.d:match?-1:p.b?1:-1;let va=p.v,vl=0,lead=1;
   if(p.ld){const e=p.l?(p.d===p.ld.d?(p.s-p.ld.s-p.go)*p.d:0):(p.n-p.ld.n-p.go)*d;lead=clamp(1-(Math.abs(e)>5?0:e)*.22,.75,1.3);va*=lead}
   if(p.vis){// close enough to be watched
    const ca=Math.cos(p.pa),sa=Math.sin(p.pa),near=p.d0<1600;let rate=4;
@@ -1295,24 +1299,24 @@ function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.posit
    if(p.re){bikeLine(p.gx,p.gn);const past=PPL_BL.f<-.7||!BW.mv;if(p.re===1){const l=PPL_BL.l*p.rs;if(past||l>1||T>p.rt)p.re=0;else{rate=7;const f=va*.55,k_=Math.min(1,1.4/Math.hypot(f+(p.rx*ca+p.rn*sa)*p.rv,(-p.rx*sa+p.rn*ca)*p.rv));va=Math.max(-.2,(f+(p.rx*ca+p.rn*sa)*p.rv)*k_);vl=(-p.rx*sa+p.rn*ca)*p.rv*k_}}
     else if(p.re===2){if(past||T>p.rt)p.re=0;else{va=0;rate=6;p.look=T+.4}}
     else{if(past||T>p.rt)p.re=0;else{va=Math.min(1.95,p.v*1.45);rate=5}}}
-   if(!p.re){weave(p,p.vx,p.vn,ca,sa,T,!near);va*=AV_.s;vl=AV_.w;if(p.bt>T){// the bell: drift out of the way, without any fuss
+   if(!p.re){if(p.d0<500||(PPL_GR.t+i)%4===0||p.ww===undefined){weave(p,ca,sa,T,p.d0<500?2:1);p.ww=AV_.w;p.ws=AV_.s}else{AV_.w=p.ww;AV_.s=p.ws}va*=AV_.s;vl=AV_.w;if(p.bt>T){// the bell: drift out of the way, without any fuss
       const b=p.bs*(Math.cos(bk.a)*ca+Math.sin(bk.a)*sa>=0?1:-1);if(Math.abs(vl)<.1)vl=b*.45}else p.bs=0;
      if(!vl&&p.ld&&p.d===p.ld.d){// friends drift back together
       const o=(p.o-p.ld.o)-p.sd*.72,q=(p.l?d:-d)*-Math.sign(o);if(Math.abs(o)>.35)vl=q*Math.min(.22,Math.abs(o)*.2)}
      const lim=p.l?p.hw:16;const os=p.l?d:-d;if(Math.abs(p.o)>lim&&vl*os*p.o>0){vl=0;va*=.6}}
-   const s0=va<p.va?rate*1.3:rate*.7;p.va+=(va-p.va)*(1-Math.exp(-dt*s0));p.vl+=(vl-p.vl)*(1-Math.exp(-dt*(p.re?7:3.2)));p.o+=(p.l?d:-d)*p.vl*dt}
+   const s0=va<p.va?rate*1.3:rate*.7;p.va+=(va-p.va)*(1-Math.exp(-dt_*s0));p.vl+=(vl-p.vl)*(1-Math.exp(-dt_*(p.re?7:3.2)));p.o+=(p.l?d:-d)*p.vl*dt_}
   else{p.va=va;p.vl=0;p.re=0}
   let x,n,y,a;const v=p.va;
-  if(p.l){p.s+=v*d*dt;if(p.s<0||p.s>p.L){p.d*=-1;p.s=clamp(p.s,0,p.L);if(!p.ld||1)p.o*=-0+1}let r=p.s,j=2,L=0;for(;j<p.l.length;j+=2){L=Math.hypot(p.l[j]-p.l[j-2],p.l[j+1]-p.l[j-1]);if(r<=L||j===p.l.length-2)break;r-=L}const ux=(p.l[j]-p.l[j-2])/(L||1),un=(p.l[j+1]-p.l[j-1])/(L||1);x=p.l[j-2]+ux*r-un*p.o;n=p.l[j-1]+un*r+ux*p.o;y=hP(x,n);a=Math.atan2(un*p.d,ux*p.d)}
-  else{const st=(p.n<SN0+1&&p.n>SN1)||p.n>764;p.n+=v*(st?.55:1)*d*dt;if(p.n<173)p.n=match?788:174,!match&&(p.b=true);if(p.n>789)p.n=788,p.b=false;n=p.n;const kk=n>690?lerp(1,.62,clamp((n-690)/26,0,1)):n<SN0+16?lerp(1,1.2,clamp((SN0+16-n)/10,0,1)):1,w=T*.05+p.wi,L=n>690?lerp(17,8.6,clamp((n-690)/26,0,1)):17;x=owX(n)+clamp(p.o*kk,-L,L)+Math.sin(w)*.6;if(n<SN0&&n>SN1-4)x=clamp(x,-26.2,12.4);y=n<SN0+.1||n>764.5?owY(n):hT(x,n)+.01;a=d<0?-Math.PI/2:Math.PI/2}
+  if(p.l){p.s+=v*d*dt_;if(p.s<0||p.s>p.L){p.d*=-1;p.s=clamp(p.s,0,p.L);if(!p.ld||1)p.o*=-0+1}let r=p.s,j=2,L=0;for(;j<p.l.length;j+=2){L=Math.hypot(p.l[j]-p.l[j-2],p.l[j+1]-p.l[j-1]);if(r<=L||j===p.l.length-2)break;r-=L}const ux=(p.l[j]-p.l[j-2])/(L||1),un=(p.l[j+1]-p.l[j-1])/(L||1);x=p.l[j-2]+ux*r-un*p.o;n=p.l[j-1]+un*r+ux*p.o;y=hP(x,n);a=Math.atan2(un*p.d,ux*p.d)}
+  else{const st=(p.n<SN0+1&&p.n>SN1)||p.n>764;p.n+=v*(st?.55:1)*d*dt_;if(p.n<173)p.n=match?788:174,!match&&(p.b=true);if(p.n>789)p.n=788,p.b=false;n=p.n;const kk=n>690?lerp(1,.62,clamp((n-690)/26,0,1)):n<SN0+16?lerp(1,1.2,clamp((SN0+16-n)/10,0,1)):1,w=T*.05+p.wi,L=n>690?lerp(17,8.6,clamp((n-690)/26,0,1)):17;x=owX(n)+clamp(p.o*kk,-L,L)+Math.sin(w)*.6;if(n<SN0&&n>SN1-4)x=clamp(x,-26.2,12.4);y=n<SN0+.1||n>764.5?owY(n):hT(x,n)+.01;a=d<0?-Math.PI/2:Math.PI/2}
   // corners of a path are rounded off, never jumped
-  if(p.vis&&p.l){p.ex=(p.ex||0);p.en=(p.en||0);const jx=p.gx+p.vx*dt-x-p.ex,jn=p.gn+p.vn*dt-n-p.en;if(jx*jx+jn*jn>.004&&jx*jx+jn*jn<9){p.ex+=jx;p.en+=jn}const q=Math.exp(-dt*1.1);p.ex*=q;p.en*=q;x+=p.ex;n+=p.en}else p.ex=p.en=0;
+  if(p.vis&&p.l){p.ex=(p.ex||0);p.en=(p.en||0);const jx=p.gx+p.vx*dt_-x-p.ex,jn=p.gn+p.vn*dt_-n-p.en;if(jx*jx+jn*jn>.004&&jx*jx+jn*jn<9){p.ex+=jx;p.en+=jn}const q=Math.exp(-dt_*1.1);p.ex*=q;p.en*=q;x+=p.ex;n+=p.en}else p.ex=p.en=0;
   const d0=(x-cx)**2+(n+cz)**2,was=p.vis;p.d0=d0;p.vis=d0<3600?1:0;p.pa=a;let sp=p.v;
-  if(was&&dt>0){let vx=(x-p.gx)/dt,vn=(n-p.gn)/dt;sp=Math.hypot(vx,vn);if(sp>5){vx=Math.cos(a)*p.v;vn=Math.sin(a)*p.v;sp=p.v}p.vx=vx;p.vn=vn;if(sp>.14)TURN(p,Math.atan2(vn,vx),dt,9,5);p.halt=sp<(p.halt?.30:.14)}else{p.vx=Math.cos(a)*p.v;p.vn=Math.sin(a)*p.v;p.halt=false;TURN(p,a,dt||1,4,9)}p.gx=x;p.gn=n;
-  const wu=wet&&!p.jog&&(p.ls*7|0)%9<5&&p.sc>.94;let k=wu?'wd':match?p.cm:p.c,ph;if(p.re===3&&k!=='rn'&&!wu)k=p.va>1.7&&k[0]==='w'&&k!=='wt'?'wf':k;const c=AV[p.a].cl[k],dq=d0+(y-cy)**2;p.ph+=sp*dt/(c.st*AV[p.a].sc*p.sc);if(p.halt){k=wu?'dr':k==='wt'?'tx':k==='wp'?'ph':k==='wd'?'dr':'i1';ph=p.wp0=(p.wp0||p.ls%1)+dt/AV[p.a].cl[k].dur}else ph=p.ph;
-  if(p.dog&&dq<8000){const f=p.ph-Math.floor(p.ph);walkDog(p,x,y,n,p.yaw,c.f0+Math.min(c.n-1,f*c.n|0),dt,p.sc)}
+  if(was&&dt_>0){let vx=(x-p.gx)/dt_,vn=(n-p.gn)/dt_;sp=Math.hypot(vx,vn);if(sp>5){vx=Math.cos(a)*p.v;vn=Math.sin(a)*p.v;sp=p.v}p.vx=vx;p.vn=vn;if(sp>.14)TURN(p,Math.atan2(vn,vx),dt_,9,5);p.halt=sp<(p.halt?.30:.14)}else{p.vx=Math.cos(a)*p.v;p.vn=Math.sin(a)*p.v;p.halt=false;if(d0>5000)p.yaw=a;else TURN(p,a,dt_||1,4,9)}p.gx=x;p.gn=n;p.gy=y;
+  const wu=wet&&!p.jog&&(p.ls*7|0)%9<5&&p.sc>.94;let k=wu?'wd':match?p.cm:p.c,ph;if(p.re===3&&k!=='rn'&&!wu)k=p.va>1.7&&k[0]==='w'&&k!=='wt'?'wf':k;const c=AV[p.a].cl[k],dq=d0+(y-cy)**2;p.ph+=sp*dt_/(c.st*AV[p.a].sc*p.sc);if(p.halt){k=wu?'dr':k==='wt'?'tx':k==='wp'?'ph':k==='wd'?'dr':'i1';ph=p.wp0=(p.wp0||p.ls%1)+dt_/AV[p.a].cl[k].dur}else ph=p.ph;
+  p.lk=k;if(p.dog&&dq<8000){const f=p.ph-Math.floor(p.ph);walkDog(p,x,y,n,p.yaw,c.f0+Math.min(c.n-1,f*c.n|0),dt_,p.sc)}
   if(mode==='cine'&&d0<1.1)continue;
-  const nx_=people[i+1],hy=dq<900?glance(p,x,n,p.yaw,dt,T,p.ld?(p.sd>0?1:-1)*-d*(p.l?-1:1):nx_&&nx_.ld===p?-d*(p.l?1:-1)*-1:0):0;put(p.a,x,y,n,p.yaw,p.sc,k,ph,match?p.wm:p.w,dq,hy,wu?-1:match?p.pm:p.pr,p)}
+  const nx_=people[i+1],hy=dq<900?glance(p,x,n,p.yaw,dt_,T,p.ld?(p.sd>0?1:-1)*-d*(p.l?-1:1):nx_&&nx_.ld===p?-d*(p.l?1:-1)*-1:0):0;put(p.a,x,y,n,p.yaw,p.sc,k,ph,match?p.wm:p.w,dq,hy,wu?-1:match?p.pm:p.pr,p)}
  for(const p of STILL){if(p.hv&&!match&&p.hv<2)continue;if(wet&&p.out&&(p.ls*7|0)%6)continue;const dq=(p.gx-cx)**2+(p.gn+cz)**2;if(dq>48000)continue;let k=match?p.cm:p.c,pr=match?p.pm:p.pr;if(p.sit){const A=AV[p.a].cl[k];put(p.a,p.x,p.yy,p.n,p.yaw,p.sc,k,p.wp+T/A.dur*p.r,match?p.wm:p.w,dq,dq<900?glance(p,p.x,p.n,p.yaw,dt,T,p.hs):0,pr,p);continue}
   if(wet&&(p.ls*7|0)%9<5){k='dr';pr=-1}p.y0??=p.yaw;let ph=p.wp+T/AV[p.a].cl[k].dur*p.r,go=0;
   if(BW.mv&&dq<1600){if(!p.re){if(threat(p.gx,p.gn,0,0)){if(!p.rd)p.rd=T+.05+(p.ls*5%1)*.22;else if(T>=p.rd){react(p,0,0,T);p.rd=0}}else p.rd=0;

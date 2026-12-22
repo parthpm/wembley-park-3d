@@ -23,10 +23,10 @@ SLO.part=async(fn,...R)=>{SLO.on=true;SLO.end=0;SLO.hook(...R);await breathe(0);
 SLO.hide=q=>{if(Object.getOwnPropertyDescriptor(q,'visible')?.get)return;let v=q.visible;SLO.q.push(q);Object.defineProperty(q,'visible',{configurable:true,enumerable:true,get:()=>false,set:x=>{v=x}});q.userData.show=()=>{delete q.userData.show;Object.defineProperty(q,'visible',{configurable:true,enumerable:true,writable:true,value:v})}};
 /* The library makes the programs for shadows and for the picture effects at the first draw, one after another, and waits for each. Here they are asked for ahead of time.
    depth: the shadow program of a mesh, as WebGLShadowMap will want it. effects: runs the chain of effects with nothing drawn, only its programs asked for. ready: all built? */
-SLO.dk=new Set();
+SLO.dk=new Map();
 SLO.depth=o=>{if(!o.castShadow||!o.isMesh||!o.geometry)return;const c=o.customDepthMaterial,kind=(o.isInstancedMesh?1:0)+(o.instanceColor?2:0)+(o.isBatchedMesh?4:0)+(o._colorsTexture?8:0)+(o.isSkinnedMesh?16:0);
- for(const m of[].concat(o.material||[])){const side=m.shadowSide??[1,0,2][m.side],k=(c?c.uuid:'')+[side,kind,m.map?m.map.channel:'-',m.alphaTest>0?(m.alphaMap?2:1):0];if(SLO.dk.has(k))continue;SLO.dk.add(k);
-  const d=c||new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.side=side;d.map=m.map||null;d.alphaMap=m.alphaMap||null;d.alphaTest=m.alphaTest;const w=o.material,q=o.children,fog=PRE.s.fog;o.material=d;o.children=[];PRE.s.fog=null;/* the shadow pass knows no fog */try{renderer.compile(o,cam,PRE.s)}catch{}PRE.s.fog=fog;o.material=w;o.children=q}};
+ for(const m of[].concat(o.material||[])){const side=m.shadowSide??[1,0,2][m.side],k=(c?c.uuid:'')+[side,kind,m.map?m.map.channel:'-',m.alphaTest>0?(m.alphaMap?2:1):0];if(SLO.dk.has(k))continue;SLO.dk.set(k,null);
+  const d=c||new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.side=side;d.map=m.map||null;d.alphaMap=m.alphaMap||null;d.alphaTest=m.alphaTest;const w=o.material,q=o.children,fog=PRE.s.fog;o.material=d;o.children=[];PRE.s.fog=null;/* the shadow pass knows no fog */try{renderer.compile(o,cam,PRE.s);SLO.dk.set(k,renderer.properties.get(d).currentProgram)}catch{}PRE.s.fog=fog;o.material=w;o.children=q}};
 SLO.effects=()=>{const r=renderer.render,e=new THREE.Scene();renderer.render=(s,c)=>{if(!s.isScene)renderer.compile(s,c,e)};try{comp.render()}finally{renderer.render=r;renderer.setRenderTarget(null)}};
 // every picture that is wanted and not on the card yet
 SLO.pictures=()=>{const S=new Set(),at=t=>{if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&!S.has(t)){S.add(t);if(renderer.properties.get(t).__version!==t.version)renderer.initTexture(t)}};scene.traverse(o=>{for(const m of[].concat(o.material||[])){for(const k in m)at(m[k]);const u=renderer.properties.get(m).uniforms;if(u)for(const k in u)at(u[k]?.value)}})};
@@ -50,8 +50,11 @@ SLO.show_=async(L,W)=>{const P=async()=>{if(SLO.end<performance.now())await rest
  for(const q of L)if(q.parent&&q.parent!==scene){SLO.warm(q);await P()}};
 SLO.warm=q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.DirectionalLight(),c=new THREE.PerspectiveCamera(),t=new THREE.WebGLRenderTarget(4,4);l.castShadow=true;l.shadow.mapSize.set(4,4);s.add(l,l.target);return{s,c,t,m:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})}})());const L=[];q.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position){const m=new THREE.Mesh(o.geometry,w.m);m.frustumCulled=false;m.castShadow=o.castShadow&&!o.customDepthMaterial;L.push(m)}});if(!L.length)return;w.s.add(...L);const o=renderer.getRenderTarget();renderer.setRenderTarget(w.t);renderer.render(w.s,w.c);renderer.setRenderTarget(o);w.s.remove(...L)};
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
+SLO.device=()=>{if(!SLO.full)try{return SLO.sound=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'})}catch{}return null};
 // needed before the ride: keep them coming while the ground and the walls are made
 for(const f of['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
+/* opening the sound device blocks the page for 0.1 s, unless the browser's sound service is awake already: asking for the list of devices wakes it without waiting */
+if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>SLO.sound||SLO.device(),()=>{})}catch{}
 /* ---------- a list of numbers that grows without litter ----------
    Shapes used to be gathered in plain lists with push(...a,...b) and then copied into typed arrays; clearing up after that took seconds. This one writes straight into a typed array and doubles it when full.
    add1 to add4, vec3([x,y,z]); length; at(i); out(): a trimmed copy; attr(3): the same as a three.js attribute. push(a,b,...) works too, but makes litter. */

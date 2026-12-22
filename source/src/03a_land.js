@@ -1,0 +1,27 @@
+/* ---------- ground laid by hand over the mapped classes: yards, play floors, courtyards ----------
+   LAND: [outline or line, colour, class, width]. Classes as in 03: '#f00' asphalt, '#707' concrete or play floor in the given colour, '#770' earth, '#0f0' lawn, '#00f' bound gravel, '#000' slabs.
+   Painted straight onto the finished sheets, so every reader of the ground (bike, people, lawn blades) sees the same thing. */
+{const S='#c9b38a',CN='#9b978d',CD='#86837b',L=(p,c,k,w)=>LAND.push([p,c,k,w]);
+ // 24. the play park and padel courts stand on sand-coloured surfacing; grass only north-east of the canopy (aerial; facts item 24)
+ L([-249.8,32.5,-240,42,-229,54,-224,63.5,-216.5,59,-205,61.5,-196,66,-187,61.5,-184.8,56,-184.2,8,-221,6.5,-223.7,13.4],S,'#707');
+ L([-224,63.5,-221,74,-213.6,81.3,-205,75,-201,69,-205,61.5,-216.5,59],'#66783f','#0f0');L([-214.5,77.5,-211.5,79.5,-201.5,72.2,-204,67.8],'#6b563b','#770');
+ L([-219,31.8,-209.4,31.8,-209.4,24.4,-219,24.4],'#4f7a35','#0f0');L([-187.6,56,-184.4,56,-184.2,9,-190,9,-190,21,-187.2,22],'#4d5a30','#0f0');
+ // 5. Samovar Space, south to north: cabin deck, painted rubber floor, artificial lawn (aerial)
+ L([-47.6,296.6,-24.6,297,-25,306.6,-47.7,306.2],'#77746c','#707');L([-47.7,306.2,-25,306.6,-25.2,320.6,-48,320.2],'#33405e','#707');L([-48,320.2,-25.2,320.6,-25.8,351.8,-48.6,351.2],'#4f8a3c','#0f0');
+ // 4. stone apron round the pool's west and south sides, and the paved lobe between its arms (aerial, p048)
+ L([174,239.4,184,239.6,185.2,246,190,257.6,183.8,258.6,177,256.2,172.4,251.2,171.2,246.2],CN,'#000');
+ // 19. splash pad: pale paved ring, blue centre (aerial; OSM node 11517570011)
+ {const c=(r,q=[])=>{for(let i=0;i<44;i++){const a=i/44*6.283;q.push(179+Math.cos(a)*r,185.2+Math.sin(a)*r)}return q};L(c(9.6),'#c9c1ae','#000');}
+ // 20. plot NW04: worn concrete and tarmac. 21. the yard west of the Pixar venue (both aerial)
+ for(const o of HARDSITE)L(o.p,o.i===163591337?'#8f8b80':'#a1937c','#707');
+ L([126,514,150,527,187,524,200,517,170,497,166,470,150,455,132,478],'#a89a82','#707');L([146,452,166,452,196,402,224,372,230,378,226,448,205,500,186,514,170,494,168,462],'#7f7c75','#f00');L([196,394,213,379,245,348,251,346,256,352,236,372,222,392,205,402],'#a3917a','#770');
+ // 12. floor of the wood: earth and leaves; the hotel terrace stays paved
+ L([-114,704,-101,697.5,-96,700,-84,719,-86.5,731,-88.4,752,-90,765,-104.5,743,-114.5,738,-139.5,752.5,-143,762,-160,771,-172,772,-172,752,-160,741,-140,729,-124,720,-118,712],'#4b4430','#770');
+ // 16. Olympic Square: lawn bank, cobbled round
+ L([-62.4,774,-58.4,772,-53,752,-52.6,741.6,-56.4,743.4,-58.8,749,-61.6,754,-61.8,764],'#5f7a3a','#0f0')}
+const layLand=()=>{for(const[c,t,x0,n0,x1,n1,cls]of[[cBig,tBig,TR.x0,NB,X1,TR.n0,0],[cCore,tCore,...CR,0],[cCls,tCls,TR.x0,NB,X1,TR.n0,1],[cCls2,tCls2,...CR,1]]){const g=c.getContext('2d'),sx=c.width/(x1-x0),sy=c.height/(n1-n0);g.lineCap=g.lineJoin='round';for(const[p,col,k,w]of LAND){g.beginPath();for(let i=0;i<p.length;i+=2)g[i?'lineTo':'moveTo']((p[i]-x0)*sx,(n1-p[i+1])*sy);if(w){g.strokeStyle=cls?k:col;g.lineWidth=w*sx;g.stroke()}else{g.closePath();g.fillStyle=cls?k:col;g.fill()}}
+  // a yard is never one colour: tyre lanes, patches, pale dust
+  if(!cls&&sx>1.5){const h=(i,s)=>{const v=Math.sin(i*91.7+s*47.3)*43758.5453;return v-Math.floor(v)};for(const o of HARDSITE){const q=pts(o.p);let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const z of q){a=Math.min(a,z.x);d=Math.max(d,z.x);b=Math.min(b,z.y);e=Math.max(e,z.y)}for(let i=0;i<260;i++){const x=lerp(a,d,h(i,1)),n=lerp(b,e,h(i,2));if(!inPoly(q,x,n))continue;g.save();g.translate((x-x0)*sx,(n1-n)*sy);g.rotate(h(i,3)*3.1);g.globalAlpha=.10+.16*h(i,4);g.fillStyle=['#4c4a46','#c2b59a','#6d675c','#a89c86'][i%4];g.beginPath();g.ellipse(0,0,(1+5*h(i,5))*sx,(.6+2.2*h(i,6))*sy,0,0,7);g.fill();g.restore()}}}
+  t.needsUpdate=true}
+ const a=U.uCls.value,b=U.uCls2.value;U.uCls.value=softMask(tCls,cCls.width,cCls.height,.65);U.uCls2.value=softMask(tCls2,cCls2.width,cCls2.height,1);a.dispose();b.dispose()};
+layLand();

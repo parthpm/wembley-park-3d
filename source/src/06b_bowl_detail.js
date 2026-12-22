@@ -47,7 +47,7 @@ const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz
  // the green all-weather carpet round the pitch: bluer, flatter, no stripes
  vec3 cpt=vec3(.058,.098,.052)*(.90+.18*fbm(p*.5))*(1.+(vn(p*60.)-.5)*.35*nd);cpt*=1.-.12*smoothstep(.45,.7,fbm(p*vec2(.9,.2)));g=mix(cpt,g,inn);
  // wear: the keepers' patch, a few scuffs down the middle, the assistants' line
- float w=smoothstep(3.6,.8,length((a-vec2(50.6,0.))*vec2(1.1,.62)))*.62+smoothstep(1.1,.15,length(a-vec2(41.5,0.)))*.45+smoothstep(1.5,.2,length(p))*.25+smoothstep(.55,.1,abs(a.y-35.3))*step(a.x,52.)*.16;w*=smoothstep(.34,.70,fbm(p*2.6)+.10*w);g=mix(g,vec3(.150,.128,.062)*(.8+.5*vn(p*22.)),clamp(w,0.,.50));
+ float w=smoothstep(3.6,.8,length((a-vec2(50.6,0.))*vec2(1.1,.62)))*.36+smoothstep(1.1,.15,length(a-vec2(41.5,0.)))*.45+smoothstep(1.5,.2,length(p))*.25+smoothstep(.55,.1,abs(a.y-35.3))*step(a.x,52.)*.16;w*=smoothstep(.34,.70,fbm(p*2.6)+.10*w);g=mix(g,vec3(.150,.128,.062)*(.8+.5*vn(p*22.)),clamp(w,0.,.50));
  {vec2 c=floor(p/1.7);float r=h21(c+3.);vec2 q=(fract(p/1.7)-.5)*1.7+vec2(h21(c+5.)-.5,h21(c+8.)-.5);float dv=smoothstep(.10,.03,length(q*vec2(1.,1.9)))*step(.90,r)*inn*(1.-smoothstep(14.,40.,dc));g=mix(g,vec3(.085,.070,.035),dv*.55);}
  float d=marks(p),fw=px*.75;float l=(1.-smoothstep(.050-fw*.5,.062+fw*.5,d))*min(1.,.060/max(fw*.55,.060)+.10);l*=.80+.20*vn(p*31.);l*=1.-.35*nn*smoothstep(.45,.8,vn(p*vec2(120.,130.)));g=mix(g,vec3(.60,.63,.57),l*.90);
  // kerb, drain and the grey resin path between the carpet and the stand

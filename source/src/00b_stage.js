@@ -51,7 +51,7 @@ class Grow{constructor(n=1024,T=Float32Array){this.a=new T(n);this.n=0}
  push(...v){this.room(v.length);for(let i=0;i<v.length;i++)this.a[this.n++]=v[i];return this.n}
  at(i){return this.a[i]}
  out(){return this.a.slice(0,this.n)}
- attr(k){return new THREE.BufferAttribute(this.out(),k)}
+ attr(k,norm=false){return new THREE.BufferAttribute(this.out(),k,norm)}
  // corner numbers for setIndex: 16 bit while they fit
  index(corners){return new THREE.BufferAttribute(corners<=65535?Uint16Array.from(this.a.subarray(0,this.n)):this.out(),1)}
  [Symbol.iterator](){return this.a.subarray(0,this.n)[Symbol.iterator]()}}

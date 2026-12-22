@@ -138,9 +138,9 @@ const LSC=LPROP?(()=>{
  let ready=false,seen=0;
  function tick(dt,T_){const c0=performance.now();if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
   const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;
-  for(const s of SCN.scenes){if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
+  for(const s of SCN.scenes){if(s.broken)continue;/* one scene that goes wrong is put away; it never stops the world */try{if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
    if(SCN.skip&&SCN.skip[0]===s){const k=SCN.skip[1];SCN.skip=null;const q=SCN.all;for(let i=0;i<k*15&&s.on;i++)runQuiet(s,1/15);SCN.all=q}
-   if(s.on)run(s,dt)}
+   if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
   LPROP.end();LROOM.end();LPOSE.flush();
   // the crowd's meshes were closed before us: open them again for the extra bodies and what they carry
   for(const A of AV)for(let l=0;l<2;l++)ups(A.M[l],A.ct[l],A.M[l].userData.A);for(let l=0;l<2;l++)ups(PB.far[l],PB.n[l],PB.far[l].userData.A);

@@ -12,7 +12,7 @@ import {mergeGeometries,toCreasedNormals} from 'three/addons/utils/BufferGeometr
 
 const D=window.WEMBLEY,$=s=>document.querySelector(s),V3=THREE.Vector3,C=THREE.Color;
 const Q=new URLSearchParams(location.search),mobile=matchMedia('(pointer:coarse)').matches;
-const tick=m=>{$('#msg').textContent=m;return new Promise(r=>setTimeout(r,16))};
+const tick=m=>{$('#msg').textContent=m;window.LP?.();return new Promise(r=>setTimeout(r,16))};
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let _s=7;const rnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%10007)/10007};

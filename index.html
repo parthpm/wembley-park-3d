@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Wembley Park in 3D</title>
-<meta property="og:title" content="Wembley Park in 3D"><meta property="og:description" content="Ride a bike or fly a drone around a true-to-scale Wembley Park."><meta property="og:image" content="https://parthpm.github.io/wembley-park-3d/hero.jpg"><meta property="og:url" content="https://parthpm.github.io/wembley-park-3d/"><meta name="twitter:card" content="summary_large_image">
+<title>Wembley Park Unlocked</title>
+<meta property="og:title" content="Wembley Park Unlocked"><meta property="og:description" content="Ride a bike or fly a drone around Wembley Park, London, rebuilt true to scale in your browser."><meta property="og:image" content="https://parthpm.github.io/wembley-park-3d/hero.jpg"><meta property="og:url" content="https://parthpm.github.io/wembley-park-3d/"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -2377,7 +2377,7 @@ function pondBank(o){const q=ringOf(o),n=q.length,W=KM('#3d3223','soil'),D=KM('#
 const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16},
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
- PRINT=(()=>{const[c,g]=canv(2048,2048);g.fillStyle='#888';g.fillRect(0,0,2048,2048);let x=0,y=0,h=0;const memo=new Map();return{c,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>2048){x=0;y+=h+4;h=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/2048,1-(y+H)/2048,w/2048,H/2048];x+=w+4;h=Math.max(h,H);memo.set(key,r);if(y+H>2048)console.warn('print sheet full');return r},tex(){const t=tex(c);t.generateMipmaps=true;return t}}})();
+ PRINT=(()=>{const[c,g]=canv(2048,4096);g.fillStyle='#888';g.fillRect(0,0,2048,4096);let x=0,y=0,h=0;const memo=new Map();const P_={c,used:0,add(key,w,H,draw){if(memo.has(key))return memo.get(key);if(x+w+4>2048){x=0;y+=h+4;h=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/2048,1-(y+H)/4096,w/2048,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},tex(){const t=tex(c);t.generateMipmaps=true;return t}};return P_})();
 class Kit{constructor(){this.P=[];this.N=[];this.A=[];this.U=[]}
  vt(p,n,c,u,v){this.P.push(p[0],p[1],p[2]);this.N.push(n[0]*127,n[1]*127,n[2]*127);this.A.push(c.r,c.g,c.b,c._m||0);this.U.push(u,v)}
  quad(a,b,c,d,col,uv){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],g=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]],l=Math.hypot(...n);if(l<1e-9){n=[g[1]*f[2]-g[2]*f[1],g[2]*f[0]-g[0]*f[2],g[0]*f[1]-g[1]*f[0]];l=Math.hypot(...n)||1}n=n.map(q=>q/l);const w=Math.hypot(...e),h=Math.hypot(...f);let U;if(uv)U=[[uv[0],uv[1]],[uv[0]+uv[2],uv[1]],[uv[0]+uv[2],uv[1]+uv[3]],[uv[0],uv[1]+uv[3]]];else{const s=nr()*40,t=nr()*40;U=w>=h?[[s,t],[s+w,t],[s+w,t+h],[s,t+h]]:[[s,t],[s,t+w],[s+h,t+w],[s+h,t]]}

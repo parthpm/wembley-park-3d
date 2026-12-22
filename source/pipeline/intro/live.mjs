@@ -1,0 +1,8 @@
+/* live.mjs <out folder> : the page's own first picture, loaded the ordinary way, at the sizes of the two films (wide, tall, and tall as a real phone draws it) */
+import {createRequire} from 'module';import fs from 'fs';const {chromium}=createRequire('/path/to/node_modules_parent/')('playwright');setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},100000);
+const O=process.argv[2];fs.mkdirSync(O,{recursive:true});const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
+for(const[n,o]of[['wide',{viewport:{width:1440,height:810},deviceScaleFactor:4/3}],['tall',{viewport:{width:390,height:844},deviceScaleFactor:720/390}],['phone',{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true}]]){const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+ await p.addInitScript(()=>{const r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.HALT?0:r(f);let P;Object.defineProperty(window,'PLAY',{get:()=>P,set(v){P=v;window.HALT=true}})});
+ await p.goto('file://'+process.env.SRC+'/index.html');await p.waitForFunction(()=>window.PLAY,null,{timeout:60000});
+ const s=await p.evaluate(async()=>{const cv=APP.x.renderer.domElement;APP.render();const b=await new Promise(r=>cv.toBlob(r,'image/png')),u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return[btoa(s),cv.width,cv.height,APP.dbg().T,APP.x.cam.fov,APP.x.cam.position.toArray()]});fs.writeFileSync(`${O}/live_${n}.png`,Buffer.from(s[0],'base64'));console.log(n,s.slice(1).join(' '));await c.close()}
+await b.close();process.exit(0)

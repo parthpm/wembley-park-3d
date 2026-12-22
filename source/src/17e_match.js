@@ -50,7 +50,7 @@ const am=M(0xffffff,.8,0,{side:2});am.customProgramCacheKey=()=>'actor';am.onBef
    float bt=vQ.y>.69&&((vQ.x>.235&&vQ.x<.327)||(vQ.x>.674&&vQ.x<.765)||(vQ.y>.90&&vQ.x>.21&&vQ.x<.79))?1.:0.;if(bt>.5){float l=dot(c,vec3(.33));vec3 bc=vK.w<.22?vec3(.02):vK.w<.42?vec3(.80):vK.w<.58?vec3(.72,.85,.05):vK.w<.72?vec3(.9,.12,.28):vK.w<.86?vec3(.05,.35,.75):vec3(.95,.35,.05);if(vK.x>4.5)bc=vK.w<.5?vec3(.55):vec3(.03);c=vQ.y<.875?vec3(.05):bc*(.35+3.*l);rgh=.45;}
    if(vK.y>.5){vec2 d=vec2((.565-vQ.x)/.128,(.366-vQ.y)/.166);vec2 e=vec2((vQ.x-.148)/.052,(vQ.y-.137)/.058);if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.&&vK.x<4.5)d=e;if(d.x>0.&&d.x<1.&&d.y>0.&&d.y<1.){float a=floor(vK.y/10.),b=mod(vK.y,10.);float n;if(a>.5){n=d.x<.5?a:b;d.x=fract(d.x*2.);}else{n=b;d.x=d.x*2.-.5;}if(d.x>0.&&d.x<1.){float q=texture2D(tDg,vec2((n+clamp(d.x,.03,.97))/10.,d.y)).a;vec3 nc=vK.x<.5||(vK.x>1.5&&vK.x<2.5)||(vK.x>4.5&&vK.x<5.5)?vec3(.86):vec3(.012,.022,.055);c=mix(c,nc,q);}}}}
   else{float m=t.a;if(m>.85){c=c/vec3(.62,.36,.20)*tone;}else if(m>.5)c=vT.rgb*vT.rgb*(.25+.85*dot(c,vec3(.33)));else if(m>.2)c=vU_.rgb*vU_.rgb*(.3+.8*dot(c,vec3(.33)));}}
- diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rgh;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=flood(diffuseColor.rgb,normalize(cross(dFdx(vPw),dFdy(vPw))*(gl_FrontFacing?1.:1.)));')};
+ diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rgh;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=flood(diffuseColor.rgb,normalize((vec4(normal,0.)*viewMatrix).xyz))*bLamp(vPw);').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+BLIT('vPw'))};
 const dmat=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});dmat.onBeforeCompile=s=>{s.isD=1;vs(s)};dmat.customProgramCacheKey=()=>'actorD';
 /* geometry: four bodies at three levels of detail */
 const LV=[],ACT=new THREE.Group();BOWL.add(ACT);
@@ -141,7 +141,7 @@ MX.fr=0;MX.ready=true}
 function bowlSeen(){const p=cam.position,x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<138&&p.y<71)return p.y>PIT-1;if(p.y<71)return false;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}
 let mStart=false,mLast=-1;
 function matchStep(dt,T){const day=match&&MX.ready,see=day&&bowlSeen();MATCH.on=day;MATCH.seen=see;MX.fr=(MX.fr||0)+1;BOWL.visible=see||bowlSeen();if(BOWL.userData.old)BOWL.userData.old.visible=!BOWL.visible;if(MX.ready)for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
- const N=U.uNight.value;uFlood.value=match?lerp(.62,2.05,N)/renderer.toneMappingExposure:N*.03;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;if(!day){STG.layer?.(bowlSeen()&&cam.position.y<66);return}
+ const N=U.uNight.value;uFlood.value=match?lerp(.15,.42,N):N*.02;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;if(!day){STG.layer?.(bowlSeen()&&cam.position.y<66);return}
  if(!mStart){if(!see)return;mStart=true;FB.restart()}
  // the clock runs whether or not anyone looks
  STG.layer?.(see&&cam.position.y<66);if(STG.lamp){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}

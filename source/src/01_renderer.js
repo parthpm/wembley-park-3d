@@ -1,5 +1,5 @@
 /* ---------- renderer ---------- */
-const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});capPics(renderer);
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;

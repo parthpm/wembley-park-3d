@@ -9,3 +9,9 @@ const leanTex=t=>{const i=t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData?
 // at the end of the build, and again a little later for what was drawn for the first time meanwhile
 const leanAll=()=>{if(LEAN.keep)return;LEAN.on=true;for(const a of LEAN.up)leanAttr(a);LEAN.up.clear();const T=new Set(),at=t=>{if(t?.isTexture)T.add(t)};
  scene.traverse(m=>{for(const q of[].concat(m.material||[],m.customDepthMaterial||[])){for(const k in q)at(q[k]);const u=renderer.properties.get(q).uniforms;if(u)for(const k in u)at(u[k]?.value)}});for(const k in U)at(U[k].value);T.forEach(leanTex)};
+/* Phones: a picture larger than the screen can show goes to the card smaller. three.js reads the picture and right after it the card's size limit
+   (uploadTexture), so the limit can be answered per picture. userData.cap: share of each side to keep; without it, half of anything over 0.9 million pixels. */
+const capPics=r=>{if(!LITE)return;const C=r.capabilities,max=C.maxTextureSize,P=THREE.Texture.prototype,D=Object.getOwnPropertyDescriptor(P,'image');let last=null;
+ Object.defineProperty(P,'image',{configurable:true,get(){last=this;return this.source.data},set:D.set});
+ Object.defineProperty(C,'maxTextureSize',{configurable:true,get(){const t=last,i=t&&t.source.data;last=null;if(!i||i.data||!(i.width>0)||t.isRenderTargetTexture||t.isCubeTexture)return max;const k=t.userData.cap||(t.generateMipmaps&&i.width*i.height>9e5?.5:1);return k<1?Math.min(max,Math.round(Math.max(i.width,i.height)*k)):max}});
+ const w=console.warn;console.warn=(...a)=>/^THREE.WebGLRenderer: Texture has been resized/.test(a[0])||w.apply(console,a)};

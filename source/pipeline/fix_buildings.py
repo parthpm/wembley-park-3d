@@ -58,6 +58,6 @@ for b in by(1386646558):b['s']='back';b['t']=5.6
 for b in by(1386646558):b['p'][-6:]=[-224.4,595.1,-249.7,564.4,-253.4,567.4]
 row([-253.4,567.4,-245.1,560.6,-219.8,591.3][2:],6.6,1.8,7.9,10.3,'parade',26021)
 s=s[:k]+dump(B)+s[k+e:]
-for a,b in (('[-207.4,82.3,"Slim Chickens"','[-213.0,87.6,"Slim Chickens"'),('[-208.9,85.0,"Slim Chickens"','[-213.0,87.6,"Slim Chickens"'),('[-202.8,89.2,"Greggs"','[-204.6,90.8,"Greggs"')):s=s.replace(a,b)   # both face the north-west end
+for a,b in (('[-207.4,82.3,"Slim Chickens"','[-209.6,83.2,"Slim Chickens"'),('[-213.0,87.6,"Slim Chickens"','[-209.6,83.2,"Slim Chickens"'),('[-202.8,89.2,"Greggs"','[-203.0,92.6,"Greggs"'),('[-204.6,90.8,"Greggs"','[-203.0,92.6,"Greggs"')):s=s.replace(a,b)   # both face the north-west end
 if '"Currys"' not in s:s=s.replace('[-72.5,575.2,"JD Sports","sports"]','[-72.5,575.2,"JD Sports","sports"],[-52,576,"Currys","electronics"]')
 open(f,'w',encoding='utf8').write(s);print(len(B),'buildings')

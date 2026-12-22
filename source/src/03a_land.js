@@ -2,6 +2,8 @@
    LAND: [outline or line, colour, class, width]. Classes as in 03: '#f00' asphalt, '#707' concrete or play floor in the given colour, '#770' earth, '#0f0' lawn, '#00f' bound gravel, '#000' slabs.
    Painted straight onto the finished sheets, so every reader of the ground (bike, people, lawn blades) sees the same thing. */
 {const S='#c9b38a',CN='#9b978d',CD='#86837b',L=(p,c,k,w)=>LAND.push([p,c,k,w]);
+ // under Royal Route: buff bound gravel from the corner of the outlet through to the far side of the bridge (Jason Bruges Studio's photographs)
+ L([-309.4,6.2,-299.2,6.2,-289.8,18.8,-281,18.8,-276.5,9,-265.8,6,-265.8,3,-278.2,-6.6,-284.4,-6.6,-284.4,-10.6,-303.2,-10.6,-309.4,-10.2],'#b9a27c','#00f');
  // 24. the play park and padel courts stand on sand-coloured surfacing; grass only north-east of the canopy (aerial; facts item 24)
  L([-249.8,32.5,-240,42,-229,54,-224,63.5,-216.5,59,-205,61.5,-196,66,-187,61.5,-184.8,56,-184.2,8,-221,6.5,-223.7,13.4],S,'#707');
  L([-224,63.5,-221,74,-213.6,81.3,-205,75,-201,69,-205,61.5,-216.5,59],'#66783f','#0f0');L([-214.5,77.5,-211.5,79.5,-201.5,72.2,-204,67.8],'#6b563b','#770');

@@ -16,7 +16,7 @@ const OUTLET=[
  // units 37 to 42: south side of the street
  ['Adidas',-318,91.7,'sports',26,0,1],['The North Face',-290,92.1,'outdoor',12,0,1],['Vans',-278.6,92.3,'shoes',6.6,0,1],['Nike',-256,92.7,'clothes',24,0,1],
  // the walkway along the west side is already at Level 1
- ['The Fragrance Shop',-337,61,'cosmetics',6.2,0],['Chapelle Jewellery',-336.7,50,'jewelry',6.4,0],['Clarks',-336,21,'shoes',10,0],['Superdry',-360,65,'clothes',8.6,0],['Villeroy & Boch',-359,55.4,'gift',6.4,0],['The Label Yard',-358.2,47,'clothes',6.4,0],['Le Creuset',-357.5,39.4,'houseware',5.8,0],
+ ['The Fragrance Shop',-337,61,'cosmetics',6.2,0],['Chapelle Jewellery',-336.7,50,'jewelry',6.4,0],['Clarks',-336,21,'shoes',10,0],['Superdry',-360,65,'clothes',8.6,0],['Villeroy & Boch',-359,55.4,'gift',6.4,0],['The Label Yard',-358.2,47,'clothes',6.4,0],['Le Creuset',-357.5,39.4,'houseware',5.8,0],['Guest Services',-356.8,32.6,'office',5,0],
  // fronts on Wembley Park Boulevard
  ['Pret A Manger',-256.2,64,'fast_food',10,0],['Amorino',-264.6,52.6,'cafe',6,0],
  // Level 1, north gallery: 78, 77, 75, 74, 73, 72, 68-70
@@ -24,9 +24,9 @@ const OUTLET=[
  // Level 1, over M&S: 79 and 82
  ['Tommy Hilfiger',-351,121.9,'clothes',14,1],['Calvin Klein',-358.3,109.4,'clothes',11.5,1],
  // Level 1, south gallery: 58, 61, 62, 64, 65-66
- ['Guess',-328,91.5,'clothes',14,1],['Beauty Outlet',-313.5,91.8,'cosmetics',9,1],['French Connection',-303.6,91.9,'fashion',8,1],['Carvela',-295,92,'shoes',7,1],['Nike',-272,92.4,'clothes',20,1],
+ ['Guess',-328,91.5,'clothes',14,1],['Beauty Outlet',-313.5,91.8,'cosmetics',9,1],['French Connection',-305,91.9,'fashion',6.2,1],['The Cosmetics Company Store',-299.3,92,'cosmetics',4.6,1],['Carvela',-293.3,92,'shoes',6.4,1],['Nike',-272,92.4,'clothes',20,1],
  // Level 2 restaurants with a front outside: 99, 100, 101, 102, 104, 95, 96
- ['PizzaExpress',-358.3,109.4,'restaurant',11,2],["Frankie & Benny's",-327.5,91.5,'restaurant',12,2],["Nando's",-303,91.9,'restaurant',12,2],['Zizzi',-275,92.4,'restaurant',12,2],['Wagamama',-248.8,74,'restaurant',12,2],['JRC Global Buffet',-289.4,19.3,'restaurant',11,2],["Big Moe's Diner",-318,5.7,'restaurant',12,2]];
+ ['PizzaExpress',-358.3,109.4,'restaurant',11,2],["Frankie & Benny's",-327.5,91.5,'restaurant',12,2],["Nando's",-303,91.9,'restaurant',12,2],['Zizzi',-275,92.4,'restaurant',12,2],['Wagamama',-248.8,74,'restaurant',12,2],['Afrikana',-262,56,'restaurant',8,2],['JRC Global Buffet',-289.4,19.3,'restaurant',11,2],["Big Moe's Diner",-318,5.7,'restaurant',12,2]];
 const OUT_Y=[0,13.9,19.05],OUT_GONE=new Set([...OUTLET.map(q=>q[0]),'The Cosmetics Company Store','Lindt','ProCook','The Body Shop','Trespass','Las Iguanas','Costa','Treatz Dessert Parlour','Churros Buenos']);
 // the same list tells the walls which of them have shop glazing on the ground floor
 D.shops=D.shops.filter(q=>!(OUT_GONE.has(q[2])&&q[0]<-200&&q[0]>-372&&q[1]>-5&&q[1]<172)).concat(OUTLET.filter(q=>!q[5]).map(q=>[q[1],q[2],q[0],q[3]]));

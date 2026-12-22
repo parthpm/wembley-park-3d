@@ -1,4 +1,4 @@
-# Rebuilding
+# Wembley Park Unlocked: source notes
 - `src/` + `build.py`: the playable scene. Edit the sections, run `check.sh`; it writes `../index.html`.
 - `../wembley-styles.js`: how each building looks. Edit this to change a facade in both the game and the film.
 - `pipeline/`: data bakes and the film edit. They expect their downloads (OSM extract, EA LIDAR tiles, OS OpenMap Local TQ, Poly Haven and Rocketbox assets) in a scratch folder; paths inside need changing first.
@@ -11,5 +11,5 @@
 - `wembley-people.js`: run `pipeline/stillpack.py` after `pack.py` to add the standing and talking clips.
 
 ## Controls and feel
-- One scheme for both modes: W/S go and stop, A/D turn, mouse turns the same heading. Drone: Space up, C down, flies where you look, hovers on release. Bike cruises at 20 mph; hold C to glance round.
+- One scheme for both modes: W/S go and stop, A/D turn, mouse turns the same heading. Drone: Space up, C down, flies where you look, hovers on release. Bike cruises at 28 mph, 38 with Shift; hold C to glance round.
 - `18b_tiles.js` batches instanced objects into one draw call per kind. `21_loop.js` picks a resolution the machine can hold and paces frames at 60.

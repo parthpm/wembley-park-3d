@@ -23,7 +23,7 @@ vec3 windy(vec3 p,float flex,float ph,float fl,vec3 o,float H){float g=.55+.45*s
 FADE='float dq=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vI.z>=0.?dq>vI.z:dq<=-vI.z)discard;',
 /* leaves: scanned colour, leaf-level normals, light coming through from behind */
 leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2});m.alphaToCoverage=true;m.userData.nrm=natT.leafN;m.userData.k=k;
- vtPatch(m,vt,LMG,{'clipping_planes_fragment':'#include <clipping_planes_fragment>\n'+FADE,
+ vtPatch(m,vt,LMG,{'map_fragment':'diffuseColor*=texture2D(map,vMapUv,.8);','clipping_planes_fragment':'#include <clipping_planes_fragment>\n'+FADE,
   'alphatest_fragment':'{vec2 tz=vMapUv*2048.;float lod=max(0.,.5*log2(max(dot(dFdx(tz),dFdx(tz)),dot(dFdy(tz),dFdy(tz)))));diffuseColor.a*=1.+lod*.17;}\n#include <alphatest_fragment>',
   'color_fragment':'#include <color_fragment>\n float ls=vn(vT.xz*.9+vT.y*vec2(.7,-.6)+vI.y*37.);diffuseColor.rgb*=mix(vec3(.84,.88,.90),vec3(1.14,1.10,.92),ls);{float lg=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(vec3(lg),diffuseColor.rgb,.74)*vec3(1.10,.97,.94)*'+(k[0]==='B'?'1.':'.96')+';}',
   'normal_fragment_begin':LEAFN(),

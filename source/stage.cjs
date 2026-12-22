@@ -13,6 +13,11 @@ function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'l
  // loops: pause between rounds of the outer one only; asking the clock in every inner round would cost more than it saves
  const body=(n,d)=>{if(d>1)return;if(n.type==='BlockStatement'){if(d<2)list(n.body,d)}else{ins.push([n.start,'{'+P(n)]);into(n,d);ins.push([n.end,'}'])}};
  const into=(n,d)=>{if(!n)return;switch(n.type){case'BlockStatement':list(n.body,d);break;case'IfStatement':for(const q of[n.consequent,n.alternate])if(q?.type==='BlockStatement')list(q.body,d);else if(q?.type==='IfStatement')into(q,d);break;case'TryStatement':list(n.block.body,d);break;case'LabeledStatement':into(n.body,d);break;case'ForStatement':case'ForOfStatement':case'ForInStatement':case'WhileStatement':body(n.body,d+1)}};
+ // functions marked async in these files pause too, as long as their callers wait for them
+ const fns=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(fns);if(/Function/.test(n.type||'')&&n.async&&n.body.type==='BlockStatement')list(n.body.body,0);for(const k in n)if(k!=='loc'&&n[k]&&typeof n[k]==='object')fns(n[k])};fns(ast.body);
  list(ast.body,0);ins.sort((a,b)=>a[0]-b[0]);let o='',at=0;for(const[i,t]of ins){o+=src.slice(at,i)+t;at=i}return o+src.slice(at)}
-process.stdout.write(early.map(read).join('')+'SLO.begin();\n\n'+late.map(f=>pauses(read(f),all.indexOf(f))).join(''));
+const T=process.env.FT?f=>`(window.FT??=[]).push(['${f}',performance.now()]);\n`:()=>'';
+// after these files, what has been made so far goes on show
+const SHOW=/^(04b_far|14b_places|16c_fleet_draw|16c_shops|17c_life|17e_match|18b_z)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
+process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\n'+late.map(f=>pauses(read(f),all.indexOf(f))+see(f)+T(f)).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

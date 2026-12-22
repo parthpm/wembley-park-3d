@@ -39,9 +39,11 @@ let farH,pitchMat,railGlow,bannerMats,lampMat,railMat,railMesh,leafHide;let TREE
 /* scanned surfaces -> texture arrays; layers: */
 const LY={brick:0,conc:1,metal:2,plaster:3,asphalt:4,sett:5,pave:6,grass:7,granite:8,tile:9,roof:10,worn:11};
 const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
-async function arrTex(list,sz){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d',{willReadFrequently:true}),im=await Promise.all(list.map(loadImg)),d=new Uint8Array(sz*sz*4*list.length);im.forEach((m,i)=>{g.drawImage(m,0,0,sz,sz);d.set(g.getImageData(0,0,sz,sz).data,i*sz*sz*4)});const t=new THREE.DataArrayTexture(d,sz,sz,list.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
+async function arrTex(list,sz){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d',{willReadFrequently:true}),im=await Promise.all(list.map(loadImg)),d=new Uint8Array(sz*sz*4*list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);g.drawImage(m,0,0,sz,sz);d.set(g.getImageData(0,0,sz,sz).data,i*sz*sz*4)}const t=new THREE.DataArrayTexture(d,sz,sz,list.length);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
 await tick('Loading scanned brick, stone and paving…');
-[U.tA.value,U.tN.value]=await Promise.all([arrTex(WTEX.A,mobile?512:1024),arrTex(WTEX.N,mobile?512:1024)]);
+U.tA.value=await arrTex(WTEX.A,mobile?512:1024);
+// flat until the relief arrives (04a_relief.js)
+{const d=new Uint8Array(4*WTEX.A.length).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,WTEX.A.length);t.needsUpdate=true;U.tN.value=t}
 const skyTex={};for(const s of WTEX.sky){const t=new THREE.Texture(await loadImg(s.img));t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}}
 /* shared GLSL: city height map lets glass, water and shade know what stands around them */
 const HMAX=175;

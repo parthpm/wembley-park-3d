@@ -11,7 +11,7 @@ const KITS=[
  {s:'#233f7c',s2:'#1b3366',sh:'#26344c',so:'#26344c',leg:'#26344c',cu:'#0c2470',co:'#f3f4f2',spon:['IFS.ai','#ffffff',50],num:'#ffffff',crest:'#e9e2c8',top:'#26344c'},
  {s:'#7badcd',s2:'#6b9dbf',sh:'#23262c',so:'#23262c',leg:'#23262c',cu:'#f2f5f6',co:'#f2f5f6',sash:'#e4f0f7',spon:['ETIHAD','#16243f',42,'AIRWAYS'],num:'#1b2a44',crest:'#f2f4f6',top:'#23262c'}];
 const actors=[],MX={ready:false},ACT_={g:null};
-const WMD=mobile?null:await MDATA;
+const WMD=mobile?null:await MDATA();
 if(WMD){await tick('Letting the teams out…');
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),NB=22,PAR=[-1,0,1,2,3,4,4,6,7,8,4,10,11,12,0,14,15,16,0,18,19,20],CAP=150,FV=14,FR=FV*4;// FR: rows shared by the fans near you, fourteen ways of standing, sitting and cheering for each of four bodies
 /* motion clips: turns of every bone from the rest pose, plus the height of the hips */
@@ -19,10 +19,10 @@ const CL={};for(const k in WMD.cl){const c=WMD.cl[k],q=new Int16Array(u8(c.q).bu
 /* textures: body sheets (kits painted here over the grey cloth) and heads */
 const im={};await Promise.all(Object.keys(WMD.tex).map(async k=>im[k]=await loadImg(WMD.tex[k])));
 const arr=(sz,n)=>({d:new Uint8Array(sz*sz*4*n),sz,n}),toTex=(a,aniso=8)=>{const t=new THREE.DataArrayTexture(a.d,a.sz,a.sz,a.n);t.colorSpace=THREE.SRGBColorSpace;t.format=THREE.RGBAFormat;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;return t};
-const [cv,cg]=canv(1024,1024),[cm_,mg]=canv(1024,1024),px=(g,s=1024)=>g.getImageData(0,0,s,s).data;
+const [cv,cg]=canv(1024,1024,true),[cm_,mg]=canv(1024,1024,true),px=(g,s=1024)=>g.getImageData(0,0,s,s).data;
 const mix4=(A,i,c,m)=>{const o=i*A.sz*A.sz*4;for(let k=0;k<A.sz*A.sz;k++){A.d[o+k*4]=c[k*4];A.d[o+k*4+1]=c[k*4+1];A.d[o+k*4+2]=c[k*4+2];A.d[o+k*4+3]=m[k*4]}};
 const BD=arr(1024,KITS.length+2);
-KITS.forEach((k,i)=>{const g=cg,f=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},T=(s,x,y,px,c,wt='800')=>{g.fillStyle=c;g.font=`${wt} ${px}px Avenir Next,Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)};g.globalCompositeOperation='source-over';f(k.s,0,0,1024,1024);
+for(const[i,k]of KITS.entries()){const g=cg,f=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},T=(s,x,y,px,c,wt='800')=>{g.fillStyle=c;g.font=`${wt} ${px}px Avenir Next,Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)};g.globalCompositeOperation='source-over';f(k.s,0,0,1024,1024);
  // front below the collar, back above it (drawn upside down in the sheet)
  for(let q=0;q<9;q++)f(k.s2,340+q*39,q%2?540:20,14,q%2?390:440);if(k.sash){g.save();g.beginPath();g.rect(335,520,355,420);g.clip();g.fillStyle=k.sash;g.beginPath();g.moveTo(590,520);g.lineTo(640,520);g.lineTo(420,940);g.lineTo(362,940);g.fill();g.restore()}
  g.strokeStyle=k.co;g.lineWidth=15;g.beginPath();g.ellipse(511,488,44,36,0,0,7);g.stroke();f(k.cu,262,312,32,335);f(k.cu,732,312,32,335);
@@ -31,7 +31,7 @@ KITS.forEach((k,i)=>{const g=cg,f=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h
  mg.globalCompositeOperation='source-over';mg.fillStyle='#000';mg.fillRect(0,0,1024,1024);const sk=(x,y,w,h)=>{f('#fff',x,y,w,h);mg.fillStyle='#fff';mg.fillRect(x,y,w,h)};
  if(k.leg){f(k.leg,0,212,292,112);f(k.leg,733,212,292,112)}else{sk(0,212,292,110);sk(733,212,291,110)}
  const arm=(x0,x1)=>{if(k.lng){f(k.s,x0,598,x1-x0,250);f(k.glove,x0,838,x1-x0,186)}else sk(x0,598,x1-x0,426)};arm(0,300);arm(725,1024);f('#fff',240,700,95,324);f('#fff',690,700,95,324);f('#fff',240,945,545,79);
- g.globalCompositeOperation='multiply';g.drawImage(im.fb,0,0,1024,1024);g.globalCompositeOperation='source-over';if(k.lng){/* long sleeves and gloves: the sheet has bare arms here, so take only its light and shade */g.save();g.beginPath();g.rect(0,598,240,426);g.rect(785,598,239,426);g.clip();f(k.s,0,598,1024,250);f(k.glove,0,838,1024,186);g.globalCompositeOperation='multiply';g.filter='grayscale(1) brightness(1.75)';g.drawImage(im.fb,0,0,1024,1024);g.restore()}mix4(BD,i,px(g),px(mg))});
+ g.globalCompositeOperation='multiply';g.drawImage(im.fb,0,0,1024,1024);g.globalCompositeOperation='source-over';if(k.lng){/* long sleeves and gloves: the sheet has bare arms here, so take only its light and shade */g.save();g.beginPath();g.rect(0,598,240,426);g.rect(785,598,239,426);g.clip();f(k.s,0,598,1024,250);f(k.glove,0,838,1024,186);g.globalCompositeOperation='multiply';g.filter='grayscale(1) brightness(1.75)';g.drawImage(im.fb,0,0,1024,1024);g.restore()}mix4(BD,i,px(g),px(mg))}
 for(const[a,b,i]of[['ma','mam',KITS.length],['fa','fam',KITS.length+1]]){cg.drawImage(im[a],0,0,1024,1024);mg.imageSmoothingEnabled=false;mg.drawImage(im[b],0,0,1024,1024);mix4(BD,i,px(cg),px(mg))}
 const HD=arr(512,7),[hc,hg]=canv(512,512);['h0','h1','h2','h3'].forEach((k,i)=>{hg.clearRect(0,0,512,512);hg.drawImage(im[k],0,0,512,512);const d=px(hg,512),m=new Uint8ClampedArray(d.length).fill(255);mix4(HD,i,d,m)});['o1','o2','o3'].forEach((k,i)=>{hg.clearRect(0,0,512,512);hg.drawImage(im[k],0,0,512,512);const d=px(hg,512),m=new Uint8ClampedArray(d.length);for(let q=0;q<m.length;q+=4)m[q]=d[q+3];for(let q=0;q<d.length;q+=4)if(d[q+3]<20){d[q]=26;d[q+1]=20;d[q+2]=16}mix4(HD,4+i,d,m)});
 const[dc,dg]=canv(1024,128);dg.fillStyle='#fff';dg.textAlign='center';dg.textBaseline='middle';dg.font='900 122px "Avenir Next Condensed","Arial Narrow",Arial';for(let i=0;i<10;i++){dg.save();dg.translate(51.2+i*102.4,69);dg.scale(1.12,1);dg.fillText(i,0,0);dg.restore()}const tDg=new THREE.CanvasTexture(dc);tDg.flipY=false;tDg.anisotropy=8;

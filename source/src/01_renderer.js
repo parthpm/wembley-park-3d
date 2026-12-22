@@ -3,6 +3,28 @@ const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPref
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
+/* daylight that every material shares, written into three.js's own shader pieces so cars, people, trees and walls all obey the same air:
+   GL.sun  = sun direction, cloud shadow strength   GL.haze = how strongly the air scatters red, green, blue
+   GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts
+   Plain Float32Arrays are passed on by reference when three.js copies a material's uniforms, so one write reaches everything. */
+const GL={sun:new Float32Array(4),haze:new Float32Array([.6,1,1.8,0]),glow:new Float32Array(4),bnc:new Float32Array(4)};
+{const K=THREE.ShaderChunk,rp=(k,a,b)=>{if(!K[k].includes(a))console.warn('shader piece changed: '+k);K[k]=K[k].replace(a,b)};
+ K.common+=`
+uniform vec4 gSun,gHaze,gGlow,gBnc;
+float cloudSh(vec2 p){p=p*.0052+gGlow.w*vec2(.030,-.016)+vec2(3.3,4.5);vec2 q=p+vec2(sin(p.y*1.3+1.1),sin(p.x*1.1+.4))*.8;float c=sin(q.x)*sin(q.y*1.15+.6)+.32*sin(q.x*2.7+q.y*1.3)*sin(q.y*3.1-q.x*.9);return 1.-gSun.w*smoothstep(.24,.66,c);}
+`;
+ K.fog_pars_vertex='#ifdef USE_FOG\n varying vec3 vFogV;\n#endif';K.fog_vertex='#ifdef USE_FOG\n vFogV=mvPosition.xyz;\n#endif';
+ K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
+ // aerial perspective: blue light is scattered most, so near distance turns blue before it turns pale; brighter towards the sun; thinner with height
+ K.fog_fragment=`#ifdef USE_FOG
+ {float fd=length(vFogV)+1e-3;vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fd;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fd*.5,0.)*.0016)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);}
+#endif`;
+ {const k='lights_fragment_begin',i=K[k].indexOf('i < NUM_DIR_LIGHTS'),j=K[k].indexOf('RE_Direct(',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else K[k]=K[k].slice(0,j)+'directLight.color*=cloudSh((cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz).xz);\n '+K[k].slice(j)}
+ K.lights_fragment_maps+=`
+#if defined( RE_IndirectDiffuse )
+ {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;irradiance+=gBnc.rgb*(.30+.70*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
+#endif`;
+ for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;u.gSun={value:GL.sun};u.gHaze={value:GL.haze};u.gGlow={value:GL.glow};u.gBnc={value:GL.bnc}}}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);
 scene.fog=new THREE.FogExp2(0xbfd0de,.00025);
 const TR=D.ter,GW=(TR.nx-1)*TR.s,GH=(TR.nz-1)*TR.s;
@@ -23,16 +45,31 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
 vec2 gUV(vec2 xz){return vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);}
-vec3 lampAt(vec2 xz){return texture2D(uLight,gUV(xz)).rgb;}
+vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.62+.85*l);}
 float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
-vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);return mix(c,uFog,smoothstep(.10,-.01,d.y)*.85);}
-/* ray against the 1 m city height field */
-vec4 cityRay(vec3 p,vec3 d,float j){float t=2.5+j*3.,st=3.;for(int i=0;i<26;i++){vec3 q=p+d*t;if(q.y>150.&&d.y>0.)break;float h=hAt(q.xz);if(h>q.y){float a=t-st,b=t;for(int k=0;k<5;k++){float m=(a+b)*.5;vec3 r=p+d*m;if(hAt(r.xz)>r.y)b=m;else a=m;}q=p+d*b;
-  vec2 g=vec2(hAt(q.xz+vec2(2.5,0.))-hAt(q.xz-vec2(2.5,0.)),hAt(q.xz+vec2(0.,2.5))-hAt(q.xz-vec2(0.,2.5)));float top=step(length(g),4.);vec3 n=top>.5?vec3(0.,1.,0.):normalize(vec3(-g.x,.001,-g.y));vec3 c=textureLod(uHC,gUV(q.xz-n.xz*1.5),0.).rgb;c*=c;
-  float s=max(dot(n,uSunD),0.);float an=floor(atan(n.z,n.x)/.3927+.5)*.3927;vec2 w=vec2(dot(q.xz,vec2(-sin(an),cos(an)))/3.1,q.y/3.1);vec2 f=abs(fract(w)-.5);float win=(1.-top)*step(f.x,.27)*step(f.y,.36);vec3 l=c*(uSunC*s*.31831+uAmb);l=mix(l,uAmb*.35+uSunC*.01,win*.62);l+=win*uNight*step(.62,h21(floor(w)))*vec3(1.,.68,.38)*.55;return vec4(l,b);}t+=st;st*=1.16;}return vec4(0.,0.,0.,-1.);}
-vec3 envRay(vec3 p,vec3 d,float j){vec4 c=uRefl>.5?cityRay(p,d,j):vec4(-1.);vec3 s=skyCol(d);return c.w>0.?mix(c.rgb,uFog,1.-exp(-c.w*.0006)):s+uSunC*smoothstep(.99955,.99985,dot(d,uSunD))*28.;}
+vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.66,.97,1.30),bl);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
+/* a ray through the city map. uH after 18a_citymap.js: r height, a metres to the nearest tall thing (so open ground is crossed in a few strides),
+   g and b the nearest wall as a real plane, which keeps reflected fronts dead straight although the map has 1 m cells */
+vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;
+ for(int i=0;i<20;i++){vec3 q=p+d*t;if(q.y>150.&&d.y>0.||t>1100.)break;vec4 m=textureLod(uH,gUV(q.xz),0.);float h=m.r*${HMAX}.-10.;
+  if(h>q.y){ivec2 sz=textureSize(uH,0);float cb=texelFetch(uH,clamp(ivec2(gUV(q.xz)*vec2(sz)),ivec2(0),sz-1),0).g;if(cb<-5.&&q.y<-cb-20.){pt=t;t+=(1.1+t*.03)/hl;continue;} // under a crown: look past the trunk
+   float a=pt,b=t;for(int k=0;k<4;k++){float e=(a+b)*.5;vec3 r=p+d*e;if(hAt(r.xz)>r.y)b=e;else a=e;}q=p+d*b;
+   ivec2 ic=clamp(ivec2(gUV(q.xz)*vec2(sz)),ivec2(0),sz-1);vec4 w=texelFetch(uH,ic,0);vec3 n=vec3(0.,1.,0.);bool wall=false,shop=false;
+   if(w.g>=0.){shop=w.g>=10.;float an=shop?w.g-10.:w.g;vec2 wn=vec2(cos(an),sin(an));vec2 tc=(vec2(ic)+.5)/vec2(sz);tc=vec2(tc.x*${GW}.+(${TR.x0}.),(1.-tc.y)*${GH}.-(${TR.n0}.));float dn=dot(wn,d.xz),tp=(w.b-dot(wn,p.xz-tc))/dn;
+    if(dn>0.&&t<9.){pt=t;t+=(1.2+t*.05)/hl;continue;}
+    if(dn<0.&&tp>.2&&abs(tp-b)*hl<2.6+b*.05){wall=true;b=tp;q=p+d*b;n=vec3(wn.x,0.,wn.y);}}
+   if(!wall){vec2 g=vec2(hAt(q.xz+vec2(2.5,0.))-hAt(q.xz-vec2(2.5,0.)),hAt(q.xz+vec2(0.,2.5))-hAt(q.xz-vec2(0.,2.5)));n=normalize(vec3(-g.x,2.5,-g.y));}
+   vec3 c=textureLod(uHC,gUV(q.xz-n.xz*1.6),0.).rgb;c*=c;float gd=hAt(q.xz+n.xz*3.),vis=textureLod(uVis,gUV(q.xz+n.xz*3.),0.).r;
+   if(!wall&&c.g>c.r*1.1){c*=.45+1.1*vn(q.xz*1.9+q.y*vec2(1.7,-1.3));}
+   vec3 l=c*(uSunC*max(dot(n,uSunD),0.)*.31831*mix(.35,1.,vis)+uAmb*mix(.45,1.,vis)+lampAt(q.xz)*uNight*.6*exp(-max(q.y-gd,0.)*.16));
+   if(wall){float px=.02+b*.0035;vec2 g=vec2(dot(q.xz,vec2(-n.z,n.x))/3.1,q.y/3.1),f=abs(fract(g)-.5);float win=smoothstep(px,-px,f.x-.27)*smoothstep(px,-px,f.y-.35);win=mix(win,.36,clamp(px*3.4-.3,0.,1.));vec3 gl=uAmb*vec3(1.1,1.,.86)*(.16+.30*h21(floor(g)+7.))+uSunC*.010;bool gf=shop&&q.y-gd<4.2;if(gf)win=max(win,step(.25,q.y-gd)*.9);
+    float on=gf?.85:mix(step(.60,h21(floor(g))),.4,clamp(px*4.-.4,0.,1.));l=mix(l,gl,win*.75)+win*on*uNight*(gf?mix(vec3(1.,.82,.58),vec3(.62,.85,1.),step(.7,h21(vec2(floor(g.x/3.),3.))))*1.1:vec3(1.,.68,.38)*.55);}
+   return vec4(l,b);}
+  pt=t;float st=max(m.a-1.,1.3+t*.055)/hl;if(d.y<0.)st=min(st,max((q.y-h)/-d.y,.4)+.25);t+=st;}
+ return vec4(0.,0.,0.,-1.);}
+vec3 envRay(vec3 p,vec3 d,float j){vec4 c=uRefl>.5?cityRay(p,d,j):vec4(-1.);if(c.w>0.)return mix(c.rgb,uFog,1.-exp(-c.w*.00028));return skyCol(d)+uSunC*smoothstep(.99955,.99985,dot(d,uSunD))*28.;}
 /* how much sky a wall point sees */
-float wallVis(vec3 p,vec3 n){vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<4;i++){float r=6.+float(i*i)*11.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m*step(0.,m));}return o/3.;}
+float wallVis(vec3 p,vec3 n){vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m);}return o/3.;}
 vec3 surfA(float l,vec2 uv){vec3 a=pow(texture(tA,vec3(uv,l)).rgb,vec3(2.2))*4.;vec3 b=pow(texture(tA,vec3(uv*.137+.37,l)).rgb,vec3(2.2))*4.;return a*mix(vec3(1.),vec3(dot(b,vec3(.333))),.45);}
 `;

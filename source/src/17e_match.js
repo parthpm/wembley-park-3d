@@ -92,8 +92,8 @@ function pose(A,dt){// everything that moves on its own legs, or stands and does
  if(A.clip&&v<.5){A.cp=(A.cp??A.ph)+dt/CL[A.clip].d*A.rate;samp(CL[A.clip],A.cp,Q1,PP)}
  else{// blend standing, walking, jogging and sprinting by speed; stride length sets the cadence, so the feet stay planted
   const rel=v>.35?Math.atan2(Math.sin(Math.atan2(p.vz,p.vx)-p.yaw),Math.cos(Math.atan2(p.vz,p.vx)-p.yaw)):0;let dir=A.rev?-1:1;if(Math.abs(rel)>2)dir=-1;else if(Math.abs(rel)<1.5)dir=1;A.rev=dir<0;let tw=dir>0?rel:rel-Math.sign(rel)*3.14159;A.lo+=(clamp(tw,-1.35,1.35)*sst(.3,1,v)-A.lo)*(1-Math.exp(-dt*8));lo=A.lo;
-  const st=v<1.3?lerp(1.0,1.35,v/1.3):v<2.7?lerp(1.35,1.95,(v-1.3)/1.4):v<6.2?lerp(1.95,3.55,(v-2.7)/3.5):lerp(3.55,4.15,Math.min(1,(v-6.2)/2.6));A.ph+=dir*v*dt/(st*A.sc);
-  const id=A.idle||'idle';if(v<1.3){samp(CL[id],T/CL[id].d+A.r,Q1,PP);const w=sst(.12,1.0,v);if(w>0){samp(CL.walk,A.ph,Q2,P2);blend(w)}}else if(v<2.7){samp(CL.walk,A.ph,Q1,PP);samp(CL.jog,A.ph,Q2,P2);blend((v-1.3)/1.4)}else{samp(CL.jog,A.ph,Q1,PP);samp(CL.sprint,A.ph,Q2,P2);blend(Math.min(1,(v-2.7)/3.3))}
+  /* ground covered by one cycle, measured from the clips while a foot is down: walk 1.21 m, jog 2.0, sprint 3.42 */const ww=sst(.05,.55,v),st=v<1.3?1.21*Math.max(ww,.40):v<2.7?lerp(1.21,2.0,(v-1.3)/1.4):v<6?lerp(2.0,3.42,(v-2.7)/3.3):lerp(3.42,3.85,Math.min(1,(v-6)/3));A.ph+=dir*v*dt/(st*A.sc);
+  const id=A.idle||'idle';if(v<1.3){samp(CL[id],T/CL[id].d+A.r,Q1,PP);const w=ww;if(w>0){samp(CL.walk,A.ph,Q2,P2);blend(w)}}else if(v<2.7){samp(CL.walk,A.ph,Q1,PP);samp(CL.jog,A.ph,Q2,P2);blend((v-1.3)/1.4)}else{samp(CL.jog,A.ph,Q1,PP);samp(CL.sprint,A.ph,Q2,P2);blend(Math.min(1,(v-2.7)/3.3))}
   if(Math.abs(lo)>.02){turn(0,1,lo);turn(1,1,-lo*.35);turn(2,1,-lo*.35);turn(3,1,-lo*.3)}
   // lean into a change of speed
   const ax=(p.vx-A.px)/Math.max(dt,.004),az=(p.vz-A.pz)/Math.max(dt,.004);A.px=p.vx;A.pz=p.vz;const c=Math.cos(p.yaw),s=Math.sin(p.yaw);A.lx+=(clamp(ax*c+az*s,-6,6)*.028-A.lx)*(1-Math.exp(-dt*6));A.lz+=(clamp(-ax*s+az*c,-6,6)*.03-A.lz)*(1-Math.exp(-dt*6));turn(0,2,-A.lx);turn(0,0,-A.lz)}
@@ -108,6 +108,15 @@ function pose(A,dt){// everything that moves on its own legs, or stands and does
   const c=(T*.13+A.r*7)%1;if(v<4&&FB.S.phase==='play'&&c<.07&&p.k%2){const w=Math.min(1,c/.015,(.07-c)/.015);armz(p.left?-1:1,1.25+A.r*.5,.6,.12,w)}}
  // eyes on the ball
  const b=FB.S.ball,hy=clamp(Math.atan2(Math.sin(Math.atan2(b.z-p.z,b.x-p.x)-p.yaw),Math.cos(Math.atan2(b.z-p.z,b.x-p.x)-p.yaw)),-1.15,1.15);const sc_=(T*.31+A.r*5)%1;A.hy+=((p.k<99&&p.k>0&&sc_<.12&&FB.S.own!==p?(A.r<.5?-1:1)*1.0:hy*.75)-A.hy)*(1-Math.exp(-dt*(sc_<.12?8:5)));if(!(p.act&&(p.act.k==='dive'||p.act.k==='fall'))){turn(4,1,A.hy*.45);turn(5,1,A.hy*.55);if(p.own||FB.S.own===p)turn(5,2,-.3)}}
+/* a foot that is down stays where it is: hold the toe to its spot on the grass and bend hip and knee to suit. When it has to come away it steps, it does not slide */
+const _r=new Float64Array(3),qrot=(b,x,y,z)=>{const o=b*4,w=Q1[o],X=Q1[o+1],Y=Q1[o+2],Z=Q1[o+3],tx=2*(Y*z-Z*y),ty=2*(Z*x-X*z),tz=2*(X*y-Y*x);_r[0]=x+w*tx+Y*tz-Z*ty;_r[1]=y+w*ty+Z*tx-X*tz;_r[2]=z+w*tz+X*ty-Y*tx},swing=(b,ax,ay,az,bx,by,bz)=>{// turn bone b so that direction a becomes direction b
+ const la=Math.hypot(ax,ay,az),lb=Math.hypot(bx,by,bz);if(!la||!lb)return;let w=1+(ax*bx+ay*by+az*bz)/(la*lb),x=(ay*bz-az*by)/(la*lb),y=(az*bx-ax*bz)/(la*lb),z=(ax*by-ay*bx)/(la*lb);const l=1/Math.hypot(w,x,y,z);w*=l;x*=l;y*=l;z*=l;const o=b*4,W=Q1[o],X=Q1[o+1],Y=Q1[o+2],Z=Q1[o+3];Q1[o]=w*W-x*X-y*Y-z*Z;Q1[o+1]=w*X+x*W+y*Z-z*Y;Q1[o+2]=w*Y-x*Z+y*W+z*X;Q1[o+3]=w*Z+x*Y-y*X+z*W};
+function plant(A,x,wz,yaw,dt){const H=BODY[A.b].H,sc=A.sc,cy=Math.cos(yaw),sy=Math.sin(yaw),F=A.ft||(A.ft=[{on:0,x:0,z:0,rx:0,rz:0},{on:0,x:0,z:0,rx:0,rz:0}]);for(let i=0;i<88;i+=4){if(i<56&&i>0)continue;const l=1/Math.hypot(Q1[i],Q1[i+1],Q1[i+2],Q1[i+3]);Q1[i]*=l;Q1[i+1]*=l;Q1[i+2]*=l;Q1[i+3]*=l}
+ const free=A.p.act||A.p.mood>0&&A.v<2.4;for(let s=0;s<2;s++){const a=14+s*4,L=F[s],j=k=>H[k];const d=(p,c)=>qrot(p,j(c*3)-j(p*3),j(c*3+1)-j(p*3+1),j(c*3+2)-j(p*3+2));d(0,a);const hx=PP[0]+H[0]+_r[0],hy=PP[1]+H[1]+RY+_r[1],hz=PP[2]+H[2]+_r[2];d(a,a+1);const kx=hx+_r[0],ky=hy+_r[1],kz=hz+_r[2];d(a+1,a+2);const nx=kx+_r[0],ny=ky+_r[1],nz=kz+_r[2];d(a+2,a+3);const tx=nx+_r[0],ty=ny+_r[1],tz=nz+_r[2],Wx=x+(cy*tx+sy*tz)*sc,Wz=wz+(-sy*tx+cy*tz)*sc;
+  let ox=L.x-Wx,oz=L.z-Wz,D=Math.hypot(ox,oz);if(D>.9||free){L.on=0;L.rx=L.rz=0;L.x=Wx;L.z=Wz;if(free)continue;ox=oz=D=0}
+  if(L.on){if(ty>.050||D>(A.v<.3?.13:.26)){L.on=0;L.rx=ox;L.rz=oz}}else{const k=Math.exp(-dt*13);L.rx*=k;L.rz*=k;ox=L.rx;oz=L.rz;D=Math.hypot(ox,oz);if(ty<.036&&(D<.05||A.v>.5)){L.on=1;L.x=Wx+ox;L.z=Wz+oz}}
+  const dip=Math.max(0,.004-ty);if(D<.002&&dip<.004)continue;const up=Math.max(L.on?0:Math.min(.07,D*.55),dip),mx=(cy*ox-sy*oz)/sc,mz=(sy*ox+cy*oz)/sc;let gx=nx+mx-hx,gy=ny+up-hy,gz=nz+mz-hz;const L1=Math.hypot(kx-hx,ky-hy,kz-hz),L2=Math.hypot(nx-kx,ny-ky,nz-kz);let g=Math.hypot(gx,gy,gz);const mxl=(L1+L2)*.9985;if(g>mxl){const q=mxl/g;gx*=q;gy*=q;gz*=q;g=mxl}const ux=gx/g,uy=gy/g,uz=gz/g,e=(L1*L1-L2*L2+g*g)/(2*g),h=Math.sqrt(Math.max(0,L1*L1-e*e));let px=kx-hx,py=ky-hy,pz=kz-hz;const dp=px*ux+py*uy+pz*uz;px-=dp*ux;py-=dp*uy;pz-=dp*uz;const pl=Math.hypot(px,py,pz)||1,Kx=ux*e+px/pl*h,Ky=uy*e+py/pl*h,Kz=uz*e+pz/pl*h;
+  swing(a,kx-hx,ky-hy,kz-hz,Kx,Ky,Kz);swing(a+1,nx-kx,ny-ky,nz-kz,gx-Kx,gy-Ky,gz-Kz)}}
 function bones(A,x,y,zt,yaw,hide){// write this person's matrices: rest -> pose -> turned to face yaw, scaled
  const H=BODY[A.b].H,row=A.row*NB*12,cy=Math.cos(yaw)*A.sc,sy=Math.sin(yaw)*A.sc,sc=A.sc;
  for(let b=0;b<NB;b++){const o=b*4;let w=Q1[o],X=Q1[o+1],Y=Q1[o+2],Z=Q1[o+3];const L=1/Math.sqrt(w*w+X*X+Y*Y+Z*Z);w*=L;X*=L;Y*=L;Z*=L;const h=b*3,q=PAR[b];
@@ -146,7 +155,7 @@ const FAN=(()=>{const NM=[260,900],sets=[];for(let b=0;b<4;b++)for(let l=0;l<2;l
 const qR=new THREE.Quaternion(),aR=new V3();let spare=null,acc=0,rowDt=0;
 MX.draw=dt=>{const c=cam.position,S=FB.S,B=S.ball;for(const L of LV)L.n=0;let ns=0;const sa=SHD.a;
  for(const A of actors){const p=A.p;let x=p.x,z=p.z,y=PY+(p.lift||0)+(p.bob||0);if(p.act&&p.act.k==='dive'){const a=p.act,q=sst(0,1,clamp(a.t/a.hit,0,1));z=a.sz+a.hz*q}const wz=5-z,d2=(x-c.x)**2+(wz-c.z)**2+(y+1-c.y)**2;if(A.off||A.hid||d2>4&&!camSees(x,y+1,wz,p.lift?2:4)){A.v=p.spd;continue}
-  A.wait=(A.wait||0)+dt;if(p.k!==99||d2<900||(A.row+MX.fr)%3===0||!A.done){pose(A,Math.min(.1,A.wait));bones(A,x,y,wz,p.yaw);A.wait=0;A.done=1}
+  A.wait=(A.wait||0)+dt;if(p.k!==99||d2<900||(A.row+MX.fr)%3===0||!A.done){pose(A,Math.min(.1,A.wait));if(p.k<99||!A.clip&&!p.lift)plant(A,x,wz,p.yaw,Math.min(.1,A.wait));bones(A,x,y,wz,p.yaw);A.wait=0;A.done=1}
   const d=Math.sqrt(d2),l=d<(p.k===99?11:24)?0:d<105?1:2,L=BODY[A.b].l[l],k=L.n++,g=L.g.attributes,ia=g.iA.array,ik=g.iK.array,it=g.iT.array,iu=g.iU.array;ia[k*4]=x;ia[k*4+1]=y;ia[k*4+2]=wz;ia[k*4+3]=A.row;ik[k*4]=A.b===3?8:A.kit;ik[k*4+1]=A.num;ik[k*4+2]=A.tone;ik[k*4+3]=A.bh;it[k*4]=A.top[0];it[k*4+1]=A.top[1];it[k*4+2]=A.top[2];it[k*4+3]=A.head;iu[k*4]=A.bot[0];iu[k*4+1]=A.bot[1];iu[k*4+2]=A.bot[2];iu[k*4+3]=A.fair*255;
   if(!p.lift&&ns<CAP){sa[ns*4]=x;sa[ns*4+1]=PY+.012;sa[ns*4+2]=wz;sa[ns*4+3]=1;ns++}}
  for(const L of LV){L.g.instanceCount=L.n;L.m.visible=L.n>0;if(L.n)for(const k of['iA','iK','iT','iU']){const a=L.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,L.n*4);a.needsUpdate=true}}tBn.needsUpdate=true;
@@ -155,7 +164,7 @@ MX.draw=dt=>{const c=cam.position,S=FB.S,B=S.ball;for(const L of LV)L.n=0;let ns
  sa[ns*4]=bx;sa[ns*4+1]=PY+.013;sa[ns*4+2]=bz;sa[ns*4+3]=clamp(.75-B.y*.5,0,.75);ns++;SHD.g.instanceCount=ns;SHD.g.attributes.iS.needsUpdate=true;
  const s=S.spare;bM[1].visible=!!s&&S.T-s.t<7;if(bM[1].visible){const t=S.T-s.t,f=Math.max(0,1-t*.6);bM[1].position.set(clamp(s.x+s.vx*t*.6*f,-56.8,56.8),PY+.11,5-clamp(s.z+s.vz*t*.6*f,-38.2,38.2))}
  uNet.value.set(S.net.x,PY+S.net.y,5-S.net.z,S.net.s);uNetT.value=S.net.t};
-MX.fr=0;MX.ready=true;ACT_.g=[...bM]}
+if(Q.has('shot'))window.MXD={MX,BT,BODY,NB};MX.fr=0;MX.ready=true;ACT_.g=[...bM]}
 /* ---- running it: only while someone can see it ---- */
 function bowlSeen(){const p=cam.position,x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<138&&p.y<71)return p.y>PIT-1;if(p.y<71)return false;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}
 let mStart=false,mLast=-1;window.MCOST=dt=>matchStep(dt,0);const a_off=o=>{if(typeof ACT_!=='undefined'&&ACT_.g)for(const g of ACT_.g)g.visible=!o};

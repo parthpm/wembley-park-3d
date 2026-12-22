@@ -1,3 +1,4 @@
+await SLO.file('wembley-rider.js');
 /* ---------- the hire bike: step-through e-bike, rider, gloves, live display ---------- */
 await tick('Wheeling out the bikes…');
 // bike frame: x forward, y up, z right; wheels .33 m, wheelbase 1.15 m

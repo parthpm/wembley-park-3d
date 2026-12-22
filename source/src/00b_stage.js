@@ -51,8 +51,7 @@ SLO.show_=async(L,W)=>{const P=async()=>{if(SLO.end<performance.now())await rest
 SLO.warm=q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.DirectionalLight(),c=new THREE.PerspectiveCamera(),t=new THREE.WebGLRenderTarget(4,4);l.castShadow=true;l.shadow.mapSize.set(4,4);s.add(l,l.target);return{s,c,t,m:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})}})());const L=[];q.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position){const m=new THREE.Mesh(o.geometry,w.m);m.frustumCulled=false;m.castShadow=o.castShadow;m.customDepthMaterial=o.customDepthMaterial;L.push(m)}});if(!L.length)return;w.s.add(...L);const o=renderer.getRenderTarget();renderer.setRenderTarget(w.t);renderer.render(w.s,w.c);renderer.setRenderTarget(o);w.s.remove(...L)};
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
 // needed before the ride: keep them coming while the ground and the walls are made
-for(const f of['people','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
-for(const f of['people','faces','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
+for(const f of['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
 /* ---------- a list of numbers that grows without litter ----------
    Shapes used to be gathered in plain lists with push(...a,...b) and then copied into typed arrays; clearing up after that took seconds. This one writes straight into a typed array and doubles it when full.
    add1 to add4, vec3([x,y,z]); length; at(i); out(): a trimmed copy; attr(3): the same as a three.js attribute. push(a,b,...) works too, but makes litter. */

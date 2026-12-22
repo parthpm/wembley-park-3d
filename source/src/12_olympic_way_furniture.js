@@ -30,6 +30,6 @@ const HVM=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6.6,8.4,18
  const hd=new THREE.InstancedMesh(new THREE.BoxGeometry(.42,.13,.42),lampMat=M(0xdfe3e6,.4,.2,{emissive:0xffe2b8,emissiveIntensity:0}),heads.length);heads.forEach((p,i)=>{o.position.copy(v(...p.slice(0,2),p[2]));o.rotation.set(0,0,0);o.scale.setScalar(p[3]||1);o.updateMatrix();hd.setMatrixAt(i,o.matrix)});scene.add(hd);
  const rl=railGlow;for(const[a,b]of rl)tube(a,b,.028);railMat=new THREE.MeshBasicMaterial({color:0xfff0d0});railMesh=flushTubes(railMat,4);railMesh.castShadow=false}
 
-{const m=DK.mesh(mPave(0x9a948a,'vec3(step(diffuseColor.r,.09),0.,0.)'));m.userData.x='deck';scene.add(m)}
+{const m=DK.mesh(mPave(0x9a948a,1));m.userData.x='deck';scene.add(m)}
 scene.add(F.mesh());{const r=R.mesh(mRoof);r.userData.x='roof';scene.add(r)}
 

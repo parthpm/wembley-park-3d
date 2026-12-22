@@ -3,6 +3,7 @@
 // x: surface 0 brick 1 concrete 2 metal 3 smooth panel. bal: balcony [colour, pattern 0 every bay / 2 every other / 3 every third, kind 0 bars 1 glass 2 solid]
 (function(){const s=(t,x,c,c2,bw,fh,ww,wh,gf,bal,pal)=>({t,x,c,c2:c2||c,bw,fh,ww,wh,gf:gf||0,bal:bal||null,pal:pal||null});
 const N={
+'Madison base':s(0,0,'#d2c0a2','#3a3330',3.4,2.9,.36,.80,0),
 'Wembley Park Gate':s(8,1,'#b9a184','#3a3633',3.3,3.0,.66,.80,5.2,['#2f2d2b',2,0]),
 'Unite Students - Olympic Way':s(7,3,'#d8d5cd','#4b3a33',2.6,2.95,.42,.62,4.6,null,['#dcd9d1','#c7a45c','#7d3a33','#51453f','#b9b6ae','#dcd9d1']),
 'Merevale House':s(4,3,'#e2e2dd','#d6d7d2',3.0,3.2,.92,.46,4),'Fridman House':s(4,3,'#e2e2dd','#d6d7d2',3.0,3.2,.92,.46,4),

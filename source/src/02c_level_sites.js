@@ -1,7 +1,9 @@
 /* ---------- level the ground round the bigger buildings, as a contractor would: paving meets the plinth, slopes happen further out ---------- */
 function NEARBY0(x,n){return x>-470&&x<510&&n>-300&&n<940}
 {const W=new Map(),bigs=[];for(const b of D.B){if(b.rf||b.k==='canopy'||b.t-b.b<8||!NEARBY0(b.p[0],b.p[1]))continue;const q=pts(b.p);if(Math.abs(THREE.ShapeUtils.area(q))<120)continue;let g=[];for(let i=0;i<q.length;i++){const p=q[i],r=q[(i+1)%q.length],L=Math.hypot(r.x-p.x,r.y-p.y);for(let t=0;t<L;t+=4)g.push(hT(lerp(p.x,r.x,t/L),lerp(p.y,r.y,t/L)))}g.sort((a,c)=>a-c);const mid=g[g.length>>1];if(b.b-mid>3)continue;const lo=g[g.length*.08|0],hi=g[g.length*.92|0],band=Math.max(.06,(hi-lo)*.16);bigs.push([b,q,mid,band])}
- for(const[b,q,mid,band]of bigs){let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=Math.min(a,p.x);d=Math.max(d,p.x);c=Math.min(c,p.y);e=Math.max(e,p.y)}
+ // the covered play park next to Madison stands on level ground
+ const pads=[[81.6,278.3,98.2,269.8,93.2,259.8,76.4,268.1]].map(p=>{const q=pts(p),h=q.map(o=>hT(o.x,o.y)).sort((a,b)=>a-b);return[{p},q,(h[1]+h[2])/2,.05]});
+ for(const[b,q,mid,band]of[...bigs,...pads]){let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=Math.min(a,p.x);d=Math.max(d,p.x);c=Math.min(c,p.y);e=Math.max(e,p.y)}
   for(let j=Math.floor((TR.n0-e-14)/TR.s);j<=Math.ceil((TR.n0-c+14)/TR.s);j++)for(let i=Math.floor((a-14-TR.x0)/TR.s);i<=Math.ceil((d+14-TR.x0)/TR.s);i++){if(i<1||j<1||i>=TR.nx-1||j>=TR.nz-1)continue;const x=TR.x0+i*TR.s,n=TR.n0-j*TR.s,ins=inPoly(q,x,n),dd=ins?0:segD(b.p,x,n,true);if(dd>13)continue;let w=ins?1:1-clamp((dd-5)/8,0,1);w*=w*(3-2*w);if(!ins)w*=clamp((lineGap(x,n,true)-.8)/3.5,0,1);if(n>225&&n<800&&Math.abs(x-owX(n))<15||inWater(x,n,3))w=0;if(w<.01)continue;const k=j*TR.nx+i,y=th[k]/100,t=clamp(y,mid-band,mid+band),o=W.get(k)||[0,0,0];o[0]+=t*w;o[1]+=w;o[2]=Math.max(o[2],w);W.set(k,o)}}
  for(const[k,o]of W)th[k]=Math.round(lerp(th[k]/100,o[0]/o[1],o[2])*100);
  // the finished ground floor: just above the highest ground that touches the wall

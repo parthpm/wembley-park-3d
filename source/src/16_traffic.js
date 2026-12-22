@@ -37,7 +37,7 @@ function moveCars(dt){fleetStart();const by=new Map();for(const c of VT){let l=b
    const cd=Math.cos(d.a),sd=Math.sin(d.a),hl=d.len/2+.35,hw=d.mod.w+w+.12;for(let q=0;q<nP;q++){const ex=PTH[q*2]-d.x,en=PTH[q*2+1]+d.z;if(Math.abs(ex*cd+en*sd)<hl&&Math.abs(-ex*sd+en*cd)<hw){const g=.4+q*1.7-1.2;if(g<gap){gap=Math.max(.15,g);lv=Math.max(0,d.v*Math.cos(d.a-c.a));c.blk=d}break}}}}
   if(bk.on){const dx=bk.x-hx,dn=bk.n-hn,f=dx*ca+dn*sa,l=-dx*sa+dn*ca;if(f>-.3&&f<26&&Math.abs(l)<1.45){const g=f-1.2;if(g<gap){gap=g;lv=Math.max(0,bk.v*Math.cos(bk.a-c.a))}}}
   // somebody on foot in the road, seen while there is still time to stop
-  if(Math.abs(c.x-cam.position.x)+Math.abs(c.z-cam.position.z)<95)for(let i=0;i<people.length;i++){const p=people[i];if(!p.vis)continue;const dx=p.x-hx,dn=p.y_-hn,f=dx*ca+dn*sa;if(f<.2||f>4+c.v*1.9)continue;const l=-dx*sa+dn*ca;if(Math.abs(l)<1.55+f*.03){const g=f-1.6;if(g<gap){gap=Math.max(.3,g);lv=0}}}
+  if(Math.abs(c.x-cam.position.x)+Math.abs(c.z-cam.position.z)<95)for(let i=0;i<people.length+STILL.length;i++){const p=i<people.length?people[i]:STILL[i-people.length];if(i<people.length?!p.vis:p.sit||(p.gx-c.x)**2+(p.gn+c.z)**2>900)continue;const dx=p.gx-hx,dn=p.gn-hn,f=dx*ca+dn*sa;if(f<.2||f>4+c.v*1.9)continue;const l=-dx*sa+dn*ca;if(Math.abs(l)<1.55+f*.03){const g=f-1.6;if(g<gap){gap=Math.max(.3,g);lv=0}}}
   // red lights
   let red=1e9;const ax=Math.abs(ca)>Math.abs(sa)?0:1;for(const g of SIG){const dx=g.x-hx,dn=g.n-hn,f=dx*ca+dn*sa;if(f>2&&f<45&&Math.abs(-dx*sa+dn*ca)<5&&g.ax===ax){const p=sigPhase(T,ax),q=f-5.2;if(p===0||p===3||(p===1&&q>c.v*c.v/5.5)){if(q>-1&&q<gap){gap=Math.max(.2,q);lv=0}if(q>-1)red=Math.min(red,q)}}}
   // give way

@@ -1,5 +1,5 @@
 /* ---------- parks, ponds and gardens: shape the ground first, so everything else sits on it ---------- */
-const PLW=window.WPLACES.W,PLN=window.WPLACES.N,PLK=k=>PLW.filter(o=>o.k===k),PLOB=[],PLP=[],PONDS=[],CPK=[],PODIUM=[];let leafKit=null;
+const PLW=window.WPLACES.W,PLN=window.WPLACES.N,PLK=k=>PLW.filter(o=>o.k===k),PLOB=[],SOLQ=[],PLP=[],PONDS=[],CPK=[],PODIUM=[];let leafKit=null;
 const ringOf=o=>o.q||(o.q=pts(o.p)),areaOf=o=>Math.abs(THREE.ShapeUtils.area(ringOf(o))),
  segD=(p,x,n,close)=>{let b=1e9;const L=p.length;for(let i=2;i<=L-(close?0:2);i+=2){const ax=p[i-2],an=p[i-1],bx=p[i%L],bn=p[(i+1)%L],dx=bx-ax,dn=bn-an,u=clamp(((x-ax)*dx+(n-an)*dn)/(dx*dx+dn*dn||1),0,1);b=Math.min(b,Math.hypot(x-ax-dx*u,n-an-dn*u))}return b},
  LNG=(()=>{// line work in a coarse grid, for "is there a road or path here"

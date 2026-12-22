@@ -38,7 +38,7 @@ for(const d of D.decks){if(d.i===12937180)continue;const o=pts(d.p);if(THREE.Sha
    for(let i=0;i<5;i++){const lo=i===0,hi=i===4,n=lo?n0+w-.07:hi?n1-w+.07:lerp(n0-.35,n1+.35,i/4),y=lo?y0:hi?y1:lerp(y0,y1,(n-n0)/(n1-n0)),g=n>SN0?ST0:stepY(n);tube(v(x,g-.03,n),v(x,y-.075,n),.041);tube(v(x,g-.02,n),v(x,g+.012,n),.075);for(const s of[-1,1])box_(x+s*.02,y-.10,n,x+s*(lo||hi?.17:w-.01),y-.022,n,.05,.012)}}}
  {const m=new THREE.Mesh(mergeGeometries(railGeo),inox);m.castShadow=m.receiveShadow=true;scene.add(m)}
  // masts with stepped light brackets at the stair head
- for(const[x,n,h]of[[-31,226,26],[19,226,26],[-22,214,15],[-15,214,17],[3,214,17],[10,214,15],[-10,205,13],[-1,205,13]]){PLOB.push([x,n,h>20?.32:.2]);tube(v(x,ST1,n),v(x,ST1+h,n),h>20?.24:.12);for(let q=0;q<9;q++)tube(v(x-.22,ST1+h*.62+q*h*.04,n),v(x+.22,ST1+h*.62+q*h*.04,n),.04)}
+ for(const[x,n,h]of[[-31,226,26],[19,226,26],[-22,214,15],[-15,214,17],[3,214,17],[10,214,15],[-10,205,13],[-1,205,13]]){PLOB.push([x,n,h>20?.32:.2,h]);tube(v(x,ST1,n),v(x,ST1+h,n),h>20?.24:.12);for(let q=0;q<9;q++)tube(v(x-.22,ST1+h*.62+q*h*.04,n),v(x+.22,ST1+h*.62+q*h*.04,n),.04)}
  railGlow=[];for(let k=0;k<=8;k++){const x=-24.9+k*4.52;railGlow.push([v(x,ST0+1.0,SN0),v(x,ST1+.9,SN1)])}}
 flushTubes(inox,10);
 

@@ -16,7 +16,7 @@ const HALL_Y=9.2;
 function owY(n){if(n<SN1)return ST1;if(n<SN0)return stepY(n);if(n>764.5)return Math.min(HALL_Y,2.2+(n-764.5)/16.5*(HALL_Y-2.2));return hT(owX(n),n)+.06}
 
 // facade style lookup (wembley-styles.js, read off photographs)
-const WS=window.WSTYLES;function styleOf(b){if(b._s)return b._s;let nm=b.n||'';const H=b.t-b.b;if(!nm||/^(Solar|Luna|Canada Gardens)$/.test(nm)){const o=pts(b.p);for(const[x,n,k]of WS.AT)if(inPoly(o,x,n)&&H>14)nm=k}
+const WS=window.WSTYLES;function styleOf(b){if(b._s)return b._s;let nm=b.n||(b.i===1485957439?'Madison base':'');const H=b.t-b.b;if(!nm||/^(Solar|Luna|Canada Gardens)$/.test(nm)){const o=pts(b.p);for(const[x,n,k]of WS.AT)if(inPoly(o,x,n)&&H>14)nm=k}
  let s=WS.N[nm];if(nm==='Pinnacle Tower'&&b.t<30)s=WS.N['Pinnacle Tower|low'];const sd=hash(b.i?b.i:b.p.slice(0,4).join()),area=Math.abs(THREE.ShapeUtils.area(pts(b.p)));
  if(!s){if(b.rf||b.k==='house'||(H<10&&area<260))s=WS.HOUSE[sd*WS.HOUSE.length|0];else if(H<15&&!/apart|resid|dorm|hotel/.test(b.k))s=WS.SHED[sd*WS.SHED.length|0];else s=WS.RES[(sd*997|0)%WS.RES.length]}
  return b._s=s}

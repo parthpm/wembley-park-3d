@@ -32,6 +32,11 @@ const kFrame=(x,n,a,y)=>{const c=Math.cos(a),s=Math.sin(a),X=(u,w)=>x+u*c-w*s,N=
   lathe:(u,w,L,cc,k=12)=>{const K_=SP.of(X(u,w),-N(u,w));for(let i=1;i<L.length;i++){const[r0,h0]=L[i-1],[r1,h1]=L[i],dl=Math.hypot(r1-r0,h1-h0)||1,nr_=(h1-h0)/dl,ny=-(r1-r0)/dl;for(let j=0;j<k;j++){const g=j/k*6.28319,q=(j+1)/k*6.28319,V=(r,h,t)=>p(u+Math.cos(t)*r,w+Math.sin(t)*r,h),M_=t=>[Math.cos(t+a)*nr_,ny,-Math.sin(t+a)*nr_],A=V(r0,h0,g),B=V(r0,h0,q),C_=V(r1,h1,q),D_=V(r1,h1,g),n0=M_(g),n1=M_(q);for(const[P,n_,U,Vv]of[[A,n0,g,h0],[B,n1,q,h0],[C_,n1,q,h1],[A,n0,g,h0],[C_,n1,q,h1],[D_,n0,g,h1]])K_.vt(P,n_,cc,U*Math.max(r0,r1),Vv)}}},
   ob:(u,w,r)=>PLOB.push([X(u,w),N(u,w),r])};return f};
 /* prototypes: built once near and once far, then placed by matrix */
+// the outline of a model between shin and head height, as strips 25 cm deep: [from, to, across, top]
+function footOf(g){const p=g.attributes.position.array,I=g.index?.array,c=I?I.length:p.length/3,R=new Map(),C=.25;let top=0;for(let i=0;i<p.length;i+=3)top=Math.max(top,p[i+1]);if(top<.3)return[];
+ for(let i=0;i<c;i+=3){const[a,b,d]=[0,1,2].map(k=>(I?I[i+k]:i+k)*3),y0=Math.min(p[a+1],p[b+1],p[d+1]),y1=Math.max(p[a+1],p[b+1],p[d+1]);if(y1<.24||y0>1.75)continue;const e=Math.max(Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2]),Math.hypot(p[d]-p[b],p[d+1]-p[b+1],p[d+2]-p[b+2]),Math.hypot(p[a]-p[d],p[a+1]-p[d+1],p[a+2]-p[d+2])),q=clamp(Math.ceil(e/.14),1,60);
+  for(let u=0;u<=q;u++)for(let v_=0;v_<=q-u;v_++){const s=u/q,t=v_/q,r=1-s-t,y=p[a+1]*r+p[b+1]*s+p[d+1]*t;if(y<.24||y>1.75)continue;const x=p[a]*r+p[b]*s+p[d]*t,w=-(p[a+2]*r+p[b+2]*s+p[d+2]*t),j=Math.round(w/C);let S=R.get(j);if(!S)R.set(j,S=new Set());S.add(Math.round(x/C))}}
+ const o=[];for(const[j,S]of R){const L=[...S].sort((a,b)=>a-b);let s=L[0],e=s;for(let i=1;i<=L.length;i++){if(L[i]<=e+2){e=L[i];continue}o.push([s*C,e*C,j*C,top]);s=e=L[i]}}return o}
 const PROTO=new Map(),PITEMS=[],proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){const G_=[1,0].map(hi=>{const t=new Kit(),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0),hi);SP.tgt=o;return t});PROTO.set(k,{G_,far,nr:nr_})}return k},
  stand=(k,x,n,a,y,s=1)=>PITEMS.push([k,x,n,a,y,s]);
 function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:tP}};
@@ -64,7 +69,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  'aomap_fragment':'float gvis=texture2D(uVis,gUV(vW.xz)).r;gvis=max(gvis,smoothstep(4.,14.,vW.y-hAt(vW.xz)*0.-0.)*0.);'+VIS+`
   if(id==6||id==9){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,cameraPosition-vW)<0.)fn=-fn;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*max(-dot(fn,uSunD),0.)*.09;}`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.55;'});
  const list=[];for(const[k,q]of SP.Z){if(!q.P.length)continue;list.push([q.geo(),+k.split(',')[2]])}
- let nv=list.reduce((a,l)=>a+l[0].attributes.position.count,0);for(const p of PROTO.values())p.g=p.G_.map(q=>{const g=q.geo();nv+=g.attributes.position.count;return g});
+ let nv=list.reduce((a,l)=>a+l[0].attributes.position.count,0);for(const p of PROTO.values())p.g=p.G_.map(q=>{const g=q.geo();nv+=g.attributes.position.count;return g}),p.foot=footOf(p.g[0]);
  const B=new THREE.BatchedMesh(list.length+PITEMS.length*2,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;const T_=[],mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0);
  for(const[g,fine]of list){g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt.identity());T_.push({i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
  for(const p of PROTO.values()){p.id=p.g.map(g=>B.addGeometry(g));p.g=p.G_=null}

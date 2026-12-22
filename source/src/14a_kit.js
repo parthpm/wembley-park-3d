@@ -71,7 +71,7 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  'aomap_fragment':'float gvis=texture2D(uVis,gUV(vW.xz)).r;gvis=max(gvis,smoothstep(4.,14.,vW.y-hAt(vW.xz)*0.-0.)*0.);'+VIS+`
   if(id==6||id==9){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,cameraPosition-vW)<0.)fn=-fn;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*max(-dot(fn,uSunD),0.)*.09;}`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.55;'});
  const list=[];for(const[k,q]of SP.Z){if(!q.P.length)continue;list.push([q.geo(),+k.split(',')[2]])}
- let nv=list.reduce((a,l)=>a+l[0].attributes.position.count,0);for(const p of PROTO.values())p.g=p.G_.map(q=>{const g=q.geo();nv+=g.attributes.position.count;return g}),p.foot=footOf(p.g[0]);
+ let nv=list.reduce((a,l)=>a+l[0].attributes.position.count,0);for(const p of PROTO.values())p.g=p.G_.map(q=>{const g=q.geo();nv+=g.attributes.position.count;return g}),p.foot=footOf(p.g[p.g[0].attributes.position.count>6000?1:0]);
  const B=new THREE.BatchedMesh(list.length+PITEMS.length*2,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;const T_=[],mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0);
  for(const[g,fine]of list){g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt.identity());T_.push({i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:2500,v:true});g.dispose()}
  for(const p of PROTO.values()){p.id=p.g.map(g=>B.addGeometry(g));p.g=p.G_=null}

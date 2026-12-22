@@ -25,4 +25,4 @@ const _poolF=new Float64Array(24),poolFlat=P=>{const n=P.cells.length,a=P.f=new 
   if(h===P.h)return;P.h=h;poolFill(P,P.near,0,nv);if(far)poolFill(P,P.far,1,nv)};
 let _tl=0;function cullTiles(){cam.updateMatrixWorld();CF.setFromProjectionMatrix(CM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const p=cam.position,SR=Math.max(125,(sun.shadow.camera.right||80)*1.65);_tl++;
  for(let i=0;i<6;i++){const q=CF.planes[i];_poolF[i*4]=q.normal.x;_poolF[i*4+1]=q.normal.y;_poolF[i*4+2]=q.normal.z;_poolF[i*4+3]=q.constant}
- for(let pi=0;pi<POOLS.length;pi++)if((pi+_tl)%2===0||_tl<=4)poolSee(POOLS[pi],SR,p.x,p.y,p.z)}
+ for(let pi=0;pi<POOLS.length;pi++)if((pi+_tl)%2===0||_tl<=4)poolSee(POOLS[pi],SR,p.x,p.y,p.z);stillSee()}

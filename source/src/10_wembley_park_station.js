@@ -10,7 +10,7 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
  for(let i=0;i<hall.length;i++){const p=hall[i],q=hall[(i+1)%hall.length],l=Math.hypot(q.x-p.x,q.y-p.y);if(l<.05)continue;const nx=(q.y-p.y)/l,nn=-(q.x-p.x)/l,mx=(p.x+q.x)/2,mn=(p.y+q.y)/2,f=(e,y,o=0)=>[e.x+nx*o,y,-(e.y+nn*o)],s=(mx-a[0])*px+(mn-a[1])*pn,front=mn<783.2&&s>-14&&s<12.2,road=nx>.5&&mx>-10,over=mn>803&&hT(mx+nx*2,mn+nn*2)<6.6&&!road;
   RSTL.quad(f(p,13.3,.12),f(q,13.3,.12),f(q,13.95,.12),f(p,13.95,.12),rw);
   if(over)RSTL.quad(f(p,8.5),f(q,8.5),f(q,9.25),f(p,9.25),RNAVY);else if(!front)rWall(RCLD,p.x,p.y,q.x,q.y,()=>HALL_Y,(x,n)=>hT(x,n)-1,terra,K('#4a4f52'));
-  if(front)continue;rSolid(p.x,p.y,q.x,q.y,.35);
+  if(front||inPoly(BQ,mx,mn))continue;if(!road)rSolid(p.x,p.y,q.x,q.y,.35);/* under the canopy on Bridge Road the pavement runs on to the wall (09i_b): no glass there */
   if(road)continue;// green-framed glazing over a cladding sill
   RCLD.quad(f(p,HALL_Y),f(q,HALL_Y),f(q,HALL_Y+.95),f(p,HALL_Y+.95),over?K('#75594c'):terra);RGRN.quad(f(p,HALL_Y+.95),f(q,HALL_Y+.95),f(q,13.3),f(p,13.3),K('#2c5a52'));
   const k=Math.max(1,Math.round(l/1.6));for(let j=0;j<=k;j++){const x=lerp(p.x,q.x,j/k)+nx*.03,n=lerp(p.y,q.y,j/k)+nn*.03;tube(v(x,HALL_Y+.95,n),v(x,13.3,n),.045)}for(const y of[HALL_Y+.95,11.6])tube(v(p.x+nx*.03,y,p.y+nn*.03),v(q.x+nx*.03,y,q.y+nn*.03),.045)}

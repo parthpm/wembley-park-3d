@@ -11,16 +11,21 @@ const GL={sun:new Float32Array(4),haze:new Float32Array([.6,1,1.8,0]),glow:new F
 {const K=THREE.ShaderChunk,rp=(k,a,b)=>{if(!K[k].includes(a))console.warn('shader piece changed: '+k);K[k]=K[k].replace(a,b)};
  K.common+=`
 uniform vec4 gSun,gHaze,gGlow,gBnc;
-float cloudSh(vec2 p){p=p*.0052+gGlow.w*vec2(.030,-.016)+vec2(3.3,4.5);vec2 q=p+vec2(sin(p.y*1.3+1.1),sin(p.x*1.1+.4))*.8;float c=sin(q.x)*sin(q.y*1.15+.6)+.32*sin(q.x*2.7+q.y*1.3)*sin(q.y*3.1-q.x*.9);return 1.-gSun.w*smoothstep(.24,.66,c);}
+float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)+vec2(3.3,4.5);vec2 q=p+vec2(sin(p.y*1.3+1.1),sin(p.x*1.1+.4))*.8;float c=sin(q.x)*sin(q.y*1.15+.6)+.32*sin(q.x*2.7+q.y*1.3)*sin(q.y*3.1-q.x*.9);return 1.-gSun.w*smoothstep(.24,.66,c);}
 `;
  K.fog_pars_vertex='#ifdef USE_FOG\n varying vec3 vFogV;\n#endif';K.fog_vertex='#ifdef USE_FOG\n vFogV=mvPosition.xyz;\n#endif';
  K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
  // aerial perspective: blue light is scattered most, so near distance turns blue before it turns pale; brighter towards the sun; thinner with height
  K.fog_fragment=`#ifdef USE_FOG
- {float fd=length(vFogV)+1e-3;vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fd;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fd*.5,0.)*.0120)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);}
+ {float fl=length(vFogV)+1e-3,fd=fl*fl/(fl+650.);vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fl;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fl*.5,0.)*.0120)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);}
 #endif`;
+ // a cycle lamp: an oval carpet with a soft top edge, dimmer close to the wheel so the road is evenly lit
+ {const k='lights_fragment_begin',a='getSpotLightInfo( spotLight, geometryPosition, directLight );';if(!K[k].includes(a))console.warn('shader piece changed: spot');K[k]=K[k].replace(a,a+'if(directLight.color.g>.0004){vec3 bv=(vec4(-directLight.direction,0.)*viewMatrix).xyz,bf=(vec4(-spotLight.direction,0.)*viewMatrix).xyz;vec2 bh=normalize(bf.xz+1e-5);float bz=max(dot(bv.xz,bh),.02),bx=clamp((bv.x*bh.y-bv.z*bh.x)/bz,-4.,4.),bs=clamp(-bv.y/bz,-1.,4.);directLight.color*=(.035+smoothstep(-.03,.07,bs)*pow(min(1.,.085/max(bs,.01)),1.55))*exp(-bx*bx*(7.5+9.*max(bs,0.)))*.85;}')}
  {const k='lights_fragment_begin',i=K[k].indexOf('i < NUM_DIR_LIGHTS'),j=K[k].indexOf('RE_Direct(',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else K[k]=K[k].slice(0,j)+'directLight.color*=cloudSh((cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz).xz);\n '+K[k].slice(j)}
- K.lights_fragment_maps+=`
+ K.lights_fragment_maps=`#if defined( STANDARD ) && defined( RE_Direct )
+ reflectedLight.directSpecular*=mix(1.,.12,smoothstep(.34,.62,material.roughness)); // rough stone and leaves shade themselves at a low sun: no white glare off dry paving
+#endif
+`+K.lights_fragment_maps+`
 #if defined( RE_IndirectDiffuse )
  {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=.62+.50*smoothstep(-.7,1.,gN.y);irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
 #endif`;

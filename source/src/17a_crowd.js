@@ -1,5 +1,5 @@
 /* ---------- the crowd: who they are, what they wear and carry, where they walk, stand and sit ---------- */
-const NP=mobile?1500:3400,people=[],STILL=[],AX={};AV.forEach((a,i)=>AX[a.n]=i);
+const NP=mobile?1500:3400,AX={};AV.forEach((a,i)=>AX[a.n]=i);
 const PR_={PACK:1,BAG:2,PHONE:4,CUP:8,SCARF:16,TOTE:32,DOG:64};
 const PPL_KN={n:0};let prs=48271;const prn=()=>(prs=prs*48271%2147483647)/2147483647;// a stream of its own: nobody who was placed before has moved
 const CROWD=(()=>{const L=s=>s.split(' ').map(n=>AX[n]),lin=a=>a.map(h=>{const c=K(h);return[c.r,c.g,c.b]}),pk=h=>{const c=new C(h);return c.getHex(THREE.SRGBColorSpace)};
@@ -203,13 +203,13 @@ const ball={x:0,n:0,vx:0,vn:0},ballM=new THREE.Mesh(new THREE.SphereGeometry(.11
 // for checking only (?shot): eight people side by side at one place, picked by the third decimal of the hour
 const LINE={k:'',L:[]};function lineUp(pg,dt,T){const key=pg+(match?'m':'d');if(LINE.k!==key){LINE.k=key;const s0=prs;prs=pg*7919+11;LINE.L=[];for(let i=0;i<8;i++){const L=match?CROWD.FANS:CROWD.bagW,p={a:L[prn()*L.length|0],sc:.95+prn()*.1,ls:prn()*99,pr:0,pm:0};if(LINE.L.some(q=>q.a===p.a)){i--;continue}CROWD.body(p);p.w=CROWD.wear(p.a);p.team=i%2;CROWD.fan(p);if(match){p.a=p.am}p.pr=p.pm&=~1;LINE.L.push(p)}prs=s0}
  LINE.L.forEach((p,i)=>{const x=-16+i*.60,n=540+(i%2)*.12,dq=(x-cam.position.x)**2+(n+cam.position.z)**2,fl=pg>6,k=pg>4&&!fl?['w1','w2','w3','ws','wq'][i%5]:['i1','i2','ls','t1'][i%4];p.st=1.3;put(p.a,x,hP(x,n)+.01,n,(fl?-1:1)*Math.PI/2+(i-3.5)*-.05,p.sc,k,p.ls+T/AV[p.a].cl[k].dur,match?p.wm:p.w,dq,0,match?p.pm:0,p)})}
-let match=true;const GRD=new Map(),avatar={on:false,ph:0,yaw:0,sp:0,w:(()=>{const w=new Float32Array(15);w.set([.03,.045,.10,1,-1,0,0,.4]);return w})()};
+const GRD=new Map();
 // heads turn: to a friend while walking together, to a bike going by, or just around
 function glance(p,x,n,yaw,dt,T,mate){let g=0;const t=T*.11+p.ls,u=t-Math.floor(t);if(u<.30)g=(Math.sin(p.ls*7+Math.floor(t)*2.4))*.75;if(mate&&(p.gr?u>.12:u>.42&&u<.85))g=mate*.85;if(p.c==='wt'||p.c==='tx'||p.c==='st')g*=.12;
  const ox=bk.on?bk.x:cam.position.x,on=bk.on?bk.n:-cam.position.z,dx=ox-x,dn=on-n,d=dx*dx+dn*dn;if(d<(p.look>T?200:30)&&d>.6&&(p.look>T||bk.on&&BW.mv&&(p.ls*13|0)%3!==0)){let q=Math.atan2(dn,dx)-yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.35)g=clamp(q,-1.05,1.05)*.9}p.hy+=(g-p.hy)*Math.min(1,dt*3.2);return p.hy}
 /* --- how people share the ground. A light hash grid finds neighbours; the bike's path is predicted from its steering --- */
-const PPL_GR={t:0,H:new Int32Array(16384),P:[],N:new Int32Array(9000),n:0,dt:.016},BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0},PNR=[0,0,0];
-const gcell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7),gput=p=>{if(PPL_GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=PPL_GR.n++;PPL_GR.P[i]=p;PPL_GR.N[i]=PPL_GR.H[k];PPL_GR.H[k]=i};
+const BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0};
+const gput=p=>{if(PPL_GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=PPL_GR.n++;PPL_GR.P[i]=p;PPL_GR.N[i]=PPL_GR.H[k];PPL_GR.H[k]=i};
 /* nearest person to (x,n) within r metres: [dx, dn, distance] towards them, or null. The array is reused */
 function personNear(x,n,r){let b=r*r,q=null;const m=Math.ceil(r/2);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=PPL_GR.H[gcell(x+i*2,n+j*2)];k>=0;k=PPL_GR.N[k]){const p=PPL_GR.P[k];if(p.sit)continue;let d=(p.gx-x)**2+(p.gn-n)**2,X=p.gx,N=p.gn;if(p.bug&&p.yaw!=null){const fx=p.gx+Math.cos(p.yaw)*.74,fn=p.gn+Math.sin(p.yaw)*.74,e=(fx-x)**2+(fn-n)**2;if(e<d){d=e;X=fx;N=fn}}if(d<b){b=d;q=p;PNR[0]=X-x;PNR[1]=N-n}}if(!q)return null;PNR[2]=Math.sqrt(b);PNR.p=q;return PNR}
 // will this person and the bike meet within a second and a half?
@@ -260,7 +260,8 @@ function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.posit
  {const k=dt>0?Math.min(1,dt*7):0;let d=bk.a-BW.a;d=Math.atan2(Math.sin(d),Math.cos(d));BW.a=bk.a;if(Math.abs(d)>.5)d=0;if(dt>0)BW.w+=(d/dt-BW.w)*k;BW.mv=bk.on&&Math.abs(bk.v)>(BW.mv?.8:1);let x=bk.x,n=bk.n,h=bk.a;for(let i=0;i<=10;i++){BW.x[i]=x;BW.n[i]=n;BW.a_[i]=h;h+=BW.w*.15*Math.max(0,1-i*.06);x+=Math.cos(h)*bk.v*.15;n+=Math.sin(h)*bk.v*.15}
   const mx_=mode==='cine'?cx:me.x,mn_=mode==='cine'?-cz:me.n;ME_.vx=dt>0?clamp((mx_-ME_.gx)/dt,-4,4):0;ME_.vn=dt>0?clamp((mn_-ME_.gn)/dt,-4,4):0;ME_.gx=mx_;ME_.gn=mn_}
  const lp_=Q.has('shot')?Math.round(tod*1000)%10:0;if(lp_)lineUp(lp_,dt,T);
- if(!FX.H){fixed();clearWalls();for(const p of STILL)if(p.mo){const y=hP(p.gx,p.gn),q=solidPush(p.gx,p.gn,.24,y+.3);if(q){if(q[2]<.35){p.x=p.gx+=q[0]*(q[2]+.02);p.n=p.gn+=q[1]*(q[2]+.02);if(solidPush(p.gx,p.gn,.2,y+.3))p.bad=1}else p.bad=1}if(!p.bad&&Math.abs(y-hP(p.cx,p.cn))>.22)p.bad=1}}
+ if(FX.H&&!PPL_KN.cw){PPL_KN.cw=1;clearWalls()}
+ if(!FX.H){fixed();for(const p of STILL)if(p.mo){const y=hP(p.gx,p.gn),q=solidPush(p.gx,p.gn,.24,y+.3);if(q){if(q[2]<.35){p.x=p.gx+=q[0]*(q[2]+.02);p.n=p.gn+=q[1]*(q[2]+.02);if(solidPush(p.gx,p.gn,.2,y+.3))p.bad=1}else p.bad=1}if(!p.bad&&Math.abs(y-hP(p.cx,p.cn))>.22)p.bad=1}}
  if(PPL_GR.mt!==match){PPL_GR.mt=match;for(const p of people){if(p.act)continue;/* actors in a scene dress themselves */p.a=match?p.am:p.ad;if(!p.l)p.o=match?p.om:p.od;const A=AV[p.a],v=p.st;p.st=A.cl[match?p.cm:p.c].st*A.sc*p.sc;p.lv=-1}for(const p of STILL){p.a=match?p.am:p.ad;p.st=AV[p.a].cl.w1.st*AV[p.a].sc*p.sc;p.lv=-1;p.ck=''}}
  SUNNY.on=wx==='clear'&&U.uNight.value<.3;{const q=PPL_GR.cp||(PPL_GR.cp=[cx,cy,cz]);LFD.cut=(cx-q[0])**2+(cy-q[1])**2+(cz-q[2])**2>9;q[0]=cx;q[1]=cy;q[2]=cz}
  // room to start: nobody stands or walks within twelve metres of where the ride begins

@@ -1,5 +1,5 @@
 /* ---------- vehicles: packed models, one shader for paint, glass, lenses and people, plates and liveries ---------- */
-await SLO.file('wembley-cars.js');await tick('Filling the roads…');
+await SLO.file('wembley-cars.js');tick('Filling the roads…');
 const MOD=[];
 /* wembley-cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
    0 matt, 1 paint (takes the instance colour), 2 window, 3 red lens, 4 head lamp, 5 bright metal, 6 amber lens, 7 gloss trim, 8 white marker light */

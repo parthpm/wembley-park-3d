@@ -39,7 +39,7 @@ for d in C:
   m=d['wheel'];n=m['v']
   write('car-'+d['k'],f"// {d['n']} by {d['by']}, CC BY 4.0, {d['url']}\n(window.WCARN??={{}}).{d['k']}="+dump({'body':d.pop('body'),'wheel':d.pop('wheel')})+';')
 st=var(s,'WSEAT');write('seats',''.join(l+'\n' for l in head(s).split('\n') if 'Seated' in l)+'window.WSEAT2='+dump(st)+';')
-write('cars',head(s)+'window.WSEAT='+dump(half(st,80,80,True))+';\nwindow.WCARS='+dump(C)+';')
+write('cars',head(s)+'window.WSEAT='+dump(half(st,64,60,True))+';\nwindow.WCARS='+dump(C)+';')
 # ---- nature
 s=rd('nature');N=var(s,'WNAT');F={k:N[k] for k in('leaf','leafN','plant','plantN')};write('nature2',head(s)+'window.WNAT2='+dump(F)+';')
 N.update(leaf=half(F['leaf'],56,50,True),plant=half(F['plant'],58,50,True),leafN=half(F['leafN'],60,0,False),plantN=half(F['plantN'],60,0,False));write('nature',head(s)+'window.WNAT='+dump(N)+';')

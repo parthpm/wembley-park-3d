@@ -26,7 +26,7 @@ const clash=(a,b)=>{if(a.from===b.from)return false;for(let i=0;i<a.P.length;i+=
 /* bus stops: each shelter left a pair of waiting places 1.4 m apart in the list where people gather */
 const STOPS=[];for(let i=1;i<PLP.length;i++){const a=PLP[i-1],b=PLP[i],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>1.385&&d<1.42&&!STOPS.some(s=>Math.hypot(s.x-a[0],s.n-a[1])<3))STOPS.push({x:(a[0]+b[0])/2,n:(a[1]+b[1])/2})}
 const _lm=new THREE.Matrix4(),_l1={},_l2={};const _wm=new THREE.Matrix4(),_bm=new THREE.Matrix4(),_wq=new THREE.Quaternion(),_sc=new V3(),_ps=new V3(),_eu=new THREE.Euler();
-function surfY(c,x,n,y){if(x>-72&&x<50&&n>712&&n<858&&inPoly(BQ,x,n)){const b=BRDG.y(x,n);if(Math.abs(b-y)<2.2)return b+.015}const h=hT(x,n);let r;return typeof ribAt!=='undefined'&&(r=ribAt(x,n))!==undefined&&Math.abs(r-y)<1.6?r:Math.abs(h-y)<1.3?h+.015:y}
+function surfY(c,x,n,y){if(x>-72&&x<50&&n>712&&n<858&&inPoly(BQ,x,n)){const b=BRDG.y(x,n);if(Math.abs(b-y)<2.2)return b+.015}if(NER.in(x,n)){const b=NER.y(x,n);if(Math.abs(b-y)<2.2)return b+.015}const h=hT(x,n);let r;return typeof ribAt!=='undefined'&&(r=ribAt(x,n))!==undefined&&Math.abs(r-y)<1.6?r:Math.abs(h-y)<1.3?h+.015:y}
 function moveCars(dt){fleetStart();const by=new Map();for(const c of VT){let l=by.get(c.e);if(!l)by.set(c.e,l=[]);l.push(c)}
  for(const c of VT){routeOf(c);const front=c.s+c.wb+(c.len-c.wb)/2;let gap=1e9,lv=0;
   // who is ahead on my route
@@ -39,7 +39,7 @@ function moveCars(dt){fleetStart();const by=new Map();for(const c of VT){let l=b
   // somebody on foot in the road, seen while there is still time to stop
   if(Math.abs(c.x-cam.position.x)+Math.abs(c.z-cam.position.z)<95)for(let i=0;i<people.length+STILL.length;i++){const p=i<people.length?people[i]:STILL[i-people.length];if(i<people.length?!p.vis:p.sit||(p.gx-c.x)**2+(p.gn+c.z)**2>900)continue;const dx=p.gx-hx,dn=p.gn-hn,f=dx*ca+dn*sa;if(f<.2||f>4+c.v*1.9)continue;const l=-dx*sa+dn*ca;if(Math.abs(l)<1.55+f*.03){const g=f-1.6;if(g<gap){gap=Math.max(.3,g);lv=0}}}
   // red lights
-  let red=1e9;const ax=Math.abs(ca)>Math.abs(sa)?0:1;for(const g of SIG){const dx=g.x-hx,dn=g.n-hn,f=dx*ca+dn*sa;if(f>2&&f<45&&Math.abs(-dx*sa+dn*ca)<5&&g.ax===ax){const p=sigPhase(T,ax),q=f-5.2;if(p===0||p===3||(p===1&&q>c.v*c.v/5.5)){if(q>-1&&q<gap){gap=Math.max(.2,q);lv=0}if(q>-1)red=Math.min(red,q)}}}
+  let red=1e9;const ax=Math.abs(ca)>Math.abs(sa)?0:1;for(const g of SIG){const dx=g.x-hx,dn=g.n-hn,f=dx*ca+dn*sa;if(f>2&&f<45&&Math.abs(-dx*sa+dn*ca)<5&&g.ax===ax&&(!g.d||g.d[0]*ca+g.d[1]*sa>.5)){const p=sigPhase(T,g.p??ax),q=f-5.2;if(p===0||p===3||(p===1&&q>c.v*c.v/5.5)){if(q>-1&&q<gap){gap=Math.max(.2,q);lv=0}if(q>-1)red=Math.min(red,q)}}}
   // give way
   if(c.bk_){c.bk_.left-=c.v*dt;if(c.bk_.left<0)unbook(c)}
   if(!c.bk_||c.bk_.left<c.len+4){let e=c.e,d=e.L-c.s,i=0,J=null,d0=0,d1=0,from=null;const cur=c.bk_&&c.bk_.J;while(i<=c.rt.length&&d<48){const j=e.b.J;if(j&&j!==cur&&!J){J=j;d0=d;from=e}if(J&&j===J)d1=d;else if(J&&j!==J)break;e=c.rt[i++];if(!e)break;d+=e.L}

@@ -1,9 +1,9 @@
 /* ---------- relief you can see from a saddle: floor bands, a string course over the ground floor, brick piers between its windows ---------- */
 {let nb_=0,np_=0,ng_=0;const GF=['#26292b','#3b3f42','#40372f'].map(K),GF_=K('#98a19f');for(const b of D.B){if(b.rf||b.k==='canopy'||LMK.has(b.n)||b.s||WS.WORKS[b.i])continue;const Z=styleOf(b),f0=b.f0??b.b,H=b.t-f0;if(H<9||[2,3,5,6].includes(Z.t)||Z.nd)continue;const o=pts(b.p);if(!NEARBY(o[0].x,o[0].y))continue;if(THREE.ShapeUtils.isClockWise(o))o.reverse();
   const pod=b.b-hT(o[0].x,o[0].y)>3.5,gf=pod?0:H<Z.gf+Z.fh+1?Math.min(H-.9,8.2):Math.min(Z.gf,H*.8),fl=Math.floor((H-gf-.9)/Z.fh),wc=K(Z.c),sc=wc.clone().lerp(K('#b9b4aa'),.35);let cx=0,cn=0;for(const p of o){cx+=p.x/o.length;cn+=p.y/o.length}
-  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<3)continue;const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,g=BAT(BNEAR(cx,cn),p.x,p.y,ux,un,f0),open=free(p.x+ux*L/2+un*.8,p.y+un*L/2-ux*.8,.1);
+  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<3)continue;const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,open=free(p.x+ux*L/2+un*.8,p.y+un*L/2-ux*.8,.1);
    if(Z.bd&&H>12){const[c,ev,d,h]=Z.bd,col=K(c),G=BAT(F,p.x,p.y,ux,un,f0);for(let j=0;j<=fl;j+=ev){const y=gf+j*Z.fh;if(y<.5)continue;G.box(-d,L+d,0,d,y-h*.5,y+h*.5,col,1);nb_++}}
-   if(pod||gf<3||!open)continue;
+   if(pod||gf<3||!open)continue;HPART(cx,cn,f=>{const g=BAT(f,p.x,p.y,ux,un,f0);
    // the big panes of a residential ground floor: framed glazing with a dark foot, people's blinds and rooms behind it, frosted film, bike store louvres or plain brick
    {const x0_=Z.x===0,n=Math.floor(L/Z.bw+.35),W=L/Math.max(1,n);if(n>1&&Z.gf>0&&!shopNear(p.x,p.y,q.x,q.y))for(let k=0;k<n;k++){const u=(k+.5)*W,X=g.X(u,.6),N=g.N(u,.6);const byDoor=DOORS.some(d=>Math.hypot(d[0]-X,d[1]-N)<3.9)||DSTORE.some(d=>Math.hypot(d[0]-X,d[1]-N)<W*.5+1.5);if(bldTop(X,N)>-90)continue;
      const r=hash('gb'+(b.i||0)+'_'+i+'_'+(k>>1)),q2=hash('gc'+(b.i||0)+i+'_'+k),lo=Math.max(.12,hT(X,N)-f0+.12),w=W*.86,y0=lo,y1=Math.min(gf*.87,gf-.35),fc=GF[hash('gf'+(b.i||b.p[0]))*3|0],mid=Math.min(y1-.5,lo+2.45),nm=Math.max(1,Math.round(w/1.35));if(y1-y0<1.4)continue;ng_++;if(byDoor){g.face(u-w/2-.05,u+w/2+.05,.03,y0-.3,y1+.1,x0_?0:9,wc,wc,x0_?{x:0,seed:.2,H:99}:{wk:2});continue}
@@ -11,6 +11,6 @@
      if(r<.26&&Z.x===0){g.face(u-w/2,u+w/2,.03,y0-.3,y1+.1,0,wc,wc,{x:0,seed:.2,H:99});continue}
      const foot=r<.5?.55:.12;g.face(u-w/2,u+w/2,.03,y0-.3,y1,9,fc);for(let j=0;j<nm;j++){const a=lerp(u-w/2,u+w/2,j/nm)+.05,c=lerp(u-w/2,u+w/2,(j+1)/nm)-.05,o={ww:.99,wh:.985,wk:0,n:1,H:9};if(q2<.30){g.face(a,c,.05,y0+foot,y0+1.75,9,GF_);g.face(a,c,.05,y0+1.8,mid,5,fc,fc,{...o,seed:q2+j*.21})}else g.face(a,c,.05,y0+foot,mid,5,fc,fc,{...o,seed:hash('gs'+q2+j)});if(y1-mid>.35)g.face(a,c,.05,mid+.07,y1-.06,5,fc,fc,{...o,seed:hash('gt'+q2+j)})}
      g.box(u-w/2,u+w/2,.0,.10,mid-.02,mid+.09,fc)}}if(!Z.bd)g.box(-.13,L+.13,0,.13,gf-.16,gf+.14,sc,1);
-   const n=Math.floor(L/Z.bw+.35),W=L/Math.max(1,n);if(n<2||Z.fin&&Z.fin[2]>.35||shopNear(p.x,p.y,q.x,q.y))continue;const x0=Z.x===0;
-   for(let k=0;k<=n;k++){const u=clamp(k*W,.24,L-.24),X=g.X(u,.5),N=g.N(u,.5);if(DOORS.some(d=>Math.hypot(d[0]-X,d[1]-N)<3.9)||DSTORE.some(d=>Math.hypot(d[0]-X,d[1]-N)<1.7)||bldTop(X,N)>-90)continue;const bt=hT(X,N)-f0-.4;if(x0)g.brk(u-.24,u+.24,0,.15,bt,gf-.16,wc);else g.box(u-.2,u+.2,0,.14,bt,gf-.16,wc);np_++}}}
+   const n=Math.floor(L/Z.bw+.35),W=L/Math.max(1,n);if(n<2||Z.fin&&Z.fin[2]>.35||shopNear(p.x,p.y,q.x,q.y))return;const x0=Z.x===0;
+   for(let k=0;k<=n;k++){const u=clamp(k*W,.24,L-.24),X=g.X(u,.5),N=g.N(u,.5);if(DOORS.some(d=>Math.hypot(d[0]-X,d[1]-N)<3.9)||DSTORE.some(d=>Math.hypot(d[0]-X,d[1]-N)<1.7)||bldTop(X,N)>-90)continue;const bt=hT(X,N)-f0-.4;if(x0)g.brk(u-.24,u+.24,0,.15,bt,gf-.16,wc);else g.box(u-.2,u+.2,0,.14,bt,gf-.16,wc);np_++}})}}
  console.info('balconies relief',nb_,'bands',np_,'piers',ng_,'ground bays')}

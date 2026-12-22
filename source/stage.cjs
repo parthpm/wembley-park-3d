@@ -28,5 +28,5 @@ function wrap(src){if(!parse)return src;const ast=parse(src,{ecmaVersion:'latest
 const SHOW=/^(04b_far|17d_a_bowl|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
 // what phones do without: the city beyond the site, relief, and the map that wet glass is mirrored from
 const FARF=/^(04a|04b|18a|18c_far|18d)/,out=f=>wrap(pauses(read(f),all.indexOf(f)))+see(f)+T(f),last=late.filter(f=>/^22/.test(f)),near=late.filter(f=>!FARF.test(f)&&!/^22/.test(f)&&!GAME.test(f)),far=late.filter(f=>FARF.test(f));
-process.stdout.write(early.map(f=>wrap(read(f))+T(f)).join('')+'SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>GAME.test(f)).map(out).join('')+'};\n\n'+near.map(out).join('')+'if(!mobile){\n'+far.map(out).join('')+'}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
+process.stdout.write(early.map(f=>wrap(read(f))+(f>'01b'?'PRE.go();\n':'')+T(f)).join('')+'PRE.end();SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>GAME.test(f)).map(out).join('')+'};\n\n'+near.map(out).join('')+'if(!mobile){\n'+far.map(out).join('')+'}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

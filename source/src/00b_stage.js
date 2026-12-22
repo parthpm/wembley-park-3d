@@ -34,3 +34,5 @@ SLO.show_=async(L,W)=>{const P=async()=>{if(SLO.end<performance.now())await rest
  // first sight of a thing is when its shape goes to the card, so no more than a megabyte or two a frame
  let b=0;for(const q of L){slog('show',q);q.userData.show?.();q.traverse(o=>{const g=o.geometry;if(g)for(const k in g.attributes)b+=g.attributes[k].array?.byteLength||0;if(o.isInstancedMesh)b+=o.instanceMatrix.array.byteLength});if(b>1.5e6){b=0;await rest()}}};
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
+// needed before the ride: keep them coming while the ground and the walls are made
+for(const f of['people','faces','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');

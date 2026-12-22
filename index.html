@@ -15,8 +15,14 @@
 <link rel="preload" as="script" href="wembley-rider.js">
 <link rel="preload" as="script" href="wembley-nature.js">
 <link rel="preload" as="script" href="wembley-kit.js">
+<link rel="preload" as="script" href="wembley-people.js">
+<link rel="preload" as="script" href="wembley-faces.js">
+<link rel="preload" as="script" href="wembley-cars.js">
+<link rel="preload" as="script" href="wembley-wheels.js">
+<link rel="preload" as="script" href="wembley-shops.js">
+<link rel="preload" as="script" href="wembley-rooms.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
-<link rel="preload" as="image" href="docs/hero.jpg">
+<link rel="preload" as="image" href="docs/start.jpg" fetchpriority="high">
 <style>
 :root{--ink:#f4f1ea;--dim:#c3c8cc;--glass:rgba(16,22,28,.74);--line:rgba(255,255,255,.16);--hot:#ffce5c}
 *{box-sizing:border-box}
@@ -51,8 +57,8 @@ input[type=range]{width:180px;accent-color:var(--hot)}
 #attr{position:fixed;right:10px;bottom:2px;font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000;padding-bottom:12px;border-left:1px solid rgba(255,255,255,.8);padding-left:5px}
-#load{position:fixed;inset:0;background:#10161c url(docs/hero.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .7s;z-index:9}
-#load div{padding:120px max(28px,5vw) 34px;background:linear-gradient(transparent,rgba(9,13,18,.88) 62%)}#load h1{margin:0;font-size:clamp(28px,4.4vw,56px);font-weight:700;letter-spacing:-.01em}#load p{margin:6px 0 14px;color:#dfe3e6;font-size:16px}
+#load{position:fixed;inset:0;background:#10161c url(docs/start.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .7s;z-index:9}
+#load div{padding:90px max(28px,5vw) 30px;background:linear-gradient(transparent,rgba(9,13,18,.74) 70%)}#load h1{margin:0;font-size:clamp(28px,4.4vw,56px);font-weight:700;letter-spacing:-.01em}#load p{margin:6px 0 14px;color:#dfe3e6;font-size:16px}
 #load i{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}#load b{display:block;height:100%;width:2%;background:var(--hot)}
 #late{position:fixed;left:16px;bottom:18px;padding:8px 13px 10px;border-radius:9px;background:var(--glass);font-size:13px;color:var(--dim);overflow:hidden;pointer-events:none}#late i{position:absolute;left:0;bottom:0;height:2px;width:4%;background:var(--hot);transition:width .5s}body.film #late,body.clean #late{display:none}@media(max-width:860px){#late{left:116px;right:12px;bottom:auto;top:136px}}
 #pad{position:fixed;left:16px;bottom:150px;width:110px;height:110px;border-radius:50%;border:1px solid var(--line);background:rgba(16,22,28,.4);display:none;touch-action:none}
@@ -86,7 +92,7 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 </div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
 <div id="title" hidden><h2>Bike around Wembley Park</h2><p>Real streets at true scale. Ride them, or press Tab to take off in a drone.</p><div><button id="go" class="hot">Start riding</button><button id="gowalk">Fly a drone</button></div></div>
-<div id="late" hidden><span></span><i></i></div><div id="load"><div><h1>Wembley Park Unlocked</h1><p id="msg">Loading the map…</p><i><b id="ldbar"></b></i></div></div><script>{let k=0;window.LP=()=>{const e=document.getElementById("ldbar");if(e)e.style.width=Math.min(98,++k/21*100)+"%"}}</script>
+<div id="late" hidden><span></span><i></i></div><div id="load"><div><h1>Wembley Park Unlocked</h1><p id="msg">Loading the map…</p><i><b id="ldbar"></b></i></div></div><script>{let k=0;window.LP=()=>{const e=document.getElementById("ldbar");if(e)e.style.width=Math.min(98,++k/24*100)+"%"}}</script>
 <script src="wembley-data.js" onload="LP()"></script>
 <script src="wembley-styles.js" onload="LP()"></script>
 <script src="wembley-tex.js" onload="LP()"></script>
@@ -149,6 +155,8 @@ SLO.show_=async(L,W)=>{const P=async()=>{if(SLO.end<performance.now())await rest
  // first sight of a thing is when its shape goes to the card, so no more than a megabyte or two a frame
  let b=0;for(const q of L){slog('show',q);q.userData.show?.();q.traverse(o=>{const g=o.geometry;if(g)for(const k in g.attributes)b+=g.attributes[k].array?.byteLength||0;if(o.isInstancedMesh)b+=o.instanceMatrix.array.byteLength});if(b>1.5e6){b=0;await rest()}}};
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
+// needed before the ride: keep them coming while the ground and the walls are made
+for(const f of['people','faces','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
 
 /* ---------- renderer ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});
@@ -6865,7 +6873,7 @@ function shadows(){const alt=mode==='ride'?2:Math.max(cam.position.y-groundAt(ca
  const tx=s.right*2/sun.shadow.mapSize.x;_su.set(0,1,0);_sr.crossVectors(_su,sunDir).normalize();_su.crossVectors(sunDir,_sr);_st.set(fx,10,fz);const a=Math.round(_st.dot(_sr)/tx)*tx-_st.dot(_sr),b=Math.round(_st.dot(_su)/tx)*tx-_st.dot(_su);sun.target.position.copy(_st).addScaledVector(_sr,a).addScaledVector(_su,b);sun.position.copy(sun.target.position).addScaledVector(sunDir,900)}
 const _sr=new V3(),_su=new V3(),_st=new V3();
 let last=performance.now(),T=40,ft=[],lvl=0;
-function step(dt){T+=dt;U.uTime.value=T;const M=SLO.mv;M.trains(T);M.signals(T);M.cars(dt);M.people(dt,T);M.life(dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=T*.03);
+function step(dt){if(!(dt>=0))return;T+=dt;U.uTime.value=T;const M=SLO.mv;M.trains(T);M.signals(T);M.cars(dt);M.people(dt,T);M.life(dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=T*.03);
  navigate(dt);guide(dt);cullTiles();minimap();audio();rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;shadows();drawLabels()}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0;
@@ -6877,11 +6885,11 @@ function tune(dt,tgt,now){const q=TUNE;if(q.fixed||Q.has('px'))return;q.n++;q.su
  if(q.was){/* a cut is on trial */if(ms>q.ms*.92){setPx(q.was);q.quiet=now+45000}q.was=0;return}
  if(late>=10){q.good=0;if(now>q.quiet&&PX>pxMin()*1.03){q.was=PX;q.ms=ms;setPx(Math.max(pxMin(),PX*.75))}}else if(late<=1){if(++q.good>=4&&PX<pxMax()*.98){q.good=0;setPx(Math.min(pxMax(),PX*1.2))}}else q.good=0}
 addEventListener('resize',()=>setPx(TUNE.fixed?PX*1.0001:Math.min(PX,pxMax())));
-function frame(now){requestAnimationFrame(frame);const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
+function frame(now){requestAnimationFrame(frame);/* a frame asked for while the page was busy can carry a time from before the clock was set: never step backwards */if(now<=last)return;const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
  // fast screens get every second refresh: an even 60 feels smoother than anything that wobbles
  if(fc<50){fc++;if(raw0>.002)frame.m=Math.min(frame.m||1,raw0);if(fc===50){rf=clamp(frame.m,1/240,1/50);every=Math.max(1,Math.round((1/62)/rf))}}
  frame.k=(frame.k||0)+1;if(every>1&&frame.k%every&&raw0<rf*(every-.4))return;last=now;hz.length=0;
- const raw=Math.min(.1,raw0),tgt=rf*every;// timestamps wobble by a millisecond or two; the picture should not
+ const raw=clamp(raw0,0,.1),tgt=rf*every;// timestamps wobble by a millisecond or two; the picture should not
  const snap=Math.max(1,Math.round(raw/tgt))*tgt,want=Math.abs(snap-raw)<tgt*.25?snap:raw;debt+=raw-want;const fix=clamp(debt,-.0006,.0006);debt-=fix;sdt=want+fix;const c0=performance.now();step(Math.min(.05,sdt));const c1=performance.now();comp.render();grab();APP.ms=[c1-c0,performance.now()-c1];APP.fr=(APP.fr||0)+1;
  /* still building: spend what is left of this frame on it, more when nothing on screen is moving */if(SLO.on){SLO.pump(mode==='ride'&&Math.abs(bk.v)<.2&&now>(SLO.wake||0)?26:12);return}if(Q.has('shot')||document.hidden||raw0>.25)return;tune(raw,tgt,now)}
 setMatch(false);go('Olympic Way',0);placeBike(0);setSky(true);await tick('Switching on the lights…');

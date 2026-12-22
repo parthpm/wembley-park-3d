@@ -4,7 +4,7 @@ function shadows(){const alt=mode==='ride'?2:Math.max(cam.position.y-groundAt(ca
  const tx=s.right*2/sun.shadow.mapSize.x;_su.set(0,1,0);_sr.crossVectors(_su,sunDir).normalize();_su.crossVectors(sunDir,_sr);_st.set(fx,10,fz);const a=Math.round(_st.dot(_sr)/tx)*tx-_st.dot(_sr),b=Math.round(_st.dot(_su)/tx)*tx-_st.dot(_su);sun.target.position.copy(_st).addScaledVector(_sr,a).addScaledVector(_su,b);sun.position.copy(sun.target.position).addScaledVector(sunDir,900)}
 const _sr=new V3(),_su=new V3(),_st=new V3();
 let last=performance.now(),T=40,ft=[],lvl=0;
-function step(dt){T+=dt;U.uTime.value=T;const M=SLO.mv;M.trains(T);M.signals(T);M.cars(dt);M.people(dt,T);M.life(dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=T*.03);
+function step(dt){if(!(dt>=0))return;T+=dt;U.uTime.value=T;const M=SLO.mv;M.trains(T);M.signals(T);M.cars(dt);M.people(dt,T);M.life(dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=T*.03);
  navigate(dt);guide(dt);cullTiles();minimap();audio();rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;shadows();drawLabels()}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0;
@@ -16,11 +16,11 @@ function tune(dt,tgt,now){const q=TUNE;if(q.fixed||Q.has('px'))return;q.n++;q.su
  if(q.was){/* a cut is on trial */if(ms>q.ms*.92){setPx(q.was);q.quiet=now+45000}q.was=0;return}
  if(late>=10){q.good=0;if(now>q.quiet&&PX>pxMin()*1.03){q.was=PX;q.ms=ms;setPx(Math.max(pxMin(),PX*.75))}}else if(late<=1){if(++q.good>=4&&PX<pxMax()*.98){q.good=0;setPx(Math.min(pxMax(),PX*1.2))}}else q.good=0}
 addEventListener('resize',()=>setPx(TUNE.fixed?PX*1.0001:Math.min(PX,pxMax())));
-function frame(now){requestAnimationFrame(frame);const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
+function frame(now){requestAnimationFrame(frame);/* a frame asked for while the page was busy can carry a time from before the clock was set: never step backwards */if(now<=last)return;const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
  // fast screens get every second refresh: an even 60 feels smoother than anything that wobbles
  if(fc<50){fc++;if(raw0>.002)frame.m=Math.min(frame.m||1,raw0);if(fc===50){rf=clamp(frame.m,1/240,1/50);every=Math.max(1,Math.round((1/62)/rf))}}
  frame.k=(frame.k||0)+1;if(every>1&&frame.k%every&&raw0<rf*(every-.4))return;last=now;hz.length=0;
- const raw=Math.min(.1,raw0),tgt=rf*every;// timestamps wobble by a millisecond or two; the picture should not
+ const raw=clamp(raw0,0,.1),tgt=rf*every;// timestamps wobble by a millisecond or two; the picture should not
  const snap=Math.max(1,Math.round(raw/tgt))*tgt,want=Math.abs(snap-raw)<tgt*.25?snap:raw;debt+=raw-want;const fix=clamp(debt,-.0006,.0006);debt-=fix;sdt=want+fix;const c0=performance.now();step(Math.min(.05,sdt));const c1=performance.now();comp.render();grab();APP.ms=[c1-c0,performance.now()-c1];APP.fr=(APP.fr||0)+1;
  /* still building: spend what is left of this frame on it, more when nothing on screen is moving */if(SLO.on){SLO.pump(mode==='ride'&&Math.abs(bk.v)<.2&&now>(SLO.wake||0)?26:12);return}if(Q.has('shot')||document.hidden||raw0>.25)return;tune(raw,tgt,now)}
 setMatch(false);go('Olympic Way',0);placeBike(0);setSky(true);await tick('Switching on the lights…');

@@ -1,6 +1,6 @@
 /* ---------- the match on the pitch: bodies, kits, ball, clock ---------- */
 const MATCH={minute:0,second:0,score:[0,0],teams:['Chelsea','Manchester City'],short:['CHE','MCI'],ball:{x:0,n:-5,y:0,speed:0},intensity:0,lastEvent:null,phase:'pre',on:false,seen:false,crowd:[0,0]};
-const SEATS=[{name:'Pitchside, halfway line',eye:[7,PY+1.3,-42.4],look:[-3,PY+.9,-5]},{name:'Dugout',eye:[-17.5,PY+1.35,35.1],look:[-6,PY+.6,-2]},{name:'Behind the goal',eye:[-65.5,PY+3.4,-9.5],look:[-30,PY+.6,-4]},{name:'Lower tier',eye:[30,PY+7.2,-58.5],look:[-2,PY,-3]},{name:'Upper tier',eye:[-40,PY+29,72],look:[2,PY,-7]},{name:'Television gantry',eye:[0,PY+20,-76],look:[0,PY,-3]}];
+const SEATS=[{name:'Pitchside, halfway line',eye:[7,PY+1.3,-42.4],look:[-3,PY+.9,-5]},{name:'Dugout',eye:[-17.5,PY+1.35,35.1],look:[-6,PY+.6,-2]},{name:'Behind the goal',eye:[-66.2,PY+3.95,-9.5],look:[-30,PY+.6,-4]},{name:'Lower tier',eye:[30,PY+7.2,-58.5],look:[-2,PY,-3]},{name:'Upper tier',eye:[-40,PY+29,72],look:[2,PY,-7]},{name:'Television gantry',eye:[0,PY+20,-76],look:[0,PY,-3]}];
 /* Kits: Chelsea and Manchester City, home, 2025-26, as worn in the final */
 const KITS=[
  {s:'#21407f',s2:'#1a3469',sh:'#21407f',so:'#f1f2f0',cu:'#0c2470',co:'#f3f4f2',spon:['IFS.ai','#ffffff',50],num:'#ffffff',crest:'#e9e2c8',top:'#f1f2f0'},
@@ -160,7 +160,7 @@ MX.fr=0;MX.ready=true;ACT_.g=[...bM]}
 function bowlSeen(){const p=cam.position,x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<138&&p.y<71)return p.y>PIT-1;if(p.y<71)return false;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}
 let mStart=false,mLast=-1;window.MCOST=dt=>matchStep(dt,0);const a_off=o=>{if(typeof ACT_!=='undefined'&&ACT_.g)for(const g of ACT_.g)g.visible=!o};
 function matchStep(dt,T){const day=match&&MX.ready,see=day&&bowlSeen();MATCH.on=day;MATCH.seen=see;MX.fr=(MX.fr||0)+1;BOWL.visible=see||bowlSeen();if(BOWL.userData.old)BOWL.userData.old.visible=!BOWL.visible;if(MX.ready)for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
- const N=U.uNight.value;uFlood.value=match?lerp(.15,.42,N):N*.02;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;STG.rib?.(!!day);if(!day)STG.scr?.(0);a_off(!day);if(!day){const s_=bowlSeen();STG.layer?.(s_&&cam.position.y<66);STG.off?.(true,dt);if(s_&&MX.ready){MX.draw(dt)}return}
+ const N=U.uNight.value;uFlood.value=match?lerp(.15,.42,N):N*.02;uBrd.value=match?lerp(1.25,.60,N):.0;if(BOWL.visible)STG.seats?.(cam.position);const S=FB.S;STG.rib?.(!!day);if(!day)STG.scr?.(0);a_off(!day);if(!day){const s_=bowlSeen();STG.layer?.(s_&&cam.position.y<66);STG.off?.(true,dt);if(s_&&MX.ready){MX.draw(dt)}return}
  STG.off?.(false,dt);
  if(!mStart){if(!see)return;mStart=true;FB.restart()}
  // the clock runs whether or not anyone looks

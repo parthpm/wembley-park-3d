@@ -11,7 +11,7 @@ await SLO.file('wembley-wheels.js');
  // copy a model into the kit being built; A and B are the two colours it can be asked for in, tint recolours a photographed skin
  const put=(k,hi,o={})=>{const d=MD[k][hi?1:0],K_=SP.tgt,{p,N,ix,uv}=d,T_=o.tint?KM(o.tint,'pic'):null,pal=d.pal.map(c=>c._m===100?o.A:c._m===101?o.B||o.A:c._m===17&&T_?T_:c);for(let i=0;i<ix.length;i++){const j=ix[i],x=p[j*3],y=p[j*3+1],z=p[j*3+2],c=pal[d.k[j]],P=[x+(o.u||0),y+(o.h||0),z],n=[N[j*3],N[j*3+1],N[j*3+2]];uv?K_.vt(P,n,c,R_[0]+uv[j*2]*R_[2],R_[1]+uv[j*2+1]*R_[3]):K_.vt(P,n,c,x+z*.7,y+z*.3)}},
  // lean the finished kit over on its stand, to the left
- lean=a=>{const K_=SP.tgt,c=Math.cos(a),s=Math.sin(a);for(const[A,f]of[[K_.P,1],[K_.N,1]])for(let i=0;i<A.length;i+=3){const y=A[i+1],z=A[i+2];A[i+1]=y*c+z*s;A[i+2]=z*c-y*s}};
+ lean=a=>{const K_=SP.tgt,c=Math.cos(a),s=Math.sin(a);for(const[A,f]of[[K_.P,1],[K_.N,1]])for(let i=0;i<K_.n*3;i+=3){const y=A[i+1],z=A[i+2];A[i+1]=y*c+z*s;A[i+2]=z*c-y*s}};
  const G=h=>KM(h,'gloss'),PL=h=>KM(h,'plastic'),STL=KM('#8d9193','steel'),NYL=KM('#17191b','cloth'),STR=KM('#0f1011','cloth'),REF_=KM('#b9bdba','plastic'),PR=KM('#ffffff','print');
  /* thermal boxes: nylon over foam, so the faces belly out and the corners go grey. The three names are the ones on the riding couriers' boxes */
  const cloth=(g,w,h,c,wear)=>{g.fillStyle=c;g.fillRect(0,0,w,h);for(let i=0;i<w*h/90;i++){g.fillStyle=nr()<.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.06)';g.fillRect(nr()*w,nr()*h,1+nr()*9,1)}const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,255,255,.06)');q.addColorStop(.5,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=q;g.fillRect(0,0,w,h);

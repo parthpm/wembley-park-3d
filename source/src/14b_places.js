@@ -55,7 +55,7 @@ await tick('Filling the ponds and planting the parks…');
  BRL=[],brolly=(x,n,c,y)=>BRL.some(b=>Math.hypot(b[0]-x,b[1]-n)<2.9)?0:BRL.push([x,n])&&stand(brollyP('#'+c.getHexString(),c.getHexString()),x+.0,n,nu(0,1),y??hP(x,n)),
  picnic=(x,n,a,y)=>{pStand('picnic',x,n,a,y??hP(x,n));obs(x,n,a,[[-.4,0,1],[.4,0,1]]);const Y=y??hP(x,n),c=Math.cos(a),q=Math.sin(a);for(const s of[-1,1])for(const e of[-.42,.42])(window.SEAT_||=[]).push([x+e*c-s*.7*q,n+e*q+s*.7*c,a-s*1.5708,Y,1])};
  const faceLine=(x,n)=>{let b=1e9,a=0;for(const e of[0,.785,1.571,2.356,3.14,-2.356,-1.571,-.785]){const g=lineGap(x+Math.cos(e)*1.6,n+Math.sin(e)*1.6);if(g<b){b=g;a=e}}return a-Math.PI/2};
- const wallNear=(x,n,r=16)=>{let best=null,bd=r;for(const w of WALLS){const[a,b,c,d,y0,,st]=w;const L=Math.hypot(c-a,d-b);if(L<3)continue;const u=clamp(((x-a)*(c-a)+(n-b)*(d-b))/L/L,1.5/L,1-1.5/L),px=a+(c-a)*u,pn=b+(d-b)*u,q=Math.hypot(px-x,pn-n);if(q<bd&&y0<gy(px,pn)+1.5){bd=q;best=[px,pn,(d-b)/L,-(c-a)/L,L,u]}}return best};
+ const wallNear=(x,n,r=16)=>{let best=null,bd=r;for(const w of WALLS){const a=w[0],b=w[1],c=w[2],d=w[3],y0=w[4];/* too far even for its box */if(a<x-bd&&c<x-bd||a>x+bd&&c>x+bd||b<n-bd&&d<n-bd||b>n+bd&&d>n+bd)continue;const L=Math.hypot(c-a,d-b);if(L<3)continue;const u=clamp(((x-a)*(c-a)+(n-b)*(d-b))/L/L,1.5/L,1-1.5/L),px=a+(c-a)*u,pn=b+(d-b)*u,q=Math.hypot(px-x,pn-n);if(q<bd&&y0<gy(px,pn)+1.5){bd=q;best=[px,pn,(d-b)/L,-(c-a)/L,L,u]}}return best};
  let ai=0;for(const[x,n,k]of PLN){if(!inn(x,n))continue;const ok=bldTop(x,n)<-90;
   if(k==='bench'&&ok&&lineGap(x,n,true)>.2){bench(x,n,faceLine(x,n));PLP.push([x,n])}
   else if(k==='bicycle_parking'&&ok&&lineGap(x,n,true)>.6)rack(x,n,faceLine(x,n));

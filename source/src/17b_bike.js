@@ -1,5 +1,5 @@
 /* ---------- the hire bike: step-through e-bike, rider, gloves, live display ---------- */
-await tick('Wheeling out the bikes…');
+tick('Wheeling out the bikes…');
 // bike frame: x forward, y up, z right; wheels .33 m, wheelbase 1.15 m
 const bk={on:false,x:0,n:0,y:0,a:0,v:0,steer:0,lean:0,pitch:0,crank:0,air:0,vy:0,wh:0,wheel:0,look:0,lookP:0,view:0,bump:0,odo:0};
 const BIKE=(()=>{

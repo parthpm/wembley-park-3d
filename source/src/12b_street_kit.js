@@ -5,7 +5,7 @@ let GRATE=null;
    THANKS FOR VISITING WEMBLEY, Wembley Park / Wembley Stadium / Wembley Central (totems, photographs p000 and p049);
    The Emirates FA Cup Final, Chelsea v Manchester City, 15:00 KO (wembleystadium.com, 11 May 2026); Hello Wembley Park (p037); POLICE and METROPOLITAN POLICE on the vans (p000);
    BOBBY MOORE on the statue's base (photographs on Wikimedia Commons). The musicians' pitch outside BOXPARK: wembleypark.com/news/busking-back-live-music-returns-wembley-park. */
-await tick('Dressing Olympic Way…');
+tick('Dressing Olympic Way…');
 const SK_PAINT=[.55,0,0,0],SK_CLOTH=[.9,0,0,0],SK_TIMB=[.72,0,0,0],SK_STL=[.30,1,0,0],SK_GAL=[.48,.85,0,0],SK_GLOSS=[.18,0,0,0],SK_LITE=[.5,0,1,0],SK_DIM=[.6,0,.35,0],SK_WAFT=[.9,0,0,.05],SK_WHITE=K('#ffffff');
 const STREETKIT=(()=>{const S=2048,[c,g]=canv(S,S);let x=16,y=8,rh=0;g.fillStyle='#fff';g.fillRect(0,0,12,12);
  // pictures are queued, then packed tallest first

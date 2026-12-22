@@ -2,13 +2,13 @@
    The crowd plays ready-made cycles. The few people who have something to do are posed here, every frame, on the processor: motion capture is blended,
    feet are nailed to the ground while they carry weight, hands are led to the thing they hold, and the result goes into spare rows of the same bone texture the
    crowd is drawn from. So they are drawn, lit, dressed and shadowed by exactly the same code as everyone else.
-   Extra motion capture: wembley-life.js (Microsoft Rocketbox, MIT). */
+   Extra motion capture: data/life.js (Microsoft Rocketbox, MIT). */
 // text back to numbers, without a small object for every letter. Also used by 17f_l2b_dogs.js and 04b_far.js, which are built later
 const bytes=s=>{const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
 const SCN={on:false,acts:[],scenes:[],ms:0,dbg:null};
 // the ground under someone's feet. The podium in front of the turnstiles is a deck: the land runs on underneath it
 const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
-if(!mobile)await SLO.file('wembley-life.js');const LDATA=mobile?null:window.WLIFE||null;
+if(!mobile)await SLO.file('data/life.js');const LDATA=mobile?null:window.WLIFE||null;
 const GY=(a,x,n)=>a.yf?a.yf(x,n):HG(x,n);
 const LPOSE=LDATA?await(async()=>{
  const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>bytes(s).buffer,hf=THREE.DataUtils.toHalfFloat;

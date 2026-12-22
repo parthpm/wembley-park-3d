@@ -52,7 +52,7 @@ SLO.warm=q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.D
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
 SLO.device=()=>{if(!SLO.full)try{return SLO.sound=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'})}catch{}return null};
 // needed before the ride: keep them coming while the ground and the walls are made
-for(const f of['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
+for(const f of['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'])SLO.file('data/'+f+'.js');
 /* opening the sound device blocks the page for 0.1 s, unless the browser's sound service is awake already: asking for the list of devices wakes it without waiting */
 if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>SLO.sound||SLO.device(),()=>{})}catch{}
 /* ---------- a list of numbers that grows without litter ----------

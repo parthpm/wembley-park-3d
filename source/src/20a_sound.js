@@ -1,4 +1,4 @@
-/* ---------- sound: a street you can hear. Recordings (wembley-sound.js, all CC0) and synthesis, placed in space around your ears ---------- */
+/* ---------- sound: a street you can hear. Recordings (data/sound.js, all CC0) and synthesis, placed in space around your ears ---------- */
 let AC=null,muted=false;const SN={b:{},veh:[],trn:[],wal:[],one:0,t:0,last:-1,ex:.45,exT:.45};
 const sRnd=(a,b)=>a+Math.random()*(b-a),sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTargetAtTime(v,t,k)};
 /* Opening the sound device holds the page up for a tenth of a second or more, so 00b_stage.js opens it (silent) at the very start, while the files are still on their way.
@@ -6,7 +6,7 @@ const sRnd=(a,b)=>a+Math.random()*(b-a),sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTarg
 let AB=0;const audioCtx=()=>{AC=AC||SLO.sound||SLO.device()};
 function audioOn(){if(muted||Q.has('shot'))return;audioCtx();if(!AC)return;if(AC.state==='suspended')AC.resume();if(!AB){AB=1;audioBuild(AC).then(()=>audioLoad(AC)).catch(e=>console.warn('sound',e.message))}}
 // recordings arrive after the first click, so the world itself loads no slower
-async function audioLoad(ac){if(!window.WSND)await new Promise(r=>{const s=document.createElement('script');s.src='wembley-sound.js';s.onload=s.onerror=r;document.head.append(s)});if(!window.WSND)return;for(const k in WSND){const q=WSND[k];try{const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);if(SN.on[k])SN.on[k]()}catch(e){console.warn('sound',k,e.message)}q.b=''}}
+async function audioLoad(ac){if(!window.WSND)await new Promise(r=>{const s=document.createElement('script');s.src='data/sound.js';s.onload=s.onerror=r;document.head.append(s)});if(!window.WSND)return;for(const k in WSND){const q=WSND[k];try{const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);if(SN.on[k])SN.on[k]()}catch(e){console.warn('sound',k,e.message)}q.b=''}}
 // every clip carries a little spare at both ends, so codec padding never reaches the ear
 function trimBuf(ac,b,sec){const L=Math.min(b.length,Math.round(sec*b.sampleRate)),o=Math.max(0,b.length-L>>1),r=ac.createBuffer(1,L,b.sampleRate);r.copyToChannel(b.getChannelData(0).subarray(o,o+L),0);return r}
 // a loop with no seam: the tail is folded over the head at equal power

@@ -1,4 +1,4 @@
-# Packs wembley-rooms.js: scanned furniture and food (simplified by rooms_dec.mjs), floor and wall surfaces, and photographed product faces, straightened.
+# Packs data/rooms.js: scanned furniture and food (simplified by rooms_dec.mjs), floor and wall surfaces, and photographed product faces, straightened.
 # usage: python rooms.py <folder with dec.json, ph/ (Poly Haven, CC0), hi/ and ph_*.webp (credited photographs)> <out.js>
 import json,base64,io,sys,os
 import numpy as np

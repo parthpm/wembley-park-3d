@@ -1,5 +1,5 @@
 /* ---------- the crowd: every seat holds a person, drawn from pictures of ten Rocketbox avatars in seven poses seen from five sides ---------- */
-if(LITE<2){await SLO.file('wembley-crowd.js');const WC_=window.WMCROWD;if(WC_){await tick('Filling the stands…');_s=90210;
+if(LITE<2){await SLO.file('data/crowd.js');const WC_=window.WMCROWD;if(WC_){await tick('Filling the stands…');_s=90210;
 const dec=s=>PK.pic(PK.bin(s.slice(s.indexOf(',')+1))),shrink=async s=>{const i=await dec(s);if(!mobile)return i;const[c,g]=canv(i.width>>1,i.height>>1);g.drawImage(i,0,0,c.width,c.height);i.close?.();return c},n=BSEAT.length/7,ci=await shrink(WC_.crowd),mi=await dec(WC_.crowdm);window.WMCROWD=null;const tC=new THREE.Texture(ci);tC.flipY=false;tC.onUpdate=()=>ci.close?.();tC.colorSpace=THREE.SRGBColorSpace;tC.anisotropy=4;tC.needsUpdate=true;const tM=new THREE.Texture(mi);tM.flipY=false;tM.onUpdate=()=>mi.close?.();tM.needsUpdate=true;
 const A=new Float32Array(n*4),Cc=new Uint8Array(n*4),Sd=new Uint8Array(n*4);let k=0;
 // Chelsea had the east of the ground, City the west; club guests and neutrals in the middle tier

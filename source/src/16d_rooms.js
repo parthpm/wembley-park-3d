@@ -4,7 +4,7 @@
    writes nothing but depth closes each window, so the whole wall drawn later stays hidden behind it (no holes need cutting in any building); (3) the glass comes last, a reflection of the street laid over the room.
    Rooms are built when you come within reach and thrown away when you leave: a plain one within 210 m, the small things (packets, bottles, hangers, cups) within 36 m.
    Light: worked out in every pixel from the positions of that room's own lamps, daylight through its own window, and the sun when it shines straight in. */
-await SLO.file('wembley-rooms.js');await tick('Furnishing the shops…');
+await SLO.file('data/rooms.js');await tick('Furnishing the shops…');
 if(RO.L.length)(()=>{
  const N=RO.L.length,TW=16,DT=new Float32Array(TW*N*4),dT=new THREE.DataTexture(DT,TW,N,THREE.RGBAFormat,THREE.FloatType);dT.minFilter=dT.magFilter=THREE.NearestFilter;dT.needsUpdate=true;
  const tx=(i,k,a,b,c,d)=>{const o=(i*TW+k)*4;DT[o]=a;DT[o+1]=b;DT[o+2]=c;DT[o+3]=d};

@@ -7,10 +7,10 @@
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="preload" as="script" href="wembley-data.js" fetchpriority="high">
-<link rel="preload" as="script" href="wembley-styles.js">
-<link rel="preload" as="script" href="wembley-places.js">
-<link rel="preload" as="script" href="wembley-street.js">
+<link rel="preload" as="script" href="data/data.js" fetchpriority="high">
+<link rel="preload" as="script" href="data/styles.js">
+<link rel="preload" as="script" href="data/places.js">
+<link rel="preload" as="script" href="data/street.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
@@ -104,10 +104,10 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 {let told=0;const say=(why,e)=>{if(window.PLAY||told)return;told=window.STOPPED=1;const m=document.getElementById('msg');if(!m)return;const at=m.textContent.replace('\u2026','');m.textContent='Stopped while: '+at+'. '+why+(e?' ('+String(e).slice(0,140)+')':'');const b=document.createElement('button');b.className='again';b.textContent='Try again';b.onclick=()=>location.reload();m.after(b)};
 addEventListener('error',e=>{if(e.message)say('Something went wrong',e.message+' '+(e.lineno||''))});addEventListener('unhandledrejection',e=>{const r=e.reason;say('Something went wrong',r&&(r.message||r.type)||r)});
 addEventListener('webglcontextlost',()=>say('The browser took the graphics memory back. Close other tabs and try again'),true)}</script>
-<script src="wembley-data.js" onload="LP()"></script>
-<script src="wembley-styles.js" onload="LP()"></script>
-<script src="wembley-street.js" onload="LP()"></script>
-<script src="wembley-places.js" onload="LP()"></script>
+<script src="data/data.js" onload="LP()"></script>
+<script src="data/styles.js" onload="LP()"></script>
+<script src="data/street.js" onload="LP()"></script>
+<script src="data/places.js" onload="LP()"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -189,7 +189,7 @@ SLO.warm=q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.D
 ;(()=>{for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});})();
 SLO.device=()=>{if(!SLO.full)try{return SLO.sound=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'})}catch{}return null};
 // needed before the ride: keep them coming while the ground and the walls are made
-;(()=>{for(const f of['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');})();
+;(()=>{for(const f of['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'])SLO.file('data/'+f+'.js');})();
 /* opening the sound device blocks the page for 0.1 s, unless the browser's sound service is awake already: asking for the list of devices wakes it without waiting */
 if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>SLO.sound||SLO.device(),()=>{})}catch{}
 /* ---------- a list of numbers that grows without litter ----------
@@ -293,9 +293,9 @@ await tick('Loading scanned brick, stone and paving…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+3);
 // pictures of the shop rooms: decoded beside the build, from the moment the file is here
-SLO.file('wembley-rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
+SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
 // the pictures land while the town is being made; 18_sky_sun_light.js waits for them
-const skyTex={},TEXP=SLO.file('wembley-tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
+const skyTex={},TEXP=SLO.file('data/tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
  ...WTEX.sky.map(async s=>{let im=await loadImg(s.img);if(mobile){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}})]);
  a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});arrMip(U.tA.value,TA0)});
 // flat until the relief arrives (04a_relief.js)
@@ -379,7 +379,7 @@ const ST_R=(ST1-ST0)/NR;function stepY(n){let y=ST0;for(const s of stair){if(n<=
 const HALL_Y=9.2;
 function owY(n){if(n<SN1)return ST1;if(n<SN0)return stepY(n);if(n>764.5)return Math.min(HALL_Y,2.2+(n-764.5)/16.5*(HALL_Y-2.2));return hT(owX(n),n)+.06}
 
-// facade style lookup (wembley-styles.js, read off photographs)
+// facade style lookup (data/styles.js, read off photographs)
 const WS=window.WSTYLES;function styleOf(b){if(b._s)return b._s;let nm=b.n||(b.i===1485957439?'Madison base':'');const H=b.t-b.b;if(!nm||/^(Solar|Luna|Canada Gardens)$/.test(nm)){const o=pts(b.p);for(const[x,n,k]of WS.AT)if(inPoly(o,x,n)&&H>14)nm=k}
  let s=WS.N[nm];if(nm==='Pinnacle Tower'&&b.t<30)s=WS.N['Pinnacle Tower|low'];const sd=hash(b.i?b.i:b.p.slice(0,4).join()),area=Math.abs(THREE.ShapeUtils.area(pts(b.p)));
  if(!s){if(b.rf||b.k==='house'||(H<10&&area<260))s=WS.HOUSE[sd*WS.HOUSE.length|0];else if(H<15&&!/apart|resid|dorm|hotel/.test(b.k))s=WS.SHED[sd*WS.SHED.length|0];else s=WS.RES[(sd*997|0)%WS.RES.length]}
@@ -457,7 +457,7 @@ const CG=(()=>{const id=1464141152,Z=14,A=[217.6,275.3],B=[193.7,249.2],L=Math.h
 
 PRE.go();
 /* ---------- the houses, one by one ----------
-   The map draws a row of semis as a single outline, so each row used to get a single low roof. WHOMES (wembley-places.js) holds what the 1 m laser survey
+   The map draws a row of semis as a single outline, so each row used to get a single low roof. WHOMES (data/places.js) holds what the 1 m laser survey
    really shows inside those outlines: every main volume with its ridge height, hip or gable, and every single-storey wing, garage and porch, with the side passages left open. */
 ;(()=>{{const M_=new Map(window.WHOMES.map(h=>[h[0]+','+h[1],h])),out=[],DM=.1,r2=v=>Math.round(v*100)/100,/* the hand-levelled yards are all inside this box */hH=(x,n)=>x>-330&&x<330&&n>-300&&n<330?hT(x,n):hG(x,n);let nb=0;
  for(const b of D.B){const h=b.rf&&M_.get(Math.round(b.p[0]*10)+','+Math.round(b.p[1]*10));if(!h){out.push(b);continue}
@@ -2780,7 +2780,7 @@ PRE.go();
    Every species and variant lives in one float texture, and one instanced draw per level of detail reads its vertices from there:
    sixteen different trees cost the same number of draw calls as one. */
 tick('Planting trees where the laser found them…');
-await SLO.file('wembley-nature.js');
+await SLO.file('data/nature.js');
 // packed data: base64 to bytes, then inflated. Many at once, and the loops that unpack them are plain functions, so the engine compiles them once
 const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),
 /* finer versions of things that already stand there: fetched once the ride has begun, one after another (?full: before it), and put in place of the first ones between two frames */
@@ -2793,7 +2793,7 @@ unzig=v=>v>>>1^-(v&1),
 unz16=(b,o,n,i)=>unzig(b[o+i]|b[o+n+i]<<8);
 const NAT=window.WNAT,natT={},GROVES=[],NATF=[];
 ;await(async()=>{{const im=async(s,srgb)=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};[natT.leaf,natT.leafN,natT.plant,natT.plantN]=await Promise.all([im(NAT.leaf,true),im(NAT.leafN),im(NAT.plant,true),im(NAT.plantN)]);natT.bark=await arrTex(NAT.bark,mobile?256:512);
- if(!LITE)LATER.push(async()=>{await SLO.file('wembley-nature2.js');for(const k of['plantN','leafN','plant','leaf']){const m=await loadImg(WNAT2[k]);await m.decode();await calm();const t=natT[k];t.dispose();t.source=new THREE.Source(m);t.needsUpdate=true;renderer.initTexture(t);await calm()}window.WNAT2=null})}})();
+ if(!LITE)LATER.push(async()=>{await SLO.file('data/nature2.js');for(const k of['plantN','leafN','plant','leaf']){const m=await loadImg(WNAT2[k]);await m.decode();await calm();const t=natT[k];t.dispose();t.source=new THREE.Source(m);t.needsUpdate=true;renderer.initTexture(t);await calm()}window.WNAT2=null})}})();
 // own random stream, so planting never shifts the rest of the town
 // (x*16807)%(2^31-1) without the slow remainder: the product is exact in a double, so one rounded division and a correction give the same number
 /* the number a stream stands at lives in a typed array: kept in a plain variable, every draw would make a new number object */
@@ -3349,8 +3349,8 @@ const deckY=(x,n)=>PODIUM.find(o=>inPoly(ringOf(o),x,n))?.y,layBlob=(p,m,h=.035,
 
 PRE.go();
 /* ---------- things on wheels that stand at the kerb: delivery scooters, hire bikes, bins, skips, diggers ----------
-   Openly licensed models (wembley-wheels.js names each author), turned into kit parts, so they are drawn, faded and made solid like every other prop and add no draw call. */
-await SLO.file('wembley-wheels.js');
+   Openly licensed models (data/wheels.js names each author), turned into kit parts, so they are drawn, faded and made solid like every other prop and add no draw call. */
+await SLO.file('data/wheels.js');
 ;await(async()=>{{const un=async d=>un_(d,await inflate(d.z)),un_=(d,b)=>{const n=d.v,m=d.i,p=new Float32Array(n*3),N=new Float32Array(n*3),k=new Uint8Array(n),uv=d.t?new Float32Array(n*2):null,ix=new Uint16Array(m);let o=0;
   const s16=f=>{let v=0;for(let i=0;i<n;i++){v=(v+(b[o+i]|b[o+n+i]<<8))&65535;f(i,v)}o+=n*2};for(let a=0;a<3;a++)s16((i,v)=>p[i*3+a]=(v>32767?v-65536:v)/3000);
   let x=0,y=0,q=0;for(let i=0;i<n;i++){x=(x+b[o+i])<<24>>24;y=(y+b[o+n+i])<<24>>24;q=(q+b[o+n*2+i])&255;let u=x/127,w=y/127,z=1-Math.abs(u)-Math.abs(w);if(z<0){const t=u;u=(1-Math.abs(w))*(t>=0?1:-1);w=(1-Math.abs(t))*(w>=0?1:-1)}const L=Math.hypot(u,w,z)||1;N[i*3]=u/L;N[i*3+1]=w/L;N[i*3+2]=z/L;k[i]=q}o+=n*3;
@@ -4397,9 +4397,9 @@ const _tm=new THREE.Matrix4();
 
 PRE.go();
 /* ---------- vehicles: packed models, one shader for paint, glass, lenses and people, plates and liveries ---------- */
-await SLO.file('wembley-cars.js');tick('Filling the roads…');
+await SLO.file('data/cars.js');tick('Filling the roads…');
 const MOD=[];
-/* wembley-cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
+/* data/cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
    0 matt, 1 paint (takes the instance colour), 2 window, 3 red lens, 4 head lamp, 5 bright metal, 6 amber lens, 7 gloss trim, 8 white marker light */
 const unpackCar=async d=>carGeo(d,await inflate(d.z)),carGeo=(d,b)=>{const nv=d.v,ni=d.i,p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*4),ix=new Uint16Array(ni),pal=[],c=new C();
  for(let i=0;i<d.c.length;i+=4){c.setRGB(d.c[i]/255,d.c[i+1]/255,d.c[i+2]/255,THREE.SRGBColorSpace);pal.push([c.r,c.g,c.b,d.c[i+3]])}
@@ -4410,10 +4410,10 @@ const unpackCar=async d=>carGeo(d,await inflate(d.z)),carGeo=(d,b)=>{const nv=d.
 /* bodies and wheels seen from less than 40 m come in a file per model. Until then the middle version stands in for the body, with the true bounds; carIn puts the real shape into the same geometry */
 carBox=(g,b,s)=>{g.boundingBox=new THREE.Box3(new V3(b[0],b[1],b[2]),new V3(b[3],b[4],b[5]));g.boundingSphere=new THREE.Sphere(new V3(s[0],s[1],s[2]),s[3]);g.computeBoundingBox=g.computeBoundingSphere=()=>{};return g},
 carIn=(to,from)=>{for(const a in from.attributes)to.setAttribute(a,from.attributes[a]);to.setIndex(from.index)},
-CARF={},carFile=k=>CARF[k]??=(async()=>{await SLO.file('wembley-car-'+k+'.js');const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();WCARN[k]=null;return[B,carGeo(d.wheel,w)]})(),
+CARF={},carFile=k=>CARF[k]??=(async()=>{await SLO.file('data/car-'+k+'.js');const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();WCARN[k]=null;return[B,carGeo(d.wheel,w)]})(),
 uSeat={value:null},uSl={value:1};
 const seatOf=async s=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};uSeat.value=await seatOf(WSEAT);
-;(()=>{if(!LITE)LATER.push(async()=>{await SLO.file('wembley-seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});})();
+;(()=>{if(!LITE)LATER.push(async()=>{await SLO.file('data/seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});})();
 /* hand-built parts, indexed so they merge with the packed ones */
 const part=(q,k)=>{if(!q.index){const n=q.attributes.position.count,i=new Uint32Array(n);for(let a=0;a<n;a++)i[a]=a;q.setIndex(new THREE.BufferAttribute(i,1))}for(const a of Object.keys(q.attributes))if(a!=='position'&&a!=='normal')q.deleteAttribute(a);const n=q.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(k,i*4);q.setAttribute('aK',new THREE.BufferAttribute(a,4));return q};
 const pbox=(w,h,d,x,y,z,k,r=.02,f)=>{const g=r>0?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)):new THREE.BoxGeometry(w,h,d);if(f)f(g);return part(g.translate(x,y,z),k)};
@@ -4980,7 +4980,7 @@ PRE.go();
 const RO={L:[],by:new Map(),ready:false,NEAR:36,FAR:210,on:!Q.has('norooms')&&LITE<2};
 // called by 16c_shops.js for each window: s is the shop, the pane runs u0..u1 across and h0..h1 up
 const ROOM_=(s,u0,u1,h0,h1,d,o)=>{let r=s.rm;if(!r){r=s.rm={s,i:RO.L.length,P:[],x:s.x,n:s.n,y:s.y,rx:s.rx,rn:s.rn,ox:s.ox,on:s.on,W:s.W,...o};RO.L.push(r)}r.P.push([u0,u1,h0,h1,d]);return r};
-SLO.file('wembley-rooms.js');// starts coming in while the shopfronts are made
+SLO.file('data/rooms.js');// starts coming in while the shopfronts are made
 
 PRE.go();
 /* ---------- drawing the fleet: moving and parked vehicles share one set of instances per model, so detail changes by a dither, never by a pop ---------- */
@@ -5044,7 +5044,7 @@ const lawnNear=(x,n)=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const c=grou
 
 PRE.go();
 /* ---------- shopfronts: every mapped shop gets a real unit with its own sign, window, door and lit interior ---------- */
-await SLO.file('wembley-shops.js');await tick('Opening the shops…');
+await SLO.file('data/shops.js');await tick('Opening the shops…');
 ;await(async()=>{{const SH=window.WSHOPS,ICO=SH.icons;
 await Promise.all(SH.fonts.map(async([n,w,d])=>{try{const f=new FontFace(n,`url(data:font/woff2;base64,${d})`,{weight:String(w)});await f.load();document.fonts.add(f)}catch(e){}}));
 /* --- signs, drawn here: rows of lettering, vector marks and shapes. Each brand has a wide sign (w) and a square mark (q) --- */
@@ -5510,7 +5510,7 @@ PRE.go();
    writes nothing but depth closes each window, so the whole wall drawn later stays hidden behind it (no holes need cutting in any building); (3) the glass comes last, a reflection of the street laid over the room.
    Rooms are built when you come within reach and thrown away when you leave: a plain one within 210 m, the small things (packets, bottles, hangers, cups) within 36 m.
    Light: worked out in every pixel from the positions of that room's own lamps, daylight through its own window, and the sun when it shines straight in. */
-await SLO.file('wembley-rooms.js');await tick('Furnishing the shops…');
+await SLO.file('data/rooms.js');await tick('Furnishing the shops…');
 ;(()=>{if(RO.L.length)(()=>{
  const N=RO.L.length,TW=16,DT=new Float32Array(TW*N*4),dT=new THREE.DataTexture(DT,TW,N,THREE.RGBAFormat,THREE.FloatType);dT.minFilter=dT.magFilter=THREE.NearestFilter;dT.needsUpdate=true;
  const tx=(i,k,a,b,c,d)=>{const o=(i*TW+k)*4;DT[o]=a;DT[o+1]=b;DT[o+2]=c;DT[o+3]=d};
@@ -5648,7 +5648,7 @@ await SLO.file('wembley-rooms.js');await tick('Furnishing the shops…');
 
 PRE.go();
 /* ---------- behind the glass, part 2: the kit ----------
-   Scanned furniture, plants and food: Poly Haven, CC0. Faces of bottles, cartons and shoe boxes: cut one by one out of credited photographs (list in wembley-rooms.js), each put on its own solid.
+   Scanned furniture, plants and food: Poly Haven, CC0. Faces of bottles, cartons and shoe boxes: cut one by one out of credited photographs (list in data/rooms.js), each put on its own solid.
    Other packets carry only what they are (TEA, RICE, OATS): no made-up brands. Every part draws a plain form that is always there and, in the near pass, the small things that belong to it. */
 const RK=RO.L.length?(()=>{
  const B=RO.B,A1=1024,mm=mobile?.5:1,K_={};let NR=false,room=null,cnt=0;
@@ -5720,14 +5720,14 @@ const RK=RO.L.length?(()=>{
   cell('denim',640,784,126,126,(w,h)=>{g.fillStyle='#8f8f8f';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${rn()<.5?'255,255,255':'0,0,0'},.13)`;g.fillRect(rn()*w,rn()*h,1,6)}});
   cell('tap',768,784,126,126,(w,h)=>{g.fillStyle='#2a1c12';g.fillRect(0,0,w,h);for(let i=0;i<3;i++){g.fillStyle=['#c8a24a','#b8242c','#1f4f8c'][i];g.beginPath();g.ellipse(22+i*41,50,15,22,0,0,7);g.fill();g.fillStyle='#f3ead4';g.fillRect(12+i*41,46,20,5)}})};
  // surfaces that repeat: scans first, then a few drawn or borrowed: 9 white wall tiles, 10 ceiling grid, 11 render, 12 brick, 13 concrete
- const drawSurf=async D=>{await SLO.file('wembley-tex.js');const n=14,S=mobile?256:512,[c,g]=canv(S,S,true,true),t=arrNew(S,n),ims=await Promise.all([...(D.is||D.s.map(q=>bmp(q[0],S))),bmp(WTEX.A[LY.brick],S),bmp(WTEX.A[LY.conc],S)]);RO.rep=[...D.s.map(q=>q[1]),.60,1.2,2.5,3.1,3.1];const get=i=>arrPut(t,i,c),k=S/512;
+ const drawSurf=async D=>{await SLO.file('data/tex.js');const n=14,S=mobile?256:512,[c,g]=canv(S,S,true,true),t=arrNew(S,n),ims=await Promise.all([...(D.is||D.s.map(q=>bmp(q[0],S))),bmp(WTEX.A[LY.brick],S),bmp(WTEX.A[LY.conc],S)]);RO.rep=[...D.s.map(q=>q[1]),.60,1.2,2.5,3.1,3.1];const get=i=>arrPut(t,i,c),k=S/512;
   for(let i=0;i<9;i++)arrPut(t,i,ims[i]);
   g.save();g.scale(k,k);g.fillStyle='#a9aaa6';g.fillRect(0,0,512,512);for(let j=0;j<8;j++)for(let i=-1;i<4;i++){const v=214+rn()*16|0;g.fillStyle=`rgb(${v},${v},${v-3})`;g.fillRect(i*128+(j&1?64:0)+2,j*64+2,124,60);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(i*128+(j&1?64:0)+4,j*64+4,120,4)}get(9);
   g.fillStyle='#c8c9c7';g.fillRect(0,0,512,512);for(let i=0;i<2600;i++){g.fillStyle=`rgba(60,60,58,${.1+rn()*.25})`;g.fillRect(rn()*512,rn()*512,2,2)}g.fillStyle='#f2f2ef';for(const q of[0,256]){g.fillRect(q,0,9,512);g.fillRect(0,q,512,9)}g.fillStyle='rgba(40,40,40,.45)';for(const q of[0,256]){g.fillRect(q+9,0,2,512);g.fillRect(0,q+9,512,2)}get(10);
   g.fillStyle='#c2c2c0';g.fillRect(0,0,512,512);for(let i=0;i<340;i++){const x=rn()*512,y=rn()*512,r=20+rn()*60,q=g.createRadialGradient(x,y,0,x,y,r),w=rn()<.5;q.addColorStop(0,w?'rgba(255,255,255,.05)':'rgba(0,0,0,.035)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}get(11);g.restore();
   for(const i of[0,1]){g.filter='brightness(1.35)';g.drawImage(ims[9+i],0,0,S,S);g.filter='none';get(12+i)}for(const m of ims)m.close();c.width=c.height=1;arrMip(t);return t};
  const tick0=async()=>{if(SLO.end<performance.now())await breathe(0)};
- RO.load=async()=>{const D=window.WROOMS;window.WROOMS=null;if(!D){console.error('wembley-rooms.js is missing');return}
+ RO.load=async()=>{const D=window.WROOMS;window.WROOMS=null;if(!D){console.error('data/rooms.js is missing');return}
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;RO.M={};/* a model is unpacked the first time a room asks for it */for(const k in D.m)Object.defineProperty(RO.M,k,{configurable:true,enumerable:true,get(){const m=D.m[k],p=new Uint16Array(b(m.p)),t=new Uint16Array(b(m.u)),n=p.length/3,P=new Float32Array(n*3),T=new Float32Array(n*2);for(let i=0;i<n;i++){for(let j=0;j<3;j++)P[i*3+j]=m.lo[j]+p[i*3+j]/65535*m.sc[j];T[i*2]=t[i*2]/65535;T[i*2+1]=t[i*2+1]/65535}const value={n,p:P,t:T,nn:new Int8Array(b(m.n)),ix:new Uint16Array(b(m.i)),f:m.f?new Uint8Array(b(m.f)):null};Object.defineProperty(this,k,{value});D.m[k]=null;return value}});
   const[ma,ph]=await Promise.all(D.im||[bmp(D.a),bmp(D.ph)]);drawPacks(ph,D);await tick0();drawRows();await tick0();drawArt(ph,D);await tick0();
   avgAll();const S=A1*mm,tA=arrNew(S,4,false);if(mm<1){const[c0,g0]=canv(S,S,true);for(const[i,m]of[ma,cv1,cv2,cv3].entries()){g0.clearRect(0,0,S,S);g0.drawImage(m,0,0,S,S);arrPut(tA,i,c0)}c0.width=1}else for(const[i,m]of[ma,cv1,cv2,cv3].entries())arrPut(tA,i,m);arrMip(tA);RO.uA.value=tA;
@@ -6025,7 +6025,7 @@ if(RO.L.length)await RO.load();
 
 PRE.go();
 /* ---------- people: Rocketbox avatars on motion-captured skeletons. One bone texture holds every pose of every body, so any person can do anything ---------- */
-await SLO.file('wembley-people.js');await tick('Bringing in the crowd…');
+await SLO.file('data/people.js');await tick('Bringing in the crowd…');
 /* cloth, worked out where it was cut: q is the body standing in its rest pose, in metres, so folds, checks and prints stay on the garment whatever the pose.
    clothF: arm or trunk, distance down the sleeve. foldH: height of the creases in metres; bd is how sharply the joint under this point is bent right now */
 const CLOTH=`float rdg(vec2 p){float v=1.-abs(2.*vn(p)-1.);return v*v;}
@@ -6053,7 +6053,7 @@ const TFO={value:null},THA={value:null};;(()=>{{const N=256,H=new Float32Array(N
  const mk=(d,a)=>{const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=a;t.needsUpdate=true;return t};TFO.value=mk(d,1);
  const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
  for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}THA.value=mk(e,4)}})();
-/* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (wembley-faces.js) */
+/* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (data/faces.js) */
 const WF=window.WPPL.face,SKIN=['#dfb79f','#d6a88d','#ca987a','#be8a69','#a97553','#8f5e42','#744832','#5a3525','#45291d','#331e15'].map(K),TFA={value:null},THM={value:null},FINE={value:0};// FINE: 0 until faces and hair masks have arrived (17d_a_people_fine), then up to 1 in a second or so
 ;(()=>{for(const[u,c]of[[TFA,4],[THM,1]]){const t=new THREE.DataArrayTexture(new Uint8Array(c).fill(128),1,1,1);t.format=c>1?THREE.RGBAFormat:THREE.RedFormat;t.needsUpdate=true;u.value=t}})();
 /* packed data (source/pipeline/people_pack.py): one deflated block, whole numbers stored as differences, low bytes first and high bytes after */
@@ -6277,7 +6277,7 @@ const CROWD=(()=>{const L=s=>s.split(' ').map(n=>AX[n]),lin=a=>a.map(h=>{const c
  for(const k in GM)GM[k]=GM[k].map(q=>{const[c,d]=q.split(' ');return[+k,lin([c])[0],pk(d||'#777777')]});
  for(const[n,k]of Object.entries({Male_Adult_04:'06',Male_Adult_06:'1382243',Male_Adult_09:'183832',Male_Adult_10:'070',Male_Adult_12:'06',Male_Adult_16:'813823',Male_Adult_18:'556',Male_Adult_20:'556',Business_Male_06:'2a2a0',Female_Adult_02:'10d',Female_Adult_05:'02',Female_Adult_08:'184913',Female_Adult_12:'057',Female_Adult_14:'01',Female_Adult_17:'148914',Female_Party_02:'d4d0',Male_Child_01:'180',Male_Child_02:'810',Female_Child_01:'149'}))GL[AX[n]]=k;
  const SHORTY=new Set(L('Male_Adult_04 Male_Adult_06 Male_Adult_07 Male_Adult_09 Male_Adult_10 Male_Adult_12 Male_Adult_16 Male_Adult_17 Male_Adult_18 Male_Adult_20 Female_Adult_08 Female_Adult_17 Male_Child_01')),TEAMY=new Set(L('Male_Adult_01 Male_Adult_06 Male_Adult_09 Male_Adult_10 Male_Adult_16 Male_Adult_18 Male_Adult_20 Female_Adult_08 Female_Adult_12 Female_Adult_17 Male_Child_01 Male_Child_02 Female_Child_01')),FANS=[['Male_Adult_06',6],['Male_Adult_09',6],['Male_Adult_16',5],['Male_Adult_01',5],['Male_Adult_20',3],['Male_Adult_18',3],['Male_Adult_10',2],['Male_Adult_12',3],['Male_Adult_04',2],['Female_Adult_08',5],['Female_Adult_17',5],['Female_Adult_12',3]].flatMap(([n,k])=>Array(k).fill(AX[n])),FORMAL=new Set(L('Business_Male_05 Business_Male_06 Business_Female_01 Male_Adult_03 Male_Adult_07 Female_Party_02 Female_Adult_02 Female_Adult_09 Female_Adult_14 Female_Adult_05 Male_Adult_17'));
-  /* whose face and which skin. Kinds as in wembley-faces.js: e European, s South Asian or Middle Eastern, a East Asian, b Black. Dealt like cards, so a face comes back only after all the others */
+  /* whose face and which skin. Kinds as in data/faces.js: e European, s South Asian or Middle Eastern, a East Asian, b Black. Dealt like cards, so a face comes back only after all the others */
  let frs=77411;const frn=()=>(frs=frs*48271%2147483647)/2147483647,FCS={},DK=new Set(L('Male_Adult_12 Male_Adult_18 Female_Party_02 Male_Child_02')),SA=new Set(L('Male_Adult_04 Business_Female_01 Male_Adult_17 Female_Adult_06')),dealt=new Map();WF.meta.forEach((m,i)=>(FCS[m[1]+m[0]]||(FCS[m[1]+m[0]]=[])).push(i));
  const draw=k=>{let b=dealt.get(k);if(!b||!b.length){b=(FCS[k]||[]).slice();for(let i=b.length-1;i>0;i--){const j=frn()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}dealt.set(k,b)}return b.length?b.pop():63};
  const face=(a,w)=>{const kid=kids.includes(a),fr=fair.has(a),u=frn(),k=DK.has(a)?(u<.8?'b':'s'):SA.has(a)?'s':fr||a===AX.Female_Adult_12?'e':w[5]>.4?(u<.6?'s':'b'):u<.60?'e':u<.78?'s':u<.92?'a':'b',v=frn(),tn=k==='e'?.5+v*2.1:k==='a'?1.1+v*1.7:k==='s'?2.5+v*2.7:5.4+v*3.6;let f=63;if(!kid&&a!==veil){const g=AV[a].g+k;f=draw(g);for(let i=0;i<4&&f<63&&fr&&WF.meta[f][3]<2&&!WF.meta[f][4];i++)f=draw(g)}
@@ -6591,8 +6591,8 @@ CG.walk();/* the paving at the pool becomes ground to walk and ride on only now:
 
 PRE.go();
 /* ---------- things seen from half a metre away: gloves, sleeves, cockpit fittings, basket, drone ---------- */
-await SLO.file('wembley-kit.js');
-const KIT_={},DRONE_=[];LATER.unshift(async()=>{await SLO.file('wembley-drone.js');const d=WDRONE,b=await inflate(d.z);await calm();KIT_.drone=kitGeo(d,b);for(const q of DRONE_){q.geometry=KIT_.drone;q.visible=true}});
+await SLO.file('data/kit.js');
+const KIT_={},DRONE_=[];LATER.unshift(async()=>{await SLO.file('data/drone.js');const d=WDRONE,b=await inflate(d.z);await calm();KIT_.drone=kitGeo(d,b);for(const q of DRONE_){q.geometry=KIT_.drone;q.visible=true}});
 const kitGeo=(q,b)=>{const n=q.v,m=q.i,p=new Float32Array(n*3),N=new Int8Array(n*3),A=new Uint8Array(n*4),I=new Uint16Array(m);let o=0;for(let a=0;a<3;a++){let v=0;for(let i=0;i<n;i++){v=(v+unz16(b,o,n,i))<<16>>16;p[i*3+a]=v/20000}o+=n*2}for(let a=0;a<3;a++){let v=0;for(let i=0;i<n;i++){v+=unzig(b[o+i]);N[i*3+a]=v}o+=n}for(let a=0;a<4;a++){let v=0;for(let i=0;i<n;i++){v+=unzig(b[o+i]);A[i*4+a]=v}o+=n}let hi=-1;for(let i=0;i<m;i++){const v=hi+1-(b[o+i]|b[o+m+i]<<8);I[i]=v;if(v>hi)hi=v}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('aG',new THREE.BufferAttribute(A,4,true));g.setIndex(new THREE.BufferAttribute(I,1));return g};
 await Promise.all(Object.entries(window.WKIT||{}).map(async([k,q])=>KIT_[k]=kitGeo(q,await inflate(q.z))));window.WKIT=null;
@@ -6693,7 +6693,7 @@ function buildDrone(G,props){const m=M(0xffffff,.6,0);m.userData.k='drone';patch
 const logoG=w=>{const g=new THREE.PlaneGeometry(w,w*.375),u=g.attributes.uv;for(let i=0;i<4;i++)u.setY(i,.5+u.getY(i)*.5);return g},logoM=()=>{const[c,g]=canv(512,384);g.textAlign='center';g.textBaseline='middle';g.font='800 150px "Avenir Next Rounded","Arial Rounded MT Bold","Avenir Next",Arial';for(const[y,f]of[[96,'#1f9a1c'],[288,'#f2f5ef']]){g.fillStyle=f;g.fillText('Lime',256,y+4)}const m=M(0xffffff,.45,0,{map:tex(c),alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-2});return m};
 
 PRE.go();
-await SLO.file('wembley-rider.js');
+await SLO.file('data/rider.js');
 /* ---------- the hire bike: step-through e-bike, rider, gloves, live display ---------- */
 tick('Wheeling out the bikes…');
 // bike frame: x forward, y up, z right; wheels .33 m, wheelbase 1.15 m
@@ -7122,7 +7122,7 @@ const LB=[];;(()=>{for(const[k,p]of labels){const s=document.createElement('span
 const LM=/Stadium|station|Steps|Bobby|Olympic Way$|Arena|BOXPARK|Civic|Outlet|Hilton/;function drawLabels(){if(!showL)return;const boxes=[];const q=LB.map(l=>[l,cam.position.distanceTo(l[1])]).sort((a,b)=>a[1]*(LM.test(a[0][0].textContent)?.05:1)-b[1]*(LM.test(b[0][0].textContent)?.05:1));let nl=0;for(const[[s,p],d]of q){_a.copy(p).project(cam);const x=(_a.x+1)/2*innerWidth,y=(1-_a.y)/2*innerHeight;let ok=nl<22&&_a.z<1&&d<900&&x>0&&x<innerWidth&&y>20&&y<innerHeight;if(ok){const w=s.textContent.length*7.2+10;ok=!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&Math.abs(y-b[1])<24);if(ok){boxes.push([x,y,w]);nl++}}s.style.display=ok?'':'none';if(ok)s.style.transform=`translate(${x|0}px,${y-30|0}px)`}}
 
 PRE.go();
-/* ---------- sound: a street you can hear. Recordings (wembley-sound.js, all CC0) and synthesis, placed in space around your ears ---------- */
+/* ---------- sound: a street you can hear. Recordings (data/sound.js, all CC0) and synthesis, placed in space around your ears ---------- */
 let AC=null,muted=false;const SN={b:{},veh:[],trn:[],wal:[],one:0,t:0,last:-1,ex:.45,exT:.45};
 const sRnd=(a,b)=>a+Math.random()*(b-a),sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTargetAtTime(v,t,k)};
 /* Opening the sound device holds the page up for a tenth of a second or more, so 00b_stage.js opens it (silent) at the very start, while the files are still on their way.
@@ -7130,7 +7130,7 @@ const sRnd=(a,b)=>a+Math.random()*(b-a),sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTarg
 let AB=0;const audioCtx=()=>{AC=AC||SLO.sound||SLO.device()};
 function audioOn(){if(muted||Q.has('shot'))return;audioCtx();if(!AC)return;if(AC.state==='suspended')AC.resume();if(!AB){AB=1;audioBuild(AC).then(()=>audioLoad(AC)).catch(e=>console.warn('sound',e.message))}}
 // recordings arrive after the first click, so the world itself loads no slower
-async function audioLoad(ac){if(!window.WSND)await new Promise(r=>{const s=document.createElement('script');s.src='wembley-sound.js';s.onload=s.onerror=r;document.head.append(s)});if(!window.WSND)return;for(const k in WSND){const q=WSND[k];try{const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);if(SN.on[k])SN.on[k]()}catch(e){console.warn('sound',k,e.message)}q.b=''}}
+async function audioLoad(ac){if(!window.WSND)await new Promise(r=>{const s=document.createElement('script');s.src='data/sound.js';s.onload=s.onerror=r;document.head.append(s)});if(!window.WSND)return;for(const k in WSND){const q=WSND[k];try{const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);if(SN.on[k])SN.on[k]()}catch(e){console.warn('sound',k,e.message)}q.b=''}}
 // every clip carries a little spare at both ends, so codec padding never reaches the ear
 function trimBuf(ac,b,sec){const L=Math.min(b.length,Math.round(sec*b.sampleRate)),o=Math.max(0,b.length-L>>1),r=ac.createBuffer(1,L,b.sampleRate);r.copyToChannel(b.getChannelData(0).subarray(o,o+L),0);return r}
 // a loop with no seam: the tail is folded over the head at equal power
@@ -7594,7 +7594,7 @@ PRE.end();SLO.begin();
 
 SLO.game=async()=>{
 /* ---------- the crowd: every seat holds a person, drawn from pictures of ten Rocketbox avatars in seven poses seen from five sides ---------- */
-if(SLO.end<performance.now())await breathe(100002);;await(async()=>{if(LITE<2){if(SLO.end<performance.now())await breathe(100002);await SLO.file('wembley-crowd.js');if(SLO.end<performance.now())await breathe(100002);const WC_=window.WMCROWD;if(SLO.end<performance.now())await breathe(100002);if(WC_){if(SLO.end<performance.now())await breathe(100002);await tick('Filling the stands…');if(SLO.end<performance.now())await breathe(100002);_s=90210;
+if(SLO.end<performance.now())await breathe(100002);;await(async()=>{if(LITE<2){if(SLO.end<performance.now())await breathe(100002);await SLO.file('data/crowd.js');if(SLO.end<performance.now())await breathe(100002);const WC_=window.WMCROWD;if(SLO.end<performance.now())await breathe(100002);if(WC_){if(SLO.end<performance.now())await breathe(100002);await tick('Filling the stands…');if(SLO.end<performance.now())await breathe(100002);_s=90210;
 if(SLO.end<performance.now())await breathe(100003);const dec=s=>PK.pic(PK.bin(s.slice(s.indexOf(',')+1))),shrink=async s=>{if(SLO.end<performance.now())await breathe(100003);const i=await dec(s);if(SLO.end<performance.now())await breathe(100003);if(!mobile)return i;if(SLO.end<performance.now())await breathe(100003);const[c,g]=canv(i.width>>1,i.height>>1);if(SLO.end<performance.now())await breathe(100003);g.drawImage(i,0,0,c.width,c.height);if(SLO.end<performance.now())await breathe(100003);i.close?.();if(SLO.end<performance.now())await breathe(100003);return c},n=BSEAT.length/7,ci=await shrink(WC_.crowd),mi=await dec(WC_.crowdm);if(SLO.end<performance.now())await breathe(100003);window.WMCROWD=null;if(SLO.end<performance.now())await breathe(100003);const tC=new THREE.Texture(ci);if(SLO.end<performance.now())await breathe(100003);tC.flipY=false;if(SLO.end<performance.now())await breathe(100003);tC.onUpdate=()=>ci.close?.();if(SLO.end<performance.now())await breathe(100003);tC.colorSpace=THREE.SRGBColorSpace;if(SLO.end<performance.now())await breathe(100003);tC.anisotropy=4;if(SLO.end<performance.now())await breathe(100003);tC.needsUpdate=true;if(SLO.end<performance.now())await breathe(100003);const tM=new THREE.Texture(mi);if(SLO.end<performance.now())await breathe(100003);tM.flipY=false;if(SLO.end<performance.now())await breathe(100003);tM.onUpdate=()=>mi.close?.();if(SLO.end<performance.now())await breathe(100003);tM.needsUpdate=true;
 if(SLO.end<performance.now())await breathe(100004);const A=new Float32Array(n*4),Cc=new Uint8Array(n*4),Sd=new Uint8Array(n*4);if(SLO.end<performance.now())await breathe(100004);let k=0;
 // Chelsea had the east of the ground, City the west; club guests and neutrals in the middle tier
@@ -7901,7 +7901,7 @@ if(SLO.end<performance.now())await breathe(102003);const KITS=[
  {s:'#17181b',s2:'#111214',sh:'#141518',so:'#141518',cu:'#2a2c31',co:'#2a2c31',num:null,crest:'#d9b24a',top:'#2a2c31'},
  {s:'#233f7c',s2:'#1b3366',sh:'#26344c',so:'#26344c',leg:'#26344c',cu:'#0c2470',co:'#f3f4f2',spon:['IFS.ai','#ffffff',50],num:'#ffffff',crest:'#e9e2c8',top:'#26344c'},
  {s:'#7badcd',s2:'#6b9dbf',sh:'#23262c',so:'#23262c',leg:'#23262c',cu:'#f2f5f6',co:'#f2f5f6',sash:'#e4f0f7',spon:['ETIHAD','#16243f',42,'AIRWAYS'],num:'#1b2a44',crest:'#f2f4f6',top:'#23262c'}];
-if(SLO.end<performance.now())await breathe(102011);const actors=[],ACT_={g:null},uIn={value:1};if(SLO.end<performance.now())await breathe(102011);await SLO.file('wembley-match.js');if(SLO.end<performance.now())await breathe(102011);const WMD=window.WMATCH;if(SLO.end<performance.now())await breathe(102011);_s=4711;
+if(SLO.end<performance.now())await breathe(102011);const actors=[],ACT_={g:null},uIn={value:1};if(SLO.end<performance.now())await breathe(102011);await SLO.file('data/match.js');if(SLO.end<performance.now())await breathe(102011);const WMD=window.WMATCH;if(SLO.end<performance.now())await breathe(102011);_s=4711;
 if(SLO.end<performance.now())await breathe(102012);;await(async()=>{if(WMD){if(SLO.end<performance.now())await breathe(102012);await tick('Letting the teams out…');
 if(SLO.end<performance.now())await breathe(102013);const u8=s=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a},NB=22,PAR=[-1,0,1,2,3,4,4,6,7,8,4,10,11,12,0,14,15,16,0,18,19,20],CAP=150;
 /* motion clips: turns of every bone from the rest pose, plus the height of the hips */
@@ -8236,7 +8236,7 @@ if(SLO.end<performance.now())await breathe(98069);const uFull={value:1},TEAM_={s
  tick(dt,see){if(uFull.value<1)uFull.value=Math.min(1,uFull.value+dt/1.8);if(this.st===2){if(this.in<1){this.in=Math.min(1,this.in+dt/1.6);MX.uIn.value=this.in}return}if(this.st===9)return;
   if(SEAT.wait!=null&&(this.say-=dt)<0){this.say=.8;toast('Letting the teams out…')}SLO.rush=SEAT.wait!=null;
   if(SLO.on||!window.READY||(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});
-  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='wembley-match.js';document.head.append(l)})}}};
+  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/match.js';document.head.append(l)})}}};
 /* runs always, teams or not */
 function bowlStep(dt,T){const day=match,see=bowlSeen();MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
  const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(cam.position);STG.rib(!!day);STG.layer(see&&cam.position.y<66);if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
@@ -8252,14 +8252,14 @@ if(SLO.end<performance.now())await breathe(99003);;await(async()=>{if(LITE<2){if
  if(SLO.end<performance.now())await breathe(99005);const shells=q=>{const T=q.T;if(mobile||!T.length)return q;const id=new Map();for(const i of T)if(!id.has(i))id.set(i,id.size);const L=4,m=id.size,N=q.n+m*L,K_=[...id.keys()],g=(A,k)=>{const B=new A.constructor(N*k);B.set(A);for(let l=0;l<L;l++)for(let j=0;j<m;j++){const i=K_[j]*k,o=(q.n+m*l+j)*k;for(let z=0;z<k;z++)B[o+z]=A[i+z]}return B};if(N>65535)return q;const o={n:N,p:g(q.p,3),nr:g(q.nr,3),uv:g(q.uv,2),si:g(q.si,4),sw:g(q.sw,4),c:g(q.c,1),i:new Uint16Array(q.i.length+T.length*L)};o.i.set(q.i);for(let l=0;l<L;l++){for(let j=0;j<m;j++)o.c[q.n+m*l+j]=5+l;for(let k=0;k<T.length;k++)o.i[q.i.length+T.length*l+k]=q.n+m*l+id.get(T[k])}return o};
  // pictures go to the card once and are then let go of; what they replace is thrown away
  if(SLO.end<performance.now())await breathe(99007);const once=t=>{t.onUpdate=()=>{t.image.close?.();t.onUpdate=null}},W=mobile?288:576,H=mobile?192:384,[,G]=canv(W,H),read=im=>{G.clearRect(0,0,W,H);G.drawImage(im,0,0,W,H);im.close?.();return G.getImageData(0,0,W,H).data};
- if(SLO.end<performance.now())await breathe(99008);const faces=async()=>{if(SLO.end<performance.now())await breathe(99008);await SLO.file('wembley-faces.js');if(SLO.end<performance.now())await breathe(99008);const F=window.WFACE;if(SLO.end<performance.now())await breathe(99008);if(!F)return;if(SLO.end<performance.now())await breathe(99008);const k=mobile?.5:1;
+ if(SLO.end<performance.now())await breathe(99008);const faces=async()=>{if(SLO.end<performance.now())await breathe(99008);await SLO.file('data/faces.js');if(SLO.end<performance.now())await breathe(99008);const F=window.WFACE;if(SLO.end<performance.now())await breathe(99008);if(!F)return;if(SLO.end<performance.now())await breathe(99008);const k=mobile?.5:1;
   if(SLO.end<performance.now())await breathe(99009);for(const[u,L,w,h,ch]of[[TFA,F.face,F.x*k,F.y*k,4],[THM,Object.values(F.hair),F.hw*k,F.hw*k,1]]){if(SLO.end<performance.now())await breathe(99009);const n=L.length,d=new Uint8Array(w*h*ch*n),t=new THREE.DataArrayTexture(d,w,h,n),g=canv(w,h)[1];if(SLO.end<performance.now())await breathe(99009);t.format=ch>1?THREE.RGBAFormat:THREE.RedFormat;if(SLO.end<performance.now())await breathe(99009);t.minFilter=THREE.LinearMipmapLinearFilter;if(SLO.end<performance.now())await breathe(99009);t.magFilter=THREE.LinearFilter;if(SLO.end<performance.now())await breathe(99009);t.anisotropy=4;if(SLO.end<performance.now())await breathe(99009);t.generateMipmaps=true;
    if(SLO.end<performance.now())await breathe(99010);for(let i=0;i<n;i++){const im=await PK.pic(PK.bin(L[i].slice(L[i].indexOf(',')+1)),false);L[i]=null;g.clearRect(0,0,w,h);g.drawImage(im,0,0,w,h);im.close?.();const p=g.getImageData(0,0,w,h).data;if(ch>1)d.set(p,i*w*h*4);else for(let k=0,o=i*w*h;k<w*h;k++)d[o+k]=p[k*4];t.addLayerUpdate(i);if((i+1)%15&&i<n-1)continue;/* fifteen at a time; generateMipmaps must never change between calls: three.js would start a new, empty texture */t.needsUpdate=true;renderer.initTexture(t)}
    if(SLO.end<performance.now())await breathe(99011);t.image.data=null;if(SLO.end<performance.now())await breathe(99011);const old=u.value;if(SLO.end<performance.now())await breathe(99011);u.value=t;if(SLO.end<performance.now())await breathe(99011);old.dispose()}
   if(SLO.end<performance.now())await breathe(99012);window.WFACE=null;if(SLO.end<performance.now())await breathe(99012);PB.faces=true};
  if(SLO.end<performance.now())await breathe(99013);let F=null;if(SLO.end<performance.now())await breathe(99013);while(left.length){if(SLO.end<performance.now())await breathe(99013);D2.fill(1e12);if(SLO.end<performance.now())await breathe(99013);for(const L of[people,STILL])for(const p of L)if(p.gx!==undefined){const x=p.gx-cam.position.x,n=p.gn+cam.position.z,d=x*x+n*n;if(d<D2[p.a])D2[p.a]=d}if(SLO.end<performance.now())await breathe(99013);left.sort((a,b)=>D2[b]-D2[a]);if(SLO.end<performance.now())await breathe(99013);const ai=left.pop();
   if(SLO.end<performance.now())await breathe(99014);if(!F&&(D2[ai]>400||left.length<16)){if(SLO.end<performance.now())await breathe(99014);F=1;if(SLO.end<performance.now())await breathe(99014);await faces()}
-  if(SLO.end<performance.now())await breathe(99015);await SLO.file('wembley-people2'+'abcd'[ai%4]+'.js');if(SLO.end<performance.now())await breathe(99015);const A=AV[ai],q=window.WPPL2[ai];
+  if(SLO.end<performance.now())await breathe(99015);await SLO.file('data/people2'+'abcd'[ai%4]+'.js');if(SLO.end<performance.now())await breathe(99015);const A=AV[ai],q=window.WPPL2[ai];
   if(SLO.end<performance.now())await breathe(99016);const z=PK.bin(q.z);if(SLO.end<performance.now())await breathe(99016);delete WPPL2[ai];if(SLO.end<performance.now())await breathe(99016);let at=q.m[0];if(SLO.end<performance.now())await breathe(99016);const cut_=i=>z.subarray(at,at+=q.i[i]),pics=[cut_(0),cut_(1),cut_(2)].map((u,i)=>i||!mobile?PK.pic(u):null),u8=await PK.inflate(z.subarray(0,q.m[0]));
   if(SLO.end<performance.now())await breathe(99017);const body=PK.mesh(u8,q.m[1],q.m[2],true,true);
   if(SLO.end<performance.now())await breathe(99018);const full=shells(body);
@@ -8309,13 +8309,13 @@ if(SLO.end<performance.now())await breathe(103002);const LGROUND={"bike":"-16,12
    The crowd plays ready-made cycles. The few people who have something to do are posed here, every frame, on the processor: motion capture is blended,
    feet are nailed to the ground while they carry weight, hands are led to the thing they hold, and the result goes into spare rows of the same bone texture the
    crowd is drawn from. So they are drawn, lit, dressed and shadowed by exactly the same code as everyone else.
-   Extra motion capture: wembley-life.js (Microsoft Rocketbox, MIT). */
+   Extra motion capture: data/life.js (Microsoft Rocketbox, MIT). */
 // text back to numbers, without a small object for every letter. Also used by 17f_l2b_dogs.js and 04b_far.js, which are built later
 if(SLO.end<performance.now())await breathe(104007);const bytes=s=>{const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
 if(SLO.end<performance.now())await breathe(104008);const SCN={on:false,acts:[],scenes:[],ms:0,dbg:null};
 // the ground under someone's feet. The podium in front of the turnstiles is a deck: the land runs on underneath it
 if(SLO.end<performance.now())await breathe(104010);const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
-if(SLO.end<performance.now())await breathe(104011);if(!mobile)await SLO.file('wembley-life.js');if(SLO.end<performance.now())await breathe(104011);const LDATA=mobile?null:window.WLIFE||null;
+if(SLO.end<performance.now())await breathe(104011);if(!mobile)await SLO.file('data/life.js');if(SLO.end<performance.now())await breathe(104011);const LDATA=mobile?null:window.WLIFE||null;
 if(SLO.end<performance.now())await breathe(104012);const GY=(a,x,n)=>a.yf?a.yf(x,n):HG(x,n);
 if(SLO.end<performance.now())await breathe(104013);const LPOSE=LDATA?await(async()=>{
  if(SLO.end<performance.now())await breathe(104014);const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>bytes(s).buffer,hf=THREE.DataUtils.toHalfFloat;
@@ -9284,19 +9284,19 @@ if(SLO.end<performance.now())await breathe(113004);;await(async()=>{if(LSC){if(S
 
 if(!mobile){
 /* ---------- the relief of brick, stone and paving: three megabytes the first picture can do without ---------- */
-if(SLO.end<performance.now())await breathe(23002);;await(async()=>{{if(SLO.end<performance.now())await breathe(23002);await SLO.file('wembley-relief.js');if(SLO.end<performance.now())await breathe(23002);await tick('Sharpening the brick and stone…');
+if(SLO.end<performance.now())await breathe(23002);;await(async()=>{{if(SLO.end<performance.now())await breathe(23002);await SLO.file('data/relief.js');if(SLO.end<performance.now())await breathe(23002);await tick('Sharpening the brick and stone…');
 if(SLO.end<performance.now())await breathe(23003);const t=await arrTex(window.WRELIEF,mobile?512:1024);if(SLO.end<performance.now())await breathe(23003);U.tN.value=t;if(SLO.end<performance.now())await breathe(23003);window.WRELIEF=null}})();
 
 /* ---------- the finest level of the scanned surfaces ----------
    The ride starts with every surface at half size. The full pictures go into the empty top level of the same texture, one a frame, and then the sharpest level in use slides from 1 to 0:
    the card blends the two on the way, so stone and asphalt come into focus instead of changing. */
-if(SLO.end<performance.now())await breathe(24004);;await(async()=>{if(!mobile){if(SLO.end<performance.now())await breathe(24004);await SLO.file('wembley-tex2.js');if(SLO.end<performance.now())await breathe(24004);const L=window.WTEX2,t=U.tA.value;if(SLO.end<performance.now())await breathe(24004);for(let i=0;i<L.length;i++){if(SLO.end<performance.now())await breathe(24004);const m=await bmp(L[i]);if(SLO.end<performance.now())await breathe(24004);if(SLO.on)await breathe(4);if(SLO.end<performance.now())await breathe(24004);arrPut(t,i,m);if(SLO.end<performance.now())await breathe(24004);m.close()}
+if(SLO.end<performance.now())await breathe(24004);;await(async()=>{if(!mobile){if(SLO.end<performance.now())await breathe(24004);await SLO.file('data/tex2.js');if(SLO.end<performance.now())await breathe(24004);const L=window.WTEX2,t=U.tA.value;if(SLO.end<performance.now())await breathe(24004);for(let i=0;i<L.length;i++){if(SLO.end<performance.now())await breathe(24004);const m=await bmp(L[i]);if(SLO.end<performance.now())await breathe(24004);if(SLO.on)await breathe(4);if(SLO.end<performance.now())await breathe(24004);arrPut(t,i,m);if(SLO.end<performance.now())await breathe(24004);m.close()}
  if(SLO.end<performance.now())await breathe(24005);if(SLO.on)await breathe(4);if(SLO.end<performance.now())await breathe(24005);arrMip(t);if(SLO.end<performance.now())await breathe(24005);window.WTEX2=null;
  if(SLO.end<performance.now())await breathe(24006);if(!SLO.on)arrLod(t,0);else{if(SLO.end<performance.now())await breathe(24006);const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/1500);arrLod(t,1-k);if(k<1)requestAnimationFrame(f)};if(SLO.end<performance.now())await breathe(24006);f()}}})();
 
 /* ---------- wider city, house by house: OS footprints split into roofs, laser heights and laser tree canopy out to 3 km, real hills beyond ---------- */
 if(SLO.end<performance.now())await breathe(25002);const blob=(r,x,y,z)=>{const g=new THREE.IcosahedronGeometry(r,0);g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map((v,i)=>v/r),3));return g.scale(1,.95,1).translate(x,y,z)};
-if(SLO.end<performance.now())await breathe(25003);await SLO.file('wembley-far.js');if(SLO.end<performance.now())await breathe(25003);await tick('Placing 24,000 real roofs beyond the site…');
+if(SLO.end<performance.now())await breathe(25003);await SLO.file('data/far.js');if(SLO.end<performance.now())await breathe(25003);await tick('Placing 24,000 real roofs beyond the site…');
 /* Heavy loops stand in plain functions, called round by round from the top of the file. The top of the file is one long paused function that the browser
    never compiles fully: a number stored there is an object on the heap, so a million-round loop there made hundreds of megabytes of litter. */
 if(SLO.end<performance.now())await breathe(25006);const nums=(T=Float64Array,n=4096)=>{const o={a:new T(n),n:0,room(k){if(o.n+k>o.a.length){const b=new T(Math.max(o.a.length*2,o.n+k));b.set(o.a.subarray(0,o.n));o.a=b}return o.a}};return o},

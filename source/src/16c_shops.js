@@ -1,5 +1,5 @@
 /* ---------- shopfronts: every mapped shop gets a real unit with its own sign, window, door and lit interior ---------- */
-await SLO.file('wembley-shops.js');await tick('Opening the shops…');
+await SLO.file('data/shops.js');await tick('Opening the shops…');
 {const SH=window.WSHOPS,ICO=SH.icons;
 await Promise.all(SH.fonts.map(async([n,w,d])=>{try{const f=new FontFace(n,`url(data:font/woff2;base64,${d})`,{weight:String(w)});await f.load();document.fonts.add(f)}catch(e){}}));
 /* --- signs, drawn here: rows of lettering, vector marks and shapes. Each brand has a wide sign (w) and a square mark (q) --- */

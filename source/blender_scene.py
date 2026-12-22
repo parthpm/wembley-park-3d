@@ -187,7 +187,7 @@ for q in meta['meshes']:
   obj(mesh(f'M{i}_{x}',p,idx,uv,col,mts,mi,smooth=q['mats'][0]['m']>=.6))
 log('landmarks')
 # ---------- ground: painted map x scanned surfaces, chosen by class mask
-TR,CR=meta['TR'],meta['CR'];raw=open(os.environ['WP']+'/wembley-data.js').read();import base64
+TR,CR=meta['TR'],meta['CR'];raw=open(os.environ['WP']+'/data/data.js').read();import base64
 th=np.frombuffer(base64.b64decode(raw[raw.index('ter.b64="')+9:raw.rindex('"')]),np.int16).reshape(TR['nz'],TR['nx'])/100.
 def hT(x,n):
   fx=np.clip((np.asarray(x)-TR['x0'])/TR['s'],0,TR['nx']-1.001);fz=np.clip((TR['n0']-np.asarray(n))/TR['s'],0,TR['nz']-1.001);i=fx.astype(int);j=fz.astype(int);u=fx-i;v=fz-j;return (th[j,i]*(1-u)+th[j,i+1]*u)*(1-v)+(th[j+1,i]*(1-u)+th[j+1,i+1]*u)*v

@@ -1,7 +1,7 @@
 /* ---------- vehicles: packed models, one shader for paint, glass, lenses and people, plates and liveries ---------- */
-await SLO.file('wembley-cars.js');tick('Filling the roads…');
+await SLO.file('data/cars.js');tick('Filling the roads…');
 const MOD=[];
-/* wembley-cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
+/* data/cars.js holds indexed meshes: quantised, delta coded, deflated. aK = colour + kind of surface:
    0 matt, 1 paint (takes the instance colour), 2 window, 3 red lens, 4 head lamp, 5 bright metal, 6 amber lens, 7 gloss trim, 8 white marker light */
 const unpackCar=async d=>carGeo(d,await inflate(d.z)),carGeo=(d,b)=>{const nv=d.v,ni=d.i,p=new Float32Array(nv*3),n=new Float32Array(nv*3),k=new Float32Array(nv*4),ix=new Uint16Array(ni),pal=[],c=new C();
  for(let i=0;i<d.c.length;i+=4){c.setRGB(d.c[i]/255,d.c[i+1]/255,d.c[i+2]/255,THREE.SRGBColorSpace);pal.push([c.r,c.g,c.b,d.c[i+3]])}
@@ -12,10 +12,10 @@ const unpackCar=async d=>carGeo(d,await inflate(d.z)),carGeo=(d,b)=>{const nv=d.
 /* bodies and wheels seen from less than 40 m come in a file per model. Until then the middle version stands in for the body, with the true bounds; carIn puts the real shape into the same geometry */
 carBox=(g,b,s)=>{g.boundingBox=new THREE.Box3(new V3(b[0],b[1],b[2]),new V3(b[3],b[4],b[5]));g.boundingSphere=new THREE.Sphere(new V3(s[0],s[1],s[2]),s[3]);g.computeBoundingBox=g.computeBoundingSphere=()=>{};return g},
 carIn=(to,from)=>{for(const a in from.attributes)to.setAttribute(a,from.attributes[a]);to.setIndex(from.index)},
-CARF={},carFile=k=>CARF[k]??=(async()=>{await SLO.file('wembley-car-'+k+'.js');const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();WCARN[k]=null;return[B,carGeo(d.wheel,w)]})(),
+CARF={},carFile=k=>CARF[k]??=(async()=>{await SLO.file('data/car-'+k+'.js');const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();WCARN[k]=null;return[B,carGeo(d.wheel,w)]})(),
 uSeat={value:null},uSl={value:1};
 const seatOf=async s=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};uSeat.value=await seatOf(WSEAT);
-if(!LITE)LATER.push(async()=>{await SLO.file('wembley-seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});
+if(!LITE)LATER.push(async()=>{await SLO.file('data/seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});
 /* hand-built parts, indexed so they merge with the packed ones */
 const part=(q,k)=>{if(!q.index){const n=q.attributes.position.count,i=new Uint32Array(n);for(let a=0;a<n;a++)i[a]=a;q.setIndex(new THREE.BufferAttribute(i,1))}for(const a of Object.keys(q.attributes))if(a!=='position'&&a!=='normal')q.deleteAttribute(a);const n=q.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(k,i*4);q.setAttribute('aK',new THREE.BufferAttribute(a,4));return q};
 const pbox=(w,h,d,x,y,z,k,r=.02,f)=>{const g=r>0?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)):new THREE.BoxGeometry(w,h,d);if(f)f(g);return part(g.translate(x,y,z),k)};

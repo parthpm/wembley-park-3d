@@ -1,5 +1,5 @@
 /* ---------- people: Rocketbox avatars on motion-captured skeletons. One bone texture holds every pose of every body, so any person can do anything ---------- */
-await SLO.file('wembley-people.js');await tick('Bringing in the crowd…');
+await SLO.file('data/people.js');await tick('Bringing in the crowd…');
 /* cloth, worked out where it was cut: q is the body standing in its rest pose, in metres, so folds, checks and prints stay on the garment whatever the pose.
    clothF: arm or trunk, distance down the sleeve. foldH: height of the creases in metres; bd is how sharply the joint under this point is bent right now */
 const CLOTH=`float rdg(vec2 p){float v=1.-abs(2.*vn(p)-1.);return v*v;}
@@ -27,7 +27,7 @@ const TFO={value:null},THA={value:null};{const N=256,H=new Float32Array(N*N),r=[
  const mk=(d,a)=>{const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=a;t.needsUpdate=true;return t};TFO.value=mk(d,1);
  const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
  for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}THA.value=mk(e,4)}
-/* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (wembley-faces.js) */
+/* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (data/faces.js) */
 const WF=window.WPPL.face,SKIN=['#dfb79f','#d6a88d','#ca987a','#be8a69','#a97553','#8f5e42','#744832','#5a3525','#45291d','#331e15'].map(K),TFA={value:null},THM={value:null},FINE={value:0};// FINE: 0 until faces and hair masks have arrived (17d_a_people_fine), then up to 1 in a second or so
 for(const[u,c]of[[TFA,4],[THM,1]]){const t=new THREE.DataArrayTexture(new Uint8Array(c).fill(128),1,1,1);t.format=c>1?THREE.RGBAFormat:THREE.RedFormat;t.needsUpdate=true;u.value=t}
 /* packed data (source/pipeline/people_pack.py): one deflated block, whole numbers stored as differences, low bytes first and high bytes after */

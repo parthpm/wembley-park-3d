@@ -296,7 +296,7 @@ out=dict(sites=SITES,shops=SHOPS,B=B,T=TRo,ter=dict(nx=len(gx),nz=len(gn),x0=-84
 tb=base64.b64encode(np.array(ter,np.int16).tobytes()).decode()
 s=json.dumps(out,separators=(',',':'),ensure_ascii=False)
 import os;os.makedirs('/path/to/wembley-park',exist_ok=True)
-open('/path/to/wembley-park/wembley-data.js','w').write('// Baked from OpenStreetMap (ODbL) and Environment Agency 1 m LIDAR (OGL v3). x=east m, n=north m, heights m above 32 m ASL.\nwindow.WEMBLEY='+s+';\nwindow.WEMBLEY.ter.b64="'+tb+'";\n')
+open('/path/to/wembley-park/data/data.js','w').write('// Baked from OpenStreetMap (ODbL) and Environment Agency 1 m LIDAR (OGL v3). x=east m, n=north m, heights m above 32 m ASL.\nwindow.WEMBLEY='+s+';\nwindow.WEMBLEY.ter.b64="'+tb+'";\n')
 print('bytes',len(s)+len(tb))
 print({k:len(v) for k,v in out.items() if isinstance(v,list)})
 print('DECKS');[print(d['i'],d['n'],d['y'],min(d['z']),max(d['z']),Polygon(np.array(d['p']).reshape(-1,2)).bounds) for d in decks]
@@ -345,5 +345,5 @@ out['chains']=chains;out['thru']=thru;del out['rails']
 out['B']=[b for b in out['B'] if b['i']!=12935232]
 pr=[ (i*5, r1(zs((i*5,10+0),FZ))) for i in range(0,1)]
 s=json.dumps(out,separators=(',',':'),ensure_ascii=False)
-open('/path/to/wembley-park/wembley-data.js','w').write('// Baked from OpenStreetMap (ODbL) and Environment Agency 1 m LIDAR (OGL v3). x=east m, n=north m, heights m above 32 m ASL.\nwindow.WEMBLEY='+s+';\nwindow.WEMBLEY.ter.b64="'+tb+'";\n')
+open('/path/to/wembley-park/data/data.js','w').write('// Baked from OpenStreetMap (ODbL) and Environment Agency 1 m LIDAR (OGL v3). x=east m, n=north m, heights m above 32 m ASL.\nwindow.WEMBLEY='+s+';\nwindow.WEMBLEY.ter.b64="'+tb+'";\n')
 print('named near', [(b['n'],b['k'],b['b'],b['t']) for b in B if b['n'] and abs(b['p'][0])<330 and -300<b['p'][1]<900])

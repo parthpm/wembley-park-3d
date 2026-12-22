@@ -1,4 +1,4 @@
-# cuts, cleans, levels and encodes the recordings used by 20a_sound.js -> wembley-sound.js
+# cuts, cleans, levels and encodes the recordings used by 20a_sound.js -> data/sound.js
 import sys,json,base64,subprocess,os,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfiltfilt,resample_poly
 W=sys.argv[1];D=W+'/sound.dl/';M=json.load(open(D+'meta.json'));T=W+'/sound.out/enc';os.makedirs(T,exist_ok=True)
@@ -35,4 +35,4 @@ for k,(i,a,b,lp,hc,kb,tg) in C.items():
   o[k]=q;print(f"{k:7s} {b-a:5.1f}s {len(q['b'])//1024:4d} KB  {M.get(i,{}).get('by')}")
 ids=sorted({c[0] for c in C.values()});H='// Recordings from freesound.org, all CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/), trimmed and levelled:\n'+''.join(f"// {M[i]['t']}, by {M[i]['by']}, https://freesound.org/s/{i}/\n" for i in ids if i in M)
 assert all(i in M for i in ids),[i for i in ids if i not in M]
-s=H+'window.WSND='+json.dumps(o)+';';open(W+'/sound/wembley-sound.js','w').write(s);print(len(s)//1024,'KB')
+s=H+'window.WSND='+json.dumps(o)+';';open(W+'/sound/data/sound.js','w').write(s);print(len(s)//1024,'KB')

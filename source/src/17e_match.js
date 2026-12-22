@@ -8,7 +8,7 @@ const KITS=[
  {s:'#17181b',s2:'#111214',sh:'#141518',so:'#141518',cu:'#2a2c31',co:'#2a2c31',num:null,crest:'#d9b24a',top:'#2a2c31'},
  {s:'#233f7c',s2:'#1b3366',sh:'#26344c',so:'#26344c',leg:'#26344c',cu:'#0c2470',co:'#f3f4f2',spon:['IFS.ai','#ffffff',50],num:'#ffffff',crest:'#e9e2c8',top:'#26344c'},
  {s:'#7badcd',s2:'#6b9dbf',sh:'#23262c',so:'#23262c',leg:'#23262c',cu:'#f2f5f6',co:'#f2f5f6',sash:'#e4f0f7',spon:['ETIHAD','#16243f',42,'AIRWAYS'],num:'#1b2a44',crest:'#f2f4f6',top:'#23262c'}];
-const actors=[],ACT_={g:null},uIn={value:1};await SLO.file('wembley-match.js');const WMD=window.WMATCH;_s=4711;
+const actors=[],ACT_={g:null},uIn={value:1};await SLO.file('data/match.js');const WMD=window.WMATCH;_s=4711;
 if(WMD){await tick('Letting the teams out…');
 const u8=s=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a},NB=22,PAR=[-1,0,1,2,3,4,4,6,7,8,4,10,11,12,0,14,15,16,0,18,19,20],CAP=150;
 /* motion clips: turns of every bone from the rest pose, plus the height of the hips */

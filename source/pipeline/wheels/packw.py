@@ -1,4 +1,4 @@
-# packs dl/npz/*.npz and the scooter (W/../obj/out2/moped.npz) into wembley-wheels.js
+# packs dl/npz/*.npz and the scooter (W/../obj/out2/moped.npz) into data/wheels.js
 import numpy as np,json,base64,zlib,sys,io,os
 from PIL import Image
 D=sys.argv[1];OBJ=sys.argv[2];OUT=sys.argv[3]

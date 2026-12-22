@@ -75,7 +75,7 @@ const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
  tick(dt,see){if(uFull.value<1)uFull.value=Math.min(1,uFull.value+dt/1.8);if(this.st===2){if(this.in<1){this.in=Math.min(1,this.in+dt/1.6);MX.uIn.value=this.in}return}if(this.st===9)return;
   if(SEAT.wait!=null&&(this.say-=dt)<0){this.say=.8;toast('Letting the teams out…')}SLO.rush=SEAT.wait!=null;
   if(SLO.on||!window.READY||(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});
-  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='wembley-match.js';document.head.append(l)})}}};
+  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/match.js';document.head.append(l)})}}};
 /* runs always, teams or not */
 function bowlStep(dt,T){const day=match,see=bowlSeen();MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
  const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(cam.position);STG.rib(!!day);STG.layer(see&&cam.position.y<66);if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);

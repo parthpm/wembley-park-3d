@@ -20,4 +20,4 @@ for e in els:
   if a in('bench','waste_basket','post_box'):O[{'bench':'bench','waste_basket':'bin','post_box':'post'}[a]].append([r(x),r(n)])
   if t.get('man_made')=='telephone_box' or a=='telephone':O['phone'].append([r(x),r(n)])
 print({k:len(v) if isinstance(v,list) else v for k,v in O.items()},c)
-open('/path/to/wembley-park/wembley-street.js','w').write('// Street furniture from OpenStreetMap (ODbL).\nwindow.WSTREET='+json.dumps(O,separators=(',',':'))+';')
+open('/path/to/wembley-park/data/street.js','w').write('// Street furniture from OpenStreetMap (ODbL).\nwindow.WSTREET='+json.dumps(O,separators=(',',':'))+';')

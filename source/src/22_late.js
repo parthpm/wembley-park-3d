@@ -8,4 +8,4 @@ findLeaves();setMatch(SLO.full?false:match);
 await SLO.show();SLO.movers();
 SLO.on=false;SLO.end=1e18;SLO.add?.();$('#late')?.remove();
 if(SLO.full){if(!Q.has('shot'))ride1();else{comp.render();$('#load').remove()}}
-SLO.t2=performance.now();leanAll();if(!SLO.full)[4,12,40].forEach(s=>setTimeout(leanAll,s*1000));window.READY=true;setTimeout(lived,LITE?12e3:8e3);
+SLO.t2=performance.now();leanAll();if(!SLO.full)[4,12,40].forEach(s=>setTimeout(leanAll,s*1000));window.READY=true;ZONE.watch();setTimeout(lived,LITE?12e3:8e3);

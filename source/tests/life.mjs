@@ -1,0 +1,8 @@
+// Plays every small scene from beginning to end and reports script errors, feet that slide more than 3 cm, people inside one another and people inside solid things.
+// node source/tests/life.mjs [scene ...]      needs playwright; PW=/path/that/has/node_modules/
+import {createRequire} from 'module';import {fileURLToPath} from 'url';const {chromium}=createRequire(process.env.PW||'/path/to/node_modules_parent/')('playwright');
+const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:320,height:200}});let bad=0;p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);bad++});
+await p.goto('file://'+fileURLToPath(new URL('../../index.html',import.meta.url))+'?shot');await p.waitForFunction(()=>window.READY,null,{timeout:60000});await p.evaluate(()=>APP.step(.01));
+const all=await p.evaluate(()=>APP.life.scenes.map(s=>[s.id,s.n]).map(q=>q[0])),want=process.argv.slice(2),t0=Date.now();
+for(const id of all){if(want.length&&!want.includes(id))continue;const r=await p.evaluate(id=>{const m=APP.life.scenes.find(s=>s.id===id).match;APP.set({match:!!m,wx:'clear',tod:15});return APP.life.test(id)},id);const ok=!r.err.length&&!r.over.length&&!r.solid.length;if(!ok)bad++;console.log((ok?'ok  ':'BAD ')+id.padEnd(12),r.t.toFixed(0).padStart(4)+' s','slide '+(r.slide*100).toFixed(1)+' cm','into the ground '+r.sunk+' cm',ok?'':JSON.stringify({err:r.err,over:r.over,solid:r.solid}))}
+console.log(all.length+' scenes, '+bad+' with problems, '+((Date.now()-t0)/1000).toFixed(0)+' s');await b.close();process.exit(bad?1:0);

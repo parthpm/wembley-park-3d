@@ -70,7 +70,7 @@ const LPOSE=LDATA?(()=>{
    for(let b=4;b<14;b++){if(b<6?!(m&4):b<10?!(m&1):!(m&2))continue;const i=b*4;mul(q4,0,qa[0],qa[1],qa[2],qa[3],W2[i],W2[i+1],W2[i+2],W2[i+3]);const s=q4[0]*W[i]+q4[1]*W[i+1]+q4[2]*W[i+2]+q4[3]*W[i+3]<0?-w:w,u=1-w,x=W[i]*u+q4[0]*s,y=W[i+1]*u+q4[1]*s,z=W[i+2]*u+q4[2]*s,v=W[i+3]*u+q4[3]*s,l=1/Math.hypot(x,y,z,v);W[i]=x*l;W[i+1]=y*l;W[i+2]=z*l;W[i+3]=v*l}
    for(let s=0;s<2;s++)if(m&(1<<s))for(let i=s*60;i<s*60+60;i+=4){const q=FL[i]*FL2[i]+FL[i+1]*FL2[i+1]+FL[i+2]*FL2[i+2]+FL[i+3]*FL2[i+3]<0?-w:w,u=1-w,x=FL[i]*u+FL2[i]*q,y=FL[i+1]*u+FL2[i+1]*q,z=FL[i+2]*u+FL2[i+2]*q,v=FL[i+3]*u+FL2[i+3]*q,l=1/Math.hypot(x,y,z,v);FL[i]=x*l;FL[i+1]=y*l;FL[i+2]=z*l;FL[i+3]=v*l}}
   if(a.bt>0){const u=a.bt/a.bT,w=u*u*(3-2*u);mix(W,a.sW,88,w);mix(FL,a.sF,120,w);for(let k=0;k<3;k++)h1[k]+=(a.sH[k]-h1[k])*w;a.bt-=dt}
-  a.lW.set(W.subarray(0,88));a.lF.set(FL);a.lH[0]=h1[0];a.lH[1]=h1[1];a.lH[2]=h1[2];
+  a.lW.set(W.subarray(0,88));a.lF.set(FL);a.lH[0]=h1[0];a.lH[1]=h1[1];a.lH[2]=h1[2];a.lH[3]=1;
   toS(L.Bi);P[0]=h1[0];P[1]=h1[1];P[2]=h1[2];joints(hd);soles(A);
   // 2 weight on the ground
   const run=a.c2w>.5&&a.c2.st>1.7*(a.c2.hip/.92),low=run?runLow(A,a.c2):Math.min(SO[0],SO[2]);let lift=-low;if(a.bt>0||a.lf_==null)a.lf_=a.lf_==null?lift:a.lf_+(lift-a.lf_)*Math.min(1,dt*14);else a.lf_+=(lift-a.lf_)*(run?Math.min(1,dt*10):1);lift=a.lf_;
@@ -80,12 +80,13 @@ const LPOSE=LDATA?(()=>{
    const clr=SO[s*2]+lift,k=SO[s*2+1],pt=SP_[s],ax=P[j],az=P[j+2],AX=a.x+(ax*cy+az*sy)*sc,AN=a.n+(ax*sy-az*cy)*sc;// where the ankle would be
    const pos=(i,o)=>{const yw=a.yaw+f.dy,c=Math.cos(yw),z=Math.sin(yw),dx=(pt[i][0]-ax)*sc,dz=(pt[i][2]-az)*sc;o[0]=AX+dx*c+dz*z;o[1]=AN+dx*z-dz*c};
    let con=clr<(run?.035:.022)*L.k;f.lift=0;
-   if(f.st>0){f.st+=dt/(f.sT||a.stT);if(f.st>=1){f.st=0;f.on=0;f.dx=f.dn=f.dy=0}else{const e=f.st*f.st*(3-2*f.st);f.dx=f.d0x*(1-e);f.dn=f.d0n*(1-e);f.dy=f.d0y*(1-e);f.lift=Math.sin(f.st*Math.PI)*(.035+Math.min(.05,Math.hypot(f.d0x,f.d0n)*.16));con=false}}
+   if(f.st>0){f.st+=dt/(f.sT||a.stT);if(f.st>=1){f.st=0;f.on=0;f.dx=f.dn=f.dy=0}else{const e=sst(.13,.87,f.st);f.dx=f.d0x*(1-e);f.dn=f.d0n*(1-e);f.dy=f.d0y*(1-e);f.lift=Math.pow(Math.sin(f.st*Math.PI),.62)*(.035+Math.min(.05,Math.hypot(f.d0x,f.d0n)*.16));con=false}}
    if(con){if(!f.on){pos(k,t3);f.on=1;f.pt=k;f.px=t3[0];f.pn=t3[1];f.pyaw=a.yaw+f.dy}
     let d=f.pyaw-a.yaw;f.dy=Math.atan2(Math.sin(d),Math.cos(d));pos(f.pt,t3);f.dx=f.px-t3[0];f.dn=f.pn-t3[1];if(k!==f.pt){pos(k,t3);f.pt=k;f.px=t3[0]+f.dx;f.pn=t3[1]+f.dn}
     // standing on a foot that is in the wrong place: lift it and put it where it belongs, one at a time
     if(!a.ft[1-s].st){const e=Math.hypot(f.dx,f.dn),m=a.spd>.06;if(e>(m?.13:a.busy?.10:.055)||Math.abs(f.dy)>(m?.7:a.busy?.5:.22)){f.st=1e-4;f.sT=m?.24:0;f.d0x=f.dx;f.d0n=f.dn;f.d0y=f.dy;f.on=0}}}
    else if(!f.st){f.on=0;const e=Math.exp(-dt*(run?7:9));f.dx*=e;f.dn*=e;f.dy*=e}
+   f.up=(f.up||0)+clamp((con||f.st?0:.016)-(f.up||0),-.25*dt,.25*dt);f.lift+=f.up;
    // back into the body's frame, on the ground that is really there
    const wx=AX+f.dx,wn=AN+f.dn,g=a.flat?0:clamp((hP(wx,wn)-a.gy)/sc,-.22,.3);if(f.gy!==f.gy)f.gy=g;f.gy+=(g-f.gy)*(1-Math.exp(-dt*(con?30:14)));f.wx=con?f.px:NaN;f.wn=f.pn;
    const qx=wx-a.x,qn=wn-a.n;f.tx=(qx*cy+qn*sy)/sc;f.tz=(qx*sy-qn*cy)/sc;f.ty=P[j+1]+lift+f.gy+f.lift}
@@ -103,7 +104,8 @@ const LPOSE=LDATA?(()=>{
    const c=Math.cos(f.dy/2),q=Math.sin(f.dy/2);mul(S,o,0,q,0,c,x,y,z,w);mul(S,o+4,0,q,0,c,x2,y2,z2,w2);
    if(E.w>0){const p=E.p,c2=Math.cos(p/2),q2=-Math.sin(p/2);/* toe pitched by p, foot pointing ahead */const cw=Math.cos(E.yw/2),sw=Math.sin(E.yw/2);mul(q4,0,0,sw,0,cw,0,0,q2,c2);for(let k=0;k<2;k++){const i=o+k*4,s_=q4[0]*S[i]+q4[1]*S[i+1]+q4[2]*S[i+2]+q4[3]*S[i+3]<0?-E.w:E.w,u=1-E.w,X_=S[i]*u+q4[0]*s_,Y=S[i+1]*u+q4[1]*s_,Z=S[i+2]*u+q4[2]*s_,V=S[i+3]*u+q4[3]*s_,l=1/Math.hypot(X_,Y,Z,V);S[i]=X_*l;S[i+1]=Y*l;S[i+2]=Z*l;S[i+3]=V*l}}
    const e=(b+1)*3;rot(t3,S,o,hd[e]-hd[b*3],hd[e+1]-hd[b*3+1],hd[e+2]-hd[b*3+2]);for(let k=0;k<3;k++)P[e+k]=P[b*3+k]+t3[k]}
-  if(SCN.dbg){soles(A);for(let s=0;s<2;s++){const f=a.ft[s];if(!f.on){f.sl=0;f.tp=-1;continue}const o=SP_[s][f.pt],x=a.x+(o[0]*cy+o[2]*sy)*sc,n=a.n+(o[0]*sy-o[2]*cy)*sc;if(f.tp!==f.pt){f.tp=f.pt;f.tx0=x;f.tn0=n}const e=Math.hypot(x-f.tx0,n-f.tn0);if(e>f.sl){f.sl=e;if(e>(a.slide||0))a.slide=e}}}
+  if(SCN.dbg&&!a.fix&&!a.ride){// for the test: anything within a centimetre of the ground is standing on it, and may not move
+   soles(A);for(let s=0;s<2;s++){const f=a.ft[s],k=SO[s*2+1],o=SP_[s][k],x=a.x+(o[0]*cy+o[2]*sy)*sc,n=a.n+(o[0]*sy-o[2]*cy)*sc,h=o[1]*sc+a.gy-(a.flat?a.gy:hP(x,n));if(h>.010||h<-.12||f.tp!==k&&!(h<.010)){f.tp=-1;continue}if(f.tp!==k){f.tp=k;f.sl=0}else{f.sl+=Math.hypot(x-f.tx0,n-f.tn0);if(f.sl>(a.slide||0))a.slide=f.sl}f.tx0=x;f.tn0=n;const u=-h*100;if(u>(a.sunk||0))a.sunk=u}}
   // 5 arms
   for(let s=0;s<2;s++){const h=a.hd[s];h.w+=clamp(h.tw-h.w,-dt*h.rt,dt*h.rt);const w0=h.w;if(w0<=0){h.on=0;continue}const w=w0*w0*(3-2*w0),b=(9+s*4),j=b*3;let x=h.x,y=h.y,z=h.z,dx=h.d[0],dy=h.d[1],dz=h.d[2],nx=h.n[0],ny=h.n[1],nz=h.n[2];
    if(h.fr===0){const X_=x-a.x,N=z-a.n;x=(X_*cy+N*sy)/sc;z=(X_*sy-N*cy)/sc;y=(y-a.y)/sc;if(h.or){const v=dx*cy+dz*sy,q=dx*sy-dz*cy;dx=v;dz=q;const v2=nx*cy+nz*sy,q2=nx*sy-nz*cy;nx=v2;nz=q2}}// world: x east, y up, z north
@@ -122,6 +124,7 @@ const LPOSE=LDATA?(()=>{
   for(let b=NB;b<BN;b++){const p=PAR[b]*3,j=b*3;rot(t3,S,PAR[b]*4,hd[j]-hd[p],hd[j+1]-hd[p+1],hd[j+2]-hd[p+2]);P[j]=P[p]+t3[0];P[j+1]=P[p+1]+t3[1];P[j+2]=P[p+2]+t3[2]}
   // where the hands ended up, for whatever they carry: palm centre and its turn, in the world
   for(let s=0;s<2;s++){const h=a.hd[s],b=9+s*4,H=A.hb[s];rot(t3,S,b*4,H.d.x*.085*L.k+H.n0.x*.034,H.d.y*.085*L.k+H.n0.y*.034,H.d.z*.085*L.k+H.n0.z*.034);const x=(P[b*3]+t3[0])*sc,z=(P[b*3+2]+t3[2])*sc;h.kx=a.x+x*cy+z*sy;h.kn=a.n+x*sy-z*cy;h.ky=a.y+(P[b*3+1]+t3[1])*sc;const o=b*4,q=Math.sin(a.yaw/2),c=Math.cos(a.yaw/2);mul(h.q,0,0,q,0,c,S[o],S[o+1],S[o+2],S[o+3])}
+  a.lp[0]=P[0];a.lp[1]=P[1];a.lp[2]=P[2];for(let k=0;k<3;k++){a.lp[3+k]=P[48+k];a.lp[6+k]=P[60+k]}
   // 7 hand it to the graphics card
   const r=used[L.col]++;if(r>=ROWS){used[L.col]=ROWS;return false}const X0=L.col*BN*2,row=r*TW;for(let b=0;b<BN;b++){const t=(row+X0+b*2)*4,o=b*4,j=b*3;LIVE[t]=hf(S[o]);LIVE[t+1]=hf(S[o+1]);LIVE[t+2]=hf(S[o+2]);LIVE[t+3]=hf(S[o+3]);LIVE[t+4]=hf(P[j]);LIVE[t+5]=hf(P[j+1]-.9);LIVE[t+6]=hf(P[j+2])}
   const fa=H0+r-L.off,bp=A.bp,K=PB.KB;for(let j=0;j<7;j++){const o=(fa*7+j)*7,b=K[j];for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]}if(A.bs){A.bs[fa*4]=P[21];A.bs[fa*4+1]=P[22];A.bs[fa*4+2]=P[33];A.bs[fa*4+3]=P[34]}

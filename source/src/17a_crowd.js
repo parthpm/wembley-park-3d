@@ -123,7 +123,7 @@ function react(p,vx,vn,T){const u=p.ls*17%1,sn=-Math.sin(THR.h),cn=Math.cos(THR.
  else if(!p.ld&&!p.l&&p.cx===undefined&&u>.90||p.k&&u>.86){p.re=2;p.rt=T+1.6;return}
  if(!roomy(p,sn*s,cn*s)&&Math.abs(THR.l)<.35&&roomy(p,-sn*s,-cn*s))s=-s;p.re=1;p.rt=T+1.5;p.rx=sn*s;p.rn=cn*s;p.rs=s;p.rv=1+u*.4}
 // how far to one side of the bike's line someone now is; negative ahead means it has gone past
-const BL={f:0,l:0};function bikeLine(x,n){const dx=x-bk.x,dn=n-bk.n,c=Math.cos(bk.a),s=Math.sin(bk.a);BL.f=dx*c+dn*s;BL.l=-dx*s+dn*c;const v=Math.max(1,Math.abs(bk.v)),f=clamp(BL.f,0,12);BL.l-=.5*BW.w/v*f*f}
+const PPL_BL={f:0,l:0};function bikeLine(x,n){const dx=x-bk.x,dn=n-bk.n,c=Math.cos(bk.a),s=Math.sin(bk.a);PPL_BL.f=dx*c+dn*s;PPL_BL.l=-dx*s+dn*c;const v=Math.max(1,Math.abs(bk.v)),f=clamp(PPL_BL.f,0,12);PPL_BL.l-=.5*BW.w/v*f*f}
 // walking among others: choose a side once, keep to it, and ease off if there is nowhere to go
 const AV_={w:0,s:1};function weave(p,vx,vn,ca,sa,T,far){let bt=9,bl=0,bs=0,slow=1,al=0;const X=p.gx,N=p.gn,m=far?1:2,L=p.ld||p;
  for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=GR.H[gcell(X+i*2,N+j*2)];k>=0;k=GR.N[k]){const q=GR.P[k];if(q===p||q.sit||q.ld===L||q===L)continue;hitting(p,q,.58,vx,vn,ca,sa)}
@@ -144,9 +144,9 @@ function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.posit
   if(p.vis){// close enough to be watched
    const ca=Math.cos(p.pa),sa=Math.sin(p.pa),near=p.d0<1600;let rate=4;
    if(BW.mv&&p.d0<1600){bikeLine(p.gx,p.gn);if(!p.re){if(threat(p.gx,p.gn,p.vx,p.vn)){if(!p.rd)p.rd=T+.05+(p.ls*5%1)*.2;else if(T>=p.rd){react(p,p.vx,p.vn,T);p.rd=0}}else p.rd=0}
-    if(!p.re&&bell&&BL.f>1&&BL.f<14&&Math.abs(BL.l)<1.15){p.look=T+1.2;if(!p.bs)p.bs=BL.l>=0?1:-1;p.bt=T+1.1}}
+    if(!p.re&&bell&&PPL_BL.f>1&&PPL_BL.f<14&&Math.abs(PPL_BL.l)<1.15){p.look=T+1.2;if(!p.bs)p.bs=PPL_BL.l>=0?1:-1;p.bt=T+1.1}}
    else if(bell&&p.d0<200)p.look=T+1;
-   if(p.re){bikeLine(p.gx,p.gn);const past=BL.f<-.7||!BW.mv;if(p.re===1){const l=BL.l*p.rs;if(past||l>1||T>p.rt)p.re=0;else{rate=7;const f=va*.55,k_=Math.min(1,1.4/Math.hypot(f+(p.rx*ca+p.rn*sa)*p.rv,(-p.rx*sa+p.rn*ca)*p.rv));va=Math.max(-.2,(f+(p.rx*ca+p.rn*sa)*p.rv)*k_);vl=(-p.rx*sa+p.rn*ca)*p.rv*k_}}
+   if(p.re){bikeLine(p.gx,p.gn);const past=PPL_BL.f<-.7||!BW.mv;if(p.re===1){const l=PPL_BL.l*p.rs;if(past||l>1||T>p.rt)p.re=0;else{rate=7;const f=va*.55,k_=Math.min(1,1.4/Math.hypot(f+(p.rx*ca+p.rn*sa)*p.rv,(-p.rx*sa+p.rn*ca)*p.rv));va=Math.max(-.2,(f+(p.rx*ca+p.rn*sa)*p.rv)*k_);vl=(-p.rx*sa+p.rn*ca)*p.rv*k_}}
     else if(p.re===2){if(past||T>p.rt)p.re=0;else{va=0;rate=6;p.look=T+.4}}
     else{if(past||T>p.rt)p.re=0;else{va=Math.min(1.95,p.v*1.45);rate=5}}}
    if(!p.re){weave(p,p.vx,p.vn,ca,sa,T,!near);va*=AV_.s;vl=AV_.w;if(p.bt>T){// the bell: drift out of the way, without any fuss
@@ -170,8 +170,8 @@ function movePeople(dt,T){const cx=cam.position.x,cz=cam.position.z,cy=cam.posit
  for(const p of STILL){if(p.hv&&!match&&p.hv<2)continue;if(wet&&p.out&&(p.ls*7|0)%6)continue;const dq=(p.gx-cx)**2+(p.gn+cz)**2;if(dq>48000)continue;let k=match?p.cm:p.c,pr=match?p.pm:p.pr;if(p.sit){const A=AV[p.a].cl[k];put(p.a,p.x,p.yy,p.n,p.yaw,p.sc,k,p.wp+T/A.dur*p.r,match?p.wm:p.w,dq,dq<900?glance(p,p.x,p.n,p.yaw,dt,T,p.hs):0,pr,p);continue}
   if(wet&&(p.ls*7|0)%9<5){k='dr';pr=-1}p.y0??=p.yaw;let ph=p.wp+T/AV[p.a].cl[k].dur*p.r,go=0;
   if(BW.mv&&dq<1600){if(!p.re){if(threat(p.gx,p.gn,0,0)){if(!p.rd)p.rd=T+.05+(p.ls*5%1)*.22;else if(T>=p.rd){react(p,0,0,T);p.rd=0}}else p.rd=0;
-    if(!p.re&&bell){bikeLine(p.gx,p.gn);if(BL.f>1&&BL.f<14&&Math.abs(BL.l)<1.15){p.look=T+1.4;const w=T-bk.bell;if(w>.35+(p.ls*3%1)*.8&&Math.abs(BL.l)<.95){const s=BL.l>=0?1:-1;p.re=1;p.rs=s;p.rx=-Math.sin(bk.a)*s;p.rn=Math.cos(bk.a)*s;p.rv=.8;p.rt=T+1.5}}}}}
-  if(p.re){bikeLine(p.gx,p.gn);if(BL.f<-.7||!BW.mv||T>p.rt||p.re===1&&BL.l*p.rs>1)p.re=0;else if(p.re===1)go=p.rv;else p.look=T+.5}
+    if(!p.re&&bell){bikeLine(p.gx,p.gn);if(PPL_BL.f>1&&PPL_BL.f<14&&Math.abs(PPL_BL.l)<1.15){p.look=T+1.4;const w=T-bk.bell;if(w>.35+(p.ls*3%1)*.8&&Math.abs(PPL_BL.l)<.95){const s=PPL_BL.l>=0?1:-1;p.re=1;p.rs=s;p.rx=-Math.sin(bk.a)*s;p.rn=Math.cos(bk.a)*s;p.rv=.8;p.rt=T+1.5}}}}}
+  if(p.re){bikeLine(p.gx,p.gn);if(PPL_BL.f<-.7||!BW.mv||T>p.rt||p.re===1&&PPL_BL.l*p.rs>1)p.re=0;else if(p.re===1)go=p.rv;else p.look=T+.5}
   // one or two proper steps: turn the way they are going, and stay where they end up
   p.vl+=(go-p.vl)*(1-Math.exp(-dt*(go?8:6)));if(p.vl<.05&&!go)p.vl=0;let tn=0;if(p.vl){const w=Math.atan2(p.rn,p.rx);tn=TURN(p,w,dt,12,7);const v=p.vl*clamp(1.5-tn,.15,1);p.vx=Math.cos(p.yaw)*v;p.vn=Math.sin(p.yaw)*v;p.gx+=p.vx*dt;p.gn+=p.vn*dt;p.ph+=v*dt/p.st;if(p.vl>.16){k='w1';ph=p.ph}p.mvd=1}
   else{p.vx=p.vn=0;const home=p.mvd&&p.cx!==undefined&&p.k>1?Math.atan2(p.cn-p.gn,p.cx-p.gx):p.y0;p.want=home;if(p.mvd){tn=TURN(p,home,dt,2.4,2.2);if(tn>.3){p.ph+=.26*dt/p.st;k='w1';ph=p.ph}else if(tn<.02)p.mvd=0}}

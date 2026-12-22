@@ -113,7 +113,7 @@ fr=(along>0)&(SDF<14);DR=np.array([[134,126,116],[116,111,106],[142,122,108],[10
 gar=np.where(fr[...,None],DR,gar);pat=(~fr)&(along<0)&(-along<U[pid,4]+3.2);gar=np.where(pat[...,None],gar*.45+np.array([146,138,126])*.55,gar)
 hed=np.exp(-((d2-d1)/2.2)**2)*np.where(fr,.35,1);gar=gar*(1-.38*hed[...,None])
 gar*=(.80+.40*n1)[...,None]
-park=np.stack([100+22*n3+10*n2,113+16*n3+10*n2,62+14*n3+6*n2],-1)*(.90+.20*n1)[...,None]
+park=np.stack([88+24*n3+12*n2,99+16*n3+12*n2,56+16*n3+8*n2],-1)*(.90+.20*n1)[...,None]
 big=cv2.dilate(((mask>0)&(d1>16)).astype(np.uint8),np.ones((3,3)));big=cv2.blur(cv2.morphologyEx(big,cv2.MORPH_CLOSE,np.ones((15,15))).astype(np.float32),(9,9))
 hard=np.stack([126+26*n2,122+25*n2,115+24*n2],-1)*(.84+.30*n1)[...,None]
 wg=np.clip((40-d1)/6,0,1);wg[~has]=0;im=park*(1-wg[...,None])+gar*wg[...,None];wh=np.clip(big*2.2,0,1)*(1-np.clip((22-d1)/8,0,1)*.9);im=im*(1-wh[...,None])+hard*wh[...,None]
@@ -137,7 +137,8 @@ for A,c in rd('FunctionalSite',BB,3):
       cv2.polylines(im,[ip(K)],True,(196,204,180),1,cv2.LINE_AA,4);cv2.polylines(im,[ip(np.array([q+s_*w/2,q-s_*w/2]))],False,(190,198,175),1,cv2.LINE_AA,4)
 wd=[p for A,_ in rd('Woodland',BB) for p in A];fill(wd,(58,70,38))
 for p in rails:cv2.polylines(im,[ip(p)],False,(82,88,56),8,cv2.LINE_AA,4)
-for p in rails:cv2.polylines(im,[ip(p)],False,(116,106,95),4,cv2.LINE_AA,4)
+for p in rails:cv2.polylines(im,[ip(p)],False,(92,84,75),4,cv2.LINE_AA,4)
+for p in rails:cv2.polylines(im,[ip(p)],False,(70,64,59),1,cv2.LINE_AA,4)
 wa=[p for A,_ in rd('SurfaceWater_Area',BB) for p in A];fill(wa,(66,80,82))
 # tree canopy read from the laser survey
 can=cv2.resize(np.where((nds>3)&(nds<28),1,0).astype(np.float32),(round(1550*4*SC),round(1625*4*SC)),interpolation=cv2.INTER_LINEAR)[:MH,:M];can=np.clip(can*1.5-.35+.5*(n1-.5),0,1)*(1-cv2.dilate(mask,np.ones((2,2))))*.62;wm=np.zeros((MH,M),np.uint8);cv2.fillPoly(wm,[ip(p) for p in wa],1,8,4);can=can*(1-wm)

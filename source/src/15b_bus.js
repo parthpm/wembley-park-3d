@@ -17,8 +17,8 @@ function busModel(mat){const V=[],Kc=[],red=[1,1,1,1],gls=[.012,.012,.013,2],blk
   return red};
  for(let j=0;j<LV.length-1;j++)for(let i=0;i<O.length;i++){const a=O[i],b=O[(i+1)%O.length],y=(LV[j][0]+LV[j+1][0])/2;quad(P(a,LV[j]),P(b,LV[j]),P(b,LV[j+1]),P(a,LV[j+1]),kind(a,b,y))}
  {const t=LV.at(-1);for(let i=0;i<O.length;i++)push([0,4.37,0],P(O[i],t),P(O[(i+1)%O.length],t),red)}
- let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(Kc,4));g.computeVertexNormals();g=toCreasedNormals(g,.55);
- const part=(q,k)=>{q=q.index?q.toNonIndexed():q;for(const a of Object.keys(q.attributes))if(a!=='position'&&a!=='normal')q.deleteAttribute(a);const n=q.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(k,i*4);q.setAttribute('aK',new THREE.BufferAttribute(a,4));return q},box=(w,h,d,x,y,z,k,r=.02)=>part(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)).translate(x,y,z),k),L=[g],sil=[.55,.56,.57,0];
+ let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(Kc,4));g.computeVertexNormals();g=toCreasedNormals(g,.55);{const n=g.attributes.position.count,i=new Uint32Array(n);for(let a=0;a<n;a++)i[a]=a;g.setIndex(new THREE.BufferAttribute(i,1))}
+ const box=(w,h,d,x,y,z,k,r=.02)=>part(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)).translate(x,y,z),k),L=[g],sil=[.55,.56,.57,0];
  L.push(box(10.3,.3,1.9,0,.40,0,blk));for(const e of[-1,1]){// lamps, mirrors, arches
   L.push(box(.08,.19,.36,5.425,.74,e*.70,[.42,.43,.45,4],.035),box(.10,.24,.44,5.405,.74,e*.70,blk,.04),box(.07,.035,.36,5.43,.90,e*.70,[.5,.5,.5,4],.01),box(.05,.42,.13,-5.46,1.25,e*.98,[.30,.006,.008,3]),box(.05,.12,.13,-5.46,.93,e*.98,[.25,.24,.23,0]),box(.05,.10,.20,-5.30,3.86,e*.80,[.30,.006,.008,3]));
   L.push(part(new THREE.CylinderGeometry(.022,.022,.52,8).rotateZ(1.15).translate(5.46,2.52,e*1.18),blk),box(.12,.46,.24,5.68,2.20,e*1.34,blk,.05),box(.012,.38,.19,5.615,2.20,e*1.34,[.5,.52,.55,2]));
@@ -39,3 +39,4 @@ function busModel(mat){const V=[],Kc=[],red=[1,1,1,1],gls=[.012,.012,.013,2],blk
  uvq([5.462,.44,.27],[5.462,.44,-.27],[5.462,.56,-.27],[5.462,.56,.27],0,.394,.249,.498);uvq([-5.475,.60,-.27],[-5.475,.60,.27],[-5.475,.72,.27],[-5.475,.72,-.27],.251,.394,.499,.498);
  const st=tex(c),signM=patch(M(0xffffff,.35,0,{map:st,side:0}),'varying vec2 vQ;','vQ=uv;','varying vec2 vQ;uniform float uNight;',{'emissivemap_fragment':'if(vQ.y>.75)totalEmissiveRadiance+=diffuseColor.rgb*1.5;else totalEmissiveRadiance+=diffuseColor.rgb*uNight*.18;'});
  return{k:'bus',mat,body,lod:body,wheel:mergeGeometries(w),sign:mergeGeometries(sg),signM,ff:2.80,wb:5.75,tr:1.09,wr:.48,side:1,len:10.9,x0:X0,x1:X1,w:1.26}}
+const BUSI=MOD.length;MOD.push(busModel(vehMat({bus:1})));

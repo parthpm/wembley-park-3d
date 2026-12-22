@@ -140,12 +140,12 @@ MX.fr=0;MX.ready=true}
 /* ---- running it: only while someone can see it ---- */
 function bowlSeen(){const p=cam.position,x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<138&&p.y<71)return p.y>PIT-1;if(p.y<71)return false;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}
 let mStart=false,mLast=-1;
-function matchStep(dt,T){const day=match&&MX.ready,see=day&&bowlSeen();MATCH.on=day;MATCH.seen=see;MX.fr=(MX.fr||0)+1;BOWL.visible=see||bowlSeen();if(MX.ready)for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
- const N=U.uNight.value;uFlood.value=match?N*.50+.012:N*.03;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;if(!day){if(WMD&&MX.ready){MX.hide?.()}return}
+function matchStep(dt,T){const day=match&&MX.ready,see=day&&bowlSeen();MATCH.on=day;MATCH.seen=see;MX.fr=(MX.fr||0)+1;BOWL.visible=see||bowlSeen();if(BOWL.userData.old)BOWL.userData.old.visible=!BOWL.visible;if(MX.ready)for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
+ const N=U.uNight.value;uFlood.value=match?N*.40+.03:N*.03;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;if(!day){if(WMD&&MX.ready){MX.hide?.()}return}
  if(!mStart){if(!see)return;mStart=true;FB.restart()}
  // the clock runs whether or not anyone looks
  if(!see){if(S.phase==='play'&&S.clk<2690+(S.half-1)*2700){S.clk+=dt;S.T+=dt}MATCH.minute=Math.floor(S.clk/60);MATCH.second=Math.floor(S.clk%60);MATCH.intensity=.2;return}
  const n=dt>.034?2:1;for(let i=0;i<n;i++)FB.step(dt/n);if(S.phase==='ht'&&S.T-S.brk>150)FB.second();if(S.phase==='ft'&&S.T-S.brk>180)FB.restart();
- MX.draw(dt);const B=S.ball,m=MATCH;m.minute=Math.floor(S.clk/60);m.second=Math.floor(S.clk%60);m.score[0]=S.score[0];m.score[1]=S.score[1];m.ball.x=B.x;m.ball.n=B.z-5;m.ball.y=PY+B.y;m.ball.speed=Math.hypot(B.vx,B.vy,B.vz);m.intensity=S.intensity;m.phase=S.phase;m.lastEvent=S.ev}
+ MX.mood&&MX.mood(dt);MX.draw(dt);const B=S.ball,m=MATCH;m.minute=Math.floor(S.clk/60);m.second=Math.floor(S.clk%60);m.score[0]=S.score[0];m.score[1]=S.score[1];m.ball.x=B.x;m.ball.n=B.z-5;m.ball.y=PY+B.y;m.ball.speed=Math.hypot(B.vx,B.vy,B.vz);m.intensity=S.intensity;m.phase=S.phase;m.lastEvent=S.ev}
 {const f=movePeople;movePeople=(dt,T)=>{f(dt,T);matchStep(dt,T)}}
 window.MATCH=MATCH;window.SEATS=SEATS;window.MSIM=FB;

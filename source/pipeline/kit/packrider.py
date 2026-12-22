@@ -1,7 +1,7 @@
 import json,base64,numpy as np,sys
 e=lambda b:base64.b64encode(b).decode()
 from scipy.spatial import cKDTree
-W=sys.argv[1];f=W+'/sound/wembley-rider.js';s=open(f).read();h,b=s.split('window.WRIDER=',1);o=json.loads(b.rstrip().rstrip(';'))
+W=sys.argv[1];f=W+'/sound/data/rider.js';s=open(f).read();h,b=s.split('window.WRIDER=',1);o=json.loads(b.rstrip().rstrip(';'))
 d=lambda k,t:np.frombuffer(base64.b64decode(o[k]),t);n,F=o['nv'],16
 import subprocess;oo=subprocess.check_output(['git','-C',W+'/sound','show','df83da8:wembley-rider.js']).decode();oo=json.loads(oo.split('window.WRIDER=',1)[1].rstrip().rstrip(';'));P=np.frombuffer(base64.b64decode(oo['p']),np.int16).reshape(F,n,3)/8000;Z=np.load(W+'/sound.out/rider17.npz');V=Z['v']
 sig=lambda A:A[[0,4,8,12]].transpose(1,0,2).reshape(A.shape[1],-1)
@@ -25,4 +25,4 @@ for c in range(K_):
   q=lb==c;y=P[0][q,1]
   if y.max()<1.13 and y.min()<.45:leg[q]=1
 print('leg verts',leg.sum());o['lg']=e((leg*255).astype(np.uint8).tobytes());o['ex']=1;o['lk']=[round(float(q),3) for q in bn[:,4:8].reshape(-1)];o['sk']=e((sk[vi]*100).astype(np.uint8).tobytes())
-open(W+'/sound/wembley-rider.js','w').write(h+'window.WRIDER='+json.dumps(o)+';')
+open(W+'/sound/data/rider.js','w').write(h+'window.WRIDER='+json.dumps(o)+';')

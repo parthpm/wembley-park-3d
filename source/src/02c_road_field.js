@@ -19,7 +19,8 @@ const RFD=(()=>{const N=RFW*RFH,d1=new Float32Array(N).fill(9),dm=new Float32Arr
   for(const k of K)if(!e1[k]&&e0[k]!==-1)O.push(walk(k).map(P));for(const k of K)if(e0[k]!==-1){const o=walk(k).map(P);if(o.length>3){o.push(o[0]);o.loop=true}O.push(o)}
   for(const k of K)e0[k]=e1[k]=0;return O};
  // grow then shrink by the kerb radius: inside corners become arcs
- for(const c of contour(d1,KRAD))for(let i=1;i<c.length;i++)splat(dc,c[i-1][0],c[i-1][1],c[i][0],c[i][1],0,7.5);
+ // the outline has a point every metre; along a straight stretch the ones between say nothing new (4 mm)
+ for(const c of contour(d1,KRAD))for(let i=0;i<c.length-1;){const[ax,an]=c[i];let j=i+1;for(;j+1<c.length&&j-i<14;j++){const dx=c[j+1][0]-ax,dn=c[j+1][1]-an,L=Math.sqrt(dx*dx+dn*dn)||1e-9;let ok=true;for(let k=i+1;k<=j&&ok;k++)ok=Math.abs((c[k][0]-ax)*dn-(c[k][1]-an)*dx)<.004*L;if(!ok)break}splat(dc,ax,an,c[j][0],c[j][1],0,7.5);i=j}
  const f=new Float32Array(N);for(let k=0;k<N;k++)f[k]=d1[k]===9?9:d1[k]<KRAD?Math.max(Math.min(d1[k],KRAD-Math.min(dc[k],7.5)),d1[k]-1.9):d1[k];
  return{f,dm,kerb:contour(f,0)}})();
 const rfAt=(A,x,n)=>{const fx=clamp(x-TR.x0,0,RFW-1.001),fy=clamp(TR.n0-n,0,RFH-1.001),i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*RFW+i;return(A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+RFW]*(1-u)+A[k+RFW+1]*u)*v},roadD=(x,n)=>rfAt(RFD.f,x,n),mainD=(x,n)=>rfAt(RFD.dm,x,n);

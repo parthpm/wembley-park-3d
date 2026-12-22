@@ -1,5 +1,5 @@
 /* ---------- people: Rocketbox avatars on motion-captured skeletons. One bone texture holds every pose of every body, so any person can do anything ---------- */
-await SLO.file('wembley-people.js');await tick('Bringing in the crowd…');
+await SLO.file('data/people.js');await tick('Bringing in the crowd…');
 /* cloth, worked out where it was cut: q is the body standing in its rest pose, in metres, so folds, checks and prints stay on the garment whatever the pose.
    clothF: arm or trunk, distance down the sleeve. foldH: height of the creases in metres; bd is how sharply the joint under this point is bent right now */
 const CLOTH=`float rdg(vec2 p){float v=1.-abs(2.*vn(p)-1.);return v*v;}
@@ -27,7 +27,7 @@ const TFO={value:null},THA={value:null};{const N=256,H=new Float32Array(N*N),r=[
  const mk=(d,a)=>{const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=a;t.needsUpdate=true;return t};TFO.value=mk(d,1);
  const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
  for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}THA.value=mk(e,4)}
-/* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (wembley-faces.js) */
+/* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (data/faces.js) */
 const WF=window.WPPL.face,SKIN=['#dfb79f','#d6a88d','#ca987a','#be8a69','#a97553','#8f5e42','#744832','#5a3525','#45291d','#331e15'].map(K),TFA={value:null},THM={value:null},FINE={value:0};// FINE: 0 until faces and hair masks have arrived (17d_a_people_fine), then up to 1 in a second or so
 for(const[u,c]of[[TFA,4],[THM,1]]){const t=new THREE.DataArrayTexture(new Uint8Array(c).fill(128),1,1,1);t.format=c>1?THREE.RGBAFormat:THREE.RedFormat;t.needsUpdate=true;u.value=t}
 /* packed data (source/pipeline/people_pack.py): one deflated block, whole numbers stored as differences, low bytes first and high bytes after */
@@ -60,10 +60,10 @@ const PD=window.WPPL,PZ_=await PK.inflate(PK.bin(PD.z)),psub=([a,n])=>PZ_.subarr
    K.forEach((b,j)=>{const o=(f*K.length+j)*7;for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]})}
   for(let b=0;b<BN;b++){const t=((Y0+F)*W+X+b*2)*4;for(let q=0;q<3;q++)TB_[t+q]=hf(Hd[b*3+q])}
   const C=CLIP[a.g];AV.push({n:a.n,g:a.g,bp,bs,hd:Hd,sc,F,cl:C,stride:C.w1.st*sc,dur:C.w1.dur,M:[],ct:[0,0]})});
- const tB=new THREE.DataTexture(TB_,W,H,THREE.RGBAFormat,THREE.HalfFloatType);tB.userData.live=1;/* 17f_l1_pose.js adds to it */tB.needsUpdate=true;for(const g in PD.an)delete PD.an[g].W;
+ const tB=new THREE.DataTexture(TB_,W,H,THREE.RGBAFormat,THREE.HalfFloatType);if(!mobile)tB.userData.live=1;/* 17f_l1_pose.js adds to it; phones have no acted scenes, so there the copy in memory (23 MB) goes once the card has it */tB.needsUpdate=true;for(const g in PD.an)delete PD.an[g].W;
  /* pictures: colour at half size, and which texels are skin or dyeable cloth. The full pictures and the fine normals follow after the start */
  const GX=6,GY=Math.ceil(nA/6),FMD=new Uint8Array(576*64*GY*4),FM=new THREE.DataTexture(FMD,576,64*GY),bm=await Promise.all(PPIC),FC=PK.tex(await PFC,{anisotropy:2}),fine_=t=>{t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
- for(const[i,a]of PD.av.entries()){AV[i].map=PK.tex(bm[i],{anisotropy:8});AV[i].lh=a.lh;const u=psub(a.m),d=new Uint8Array(288*192*4),X=i%GX*96,Y=(GY-1-(i/GX|0))*64;
+ for(const[i,a]of PD.av.entries()){AV[i].map=PK.tex(bm[i],{anisotropy:8});if(LITE)AV[i].map.userData.cap=2/3;AV[i].lh=a.lh;const u=psub(a.m),d=new Uint8Array(288*192*4),X=i%GX*96,Y=(GY-1-(i/GX|0))*64;
   for(let y=0,k=0;y<192;y++){const r=(191-y)*288;for(let x=0;x<288;x++,k+=4){const v=u[r+x];d[k]=d[k+1]=128;d[k+2]=(v>>4)*17;d[k+3]=(v&15)*17}}
   for(let y=0;y<64;y++)for(let x=0;x<96;x++){let p=0,q=0;for(let j=0;j<3;j++)for(let l=0,o=((y*3+j)*288+x*3)*4;l<3;l++,o+=4){p+=d[o+2];q+=d[o+3]}const o=((Y+y)*576+X+x)*4;FMD[o]=p/9;FMD[o+1]=q/9;FMD[o+3]=255}
   AV[i].nm=fine_(new THREE.DataTexture(d,288,192));AV[i].nm.anisotropy=4}fine_(FM);const ct_=c=>{const t=new THREE.Texture(c);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};

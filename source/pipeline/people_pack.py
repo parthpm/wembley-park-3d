@@ -1,6 +1,6 @@
-# people_pack.py <dump.json> <old wembley-people.js> <faces.js> <out dir>
-# Splits the people into what the first picture needs (wembley-people.js: middle and far bodies, movements, small pictures)
-# and what makes them finer once the ride has begun (wembley-people2a.js to 2d.js: near bodies, full pictures, normals), and packs both:
+# people_pack.py <dump.json> <old data/people.js> <faces.js> <out dir>
+# Splits the people into what the first picture needs (data/people.js: middle and far bodies, movements, small pictures)
+# and what makes them finer once the ride has begun (data/people2a.js to 2d.js: near bodies, full pictures, normals), and packs both:
 # whole numbers, differences between neighbours, high and low bytes apart, deflate.
 # dump.json holds the finished meshes and measurements of every body, read from a running page (welded, lip ring removed, hair marked).
 import sys,json,base64,io,zlib,gzip,struct,numpy as np
@@ -65,4 +65,4 @@ for i,(a,d) in enumerate(zip(O['av'],D)):
 J['fc']=put(webp(FC,70,60),'pictures');z=zlib.compress(b''.join(B),9);J['z']=base64.b64encode(z).decode()
 def out(n,t):open(OUT+n,'w').write(HEAD+t);b=(HEAD+t).encode();print(n,round(len(b)/1e6,2),'MB, on the wire',round(len(gzip.compress(b,6))/1e6,2))
 js=lambda o:json.dumps(o,separators=(',',':'))
-out('wembley-people.js','window.WPPL='+js(J)+';\n');[out(f'wembley-people2{"abcd"[k]}.js','Object.assign(window.WPPL2||(window.WPPL2={}),'+js({i:p for i,p in enumerate(P2) if i%4==k})+');\n') for k in range(4)];print({k:round(v/1e6,3) for k,v in size.items()},'near',sum(p['m'][0] for p in P2)/1e6)
+out('data/people.js','window.WPPL='+js(J)+';\n');[out(f'data/people2{"abcd"[k]}.js','Object.assign(window.WPPL2||(window.WPPL2={}),'+js({i:p for i,p in enumerate(P2) if i%4==k})+');\n') for k in range(4)];print({k:round(v/1e6,3) for k,v in size.items()},'near',sum(p['m'][0] for p in P2)/1e6)

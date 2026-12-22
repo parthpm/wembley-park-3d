@@ -2,7 +2,7 @@
    Every species and variant lives in one float texture, and one instanced draw per level of detail reads its vertices from there:
    sixteen different trees cost the same number of draw calls as one. */
 tick('Planting trees where the laser found them…');
-await SLO.file('wembley-nature.js');
+await SLO.file('data/nature.js');
 // packed data: base64 to bytes, then inflated. Many at once, and the loops that unpack them are plain functions, so the engine compiles them once
 const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),
 /* finer versions of things that already stand there: fetched once the ride has begun, one after another (?full: before it), and put in place of the first ones between two frames */
@@ -14,8 +14,8 @@ unzig=v=>v>>>1^-(v&1),
 // numbers stored as low bytes then high bytes, sign folded into the lowest bit
 unz16=(b,o,n,i)=>unzig(b[o+i]|b[o+n+i]<<8);
 const NAT=window.WNAT,natT={},GROVES=[],NATF=[];
-{const im=async(s,srgb)=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};[natT.leaf,natT.leafN,natT.plant,natT.plantN]=await Promise.all([im(NAT.leaf,true),im(NAT.leafN),im(NAT.plant,true),im(NAT.plantN)]);natT.bark=await arrTex(NAT.bark,mobile?256:512);
- if(!LITE)LATER.push(async()=>{await SLO.file('wembley-nature2.js');for(const k of['plantN','leafN','plant','leaf']){const m=await loadImg(WNAT2[k]);await m.decode();await calm();const t=natT[k];t.dispose();t.source=new THREE.Source(m);t.needsUpdate=true;renderer.initTexture(t);await calm()}window.WNAT2=null})}
+{const im=async(s,srgb)=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};[natT.leaf,natT.leafN,natT.plant,natT.plantN]=await Promise.all([im(NAT.leaf,true),im(NAT.leafN),im(NAT.plant,true),im(NAT.plantN)]);for(const t of[natT.leaf,natT.plant])t.userData.cap=1;/* cut-out leaves: a smaller sheet makes crowns thinner and darker */natT.bark=await arrTex(NAT.bark,mobile?256:512);
+ if(!LITE)LATER.push(async()=>{await SLO.file('data/nature2.js');for(const k of['plantN','leafN','plant','leaf']){const m=await loadImg(WNAT2[k]);await m.decode();await calm();const t=natT[k];t.dispose();t.source=new THREE.Source(m);t.needsUpdate=true;renderer.initTexture(t);await calm()}window.WNAT2=null})}
 // own random stream, so planting never shifts the rest of the town
 // (x*16807)%(2^31-1) without the slow remainder: the product is exact in a double, so one rounded division and a correction give the same number
 /* the number a stream stands at lives in a typed array: kept in a plain variable, every draw would make a new number object */

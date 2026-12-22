@@ -1,5 +1,5 @@
 /* ---------- renderer ---------- */
-const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});capPics(renderer);
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
@@ -41,7 +41,7 @@ const LY={brick:0,conc:1,metal:2,plaster:3,asphalt:4,sett:5,pave:6,grass:7,grani
 const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
 /* an array of surfaces, each layer going straight from the decoded picture to the graphics card: no canvas, no copy in memory */
 const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.state.bindTexture(T,renderer.properties.get(t).__webglTexture);return f(gl,T)},
- arrNew=(sz,n)=>{const t=new THREE.DataArrayTexture(null,sz,sz,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.source.dataReady=false;t.needsUpdate=true;renderer.initTexture(t);return t},
+ arrNew=(sz,n,rep=true)=>{const t=new THREE.DataArrayTexture(null,sz,sz,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.source.dataReady=false;t.needsUpdate=true;renderer.initTexture(t);return t},
  arrPut=(t,i,im,lv=0)=>TA_(t,(gl,T)=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texSubImage3D(T,lv,0,0,i,im.width,im.height,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}),
  // smaller copies are made from level lv down; lod: the sharpest level in use, where a fraction blends two
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
@@ -50,8 +50,10 @@ async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))
 await tick('Loading scanned brick, stone and paving…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+3);
+// pictures of the shop rooms: decoded beside the build, from the moment the file is here
+SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
 // the pictures land while the town is being made; 18_sky_sun_light.js waits for them
-const skyTex={},TEXP=SLO.file('wembley-tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
+const skyTex={},TEXP=SLO.file('data/tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
  ...WTEX.sky.map(async s=>{let im=await loadImg(s.img);if(mobile){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}})]);
  a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});arrMip(U.tA.value,TA0)});
 // flat until the relief arrives (04a_relief.js)

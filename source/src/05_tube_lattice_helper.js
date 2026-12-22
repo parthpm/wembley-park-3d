@@ -62,7 +62,7 @@ const RMURAL=(()=>{const T=14,nx=172,ny=17,w=nx*T,h=ny*T,[c,g]=canv(w,h*2);let z
  g.fillStyle='#a9a69d';for(let i=0;i<=nx;i++)g.fillRect(i*T-.6,0,1.2,h*2);for(let j=0;j<=ny*2;j++)g.fillRect(0,j*T-.6,w,1.2);g.fillStyle='rgba(70,62,50,.16)';for(let i=0;i<70;i++){const x=R()*w,l=20+R()*h*.7;g.fillRect(x,(i&1)*h,1+R()*4,l)}return c})();
 const RMUR={P:[],U:[],u:0};
 RSGN.tags=[0,1,2,3].map(k=>RSG.add(330,150,(g,w,h)=>{const c=['#c9ccd2','#2f3b8f','#d9d4c6','#a03c34'][k];g.lineCap=g.lineJoin='round';for(const[lw,co]of[[30,'#17181b'],[19,c]]){g.lineWidth=lw;g.strokeStyle=co;let q=k*7+3;const R=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<5;i++){let x=34+i*60,y=36+R()*30;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+50*R(),y+100,x-30+40*R(),y+60*R(),x+46,y+70*R());g.lineTo(x+20*R(),110+20*R());g.stroke()}}}));
-const RNAVY=K('#232a35'),RSTL=new Soup(),RCLD=new Soup(),RGRN=new Soup(),RAIL_LIT=new Soup(),RINT=new Soup(),RCAN=[];// painted steel, cladding, green glass, lights
+const RNAVY=K('#232a35'),RSTL=new Soup(),RCLD=new Soup(),RGRN=new Soup(),RAIL_LIT=new Soup(),RINT=new Soup(),RCAN=[];RAIL_LIT.keep=1;/* read again for the light map */// painted steel, cladding, green glass, lights
 const PLOBY=[];// solids that only matter at one level, [x,n,radius,height]: see the note in 20c_ride.js
 const rSolid=(ax,an,bx,bn,r,y)=>{const L=Math.hypot(bx-ax,bn-an),k=Math.max(1,Math.ceil(L/.45));for(let i=0;i<=k;i++){const p=[lerp(ax,bx,i/k),lerp(an,bn,i/k),r];y===undefined?PLOB.push(p):PLOBY.push([...p,y])}};
 function rLitP(S){const o=[];for(let i=0;i<S.p.length;i+=90)o.push([S.p.at(i),-S.p.at(i+2)]);return o}

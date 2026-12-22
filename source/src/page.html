@@ -7,10 +7,10 @@
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="preload" as="script" href="wembley-data.js" fetchpriority="high">
-<link rel="preload" as="script" href="wembley-styles.js">
-<link rel="preload" as="script" href="wembley-places.js">
-<link rel="preload" as="script" href="wembley-street.js">
+<link rel="preload" as="script" href="data/data.js" fetchpriority="high">
+<link rel="preload" as="script" href="data/styles.js">
+<link rel="preload" as="script" href="data/places.js">
+<link rel="preload" as="script" href="data/street.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
@@ -104,10 +104,10 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 {let told=0;const say=(why,e)=>{if(window.PLAY||told)return;told=window.STOPPED=1;const m=document.getElementById('msg');if(!m)return;const at=m.textContent.replace('\u2026','');m.textContent='Stopped while: '+at+'. '+why+(e?' ('+String(e).slice(0,140)+')':'');const b=document.createElement('button');b.className='again';b.textContent='Try again';b.onclick=()=>location.reload();m.after(b)};
 addEventListener('error',e=>{if(e.message)say('Something went wrong',e.message+' '+(e.lineno||''))});addEventListener('unhandledrejection',e=>{const r=e.reason;say('Something went wrong',r&&(r.message||r.type)||r)});
 addEventListener('webglcontextlost',()=>say('The browser took the graphics memory back. Close other tabs and try again'),true)}</script>
-<script src="wembley-data.js" onload="LP()"></script>
-<script src="wembley-styles.js" onload="LP()"></script>
-<script src="wembley-street.js" onload="LP()"></script>
-<script src="wembley-places.js" onload="LP()"></script>
+<script src="data/data.js" onload="LP()"></script>
+<script src="data/styles.js" onload="LP()"></script>
+<script src="data/street.js" onload="LP()"></script>
+<script src="data/places.js" onload="LP()"></script>
 <script type="module">
 /*APP*/</script>
 </body>

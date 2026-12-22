@@ -69,4 +69,4 @@ for k,nm in(('a28','saloon'),('a8','suv'),('b46','electric'),('b17','hatch'),('a
     d[p]=dict(p=e(np.round(v[t.ravel()]*4000).astype(np.int16)),n=e(np.round(n*127).astype(np.int8)),c=e(np.c_[np.round(s*255).clip(0,255),q].astype(np.uint8)),t=len(t))
   out.append(d);print(nm,d['W'],[d[p]['t'] for p in('body','lod','wheel')])
 js='// Vehicles: Creative Commons Attribution models from Sketchfab via Objaverse, simplified and recoloured.\n'+''.join(f"// {d['n']} by {d['by']}, CC BY 4.0, {d['url']}\n" for d in out)+'window.WCARS='+json.dumps(out)+';'
-open('/path/to/wembley-park/wembley-cars.js','w').write(js);print(len(js)/1e6,'MB')
+open('/path/to/wembley-park/data/cars.js','w').write(js);print(len(js)/1e6,'MB')

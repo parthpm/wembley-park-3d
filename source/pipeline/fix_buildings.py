@@ -1,8 +1,8 @@
-"""Corrections to the building list B in wembley-data.js for 16 May 2026, from the fact check of 22 December 2026.
+"""Corrections to the building list B in data/data.js for 16 May 2026, from the fact check of 22 December 2026.
 Safe to run again: python3 source/pipeline/fix_buildings.py   (touches only "B" and three shops)
-  "s" on a building names its facade in wembley-styles.js (WSTYLES.ID)."""
+  "s" on a building names its facade in data/styles.js (WSTYLES.ID)."""
 import json,math,os,sys
-f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../wembley-data.js')
+f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../data/data.js')
 s=open(f,encoding='utf8').read()
 k=s.index('"B":')+4
 B,e=json.JSONDecoder().raw_decode(s[k:])

@@ -18,7 +18,7 @@ for f,k in(('kloofendal_48d_partly_cloudy_puresky','day'),('qwantani_late_aftern
   up=np.minimum(up,14.);t=np.log2(1+up*4)/np.log2(1+14*4);t=cv2.resize(t,(4096,1024),interpolation=cv2.INTER_AREA)
   g=np.random.default_rng(0).normal(0,.6/255,t.shape);b=io.BytesIO();Image.fromarray((np.clip(t+g,0,1)*255).astype(np.uint8)).save(b,'WEBP',quality=88);print(k,'sun az',round(sx/W*360,1),'el',round(90-sy/H*180,1),len(b.getvalue())>>10,'KB','mean col',(up.mean((0,1))).round(2))
   sk.append(dict(k=k,az=float(sx/W),el=float(90-sy/H*180),frac=(H//2+40)/H,img='data:image/webp;base64,'+e(b.getvalue())))
-open(P+'wembley-tex.js','w').write('// Scanned surfaces and skies: Poly Haven, CC0.\nwindow.WTEX='+json.dumps(dict(A=A,N=N,sky=sk))+';')
+open(P+'data/tex.js','w').write('// Scanned surfaces and skies: Poly Haven, CC0.\nwindow.WTEX='+json.dumps(dict(A=A,N=N,sky=sk))+';')
 # people
 im={'m002':0}
 pre={'Male_Adult_02':'m003'}
@@ -46,4 +46,4 @@ for f in fs:
     PV=V[:,vi];NV=vn[:,vi]
     o[lod]=dict(nv=len(vi),i=e(I.tobytes()),uv=e((UV*65535).clip(0,65535).astype(np.uint16).tobytes()),p=e((PV*8000).round().astype(np.int16).tobytes()),nr=e((NV*127).round().astype(np.int8).tobytes()))
   print(w,q,o['lo']['nv'],o['xl']['nv'],len(b.getvalue())>>10,'KB');out.append(o)
-open(P+'wembley-people.js','w').write('// People: Microsoft Rocketbox avatars, MIT licence.\nwindow.WPPL='+json.dumps(out)+';')
+open(P+'data/people.js','w').write('// People: Microsoft Rocketbox avatars, MIT licence.\nwindow.WPPL='+json.dumps(out)+';')

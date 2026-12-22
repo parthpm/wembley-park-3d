@@ -54,4 +54,4 @@ for p in rd('TQ_Road'):cv2.polylines(im,p,False,(112,114,116),3,cv2.LINE_AA,4)
 cv2.imwrite('far.jpg',im,[1,82]);J=open('far.jpg','rb').read()
 e=lambda v:base64.b64encode(v).decode()
 s='// Wider area (6.2 x 6.5 km). Buildings, roads: OS OpenMap Local Oct 2026. Heights: EA LIDAR. OGL v3.\nwindow.WEMBLEY_FAR='+json.dumps(dict(n=len(out),b=e(bytes(b)),t=e(T),ter=e(TT.tobytes()),nx=G.shape[1],nz=G.shape[0],x0=X0+10,n0=N1-10,s=20,img='data:image/jpeg;base64,'+e(J)),separators=(',',':'))+';'
-open('/path/to/wembley-park/wembley-far.js','w').write(s);print('MB',len(s)/1e6,round(time.time()-t0,1))
+open('/path/to/wembley-park/data/far.js','w').write(s);print('MB',len(s)/1e6,round(time.time()-t0,1))

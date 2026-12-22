@@ -1,22 +1,22 @@
 # split.py <folder with the full files> <output folder>
 # Takes what the packers write (cars, nature, kit, rider) and cuts it in two: what the first picture needs, and what can follow while you ride.
-#   wembley-cars.js      middle versions of every vehicle, their exact bounds, seated people at half size
+#   data/cars.js      middle versions of every vehicle, their exact bounds, seated people at half size
 #   wembley-car-<k>.js   body and wheel of one vehicle, seen from less than 40 m
-#   wembley-seats.js     seated people, full size
-#   wembley-nature.js    leaves and plants at half size, bark          wembley-nature2.js   the full sheets
-#   wembley-kit.js       glove, sleeve, arm                            wembley-drone.js     the drone
-#   wembley-rider.js     the rider: each frame stored as the difference from where the last two frames were heading
+#   data/seats.js     seated people, full size
+#   data/nature.js    leaves and plants at half size, bark          data/nature2.js   the full sheets
+#   data/kit.js       glove, sleeve, arm                            data/drone.js     the drone
+#   data/rider.js     the rider: each frame stored as the difference from where the last two frames were heading
 import sys,re,json,zlib,base64,io
 import numpy as np
 from PIL import Image
-S,O=sys.argv[1:3];rd=lambda n:open(f'{S}/wembley-{n}.js').read();b64=lambda b:base64.b64encode(b).decode();raw=base64.b64decode
+S,O=sys.argv[1:3];rd=lambda n:open(f'{S}/data/{n}.js').read();b64=lambda b:base64.b64encode(b).decode();raw=base64.b64decode
 z=lambda *a:b64(min((zlib.compress(b''.join(x.tobytes() for x in a),9,),(lambda c:c.compress(b''.join(x.tobytes() for x in a))+c.flush())(zlib.compressobj(9,8,15,9))),key=len))
 dump=lambda o:json.dumps(o,separators=(',',':'),ensure_ascii=False)
 def var(s,n):
   i=s.index('window.'+n+'=')+len(n)+8;return json.JSONDecoder().raw_decode(s[i:].lstrip())[0]
 def head(s):return ''.join(l+'\n' for l in s.split('\n') if l.startswith('//'))
 def write(n,t):
-  open(f'{O}/wembley-{n}.js','w').write(t);import gzip;print(f'{n:14s}{len(t)/1e3:8.0f} kB  gz {len(gzip.compress(t.encode(),6))/1e3:6.0f}')
+  open(f'{O}/data/{n}.js','w').write(t);import gzip;print(f'{n:14s}{len(t)/1e3:8.0f} kB  gz {len(gzip.compress(t.encode(),6))/1e3:6.0f}')
 def pic(u):return Image.open(io.BytesIO(raw(u.split(',',1)[1])))
 def half(u,q,aq,srgb):
   # the same averages the graphics card makes for its next smaller picture: channel by channel, colour in linear light

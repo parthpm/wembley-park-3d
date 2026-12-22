@@ -1,6 +1,6 @@
 /* ---------- wider city, house by house: OS footprints split into roofs, laser heights and laser tree canopy out to 3 km, real hills beyond ---------- */
 const blob=(r,x,y,z)=>{const g=new THREE.IcosahedronGeometry(r,0);g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map((v,i)=>v/r),3));return g.scale(1,.95,1).translate(x,y,z)};
-await SLO.file('wembley-far.js');await tick('Placing 24,000 real roofs beyond the site…');
+await SLO.file('data/far.js');await tick('Placing 24,000 real roofs beyond the site…');
 /* Heavy loops stand in plain functions, called round by round from the top of the file. The top of the file is one long paused function that the browser
    never compiles fully: a number stored there is an object on the heap, so a million-round loop there made hundreds of megabytes of litter. */
 const nums=(T=Float64Array,n=4096)=>{const o={a:new T(n),n:0,room(k){if(o.n+k>o.a.length){const b=new T(Math.max(o.a.length*2,o.n+k));b.set(o.a.subarray(0,o.n));o.a=b}return o.a}};return o},

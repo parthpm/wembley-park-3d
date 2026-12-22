@@ -1,5 +1,5 @@
 # asphalt and lawn for the ground: Poly Haven asphalt_pit_lane and withered_grass (CC0, polyhaven.com/a/<name>)
-# usage: python ground_tex.py <folder with the 2k jpgs> <wembley-tex.js>
+# usage: python ground_tex.py <folder with the 2k jpgs> <data/tex.js>
 import sys,json,io,base64,numpy as np
 from PIL import Image,ImageFilter
 D,J=sys.argv[1:3];s=open(J).read();i=s.index('{');e=s.rindex('}')+1;T=json.loads(s[i:e])

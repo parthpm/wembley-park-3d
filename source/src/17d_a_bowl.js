@@ -3,7 +3,7 @@
 const MATCH={minute:0,second:0,score:[0,0],teams:['Chelsea','Manchester City'],short:['CHE','MCI'],ball:{x:0,n:-5,y:0,speed:0},intensity:0,lastEvent:null,phase:'pre',on:false,seen:false,ready:false,crowd:[0,0]};window.MATCH=MATCH;SEATS=[{name:'Pitchside, halfway line',eye:[7,PY+1.3,-42.4],look:[-3,PY+.9,-5]},{name:'Dugout',eye:[-17.5,PY+1.35,35.1],look:[-6,PY+.6,-2]},{name:'Behind the goal',eye:[-66.2,PY+3.95,-9.5],look:[-30,PY+.6,-4]},{name:'Lower tier',eye:[30,PY+7.2,-58.5],look:[-2,PY,-3]},{name:'Upper tier',eye:[-40,PY+29,72],look:[2,PY,-7]},{name:'Television gantry',eye:[0,PY+20,-76],look:[0,PY,-3]}];window.SEATS=SEATS;
 const MX={ready:false,step:null};
 /* ---------- round the match: floodlights, roof steel, Club Wembley fronts, big screens, benches, stewards, photographers, the fans beside you ---------- */
-const STG={near:[],pick:new V3(1e9,0,0),inside:false};
+const STG={pick:new V3(1e9,0,0),inside:false};
 {let G=[];const bm=(a,b,w,c)=>{const d=b.clone().sub(a),L=d.length(),g=new THREE.BoxGeometry(w,L,w).toNonIndexed();g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);g.deleteAttribute('uv');const n=g.attributes.position.count,k=new Float32Array(n*3);for(let i=0;i<n;i++)k.set(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(k,3));G.push(g)},bx=(x,y,Z,w,h,d,c,ry=0)=>{const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.rotateY(ry);const p=pv(x,y+h/2,Z);g.translate(p.x,p.y,p.z);g.deleteAttribute('uv');const n=g.attributes.position.count,k=new Float32Array(n*3);for(let i=0;i<n;i++)k.set(c,i*3);g.setAttribute('color',new THREE.BufferAttribute(k,3));G.push(g)};
  // roof steel: one deep W truss along each side of the opening, running on to the rim; lighter ones carry the deck behind it
  const stl=[.50,.51,.52],stD=[.075,.08,.085],stM=[.17,.175,.18];const inR=(x,n,k=1)=>Math.hypot(x/(121*k),(n+3)/((n>-3?116:128)*k))<1;
@@ -75,7 +75,7 @@ const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
  tick(dt,see){if(uFull.value<1)uFull.value=Math.min(1,uFull.value+dt/1.8);if(this.st===2){if(this.in<1){this.in=Math.min(1,this.in+dt/1.6);MX.uIn.value=this.in}return}if(this.st===9)return;
   if(SEAT.wait!=null&&(this.say-=dt)<0){this.say=.8;toast('Letting the teams out…')}SLO.rush=SEAT.wait!=null;
   if(SLO.on||!window.READY||(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});
-  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='wembley-match.js';document.head.append(l)})}}};
+  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/match.js';document.head.append(l)})}}};
 /* runs always, teams or not */
 function bowlStep(dt,T){const day=match,see=bowlSeen();MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
  const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(cam.position);STG.rib(!!day);STG.layer(see&&cam.position.y<66);if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);

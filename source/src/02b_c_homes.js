@@ -1,5 +1,5 @@
 /* ---------- the houses, one by one ----------
-   The map draws a row of semis as a single outline, so each row used to get a single low roof. WHOMES (wembley-places.js) holds what the 1 m laser survey
+   The map draws a row of semis as a single outline, so each row used to get a single low roof. WHOMES (data/places.js) holds what the 1 m laser survey
    really shows inside those outlines: every main volume with its ridge height, hip or gable, and every single-storey wing, garage and porch, with the side passages left open. */
 {const M_=new Map(window.WHOMES.map(h=>[h[0]+','+h[1],h])),out=[],DM=.1,r2=v=>Math.round(v*100)/100,/* the hand-levelled yards are all inside this box */hH=(x,n)=>x>-330&&x<330&&n>-300&&n<330?hT(x,n):hG(x,n);let nb=0;
  for(const b of D.B){const h=b.rf&&M_.get(Math.round(b.p[0]*10)+','+Math.round(b.p[1]*10));if(!h){out.push(b);continue}

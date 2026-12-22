@@ -1,6 +1,6 @@
 import glob,numpy as np,cv2,imageio_ffmpeg,subprocess,wave,film,os
 from concurrent.futures import ThreadPoolExecutor
-S=film.S;O='/path/to/wembley-park/wembley-park-film.mp4'
+S=film.S;O='/path/to/wembley-park/docs/film.mp4'
 # run film.py first
 shots=[sorted(glob.glob(S+f'bl/film/{k}_*.png')) for k in 'cea'];shots=[s for s in shots if s]
 def mid(a,b):

@@ -1,0 +1,67 @@
+/* ---------- Wembley Stadium ---------- */
+await tick('Building the stadium and its arch…');
+const POD=20.8,PIT=14.4,rad=a=>a*Math.PI/180,SC=[0,10],SL=S(2,'#5a666c',1.9,3.6,.93,.9);SL.seed=.31;
+const podO=pts(D.podium[0].p),circ=(cx,cn,r,N=120)=>Array.from({length:N},(_,i)=>new THREE.Vector2(cx+Math.cos(i/N*6.28319)*r,cn+Math.sin(i/N*6.28319)*r));
+const decks=[]; // walkable: {o, y(x,n)}
+const DK=new Soup(),wc=K('#ffffff');
+if(THREE.ShapeUtils.isClockWise(podO))podO.reverse();
+DK.poly(podO,[circ(0,10,137)],POD,wc);decks.push({o:podO,y:()=>POD});
+for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];const north=p.y>150&&q.y>150&&Math.abs(p.x)<60;F.wall(p.x,p.y,q.x,q.y,Math.min(hT(p.x,p.y),hT(q.x,q.y))-1,POD,{...S(north?2:6,north?'#8fa0a8':'#b5b1a8',north?2.4:7,north?6.6:5.2,.94,.9),x:1,seed:.2});tube(v(p.x,POD+1.1,p.y),v(q.x,POD+1.1,q.y),.05);tube(v(p.x,POD+.6,p.y),v(q.x,POD+.6,q.y),.025)}
+// outer glazing; the north centre bay is set back between projecting glass ends, as built
+const BAY=Math.asin(46/144),inBay=a=>Math.abs(a-Math.PI/2)<BAY;
+{const N=180,gl=S(2,'#7f98a3',1.9,3.6,.95,.92),dk=S(2,'#7f98a3',2.6,5.2,.95,.9);gl.seed=.31;dk.seed=.77;for(let i=0;i<N;i++){const a=i/N*6.28319,b=(i+1)/N*6.28319,r=inBay((a+b)/2)?139:144,p=[Math.cos(a)*r,10+Math.sin(a)*r],q=[Math.cos(b)*r,10+Math.sin(b)*r];
+  if(r===139){F.wall(...p,...q,PIT-2,31,dk,-(POD-PIT)-2,10.4);F.wall(...p,...q,41.5,47,S(2,'#7f98a3',2.2,2.7,.95,.86),0,8)}
+  else{const gz=Math.sin(a)>.2;F.wall(...p,...q,PIT-2,47,gz?gl:{...S(2,'#aeb3b4',2.4,4.4,i%5?.9:.0,.8),seed:.6},-(POD-PIT)-2,30)}}
+ for(const s of[-1,1]){const a=Math.PI/2-s*BAY,p=[Math.cos(a)*144.2,10+Math.sin(a)*144.2],q=[Math.cos(a)*138.5,10+Math.sin(a)*138.5];s>0?F.wall(...p,...q,POD-6,47,gl,0,30):F.wall(...q,...p,POD-6,47,gl,0,30);}
+ for(let k=-5;k<=5;k++){const a=Math.PI/2+k*.057;tube(v(Math.cos(a)*142,POD,10+Math.sin(a)*142),v(Math.cos(a)*142,31,10+Math.sin(a)*142),.42)}}
+// gutter ring, roof disc (centre offset 13 m south of ring – measured), trusses
+const RC=[0,-3],RR=126,rimY=a=>62+6*Math.sin(a)**2,rp=a=>[RC[0]+Math.cos(a)*RR,RC[1]+Math.sin(a)*(Math.sin(a)>0?RR*.965:RR*1.08)];
+const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),lv=K('#4b4f50'),lw=K('#2b2e2f');const tp=a=>{const p=rp(a),w=Math.max(0,Math.sin(a)),k=Math.pow(w,.6);return[lerp(p[0],Math.cos(a)*133,k),lerp(p[1],10+Math.sin(a)*133,k),lerp(rimY(a),64,k)]};
+{const N=144;for(let i=0;i<N;i++){const a=i/N*6.28319,b=(i+1)/N*6.28319,P=(r,y,t)=>[Math.cos(t)*r,y,-(10+Math.sin(t)*r)];
+  RS.quad(P(137,47.2,a),P(147,47.2,a),P(147,47.2,b),P(137,47.2,b),rw);RS.quad(P(146.4,46.5,a),P(146.4,46.5,b),P(146.4,47.3,b),P(146.4,47.3,a),rg);RS.quad(P(146.4,46.5,b),P(146.4,46.5,a),P(138,46.5,a),P(138,46.5,b),rg);
+  const p=rp(a),q=rp(b),ya=rimY(a),yb=rimY(b);const e=(t,pp,k,y)=>[lerp(pp[0],Math.cos(t)*138,k),y,-lerp(pp[1],10+Math.sin(t)*138,k)];
+  // ribbed louvres behind the truss, then the top chord and roof edge
+  const T0=tp(a),T1=tp(b),L=(t,T,k)=>[lerp(Math.cos(t)*138,T[0],k*.94),lerp(47.2,T[2]-1.2,k),-lerp(10+Math.sin(t)*138,T[1],k*.94)];for(let k=0;k<9;k++){const c0=k/9,c1=(k+.55)/9,c2=(k+1)/9;RS.quad(L(a,T0,c0),L(b,T1,c0),L(b,T1,c1),L(a,T0,c1),lv);RS.quad(L(a,T0,c1),L(b,T1,c1),L(b,T1,c2),L(a,T0,c2),lw)}
+  RS.quad([T0[0],T0[2]-.7,-T0[1]],[T1[0],T1[2]-.7,-T1[1]],[T1[0],T1[2]+.3,-T1[1]],[T0[0],T0[2]+.3,-T0[1]],rw);RS.quad([T0[0],T0[2]+.3,-T0[1]],[T1[0],T1[2]+.3,-T1[1]],[q[0],yb+.5,-q[1]],[p[0],ya+.5,-p[1]],rg);
+  RS.quad([p[0],ya-1.6,-p[1]],[q[0],yb-1.6,-q[1]],[q[0],yb+.5,-q[1]],[p[0],ya+.5,-p[1]],rw);
+  // roof surface: rim -> opening
+  const OPN=42,OPS=-52,OPX=66;const oq=(t)=>{const c=Math.cos(t),s=Math.sin(t),k=Math.min(OPX/Math.max(1e-6,Math.abs(c)),(s>0?OPN+3:-(OPS+3))/Math.max(1e-6,Math.abs(s)));return[c*k,-3+s*k]};
+  const o1=oq(a),o2=oq(b),NR=8;for(let k=0;k<NR;k++){const t0=k/NR,t1=(k+1)/NR,Y=(yr,t)=>lerp(yr,72.6,Math.sin(t*1.5708)*.75+t*.25),X=(p,o,yr,t)=>[lerp(p[0],o[0],t),Y(yr,t),-lerp(p[1],o[1],t)];RS.quad(X(p,o1,ya,t0),X(q,o2,yb,t0),X(q,o2,yb,t1),X(p,o1,ya,t1),(i%6===0||k===4)?rg:rw)}
+  RS.quad([o1[0],69.6,-o1[1]],[o2[0],69.6,-o2[1]],[o2[0],72.9,-o2[1]],[o1[0],72.9,-o1[1]],rg);
+  {const h=3.14159/N,a2=a+h,a3=a+2*h,o=(t,r,y)=>v(Math.cos(t)*r,y,10+Math.sin(t)*r),T=tp(a2),m=v(T[0],T[2]+.4,T[1]),T2=tp(a2+2*h),m2=v(T2[0],T2[2]+.4,T2[1]),g1=o(a,145.5,47.4),g3=o(a3,145.5,47.4);tube(g1,m,.21);tube(g3,m,.21);tube(m,m2,.27);tube(o(a2,139,47.4),m,.12)}}
+ for(let i=0;i<72;i++){const a=i/72*6.28319,b=(i+1)/72*6.28319;tube(v(Math.cos(a)*145,48.6,10+Math.sin(a)*145),v(Math.cos(b)*145,48.6,10+Math.sin(b)*145),.3)}}
+{const m=RS.mesh(patch(M(0xffffff,.42,.25,{vertexColors:true,side:2}),'varying vec3 vW;','vW=transformed;','varying vec3 vW;'+LMG,{'color_fragment':`#include <color_fragment>
+ vec2 gg=abs(fract(vW.xz/vec2(4.,9.))-.5);float jj=max(smoothstep(.49-fwidth(vW.x)*.25,.5,gg.x),smoothstep(.494-fwidth(vW.z)*.11,.5,gg.y));diffuseColor.rgb*=1.-.22*jj;diffuseColor.rgb*=.80+.3*fbm(vW.xz*.12);diffuseColor.rgb*=mix(vec3(1.),surfA(3.,vW.xz/4.),.5);if(!gl_FrontFacing)diffuseColor.rgb*=.5;`}));m.userData.x='roof';scene.add(m)}
+// north truss above the opening
+for(let x=-104;x<104;x+=8){const h=Math.sqrt(1-(x/118)**2)*8.4,h2=Math.sqrt(1-((x+8)/118)**2)*8.4,y=71.5;tube(v(x,y,44),v(x+8,y,44),.45);tube(v(x,y,53),v(x+8,y,53),.45);tube(v(x,y+h,48),v(x+8,y+h2,48),.55);tube(v(x,y,44),v(x+4,y+(h+h2)/2,48),.24);tube(v(x+8,y,44),v(x+4,y+(h+h2)/2,48),.24);tube(v(x,y,53),v(x+4,y+(h+h2)/2,48),.24);tube(v(x+8,y,53),v(x+4,y+(h+h2)/2,48),.24)}
+flushTubes(white);
+// the arch: 315 m span, apex 184.6 m ASL, leaning 21.5° north. 7.4 m lattice tube tapering to its feet
+const arch=t=>{const x=157*t,q=1-t*t;return v(x-3*q,POD+131.8*q,47+52*q)};let archMat;
+{const nS=88,cs=8,rings=[];for(let i=0;i<=nS;i++){const t=-1+2*i/nS,p=arch(t),d=arch(Math.min(1,t+.004)).sub(arch(Math.max(-1,t-.004))).normalize(),lean=new V3(0,Math.sin(rad(68.5)),-Math.cos(rad(68.5))),nn=new V3().crossVectors(d,new V3().crossVectors(lean,d)).normalize(),bb=new V3().crossVectors(d,nn),r=3.7*Math.min(1,Math.pow((1-Math.abs(t))*6.5+.05,.8));rings.push(Array.from({length:cs},(_,k)=>{const a=k/cs*6.28319;return p.clone().addScaledVector(nn,Math.cos(a)*r).addScaledVector(bb,Math.sin(a)*r)}))}
+ for(let i=0;i<nS;i++)for(let k=0;k<cs;k++){const a=rings[i],b=rings[i+1];tube(a[k],b[k],.24);tube(a[k],b[(k+1)%cs],.12);tube(a[(k+1)%cs],b[k],.12);tube(a[k],a[(k+1)%cs],.13)}
+ archMat=M(0xf2f3f3,.4,.05,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,6);
+ // cables gather in fans from a few arch nodes
+ for(const t of[0,-.2,.2,-.39,.39,-.56,.56]){const p=arch(t),x=157*t*.8;for(const d of[-15,0,15]){const X=clamp(x+d,-104,104);tube(p,v(X,71.5+Math.sqrt(1-(X/118)**2)*8.4,48),.095)}tube(p,v(clamp(x*.7,-60,60),72.8,-50),.08)}
+ flushTubes(M(0xf4f6f7,.6,0),4);for(const s of[-1,1]){const g=new THREE.CylinderGeometry(2.6,3.6,4,20);const m=new THREE.Mesh(g,M(0xb9b5ac,.8));m.position.copy(v(157*s,POD-1,47));scene.add(m)}}
+// seating bowl
+{const seat=M(0xffffff,.75,0,{side:2});const tiers=[[.0,15.4,.33,25.2],[.42,29.4,.55,34.2],[.6,38.2,1,57.5]],P=[],N=[],UVs=[],I=[];const ring=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};const NN=160;
+ for(const[t0,y0,t1,y1]of tiers){const k=P.length/3;for(let j=0;j<=8;j++)for(let i=0;i<=NN;i++){const t=lerp(t0,t1,j/8),a=i/NN*6.28319,p=ring(t,a);P.push(p[0],lerp(y0,y1,(j/8)**1.12),-p[1]);UVs.push(i/NN*640,(t-t0)*68)}for(let j=0;j<8;j++)for(let i=0;i<NN;i++){const q=k+j*(NN+1)+i;I.push(q,q+NN+1,q+1,q+1,q+NN+1,q+NN+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(UVs,2));g.setIndex(I);g.computeVertexNormals();
+ patch(seat,'attribute vec2 aS;varying vec2 vS;','vS=aS;','varying vec2 vS;uniform float uMatch;'+LMG,{'color_fragment':`#include <color_fragment>
+ vec2 c=vec2(vS.x*1.7,vS.y*1.25),i=floor(c),f=fract(c);float fd=clamp(1.-fwidth(c.y)*1.3,0.,1.);float ais=step(.94,fract(vS.x/11.4));vec3 red=vec3(.46,.02,.03)*(.8+.4*h21(i));red*=mix(.75,.35+.8*smoothstep(.1,.5,f.y),fd);
+ float ab=step(.5,sin(vS.x*.0098174));vec3 kit=mix(vec3(.62,.60,.57),vec3(.55,.03,.05),step(.35,h21(i+9.))*ab);kit=mix(kit,vec3(.05,.09,.33),step(.35,h21(i+9.))*(1.-ab));kit=mix(kit,vec3(.04,.04,.05),step(.72,h21(i+3.)));vec3 fan=mix(kit,vec3(.42,.24,.16),smoothstep(.5,.75,f.y));float shp=smoothstep(.55,.4,abs(f.x-.5));fan=mix(vec3(.30,.16,.15),fan,mix(1.,shp,fd));
+ fan*=.85+.3*h21(i+floor(uTime*1.5+h21(i)*7.));diffuseColor.rgb=mix(mix(red,fan,uMatch*step(.06,h21(i+31.))),vec3(.35),ais);`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);'});
+ const m=new THREE.Mesh(g,seat);m.receiveShadow=true;scene.add(m);
+ // tier fascias: LED ribbon + hospitality glass
+ for(const[t,ya,yb,led]of[[.0,14.4,15.6,1],[.33,25.2,29.6,0],[.42,28.4,29.6,1],[.55,34.2,38.4,0],[.6,37.2,38.4,1]]){for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319);if(!led)F.wall(q[0],q[1],p[0],p[1],ya,yb,{...S(2,'#777',2.2,4.3,.95,.8),seed:.4},0,9.6)}
+  if(led){const pos=[],uv=[];for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319),a=[p[0],ya,-p[1]],b=[q[0],ya,-q[1]],c=[q[0],yb,-q[1]],d=[p[0],yb,-p[1]];pos.push(...b,...a,...d,...b,...d,...c);const u0=i/NN*24,u1=(i+1)/NN*24;uv.push(-u1,0,-u0,0,-u0,1,-u1,0,-u0,1,-u1,1)}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const mm=new THREE.Mesh(g2,new THREE.MeshBasicMaterial({side:2}));ledRib.push(mm);scene.add(mm)}}
+ // pitch
+ const[c,x]=canv(2048,1400),s=2048/126,X=a=>(a+63)*s,Y=b=>(b+43)*s;x.fillStyle='#4a8a35';x.fillRect(0,0,2048,1400);for(let i=-60;i<63;i+=5.25){x.fillStyle=(Math.round(i/5.25)&1)?'#458433':'#55983e';x.fillRect(X(i),0,5.3*s,1400)}for(let j=-42;j<43;j+=5){x.fillStyle=(Math.round(j/5)&1)?'rgba(255,255,220,.05)':'rgba(0,20,0,.06)';x.fillRect(0,Y(j),2048,5*s)}
+ x.strokeStyle='#f4f7ee';x.lineWidth=.14*s;const rr=(a,b,w,h)=>x.strokeRect(X(a),Y(b),w*s,h*s);rr(-52.5,-34,105,68);x.beginPath();x.moveTo(X(0),Y(-34));x.lineTo(X(0),Y(34));x.stroke();x.beginPath();x.arc(X(0),Y(0),9.15*s,0,7);x.stroke();for(const e of[-1,1]){rr(e<0?-52.5:36,-20.16,16.5,40.32);rr(e<0?-52.5:47,-9.16,5.5,18.32);x.beginPath();x.arc(X(e*41.5),Y(0),9.15*s,e<0?-.93:Math.PI-.93,e<0?.93:Math.PI+.93);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(X(e*41.5),Y(0),.2*s,0,7);x.fill()}
+ const pm=M(0xffffff,.95);pm.map=tex(c);pm.emissiveMap=pm.map;pm.emissive=new C(1,1,1);pm.emissiveIntensity=0;pitchMat=pm;const pg=new THREE.PlaneGeometry(126,86);pg.rotateX(-Math.PI/2);const pp=new THREE.Mesh(pg,pm);pp.position.set(0,PIT+.02,5);pp.receiveShadow=true;scene.add(pp);
+ const sub=new THREE.Mesh(new THREE.CircleGeometry(140,64).rotateX(-Math.PI/2),M(0x8c8c88,.9));sub.position.set(0,PIT-.05,-6);sub.receiveShadow=true;scene.add(sub);
+ for(const e of[-1,1]){const g=e*52.5;tube(v(g,PIT,-5-3.66),v(g,PIT+2.44,-5-3.66),.06);tube(v(g,PIT,-5+3.66),v(g,PIT+2.44,-5+3.66),.06);tube(v(g,PIT+2.44,-5-3.66),v(g,PIT+2.44,-5+3.66),.06)}flushTubes(M(0xffffff,.4));
+ for(const e of[-1,1]){const sc=new THREE.Mesh(new THREE.PlaneGeometry(26,9),new THREE.MeshBasicMaterial({side:2}));sc.position.copy(v(e*92,64-1,-3));sc.rotation.y=-e*Math.PI/2;screens.push(sc);scene.add(sc)}
+ const pl=[[-51,0],[-36,-22],[-38,-7],[-38,7],[-36,22],[-20,-10],[-22,8],[-14,0],[-8,-24],[-4,3],[-8,22],[51,0],[36,-22],[38,-7],[38,7],[36,22],[20,-10],[22,8],[14,2],[9,-23],[5,-3],[9,21]];pl.forEach((p,i)=>players.push({x:p[0],n:p[1],hx:p[0],hn:p[1],t:i<11?0:1,k:i%11===0,ph:rnd()*9}))}
+
+

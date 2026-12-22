@@ -1,6 +1,6 @@
 /* ---------- a kit of parts for everything made by hand: timber, steel, paint, concrete, cloth, print ----------
    Colours carry a material. All of it goes into one batched mesh: map tiles for one-off things, prototypes for repeated ones, each with a near and a far version. */
-const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16,pic:17,gloss:18},
+const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,soil:10,plastic:11,brick:12,mesh:13,glass:14,ply:15,sward:16,pic:17,gloss:18,corten:19,lit:20,litpic:21,glow:22},
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
  /* places are given on a sheet 4096 high; the real one is only as tall as it has to be (PRINT.k puts that right in the shader) and half the size in light mode */
@@ -88,12 +88,16 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  else if(id==16){float fa=smoothstep(50.,82.,ds);if(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))>fa)discard;float a=fbm(vW.xz*.33),b=vn(vW.xz*2.7);kc=mix(vec3(.115,.150,.040),vec3(.27,.225,.115),smoothstep(.35,.62,a+.25*(b-.5)));kc=mix(kc,vec3(.42,.40,.33),step(.80,vn(vW.xz*3.3+9.))*smoothstep(.45,.6,fbm(vW.xz*.2+40.))*.6);kc*=.55+.8*b*vn(vW.xz*6.1);kRo=.95;}
  else if(id==17){vec3 t=pow(texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*uPk)).rgb,vec3(1.));float w=step(2.98,vA.r+vA.g+vA.b);kc=mix(kc*dot(t,vec3(.25,.45,.40))*5.2,t,w);kc*=.80+.30*dirt;kRo=.62;}
  else if(id==18){kc*=.92+.12*dirt;kc=mix(kc,vec3(.20,.19,.17),.35*smoothstep(.60,.80,vn(vU*vec2(26.,19.)))*smoothstep(.5,.7,dirt)*nk);kRo=.20+.22*dirt;}
+ else if(id==19){/* weathering steel: one deep brown skin, streaked where the rain runs, never patched with zinc */float r_=fbm(vU*vec2(2.2,1.1)+3.),s_=vn(vec2(vU.x*13.,vU.y*.8))*.6+vn(vec2(vU.x*37.,vU.y*2.1))*.4;kc=mix(vec3(.155,.066,.034),vec3(.300,.128,.058),smoothstep(.30,.70,r_*.7+vn(vU*9.)*.3));kc*=.74+.42*s_;kc*=1.+(vn(vU*70.)-.5)*.30*nk;kc=mix(kc,kc*.55,smoothstep(.62,.80,s_)*.5);kRo=.88;}
+ else if(id==20||id==22){kRo=.6;}
+ else if(id==21){kc=texture2D(tPr,vec2(vU.x,1.-(1.-vU.y)*uPk)).rgb;kRo=.3;}
  else {kc*=.88+.24*dirt;}
- if(id!=7&&id!=13&&id!=18)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
+ if(id<20&&id!=7&&id!=13&&id!=18)kc*=mix(1.,.80,uWet*.8);diffuseColor.rgb*=kc;`,
  'alphatest_fragment':mobile?'if(diffuseColor.a<.02+.96*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;':'if(diffuseColor.a<.02)discard;','roughnessmap_fragment':'float roughnessFactor=clamp(mix(kRo,kRo*.6,uWet),.05,1.);','metalnessmap_fragment':'float metalnessFactor=kMe;',
  'normal_fragment_maps':`{vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(kHt)*r1+dFdy(kHt)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),nk));}`,
  'aomap_fragment':'float gvis=texture2D(uVis,gUV(vW.xz)).r;gvis=max(gvis,smoothstep(4.,14.,vW.y-hAt(vW.xz)*0.-0.)*0.);'+VIS+`
-  if(id==6||id==9){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,cameraPosition-vW)<0.)fn=-fn;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*max(-dot(fn,uSunD),0.)*.09;}`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.55;'});
+  if(uWet>.01)reflectedLight.indirectSpecular*=1.-.8*uWet*smoothstep(.8,.97,up);
+  if(id==6||id==9){vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(fn,cameraPosition-vW)<0.)fn=-fn;reflectedLight.directDiffuse+=diffuseColor.rgb*uSunC*max(-dot(fn,uSunD),0.)*.09;}`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*(lampAt(vW.xz)*uNight*.55+(id>19?mix(.55,1.5,uNight)*(id==20?1.6:id==21?.8:.24):0.));'});
  return m}
 /* everything of the kit that is on the map: what is drawn from how near to how far */
 const KSEE=[],KLP=new V3(1e9,0,0);

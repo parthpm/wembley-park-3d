@@ -1,7 +1,7 @@
 /* ---------- Olympic Way furniture ---------- */
 /* a drawn sheet goes to the card at once and its canvas is let go; phones get it at half the size. Only for sheets nobody draws on or reads again */
 const sent=(t,k=.5)=>{let c=t.image;if(LITE&&k<1&&c.width*c.height>4e5){const[d,g]=canv(c.width*k|0,c.height*k|0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,d.width,d.height);c.width=c.height=0;t.image=c=d}if(LEAN.keep)return t;const o={width:c.width,height:c.height,depth:1};renderer.initTexture(t);LEAN.mb+=o.width*o.height*4e-6;c.width=c.height=0;t.source.data=o;return t},sheetS=(...a)=>sent(sheet_(...a),1);
-const HVM=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6.6,8.4,18.4])HVM.push([x,n]);
+const HVM=[],MASTS=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6.6,8.4,18.4])HVM.push([x,n]);
 {// banner artwork. Ordinary days: Wembley Park zigzags (p049), Quintain Living (p098, p139). Match days: the 2026 Emirates FA Cup Final artwork
  const cupB=(sd,wh)=>(g,w,h)=>{pour(g,0,0,w,h,sd,wh);const G=LG_(g,0,h*.30,0,h*.72,['rgba(90,10,17,0)','rgba(90,10,17,.92)','rgba(90,10,17,.92)','rgba(90,10,17,0)']);g.fillStyle=G;g.fillRect(0,h*.30,w,h*.42);LOGO.facup(g,w/2,h*.51,w*1.02,true)};
  const mar=(L,q)=>(g,w,h)=>{g.fillStyle='#7c1638';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`800 100px ${LF}`;const px=Math.min(h*.075,80*w/Math.max(...L.map(t=>g.measureText(t).width)));L.forEach((t,i)=>LOGO.txt(g,t,w*.10,h*.075+px*(.1+i*1.02),px,800,'left',-1));LOGO.txt(g,'QUINTAIN',w*.10,h*.915,h*.034,500,'left',5);LOGO.txt(g,'LIVING',w*.10,h*.948,h*.024,500,'left',9);g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.moveTo(w*.80,h*.90);g.lineTo(w*.85,h*.925);g.lineTo(w*.90,h*.90);g.stroke()};
@@ -14,13 +14,13 @@ const HVM=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6.6,8.4,18
  // masts stand on the walkway side of the trees, as in p000 and p005, and midway between trunks, so the row of banners reads clear down the street
  const TW=[];for(let i=0;i<D.T.length;i+=3)if(D.T[i+1]>300&&D.T[i+1]<730&&Math.abs(D.T[i]-owX(D.T[i+1]))<18)TW.push([D.T[i],D.T[i+1]]);
  let i=0;for(let n0=312;n0<722;n0+=27,i++)for(const s of[-1,1]){const side=TW.filter(t=>Math.sign(t[0]-owX(t[1])+.9)===s&&Math.abs(t[1]-n0)<22);let n=n0,bd=-1;for(let q=n0-7;q<=n0+7;q+=.5){const d=side.reduce((a,t)=>Math.min(a,Math.abs(t[1]-q)),9)-Math.abs(q-n0)*.12;if(d>bd){bd=d;n=q}}
-  const x=owX(n)-lerp(1.4,.2,clamp((n-500)/90,0,1))+s*9.9,y=hT(x,n);PLOB.push([x,n,.24]);tube(v(x,y,n),v(x,y+13.2,n),.16);tube(v(x-s*4.6,y+12.7,n),v(x+s*1.0,y+12.7,n),.085);tube(v(x-s*4.6,y+12.2,n),v(x+s*1.0,y+12.2,n),.05);for(let j=0;j<11;j++)heads.push([x-s*(4.45-j*.46),y+12.0,n,.42]);for(let j=0;j<4;j++)tube(v(x-s*(4.2-j*1.5),y+12.2,n),v(x-s*(4.2-j*1.5),y+12.7,n),.03);
+  const x=owX(n)-lerp(1.4,.2,clamp((n-500)/90,0,1))+s*9.9,y=hT(x,n);PLOB.push([x,n,.24]);MASTS.push([x,n,y,s]);tube(v(x-s*4.6,y+12.7,n),v(x+s*1.0,y+12.7,n),.085);tube(v(x-s*4.6,y+12.2,n),v(x+s*1.0,y+12.2,n),.05);for(let j=0;j<11;j++)heads.push([x-s*(4.45-j*.46),y+12.0,n,.42]);for(let j=0;j<4;j++)tube(v(x-s*(4.2-j*1.5),y+12.2,n),v(x-s*(4.2-j*1.5),y+12.7,n),.03);
   // stadium half: the zigzag campaign; station half: Quintain Living, as photographed from the bridge
   BL.push([x-s*1.42,y+7.75,n,n<520?0:1+((i+(s>0))&1),3+((i+(s>0))&1)]);tube(v(x-s*.1,y+3.7,n),v(x-s*2.62,y+3.7,n),.045);tube(v(x-s*.1,y+11.8,n),v(x-s*2.62,y+11.8,n),.045)}
  {const g=bg.clone(),a=new Float32Array(BL.length*2),m=new THREE.InstancedMesh(g,bannerMats[0],BL.length);BL.forEach((b,i)=>{a[i*2]=b[3];a[i*2+1]=b[4];o.position.copy(v(b[0],b[1],b[2]));o.rotation.set(0,Math.PI,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});g.setAttribute('aB',new THREE.InstancedBufferAttribute(a,2));m.castShadow=true;m.frustumCulled=false;scene.add(m)}
  // tall masts at the foot of the steps
  for(const[x,n]of[[-36,272],[-6.5,274],[23,272],[-39,302],[21,302]]){const y=hT(x,n);PLOB.push([x,n,.42,30]);tube(v(x,y,n),v(x,y+30,n),.34);for(let j=0;j<9;j++){tube(v(x-.5,y+19+j*1.15,n),v(x+.5,y+19+j*1.15,n),.05);heads.push([x+.45,y+19+j*1.15,n+.3],[x-.45,y+19+j*1.15,n+.3])}}
- flushTubes(M(0xe4e6e6,.45,.2),8);
+ {const mm=M(0xd2d6d8,.46,.2);flushTubes(mm,8);for(const[x,n,y]of MASTS)tube(v(x,y,n),v(x,y+13.2,n),.16);flushTubes(mm,18)}
 
  // bollards, benches, planters
  const bol=[];for(const n of[280.2,297])for(let x=-34;x<22;x+=1.9)if(!HVM.some(b=>b[1]===n&&Math.abs(b[0]-x)<2.4-.0)){bol.push([x,n]);PLOB.push([x,n,.14])}

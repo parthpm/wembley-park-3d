@@ -24,7 +24,7 @@ const LSC=LPROP?(()=>{
   gC[s]=0;gF[s]=-1;push(s,0);let ok=false;for(let g=0;hn&&g<7000;g++){const c=pop();if(gS[c]===2)continue;gS[c]=2;if(c===t){ok=true;break}const cx=c%GN,cn=c/GN|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const nx=cx+i,nn=cn+j;if(nx<0||nn<0||nx>=GN||nn>=GN)continue;const q=nn*GN+nx;if(gS[q]===2)continue;const x=X(q),n=N(q);if(q!==t&&Math.hypot(x-ax,n-an)>.5&&Math.hypot(x-bx,n-bn)>.5&&!okAt(x,n,r+.04,HG(x,n))){gS[q]=2;continue}let k=gC[c]+Math.hypot(i,j)*cs*(lineGap(x,n,true)<-.1?5:1);if(k<gC[q]){gC[q]=k;gF[q]=c;push(q,k+Math.hypot(x-bx,n-bn))}}}
   if(!ok){SCN.err('no way from '+[ax,an,bx,bn].map(v=>v.toFixed(1)));return[bx,bn]}
   const P=[];for(let c=t;c>=0;c=gF[c])P.push(c);P.reverse();const o=[];let px=ax,pn=an,i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!clear(px,pn,j===P.length-1?bx:X(P[j]),j===P.length-1?bn:N(P[j]),r))j--;px=j===P.length-1?bx:X(P[j]);pn=j===P.length-1?bn:N(P[j]);o.push(px,pn);i=j}return o}
- SCN.errs=[];SCN.w={TUFT,DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
+ SCN.errs=[];SCN.back=[];SCN.w={DOGS,TUFT,DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
  const memo=new Map();const way=(ax,an,bx,bn)=>{const k=(ax*4|0)+','+(an*4|0)+','+(bx*4|0)+','+(bn*4|0);let p=memo.get(k);if(!p)memo.set(k,p=plan(ax,an,bx,bn));return p};
  /* ---- an actor ---- */
  // the others in the scene who are standing about: the way goes round them, not up to them
@@ -114,7 +114,7 @@ const LSC=LPROP?(()=>{
  const door=(s,x,n,a,o={})=>{const d={x,n,a,y:HG(x+Math.cos(a)*.6,n+Math.sin(a)*.6)+(o.dy||0),k:o.k||'leaf',w:o.w||.92,sd:o.sd||1,op:0,tg:0,h:o.h||2.42,pair:o.pair||0,off:o.off??.06,always:o.always!==false,slide:o.slide||0,room:o.room??0,lit:o.lit??1,open:o.open||0,ent:o.ent||null};{const c=Math.cos(a),z=Math.sin(a),W=d.pair||d.slide?d.w:d.w/2;d.hw=W;d.cx=x+c*d.off-z*d.sd*W;d.cn=n+z*d.off+c*d.sd*W}s.D.push(d);return d};
  function drawDoor(d,dt){d.op+=clamp(d.tg-d.op,-dt*1.1,dt*1.5);const e=d.op*d.op*(3-2*d.op);if(!d.always&&d.op<.004)return;const c=Math.cos(d.a),z=Math.sin(d.a),ax=-z*d.sd,an=c*d.sd,X=d.x+c*d.off,N=d.n+z*d.off,W_=d.pair?1.84:.92,s=d.w/.92;
   // the hinge runs along (ax,an); a leaf swings out towards the street
-  if(d.op>.004)LROOM.at(d.room,X-c*.03+ax*W_*s/2,d.y+.02,N-z*.03+an*W_*s/2,d.a,W_*s,d.h,d.ent);
+  if(d.op>.004&&d.room>=0)LROOM.at(d.room,X-c*.03+ax*W_*s/2,d.y+.02,N-z*.03+an*W_*s/2,d.a,W_*s,d.h,d.ent);
   const a0=Math.atan2(an,ax);if(d.slide){const m=e*W_*s*.5;LPROP.at(d.k,X-ax*m,d.y,N-an*m,a0,s,1,1);LPROP.at(d.k,X+ax*(W_*s+m),d.y,N+an*(W_*s+m),a0+Math.PI,s,1,1);return}
   LPROP.at(d.k,X,d.y,N,a0-e*1.45*d.sd,s,1,1);if(d.pair)LPROP.at(d.k,X+ax*W_*s,d.y,N+an*W_*s,a0+Math.PI+e*1.45*d.sd,s,1,1)}
  // where the handle of the first leaf is now
@@ -162,10 +162,11 @@ const LSC=LPROP?(()=>{
    if(s.on&&s.when())s.tod=tod;
    if(SCN.skip&&SCN.skip[0]===s){const k=SCN.skip[1];SCN.skip=null;const q=SCN.all;for(let i=0;i<k*15&&s.on;i++)runQuiet(s,1/15);SCN.all=q}
    if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
-  LPROP.end();LROOM.end();LPOSE.flush();
+  for(const f of SCN.back)f();LPROP.end();LROOM.end();LPOSE.flush();
   // the crowd's meshes were closed before us: open them again for the extra bodies and what they carry
   for(const A of AV)for(let l=0;l<2;l++)ups(A.M[l],A.ct[l],A.M[l].userData.A);for(let l=0;l<2;l++)ups(PB.far[l],PB.n[l],PB.far[l].userData.A);
   for(const S of KIT.S)ups(S.m,S.n,S.A);ups(KIT.bl,KIT.nb,KIT.A);ups(DOGS.m,DOGS.n,DOGS.A);
+  LDOG?.tick(dt);
   for(const B of LBIKE){B.m.count=B.n;B.m.visible=B.n>0;if(B.n){up(B.m,B.c);B.aI.needsUpdate=true}}
   SCN.ms+=(performance.now()-c0-SCN.ms)*.05}
  // let a scene run on without drawing it, so that you come upon it half way through

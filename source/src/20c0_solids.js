@@ -6,19 +6,20 @@ let SOL=new Map(),SOLB=SOL;const solK=(i,j)=>(i+400)*4000+j+400;let solN=0;
 function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:groundAt((ax+bx)/2,(an+bn)/2,60)+2.2;const dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn,w=[ax,an,dx,dn,L,r,y0,y1,top],l=Math.sqrt(L),R=r+.7,k=Math.max(1,Math.ceil(l/1.5)),put=[];solN++;
  for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;/* the squares the disc touches, in the order west to east, south to north */const i0=Math.floor((x-R)/4),i2=Math.floor((x+R)/4),j0=Math.floor((n-R)/4),j2=Math.floor((n+R)/4),i1=Math.floor(x/4),j1=Math.floor(n/4);for(let e=0;e<3;e++){const i=e?e<2?i1:i2:i0;if(e&&i===(e<2?i0:i1))continue;for(let f=0;f<3;f++){const j=f?f<2?j1:j2:j0;if(f&&j===(f<2?j0:j1))continue;const c=solK(i,j);if(!put.includes(c))put.push(c)}}}for(const q of put){const g=SOLB.get(q);g?g.push(w):SOLB.set(q,[w])}}
 // called once for the first part of the start and again when everything is in place
+const solItem=([k,x,n,a,y,s])=>{const S=PROTO.get(k)?.foot;if(!S)return;const c=Math.cos(a)*s,q=Math.sin(a)*s;for(const[u0,u1,w,t]of S)sol(x+u0*c-w*q,n+u0*q+w*c,x+u1*c-w*q,n+u1*q+w*c,.14,y-.6,y+1.9,y+t*s)};
 /* built beside the map in use and swapped in at the end; it stops for breath every few hundred things */
-function*solidGen(){SOLB=new Map();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them
- const N=PLOB.length;for(let i=0;i<N;i++){if(i%300===299)yield;const a=PLOB[i],h=a[3],y=groundAt(a[0],a[1],60);let linked=false;for(let j=i+1;j<Math.min(N,i+4);j++){const b=PLOB[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>.02&&d<a[2]+b[2]+.46&&d<1.5){sol(a[0],a[1],b[0],b[1],Math.min(a[2],b[2]),-99,99,y+(h||2.2));linked=true}}if(!linked||a[2]>.5)sol(a[0],a[1],a[0],a[1],a[2],-99,99,y+(h||2.2))}
+function*solidGen(near){/* near: for the first part of the ride, what is within 300 m of the start */const at=(x,n)=>!near||Math.abs(x+13)<300&&Math.abs(n-560)<340;SOLB=new Map();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them
+ const N=PLOB.length;for(let i=0;i<N;i++){if(i%300===299)yield;const a=PLOB[i];if(!at(a[0],a[1]))continue;const h=a[3],y=groundAt(a[0],a[1],60);let linked=false;for(let j=i+1;j<Math.min(N,i+4);j++){const b=PLOB[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>.02&&d<a[2]+b[2]+.46&&d<1.5){sol(a[0],a[1],b[0],b[1],Math.min(a[2],b[2]),-99,99,y+(h||2.2));linked=true}}if(!linked||a[2]>.5)sol(a[0],a[1],a[0],a[1],a[2],-99,99,y+(h||2.2))}
  for(let i=0;i<PLOBY.length;i++){const a=PLOBY[i],b=PLOBY[i+1],d=b?Math.hypot(a[0]-b[0],a[1]-b[1]):9;sol(a[0],a[1],...(d<1.2&&Math.abs(a[3]-b[3])<.8?[b[0],b[1]]:[a[0],a[1]]),a[2],a[3]-1.4,a[3]+1.3)}
- yield;{let i=0;for(const q of SOLQ){if(++i%300===0)yield;sol(...q)}}
+ yield;{let i=0;for(const q of SOLQ){if(++i%300===0)yield;if(at(q[0],q[1])||at(q[2],q[3]))sol(...q)}}
  // furniture drawn from the shared set: its own outline between shin and head height, in 25 cm strips
- yield;let k_=0;for(const[k,x,n,a,y,s]of PITEMS){if(++k_%300===0)yield;const S=PROTO.get(k)?.foot;if(!S)continue;const c=Math.cos(a)*s,q=Math.sin(a)*s;for(const[u0,u1,w,t]of S)sol(x+u0*c-w*q,n+u0*q+w*c,x+u1*c-w*q,n+u1*q+w*c,.14,y-.6,y+1.9,y+t*s)}
+ yield;let k_=0;for(const q of PITEMS){if(++k_%300===0)yield;if(at(q[1],q[2]))solItem(q)}
  yield;for(const c of PARKED){if(++k_%300===0)yield;const q=Math.cos(c[2])*1.35,s=Math.sin(c[2])*1.35,y=hT(c[0],c[1]);sol(c[0]-q,c[1]-s,c[0]+q,c[1]+s,.95,-99,99,y+1.5)}
  yield;for(let i=0;i<D.T.length;i+=3){if(i%900===897)yield;const x=D.T[i],n=D.T[i+1],h=D.T[i+2];sol(x,n,x,n,.16+h*.006,-99,99,hT(x,n)+h*.66)}
  for(let n=310;n<722;n+=27)for(const s of[-1,1]){const x=owX(n)+s*13.4;sol(x,n,x,n,.2,-99,99,hT(x,n)+13)}
  for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42);SOL=SOLB}
-function solidAll(){for(const _ of solidGen());}
-solidAll();
+function solidAll(near){for(const _ of solidGen(near));}
+solidAll(!SLO.full);
 // deepest overlap of a round body, radius r, standing at height y: [way out x, way out n, how far], or null. fly=1 for the drone
 const _sol=[0,0,0];function solidPush(x,n,r,y,fly){const G=SOL.get(solK(Math.floor(x/4),Math.floor(n/4)));if(!G)return null;let best=0;for(const w of G){if(fly?y>w[8]+.4||y<w[6]:y!==undefined&&(y<w[6]||y>w[7]))continue;const px=x-w[0],pn=n-w[1],t=w[4]?clamp((px*w[2]+pn*w[3])/w[4],0,1):0,ex=px-w[2]*t,en=pn-w[3]*t,R=w[5]+r+(fly?.14:0),d2=ex*ex+en*en;if(d2>=R*R)continue;const d=Math.sqrt(d2),pen=R-d;if(pen>best){best=pen;if(d>1e-4){_sol[0]=ex/d;_sol[1]=en/d}else{_sol[0]=1;_sol[1]=0}_sol[2]=pen}}return best?_sol:null}
 const nearObst=(x,n,r,y)=>solidPush(x,n,r,y);

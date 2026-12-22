@@ -1,13 +1,20 @@
 /* ---------- tree pits, fallen leaves, and the ducks ---------- */
-/* what the ground is at a place: [road, grass, setts]. Everybody who asks compares with one of a few levels (road 90, 150, 200; grass 60, 120; setts 85), so a byte a pixel keeps what matters of the two sheets (24 MB for 95) and they are read in strips.
-   Another level to compare with has to be added here */
-const groundCls=(()=>{const R_=Uint8Array.from({length:256},(_,r)=>r<90?0:r<150?1:r<200?2:3),G_=Uint8Array.from({length:256},(_,q)=>q<60?0:q<120?4:q<121?8:12),B_=Uint8Array.from({length:256},(_,b)=>b>85?16:0),rd=c=>{const g=c.getContext('2d'),w=c.width,h=c.height,o=new Uint8Array(w*h);for(let y=0;y<h;y+=512){const m=Math.min(512,h-y),d=new Uint32Array(g.getImageData(0,y,w,m).data.buffer),e=w*m,a=y*w;for(let i=0;i<e;i++){const v=d[i];o[a+i]=R_[v&255]|G_[v>>>8&255]|B_[v>>>16&255]}}return{d:o,w,h}},g2=rd(cCls2),g1=rd(cCls),
- A_=Array.from({length:32},(_,i)=>[[0,90,150,255][i&3],[0,60,120,255][i>>2&3],i&16?255:0]);return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=c?g2:g1,i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0;return A_[G.d[j*G.w+i]]}})();
+/* what the ground is at a place: [road, grass, setts] 0..255, from the one copy of the class sheets that everybody shares (03_textures_ground.js) */
+const groundCls=(()=>{const rd=c=>({d:c.getContext('2d').getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}),g2=rd(cCls2),g1=rd(cCls);return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=c?g2:g1,i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0,k=(j*G.w+i)*4,d=G.d;return[d[k],d[k+1],d[k+2]]}})();
 const LKND=[0,2,3,5,6,8,9,10,11,14,15,1,13];
-async function dressTrees(){const gr=GRATE(),
- stake=proto('stake',(f,hi)=>{for(const w of[-.42,.42])f.rod(0,w,0,0,w,1.25,.038,SOFT,hi?8:5);f.box(0,0,1.0,.03,.92,.09,SOFT);f.box(.02,0,1.02,.035,.2,.06,RUBB)},90,24);
- for(const t of TREES){const[x,n,h,yy]=t;if(yy!==undefined||!(NEARBY(x,n)||Math.abs(x+20)<260&&n>120&&n<900))continue;const c=groundCls(x,n),grass=c[1]>120;if(!grass&&c[0]<200&&c[1]<60){if(!(n>305&&n<726&&Math.abs(x-owX(n))<16))gr.add(x,n,Math.abs(x-owX(n))<30?0:hash(x+'r')*1.57)}if(h<5.2&&hash(n+'s'+x)<.35)stand(stake,x,n,hash(x+'a')*3,hP(x,n));
-  const N=Math.min(190,(grass?12:80)+h*(t.k===0?8:4))*nu(.5,1.2)*(mobile?.4:1),R=h*.42;for(let i=0;i<N;i++){const a=nr()*6.283,r=R*Math.sqrt(nr())*nu(.5,1.9),X=x+Math.cos(a)*r,Z=n+Math.sin(a)*r;if(bldTop(X,Z)>-90||inWater(X,Z))continue;const kd=LKND[nr()*13|0],sz=t.k===0?nu(.10,.17):nu(.05,.10);/* May: seven leaves in ten are gone (plantLitter); a gone leaf keeps its place in the count and nothing else */if(!(leafStays(LITTER.length))){LITTER.push(0);continue}const g=groundCls(X,Z)[1]>120;LITTER.push([X,Z,hP(X,Z)+(g?.022:.008),kd,sz,g?.35:.12])}}gr.end()}
+/* small things that only show close by are drawn cell by cell, 120 m square, and a cell only when you are near it */
+const CELLM=120,CSEE=[];NATF.push(()=>{const x=cam.position.x,n=-cam.position.z;for(const[m,cx,cn,r]of CSEE){const v=Math.abs(cx-x)<r&&Math.abs(cn-n)<r;if(m.visible!==v)m.visible=v}});
+const cells=(L,X,N)=>{const G=new Map();for(const q of L){const a=Math.floor(X(q)/CELLM),b=Math.floor(N(q)/CELLM),k=a+','+b,g=G.get(k);g?g[2].push(q):G.set(k,[(a+.5)*CELLM,(b+.5)*CELLM,[q]])}return[...G.values()]},
+ /* now if it can be seen from the start, else when its turn comes; with random numbers of its own */
+ cellAt=(x,n,fn)=>{const go=async()=>{const k=_ns;_ns=1+Math.floor(hash('cell'+x+n)*2e9);const r=fn();_ns=k;await r};return SLO.full||ZONE.seen(x,n,85)?go():later(x,n,85,go)};
+function treeStakes(){proto('stake',(f,hi)=>{for(const w of[-.42,.42])f.rod(0,w,0,0,w,1.25,.038,SOFT,hi?8:5);f.box(0,0,1.0,.03,.92,.09,SOFT);f.box(.02,0,1.02,.035,.2,.06,RUBB)},90,24);
+ for(const t of TREES)if(t[2]<5.2&&t[3]===undefined&&nearTown(t[0],t[1])&&hash(t[1]+'s'+t[0])<.35)stand('stake',t[0],t[1],hash(t[0]+'a')*3,hP(t[0],t[1]))}
+const nearTown=(x,n)=>NEARBY(x,n)||Math.abs(x+20)<260&&n>120&&n<900;
+/* the grille at the foot of a tree in paving, and the leaves under it (May: seven in ten are gone) */
+async function dressTrees(){for(const[cx,cn,L]of cells(TREES.filter(t=>t[3]===undefined&&nearTown(t[0],t[1])),t=>t[0],t=>t[1]))await cellAt(cx,cn,()=>{const gr=GRATE(),O=[];let ng=0;
+ for(const t of L){const[x,n,h]=t,c=groundCls(x,n),grass=c[1]>120;if(!grass&&c[0]<200&&c[1]<60&&!(n>305&&n<726&&Math.abs(x-owX(n))<16)){gr.add(x,n,Math.abs(x-owX(n))<30?0:hash(x+'r')*1.57);ng++}
+  const N=Math.min(190,(grass?12:80)+h*(t.k===0?8:4))*nu(.5,1.2)*(mobile?.4:1)*.3,R=h*.42;for(let i=0;i<N;i++){const a=nr()*6.283,r=R*Math.sqrt(nr())*nu(.5,1.9),X=x+Math.cos(a)*r,Z=n+Math.sin(a)*r;if(bldTop(X,Z)>-90||inWater(X,Z))continue;const g=groundCls(X,Z)[1]>120;O.push([X,Z,hP(X,Z)+(g?.022:.008),LKND[nr()*13|0],t.k===0?nu(.10,.17):nu(.05,.10),g?.35:.12])}}
+ if(ng)CSEE.push([gr.end(),cx,cn,190]);litterMesh(O,cx,cn)})}
 /* mallards: a lofted body, a head that looks about, and a slow paddle round their own patch of pond */
 const DKS=[];
 function launchDucks(){if(!DUCKS.length)return;const P=[],N=[],C_=[],ring=(L,k)=>{const pt=(r,t)=>[r[0],r[1]+Math.sin(t)*r[2],Math.cos(t)*r[3]];for(let i=1;i<L.length;i++)for(let j=0;j<k;j++){const a=j/k*6.283,b=(j+1)/k*6.283,A=L[i-1],B=L[i];for(const[r,t]of[[A,a],[B,a],[B,b],[A,a],[B,b],[A,b]]){const p=pt(r,t);P.push(...p);const m=new V3((A[2]-B[2])/(B[0]-A[0]+1e-4)*.6,Math.sin(t),Math.cos(t)).normalize();N.push(m.x,m.y,m.z);const c=new C(Math.sin(t)>.1?r[4]:r[5]);C_.push(c.r,c.g,c.b)}}};

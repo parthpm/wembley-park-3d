@@ -41,3 +41,22 @@ SLO.warm=q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.D
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
 // needed before the ride: keep them coming while the ground and the walls are made
 for(const f of['people','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
+for(const f of['people','faces','cars','wheels','shops','rooms'])SLO.file('wembley-'+f+'.js');
+/* ---------- a list of numbers that grows without litter ----------
+   Shapes used to be gathered in plain lists with push(...a,...b) and then copied into typed arrays; clearing up after that took seconds. This one writes straight into a typed array and doubles it when full.
+   add1 to add4, vec3([x,y,z]); length; at(i); out(): a trimmed copy; attr(3): the same as a three.js attribute. push(a,b,...) works too, but makes litter. */
+class Grow{constructor(n=1024,T=Float32Array){this.a=new T(n);this.n=0}
+ get length(){return this.n}
+ room(k){const o=this.a,m=this.n+k;if(m>o.length){this.a=new o.constructor(Math.max(o.length*2,m));this.a.set(o)}}
+ add1(x){const n=this.n;if(n+1>this.a.length)this.room(1);this.a[n]=x;this.n=n+1}
+ add2(x,y){const n=this.n;if(n+2>this.a.length)this.room(2);const a=this.a;a[n]=x;a[n+1]=y;this.n=n+2}
+ add3(x,y,z){const n=this.n;if(n+3>this.a.length)this.room(3);const a=this.a;a[n]=x;a[n+1]=y;a[n+2]=z;this.n=n+3}
+ add4(x,y,z,w){const n=this.n;if(n+4>this.a.length)this.room(4);const a=this.a;a[n]=x;a[n+1]=y;a[n+2]=z;a[n+3]=w;this.n=n+4}
+ vec3(p){this.add3(p[0],p[1],p[2])}
+ push(...v){this.room(v.length);for(let i=0;i<v.length;i++)this.a[this.n++]=v[i];return this.n}
+ at(i){return this.a[i]}
+ out(){return this.a.slice(0,this.n)}
+ attr(k,norm=false){return new THREE.BufferAttribute(this.out(),k,norm)}
+ // corner numbers for setIndex: 16 bit while they fit
+ index(corners){return new THREE.BufferAttribute(corners<=65535?Uint16Array.from(this.a.subarray(0,this.n)):this.out(),1)}
+ [Symbol.iterator](){return this.a.subarray(0,this.n)[Symbol.iterator]()}}

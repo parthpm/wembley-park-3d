@@ -24,12 +24,12 @@ if(RO.L.length)(()=>{
   // (3) the pane: what it mirrors, plus its own dirt. The room shows through by what is left
   const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});m.userData.u={uRm,uRo};
   const vd='varying vec2 vP;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
-  patch(m,RD+'attribute vec2 aP;attribute float aR;'+vd,'vP=aP;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG,{'opaque_fragment':`float gA;{
+  patch(m,RD+'attribute vec2 aP;attribute float aR;'+vd,'vP=aP;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG+GREF,{'opaque_fragment':`float gA;{
    vec3 N=vNw,rd=vW-cameraPosition;float dist=length(rd);rd/=dist;vec3 Tg=vec3(N.z,0.,-N.x);vec4 a2=rm(vI,2),a3=rm(vI,3);float sd=h21(vec2(float(vI),3.7));
    // sheets of glass are never quite flat, and each hangs at its own slight angle
    float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
    float nv=max(-dot(rd,Ng),0.),F=.085+.915*pow(1.-nv,5.);
-   vec3 rf=dist<260.?envRay(vW+N*1.2,R,.5):skyCol(R)*.7;rf*=1.-.5*uNight;
+   vec3 rf=dist<260.?glassRef(vW+N*1.2,R,dist):skyCol(R)*.7;rf*=1.-.5*uNight;
    // breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door
    float h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-pow((vP.y-1.15)*2.2,2.));
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);
@@ -47,11 +47,11 @@ if(RO.L.length)(()=>{
  /* --- (1) the rooms: one buffer, one draw; every room gets the pages it needs. 28 bytes a corner: place in millimetres inside the room, where in the pictures, direction, colour, material --- */
  const VB=12000,IB=22000,VD_=42000,ID_=84000,PG=512,NP_=mobile?500:1300,NV=NP_*PG,PI_=1024,NI_=mobile?500:1300;
  const aP=new Int16Array(NV*4),aT=new Int16Array(NV*4),aN=new Int8Array(NV*4),aC=new Uint8Array(NV*4),aE=new Uint8Array(NV*4),IX=new Uint32Array(NI_*PI_);
- const g=new THREE.BufferGeometry(),mk=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,z);t.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,t);return t},AT=[mk('position',aP,4,false),mk('aT',aT,4,false),mk('aN',aN,4,true),mk('aC',aC,4,true),mk('aE',aE,4,false)];
+ const g=new THREE.BufferGeometry(),mk=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,z);t.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,t);return t},AT=[mk('position',aP,4,true),mk('aT',aT,4,true),mk('aN',aN,4,true),mk('aC',aC,4,true),mk('aE',aE,4,true)]/* all as fractions, see 04 */;
  const ia=new THREE.BufferAttribute(new Uint32Array(NI_*PI_),1);ia.setUsage(THREE.DynamicDrawUsage);g.setIndex(ia);g.setDrawRange(0,0);g.boundingSphere=new THREE.Sphere(new V3(),1e6);
  const vd='varying vec3 vL,vN;varying vec2 vU;varying vec4 vC;varying vec4 vE;flat varying int vI;varying float vF;',m=new THREE.MeshBasicMaterial({color:0xffffff});m.userData.u={uRm,uRo,uA,uS};
- patch(m,RD+'attribute vec4 aT,aN,aC,aE;uniform vec4 uRo;'+vd,`{vL=position*.001;vI=int(aT.z+.5);vec4 a=rm(vI,0),b=rm(vI,1);vU=aE.x<15.5?aT.xy/32767.:aT.xy/1024.;vN=aN.xyz;vC=aC;vE=vec4(aE.xyz,aN.w);
-  transformed=a.xyz+vec3(b.x,0.,b.y)*vL.x+vec3(0.,vL.y,0.)-vec3(b.z,0.,b.w)*vL.z;float d=distance(a.xz,cameraPosition.xz),k=smoothstep(uRo.x-7.,uRo.x-1.,d);vF=aE.z<.5?1.:aE.z<1.5?1.-k:-k;if(abs(vF)<.002)transformed=vec3(0.,-9e4,0.);}`,
+ patch(m,RD+'attribute vec4 aT,aN,aC,aE;uniform vec4 uRo;'+vd,`{vec4 E=floor(aE*255.+.5);vL=position*32.767;vI=int(aT.z*32767.+.5);vec4 a=rm(vI,0),b=rm(vI,1);vU=E.x<15.5?aT.xy:aT.xy*31.99902;vN=aN.xyz;vC=aC;vE=vec4(E.xyz,aN.w);
+  transformed=a.xyz+vec3(b.x,0.,b.y)*vL.x+vec3(0.,vL.y,0.)-vec3(b.z,0.,b.w)*vL.z;float d=distance(a.xz,cameraPosition.xz),k=smoothstep(uRo.x-7.,uRo.x-1.,d);vF=E.z<.5?1.:E.z<1.5?1.-k:-k;if(abs(vF)<.002)transformed=vec3(0.,-9e4,0.);}`,
  vd+RD+'uniform highp sampler2DArray uA,uS;'+LMG,{'opaque_fragment':`{
   if(vF<.999){float z=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vF>0.?z>vF:z>=-vF)discard;} // small things come and go grain by grain, never at a stroke
   vec4 a0=rm(vI,0),a1=rm(vI,1),a2=rm(vI,2),a3=rm(vI,3);vec3 q=vL,cl=cameraPosition-a0.xyz;cl=vec3(dot(cl.xz,a1.xy),cl.y,-dot(cl.xz,a1.zw));

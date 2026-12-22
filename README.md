@@ -51,7 +51,7 @@ Use the keyboard, the mouse, or both together. Press a key and go.
 
 **Bike extras** &nbsp; <kbd>F</kbd> bell &nbsp;·&nbsp; <kbd>V</kbd> change view &nbsp;·&nbsp; <kbd>X</kbd> wheelie &nbsp;·&nbsp; <kbd>E</kbd> get off and walk &nbsp;·&nbsp; <kbd>R</kbd> back to the road
 
-**Anywhere** &nbsp; <kbd>M</kbd> map &nbsp;·&nbsp; <kbd>P</kbd> photo &nbsp;·&nbsp; <kbd>1</kbd> day &nbsp;·&nbsp; <kbd>2</kbd> golden hour &nbsp;·&nbsp; <kbd>3</kbd> night &nbsp;·&nbsp; <kbd>4</kbd> rain &nbsp;·&nbsp; <kbd>5</kbd> match day &nbsp;·&nbsp; <kbd>6</kbd> film
+**Anywhere** &nbsp; <kbd>M</kbd> map &nbsp;·&nbsp; <kbd>P</kbd> photo &nbsp;·&nbsp; <kbd>1</kbd> match day &nbsp;·&nbsp; <kbd>2</kbd> day &nbsp;·&nbsp; <kbd>3</kbd> golden hour &nbsp;·&nbsp; <kbd>4</kbd> night &nbsp;·&nbsp; <kbd>5</kbd> rain &nbsp;·&nbsp; <kbd>6</kbd> film
 
 > [!TIP]
 > Press <kbd>5</kbd> for match day, ride up to the stadium steps, then press <kbd>E</kbd> to take a seat.

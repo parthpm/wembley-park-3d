@@ -7,4 +7,4 @@
   // railing on the coping
   const m=q(A,A2,s*.4),m2=q(B,B2,s*.4),l=Math.hypot(m2[0]-m[0],m2[1]-m[1]),k=Math.max(1,Math.round(l/1.6));for(const h of[.62,1.05])tube(v(m[0],a.hi+.36+h,m[1]),v(m2[0],b.hi+.36+h,m2[1]),.022);for(let j=0;j<k;j++){const t=j/k;tube(v(lerp(m[0],m2[0],t),lerp(a.hi,b.hi,t)+.34,lerp(m[1],m2[1],t)),v(lerp(m[0],m2[0],t),lerp(a.hi,b.hi,t)+1.41,lerp(m[1],m2[1],t)),.024)}
   SOLQ.push([m[0],m[1],m2[0],m2[1],.3,-99,Math.max(a.hi,b.hi)+1.6])}
- flushTubes(M(0x4a4f51,.5,.6),6);scene.add(W.mesh(mPave(0xffffff,'vec3(.33,.315,.29)')))}
+ flushTubes(M(0x4a4f51,.5,.6),6);scene.add(W.mesh(mPave(0xffffff)))}

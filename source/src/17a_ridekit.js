@@ -6,38 +6,11 @@ const kitGeo=(q,b)=>{const n=q.v,m=q.i,p=new Float32Array(n*3),N=new Int8Array(n
 await Promise.all(Object.entries(window.WKIT||{}).map(async([k,q])=>KIT_[k]=kitGeo(q,await inflate(q.z))));window.WKIT=null;
 // left hand from the right one: mirror across the bike, turn the triangles back round
 const mirrorZ=(g,dz)=>{const a=g.clone().translate(0,0,dz),b=a.clone(),p=b.attributes.position,n=b.attributes.normal,I=b.index.array;for(let i=0;i<p.count;i++){p.setZ(i,-p.getZ(i));n.setZ(i,-n.getZ(i))}for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}return mergeGeometries([a,b])};
-// bump from a height in metres, faded out once a pixel covers more than the pattern
-const BUMP=`vec3 bumpH(vec3 vp,vec3 n,float h){vec3 a=dFdx(vp),b=dFdy(vp),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
-float pxOf(vec3 p){return max(length(dFdx(p)),length(dFdy(p)));}`;
-const uBr={value:0},HANDV='attribute vec4 aG;varying vec4 vG;varying vec3 vL;uniform float uBr;';
-const gloveM=(()=>{const m=M(0xffffff,.8,0);m.userData.u={uBr};m.userData.k='glove';return patch(m,HANDV,'vG=aG;vL=position;{float a=-uBr*aG.z*.20,c=cos(a),s=sin(a);vec2 q=transformed.xy-vec2(.322,1.150);transformed.xy=vec2(.322,1.150)+vec2(c*q.x+s*q.y,-s*q.x+c*q.y);}','varying vec4 vG;varying vec3 vL;float gH,gR;'+LMG+BUMP,{color_fragment:`#include <color_fragment>
-{float m=vG.x,px=pxOf(vL),fd=1.-smoothstep(.0003,.0011,px),lea=smoothstep(.80,.92,m),cuf=smoothstep(.16,.30,m)*(1.-smoothstep(.40,.5,m)),str=smoothstep(.5,.6,m)*(1.-smoothstep(.72,.8,m));vec3 p=vL;
- // softshell back: a fine twill; palm and finger sides: grained leather; knitted cuff; webbing strap
- vec2 q=vec2(p.x+p.y*.5,p.z)*1000.;float tw=abs(fract((q.x+q.y)*.62)-.5)*2.,cr=vn(q*1.9);float wv=mix(.5,tw*.65+cr*.35,fd);
- float gr=vn(p.xz*1400.+p.y*900.)*.6+vn(p.xz*3100.-p.y*1700.)*.4;float ath=atan(p.z*0.+abs(p.z)-.285,p.y-1.125);float rib=.5+.5*cos(ath*64.);float web=.5+.5*sin(p.x*3600.);
- float nap=fbm(p.xz*95.+p.y*60.);vec3 c=mix(vec3(.046,.030,.020),vec3(.098,.066,.044),mix(.5,wv*.35+gr*.65,fd))*(.62+.76*nap);c=mix(c,vec3(.040,.027,.019)*(.7+.6*gr),lea);c=mix(c,vec3(.018,.019,.021)*(.55+.75*mix(.5,rib,fd)),cuf);c=mix(c,vec3(.040,.042,.045)*(.8+.4*mix(.5,web,fd)),str);
- // wear: paler where the cloth rubs, dusty in the hollows
- c*=.85+.30*vn(p.xz*70.+3.);{float kn=smoothstep(.030,.010,abs(p.x-.336))*smoothstep(1.150,1.166,p.y)*(1.-lea);c=mix(c,vec3(.150,.112,.080),kn*(.25+.5*vn(p.xz*420.)));c=mix(c,vec3(.095,.085,.070),.35*smoothstep(.52,.75,vn(p.xz*160.+9.))*(1.-cuf)*(1.-str));}
- float sm=vG.y*6.,ed=1.-smoothstep(.25,1.1,sm),st=(1.-smoothstep(.34,.52,sm))*smoothstep(.22,.32,fract(p.x*330.+p.y*120.))*step(m,.2);c*=1.-.45*ed*step(m,.2);c=mix(c,vec3(.27,.205,.135),st);
- float tab=str*smoothstep(.006,.004,abs(p.z>0.?p.z-.281:p.z+.281));c=mix(c,vec3(.20,.20,.195),tab*.8);
- gH=(gr*.00022*(1.-cuf)*(1.-str)+rib*.0005*cuf+web*.00018*str)*fd+st*.00022-ed*.0004*step(m,.2);gR=mix(.80,.52+.18*gr,lea);gR=mix(gR,.42,tab);diffuseColor.rgb=c;}`,
- roughnessmap_fragment:'float roughnessFactor=gR;',normal_fragment_maps:'normal=bumpH(-vViewPosition,normal,gH);'})})();
-const sleeveM=(()=>{const m=M(0xffffff,.9,0);m.userData.k='sleeve';return patch(m,'attribute vec4 aG;varying vec4 vG;varying vec3 vL;','vG=aG;vL=position;','varying vec4 vG;varying vec3 vL;float gH,gR;'+LMG+BUMP,{color_fragment:`#include <color_fragment>
-{float s=vG.x*.5401,a=vG.y*6.28318,px=pxOf(vL),fd=1.-smoothstep(.0004,.0013,px),cuff=1.-smoothstep(.0300,.0310,s);
- float u=a*.052*620.,w=s*620.;vec2 k=vec2(fract(u)-.5,w);float kn=abs(fract(w+abs(k.x)*1.1)-.5)*2.*smoothstep(.5,.30,abs(k.x));float rib=.5+.5*cos(a*74.);
- vec3 c=vec3(.030,.085,.300)*mix(.80,1.,mix(.6,kn,fd))*mix(.42,1.08,smoothstep(.05,.75,vG.z));c*=.90+.20*vn(vL.xz*46.);c=mix(c,c+vec3(.02),.35*vn(vL.xz*900.+vL.y*700.)*fd);
- c=mix(c,vec3(.016,.017,.020)*(.5+.85*mix(.55,rib,fd)),cuff);float seam=(1.-smoothstep(.0,.0012,abs(s-.0310)));c*=1.-.55*seam;
- // seam down the inside of the arm
- float sl=abs(a-4.35)*.05;c*=1.-.35*(1.-smoothstep(.0003,.0012,sl))*(1.-cuff);
- gH=kn*.00016*fd*(1.-cuff)+rib*.0009*cuff*fd-seam*.0010-(1.-smoothstep(0.,.0012,sl))*.0007*(1.-cuff);diffuseColor.rgb=c;}`,normal_fragment_maps:'normal=bumpH(-vViewPosition,normal,gH);'})})();
+const uBr=PLAIN.u.uBr;
+const gloveM=plainM('glove',0xffffff,.8);
+const sleeveM=plainM('sleeve',0xffffff,.9);
 // bare forearm: warm skin, pores, a little hair lying towards the wrist, redder where it is thin
-const skinM=(()=>{const m=M(0xffffff,.55,0);m.userData.k='skin';return patch(m,'attribute vec4 aG;varying vec4 vG;varying vec3 vL;','vG=aG;vL=position;','varying vec4 vG;varying vec3 vL;float gH,gR;'+LMG+BUMP,{color_fragment:`#include <color_fragment>
-{float s=vG.x*.45,a=(vG.y-.5)*6.28318,px=pxOf(vL),fd=1.-smoothstep(.0003,.0012,px),top_=smoothstep(-.35,.75,cos(a));float mt=fbm(vec2(s*75.,a*2.6)),po=vn(mat2(.8,.6,-.6,.8)*vL.xz*1900.+vL.y*1300.)*.5+vn(mat2(.3,.95,-.95,.3)*vL.xz*3700.-vL.y*2100.)*.5;
- vec3 c=mix(vec3(.365,.205,.130),vec3(.285,.142,.080),top_);c*=.76+.46*mt;c=mix(c,vec3(.36,.15,.095),.38*smoothstep(.45,.8,vn(vec2(s*34.+5.,a*1.4))));c*=1.-.10*fd*po;
- // hairs: thin slanting strokes in staggered cells
- float hr=0.;for(int k=0;k<2;k++){vec2 g=vec2(s*(150.+30.*float(k))+a*1.5,a*21.+float(k)*7.3);vec2 i=floor(g),f=fract(g);float r=h21(i+float(k)*31.);f.y-=.5+(r-.5)*.5+(f.x-.5)*(r-.4)*.9;hr=max(hr,smoothstep(.085,.02,abs(f.y))*smoothstep(0.,.25,f.x)*smoothstep(1.,.55,f.x)*step(.35,r));}c=mix(c,vec3(.050,.028,.018),hr*.26*top_*fd);
- float m1=smoothstep(.0021,.0014,length(vec2(s-.082,(a-.35)*.036)));c=mix(c,vec3(.075,.032,.02),m1*.8);
- c*=smoothstep(.0,.030,s-.045)*.45+.55;gH=po*.00003*fd;gR=.58+.12*po;diffuseColor.rgb=c;}`,roughnessmap_fragment:'float roughnessFactor=gR;',normal_fragment_maps:'normal=bumpH(-vViewPosition,normal,gH);'})})();
+const skinM=plainM('skin',0xffffff,.55);
 /* fittings that only the bike you ride carries */
 const tubeZ=(P,r,s=20,c=8)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new V3(...p))),s,r,c);
 const wireBasket=(fine)=>{const T_={dark:[]},c=fine?6:4,t=(a,b,r)=>{const A=new V3(...a),d=new V3(...b).sub(A),L=d.length(),g=new THREE.CylinderGeometry(r,r,L,c,1,true);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.divideScalar(L)));T_.dark.push(g.translate(A.x+d.x*L/2,A.y+d.y*L/2,A.z+d.z*L/2))};
@@ -71,23 +44,11 @@ const bikeDetail=mt=>{const O={dark:[],alloy:[],lev:[],brass:[]},tor=(R,r,x,y,z,
 // a bottle rolling about in the basket: brushed steel with a black cap
 const bottleG=()=>new THREE.LatheGeometry([[0,0],[.031,0],[.034,.004],[.034,.165],[.031,.180],[.022,.192],[.022,.196]].map(p=>new THREE.Vector2(...p)),32),capG=()=>new THREE.LatheGeometry([[.021,.196],[.0245,.197],[.0245,.223],[.022,.226],[0,.226]].map(p=>new THREE.Vector2(...p)),28);
 // paint under lacquer, with road dirt thrown up from the wheels
-const bodyM=(c,k)=>{const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.42,metalness:.05,clearcoat:1,clearcoatRoughness:.07});m.userData.k='bike'+k;return patch(m,'varying vec3 vL;','vL=position;','varying vec3 vL;'+LMG,{color_fragment:`#include <color_fragment>
+const bodyM=(c,k)=>{const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.42,metalness:.05,clearcoat:1,clearcoatRoughness:.07});m.userData.k='bikepaint';return patch(m,'varying vec3 vL;','vL=position;','varying vec3 vL;'+LMG,{color_fragment:`#include <color_fragment>
 {float px=max(length(dFdx(vL)),length(dFdy(vL))),fd=1.-smoothstep(.0012,.006,px),lo=smoothstep(.66,.22,vL.y);float sp=smoothstep(.62,.80,vn(vL.xy*210.+vL.z*160.)*.55+vn(vL.xy*70.+vL.z*50.)*.45+lo*.10);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.092,.074),clamp(lo*(.12+.20*vn(vL.xy*22.+vL.z*9.))+sp*lo*.7*fd,0.,.75));}`})};
-const tyreM=()=>{const m=M(0xffffff,.9,0);m.defines={USE_UV:1};m.userData.k='tyre';return patch(m,'','','',{color_fragment:`#include <color_fragment>
-{float v=abs(fract(vUv.y+.5)-.5),px=fwidth(vUv.x*150.),fd=1.-smoothstep(.25,.8,px);vec3 c=mix(vec3(.030,.029,.028),vec3(.016),smoothstep(.10,.16,v));float gr=step(abs(v-.055),.006)+step(v,.10)*step(.76,fract(vUv.x*150.+v*9.));c*=1.-.6*clamp(gr,0.,1.)*fd;c+=vec3(.020,.018,.014)*smoothstep(.13,.02,v);c=mix(c,vec3(.34,.35,.35),smoothstep(.216,.220,v)*smoothstep(.243,.239,v));diffuseColor.rgb=c;}`})};
+const tyreM=()=>plainM('tyre',0xffffff,.9);
 /* the camera drone: matt shell, machined motor bells, sensor eyes, cooling grille, gimbal and props blurred by speed */
-function buildDrone(G,props){const m=M(0xffffff,.6,0);m.userData.k='drone';patch(m,'attribute vec4 aG;varying vec4 vG;varying vec3 vL;','vG=aG;vL=position;','varying vec4 vG;varying vec3 vL;float gR,gM,gH;vec3 gE;'+LMG+BUMP,{color_fragment:`#include <color_fragment>
-{float cop=0.,k=vG.x,px=pxOf(vL),fd=1.-smoothstep(.0003,.0014,px),can=smoothstep(.40,.46,k)*(1.-smoothstep(.54,.60,k)),eye=smoothstep(.66,.71,k)*(1.-smoothstep(.79,.84,k)),dk=smoothstep(.90,.97,k),ln=smoothstep(.12,.22,k)*(1.-smoothstep(.28,.36,k)),ao=mix(.30,1.,vG.w);
- float sp=vn(vL.xz*2100.+vL.y*1300.);vec3 c=vec3(.150,.156,.160)*(.88+.24*mix(.5,sp,fd));float bat=step(abs(vL.x),.0330)*step(.010,vL.y)*step(-.0085,vL.z)*(1.-vG.z);c=mix(c,vec3(.098,.103,.107)*(.88+.24*mix(.5,sp,fd)),bat);c=mix(c,vec3(.052,.054,.057),vG.y);{// arms: woven carbon under a satin lacquer, with a moulded wire channel
- vec2 w=vec2(abs(vL.x),vL.z)*1000.;vec2 wa=vec2(w.x*.62+w.y*.78,w.x*.78-w.y*.62)*.62;vec2 wf=fract(wa*.5);float up_=step(.5,fract((floor(wa.x)+floor(wa.y))*.5));float th=mix(abs(fract(wa.x)-.5),abs(fract(wa.y)-.5),up_)*2.;vec3 cb=mix(vec3(.018,.019,.021),vec3(.050,.053,.057),up_*.75+.25*(1.-th));c=mix(c,mix(vec3(.030,.032,.035),cb,fd),vG.z*(1.-can)*(1.-vG.y));}c=mix(c,vec3(.03),ln*.8);
- // printed lettering on the battery deck
- vec2 q=vec2(vL.x,vL.z-.070)*1000.;float pr=0.;if(vL.y>.02&&bat>.5){float r=length(q-vec2(0.,-26.));pr=max(pr,smoothstep(.45,.15,abs(r-5.6)));pr=max(pr,smoothstep(.45,.15,abs(length(q-vec2(0.,-23.))-9.))*step(q.y,-23.));vec2 t=vec2(q.x+12.,q.y+6.);float cl=floor(t.x/2.4),f=fract(t.x/2.4);if(t.y>0.&&t.y<2.6&&cl>=0.&&cl<10.)pr=max(pr,step(.18,f)*step(f,.78)*step(.32,h21(vec2(cl*3.1,floor(t.y/.52)*1.7))));}c=mix(c,vec3(.42),pr*.7*fd);
- {// motor bell: machined rim, slots, and the copper windings showing between them
- bool fr_=vL.z<0.;vec3 mc=fr_?vec3(.205,.012,-.150):vec3(.185,-.012,.175);vec2 mq=vec2(abs(vL.x)-mc.x,vL.z-mc.z);float hy=vL.y-mc.y,an=atan(mq.y,mq.x),rr=length(mq);float slot=smoothstep(.30,.38,abs(fract(an*1.9099)-.5))*smoothstep(.0010,.0022,hy)*smoothstep(.0125,.0112,hy)*step(.0125,rr);float top_=step(.0195,hy);float tw_=.5+.5*sin((hy*1000.+an*3.)*7.);vec3 al=vec3(.34,.35,.36)*(.85+.3*vn(vec2(rr*9000.,an*2.)));al=mix(al,vec3(.55),smoothstep(.0009,.0003,abs(rr-.0158))*top_);float hole=top_*smoothstep(.0021,.0016,length(vec2(rr-.0112,(fract(an*.9549+.25)-.5)*6.2832/6.*.0112)));al*=1.-.92*hole;vec3 cu=vec3(.40,.135,.040)*(.45+.75*tw_);c=mix(c,mix(al,cu,slot),can);cop=slot*can;}c=mix(c,vec3(.012,.013,.016),eye);c=mix(c,vec3(.016),dk);c*=ao;diffuseColor.rgb=c;gR=mix(.56+.12*sp,.28,can);gR=mix(gR,.05,eye);gR=mix(gR,.38,vG.z*(1.-can));gR=mix(gR,.42,cop);gM=can*mix(.92,.6,cop);gH=sp*.00005*fd*(1.-can)*(1.-eye);
- // battery gauge, and a navigation lamp under each arm: red ahead, green behind
- gE=vec3(0.);float zt=step(.098,vL.z);for(int i=0;i<4;i++){float x=-.0072+float(i)*.0048;gE+=zt*vec3(1.,1.,.96)*smoothstep(.0013,.0006,length(vL.xy-vec2(x,.0225)))*(i==3?.05:2.2);}
- vec2 a=abs(vL.xz);bool fr=vL.z<0.;vec3 L=fr?vec3(.205,.012,.150):vec3(.185,-.012,.175);float lamp=smoothstep(.0030,.0010,abs(vL.y-(L.y-.0125)))*step(length(a-L.xz),.0245)*step(.0166,length(a-L.xz));float bl=fr?1.:.12+.88*step(.86,fract(uTime*.9));gE+=lamp*(fr?vec3(2.6,.10,.05):vec3(.10,2.8,.42))*bl;}`,
- roughnessmap_fragment:'float roughnessFactor=gR;',metalnessmap_fragment:'float metalnessFactor=gM;',normal_fragment_maps:'normal=bumpH(-vViewPosition,normal,gH);',emissivemap_fragment:'totalEmissiveRadiance+=gE*mix(1.,2.4,uNight);'});
+function buildDrone(G,props){const m=plainM('drone',0xffffff,.6);
  {const q=new THREE.Mesh(KIT_.drone||new THREE.BufferGeometry(),m);q.castShadow=q.receiveShadow=true;q.visible=!!KIT_.drone;G.add(q);DRONE_.push(q)}
  // gimbal: yoke, camera ball, stacked lenses; rotor hubs and folded blade roots
  const L=[],k=(g,x,y,z)=>L.push((g.index?g.toNonIndexed():g).translate(x,y,z));k(new RoundedBoxGeometry(.052,.034,.040,3,.012),0,-.026,-.112);k(new RoundedBoxGeometry(.012,.030,.022,2,.004),.034,-.024,-.110);k(new THREE.CylinderGeometry(.0125,.0135,.014,24).rotateX(Math.PI/2),-.010,-.026,-.136);k(new THREE.CylinderGeometry(.0085,.0085,.012,20).rotateX(Math.PI/2),.013,-.020,-.135);

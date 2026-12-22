@@ -26,7 +26,8 @@ function scatter(q,N,gap,ok){let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=M
  for(const o of PLK('brook')){o.s=[];for(let i=2;i<o.p.length;i+=2){const ax=o.p[i-2],an=o.p[i-1],dx=o.p[i]-ax,dn=o.p[i+1]-an,L=Math.hypot(dx,dn);if(L<.1)continue;for(let t=0;t<L;t+=2){const x=ax+dx*t/L,n=an+dn*t/L,ok=x>TR.x0+12&&x<TR.x0+GW-12&&n<TR.n0-12&&n>TR.n0-GH+12&&lineGap(x,n,true)>3.2&&free(x,n,3);let y=1e9;if(ok)for(let k=-4;k<=4;k+=2)y=Math.min(y,hT(x-dn/L*k,n+dx/L*k));o.s.push([x,n,y,-dn/L,dx/L,ok])}}}
  for(const o of PLK('brook'))for(const s of o.s)if(s[5]){const[i,j]=at(s[0],s[1]);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const x=TR.x0+(i+a)*TR.s,n=TR.n0-(j+b)*TR.s;if(Math.hypot(x-s[0],n-s[1])<2.9&&lineGap(x,n,true)>1.5){const k=(j+b)*TR.nx+i+a;th[k]=Math.min(th[k],Math.round((s[2]-1.1)*100))}}}
  for(const o of PLK('brook'))for(let r=0;r<3;r++)o.s.forEach((s,i)=>{const L=o.s.slice(Math.max(0,i-4),i+5).filter(q=>q[5]);if(s[5])s[2]=L.reduce((a,q)=>a+q[2],0)/L.length})}
-const inWater=(x,n,r=0)=>PONDS.some(o=>Math.abs(o.p[0]-x)<90&&Math.abs(o.p[1]-n)<90&&(inPoly(ringOf(o),x,n)||r&&segD(o.p,x,n,true)<r));
+const inBB=(o,x,n,r)=>{let b=o.bb;if(!b){b=o.bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<o.p.length;i+=2){b[0]=Math.min(b[0],o.p[i]);b[1]=Math.min(b[1],o.p[i+1]);b[2]=Math.max(b[2],o.p[i]);b[3]=Math.max(b[3],o.p[i+1])}}return x>=b[0]-r&&n>=b[1]-r&&x<=b[2]+r&&n<=b[3]+r};
+const inWater=(x,n,r=0)=>PONDS.some(o=>Math.abs(o.p[0]-x)<90&&Math.abs(o.p[1]-n)<90&&inBB(o,x,n,r)&&(inPoly(ringOf(o),x,n)||r&&segD(o.p,x,n,true)<r));
 // podium gardens, one storey up between the towers
 {const id=new Set([1464141152,1492437720,1492437721,1492947764,1492947765,1485957439,852414427,542239027,542239002,1485316190,1007529390]);for(const b of D.B)if(id.has(b.i)&&b.t<15.5&&b.t-b.b<10){const o={p:b.p,y:b.t,b};if(areaOf(o)>400)PODIUM.push(o)}}
 const clearDeck=(o,x,n,r)=>[[0,0],[r,0],[-r,0],[0,r],[0,-r]].every(([a,b])=>inPoly(ringOf(o),x+a,n+b)&&bldTop(x+a,n+b)<=o.y+.05);

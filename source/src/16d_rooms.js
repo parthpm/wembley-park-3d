@@ -29,7 +29,7 @@ if(RO.L.length)(()=>{
    // sheets of glass are never quite flat, and each hangs at its own slight angle
    float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
    float nv=max(-dot(rd,Ng),0.),F=.085+.915*pow(1.-nv,5.);
-   vec3 rf=dist<260.?envRay(vW+N*1.2,R,.5):skyCol(R)*.7;
+   vec3 rf=dist<260.?envRay(vW+N*1.2,R,.5):skyCol(R)*.7;rf*=1.-.5*uNight;
    // breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door
    float h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-pow((vP.y-1.15)*2.2,2.));
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);
@@ -39,7 +39,7 @@ if(RO.L.length)(()=>{
    gA=1.-(1.-F)*(1.-dt)*.94;outgoingLight=rf*F+dirt*dt;
    // out of reach (or not furnished yet): the room as one tone, the average of what it would show
    float far=max(smoothstep(uRo.y-45.,uRo.y-8.,distance(rm(vI,0).xz,cameraPosition.xz)),1.-a2.w);
-   if(far>0.){vec4 L=rm(vI,4),b=rm(vI,5);vec3 rm_=b.rgb*L.rgb*L.w*(.30+.24*h+.10*vn(vP*vec2(1.3,2.1)+sd*60.))*mix(.62,.60,uNight)+b.rgb*uAmb*.05;outgoingLight+=rm_*(1.-gA)*far;gA=mix(gA,1.,far);}
+   if(far>0.){vec4 L=rm(vI,4),b=rm(vI,5);vec3 rm_=b.rgb*L.rgb*L.w*(.30+.24*h+.10*vn(vP*vec2(1.3,2.1)+sd*60.))*mix(.62,1.15,uNight)+b.rgb*uAmb*.05;outgoingLight+=rm_*(1.-gA)*far;gA=mix(gA,1.,far);}
    }
    #include <opaque_fragment>
    gl_FragColor=vec4(outgoingLight,gA);`,'fog_fragment':'gl_FragColor.rgb/=max(gA,1e-3);\n#include <fog_fragment>\ngl_FragColor.rgb*=gA;'});
@@ -75,7 +75,7 @@ if(RO.L.length)(()=>{
   if(a2.z>.01){vec3 s=vec3(dot(uSunD.xz,a1.xy),uSunD.y,-dot(uSunD.xz,a1.zw));if(s.z<-.03){float t=(q.z+.2)/-s.z;vec2 p=q.xy+s.xy*t;float aw=a5.w>.1?step(p.y+s.y/-s.z*a5.w,a3.w):1.;vec2 b=vec2(.015+t*.004);float k=smoothstep(a3.x-b.x,a3.x+b.x,p.x)*smoothstep(a3.y+b.x,a3.y-b.x,p.x)*smoothstep(a3.z-b.x,a3.z+b.x,p.y)*smoothstep(a3.w+b.x,a3.w-b.x,p.y);k*=smoothstep(.03,.045+t*.004,abs(fract((p.x-a3.x)/1.75+.5)-.5)*1.75);lit+=uSunC*.34*max(dot(N,s),0.)*k*aw*a2.z*mix(ao,1.,.5);lit+=uSunC*.010*a2.z*a5.rgb*ao*exp(-q.z*.18);}}
   vec3 col=alb*lit*mix(1.,.86,uNight)+(lc*a4.w*S+uAmb*day*.35*pow(max(dot(R,wn),0.),6.)*(1.-uNight*.9))*fr*ao+a5.rgb*lc*a4.w*fr*gl*.35*ao;
   col+=alb*vE.y/255.*vec3(1.,.97,.92)*mix(1.9,1.35,uNight);
-  outgoingLight=col*mix(.60,.52,uNight)*mix(1.,.72,uWet*(1.-uNight));}
+  outgoingLight=col*mix(.60,1.02,uNight)*mix(1.,.72,uWet*(1.-uNight));}
  #include <opaque_fragment>`});
  const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-9;mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.userData.x='room';scene.add(mesh);RO.mesh=mesh;
  /* --- the pen: every part is written through here, in metres: x across to the viewer's right, h up, z into the shop --- */

@@ -65,13 +65,13 @@ RSGN.tags=[0,1,2,3].map(k=>RSG.add(330,150,(g,w,h)=>{const c=['#c9ccd2','#2f3b8f
 const RNAVY=K('#232a35'),RSTL=new Soup(),RCLD=new Soup(),RGRN=new Soup(),RAIL_LIT=new Soup(),RINT=new Soup(),RCAN=[];// painted steel, cladding, green glass, lights
 const PLOBY=[];// solids that only matter at one level, [x,n,radius,height]: see the note in 20c_ride.js
 const rSolid=(ax,an,bx,bn,r,y)=>{const L=Math.hypot(bx-ax,bn-an),k=Math.max(1,Math.ceil(L/.45));for(let i=0;i<=k;i++){const p=[lerp(ax,bx,i/k),lerp(an,bn,i/k),r];y===undefined?PLOB.push(p):PLOBY.push([...p,y])}};
-function rLitP(S){const o=[];for(let i=0;i<S.p.length;i+=90)o.push([S.p[i],-S.p[i+2]]);return o}
+function rLitP(S){const o=[];for(let i=0;i<S.p.length;i+=90)o.push([S.p.at(i),-S.p.at(i+2)]);return o}
 
 // painted pipework of the station, bridges and lineside: one instanced mesh, a colour each
 const RAIL_TINT=[];function flushTint(col,min=0){const c=K(col);for(const t of tubes)RAIL_TINT.push([...t,c]);tubes.length=0}
 function tintMesh(){if(!RAIL_TINT.length)return;const n=RAIL_TINT.length,m=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,5,1,true),M(0xffffff,.42,.35),n),o=new THREE.Object3D(),up=new V3(0,1,0),d=new V3();RAIL_TINT.forEach(([a,b,r,c],i)=>{d.subVectors(b,a);const L=d.length();o.position.addVectors(a,b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.divideScalar(L||1));o.scale.set(r,L,r);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c)});m.castShadow=m.receiveShadow=true;m.userData.x='tint';scene.add(m)}
 // how far a point is from the nearest track centre line
-const railD=(x,n)=>{let b=99;for(const c of D.chains)for(let i=3;i<c.length;i+=3){if(Math.abs(c[i]-x)>16||Math.abs(c[i+1]-n)>16)continue;const ax=c[i-3],an=c[i-2],ex=c[i]-ax,en=c[i+1]-an,u=clamp(((x-ax)*ex+(n-an)*en)/(ex*ex+en*en||1),0,1);b=Math.min(b,Math.hypot(x-ax-ex*u,n-an-en*u))}return b};
+const RCG=(()=>{const G=new Map();for(const c of D.chains)for(let i=3;i<c.length;i+=3){const k=Math.floor(c[i]/16)*5000+Math.floor(c[i+1]/16);(G.get(k)||G.set(k,[]).get(k)).push(c[i],c[i+1],c[i-3],c[i-2])}return G})(),railD=(x,n)=>{let b=9801;const a=Math.floor(x/16)*5000+Math.floor(n/16);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){const g=RCG.get(a+p*5000+q);if(g===undefined)continue;for(let i=0;i<g.length;i+=4){if(Math.abs(g[i]-x)>16||Math.abs(g[i+1]-n)>16)continue;const ax=g[i+2],an=g[i+3],ex=g[i]-ax,en=g[i+1]-an,u=clamp(((x-ax)*ex+(n-an)*en)/(ex*ex+en*en||1),0,1),r=x-ax-ex*u,s=n-an-en*u,d=r*r+s*s;if(d<b)b=d}}return Math.sqrt(b)};
 // a wall that carries a road or building over the railway: solid between the tracks, a girder where they pass beneath. y(x,n) = top; o = outward offset
 function rWall(S,ax,an,bx,bn,yt,yb,col,gird=K('#5a5f60'),dep=1.15){const L=Math.hypot(bx-ax,bn-an),N=Math.max(1,Math.ceil(L/.8)),P=t=>[lerp(ax,bx,t),lerp(an,bn,t)];let open=false;for(let i=0;i<N;i++){const p=P(i/N),q=P((i+1)/N),m=P((i+.5)/N),ya=yt(...p),yb_=yt(...q),o=railD(m[0],m[1])<2.75&&ya-hT(m[0],m[1])>4.2,f=(e,y)=>[e[0],y,-e[1]];if(o){S.quad(f(p,ya-dep),f(q,yb_-dep),f(q,yb_),f(p,ya),gird)}else S.quad(f(p,yb(...p)),f(q,yb(...q)),f(q,yb_),f(p,ya),col);if(o!==open||i===N-1&&o){const e=o!==open?p:q;/* end of an abutment: show its thickness */const nx=(bn-an)/L*.9,nn=-(bx-ax)/L*.9;for(const s_ of[1,-1])S.quad([e[0]-nx*s_,yb(...e),-e[1]+nn*s_],[e[0],yb(...e),-e[1]],[e[0],yt(...e)-dep,-e[1]],[e[0]-nx*s_,yt(...e)-dep,-e[1]+nn*s_],col);open=o}}}
 // White Horse Bridge: the mapped square, bridge and approach are one continuous deck, built in 09_road_bridges.js
@@ -79,4 +79,4 @@ const WHD=pts([-412.6,-211.4,-412.7,-214.6,-419.8,-214.9,-425.4,-216.5,-459.2,-2
  whY=(x,n)=>{const t=((x+372)*-.842+(n+184)*-.54);/* metres along the bridge from the square */return t<0?12.42:t<46?12.42+.62*Math.sin(Math.PI*clamp(t/50,0,1))+t*.004:t<62?12.62:lerp(12.62,11.0,sst(62,122,t))};
 D.decks=D.decks.filter(d=>![12932860,12932895,12932894].includes(d.i));D.ribs=D.ribs.filter(r=>!(r.p[0]<-360&&r.p[0]>-460&&r.p[1]<-170&&r.p[1]>-225));
 // two mapped walls are the parapets of the road over the railway, not walls standing on the tracks
-for(const o of PLW)if(o.i===287131773||o.i===545657865)o.k='parapet';
+for(const o of PLW)if(o.i===287131773||o.i===545657865)o.k='parapet';PLKC.clear();

@@ -4,8 +4,8 @@
    13 broad (48 m a tile): R damp and dirt clouds, G tracks, B worn paler ground
    14 walls (8 m a tile, y up the wall): R rain streaks, G grime and repairs, B salts and pale runs */
 const WEAR={near:12,far:13,wall:14};
-{const t=U.tA.value,S=t.image.width,n0=t.image.depth;let s=90210;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},k=S/1024;
- const sheet=f=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,S,S);g.scale(k,k);g.globalCompositeOperation='lighter';g.lineCap=g.lineJoin='round';f(g);return g.getImageData(0,0,S,S).data};
+{const canv0=z=>{const c=document.createElement('canvas');c.width=c.height=z;return[c,c.getContext('2d',{willReadFrequently:true})]},t=U.tA.value,S=t.image.width,n0=WTEX.A.length;let s=90210;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},k=S/1024;
+ const sheet=f=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,S,S);g.scale(k,k);g.globalCompositeOperation='lighter';g.lineCap=g.lineJoin='round';f(g);return c};
  const R=a=>`rgba(255,0,0,${a})`,G=a=>`rgba(0,255,0,${a})`,B=a=>`rgba(0,0,255,${a})`;
  // draw at every wrapped position that can touch the tile
  const wrap=(g,x,y,rad,f)=>{for(const i of[-1024,0,1024])for(const j of[-1024,0,1024]){const X=x+i,Y=y+j;if(X+rad<0||X-rad>1024||Y+rad<0||Y-rad>1024)continue;g.save();g.translate(X,Y);f(g);g.restore()}};
@@ -37,4 +37,5 @@ const WEAR={near:12,far:13,wall:14};
   for(let i=0;i<40;i++)soft(g,r()*1024,r()*1024,30+r()*170,G,.07+r()*.2,.3+r()*.7,r()*3);
   for(let i=0;i<14;i++)soft(g,r()*1024,r()*1024,12+r()*50,B,.10+r()*.25,.3+r()*.4,r()*.6);
   for(let i=0;i<60;i++){const x=r()*1024,y=r()*1024,q=1+r()*3;wrap(g,x,y,6,g=>{g.fillStyle=G(.3);g.beginPath();g.arc(0,0,q,0,7);g.fill()})}});
- const d=new Uint8Array(S*S*4*(n0+3));d.set(t.image.data);[near,far,wall].forEach((q,i)=>d.set(q,S*S*4*(n0+i)));t.image={data:d,width:S,height:S,depth:n0+3};t.dispose();t.needsUpdate=true;WEAR.near=n0;WEAR.far=n0+1;WEAR.wall=n0+2;WEAR.px=[near,far,wall]}
+ for(const[i,c]of[near,far,wall].entries()){arrPut(t,n0+i,c);if(TA0){const[h,g]=canv0(S/2);g.drawImage(c,0,0,S/2,S/2);arrPut(t,n0+i,h,1)}}
+ arrMip(t,TA0);if(TA0)arrLod(t,1);WEAR.near=n0;WEAR.far=n0+1;WEAR.wall=n0+2}

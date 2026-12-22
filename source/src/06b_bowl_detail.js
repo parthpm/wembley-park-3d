@@ -41,20 +41,28 @@ const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz
  float lay=(b1*(.35+.65*abs(vd.y))*sign(vd.y+.001)*.72+b2*(.30+.70*abs(vd.x))*sign(vd.x+.001)*.40)*inn*mix(.55,1.,smoothstep(.1,.8,gz));
  vec3 g=mix(vec3(.050,.112,.017),vec3(.092,.158,.026),.5+.5*lay);
  float big=fbm(p*.055+3.),mid=fbm(p*.42+11.);g*=.90+.20*big;g*=.93+.14*mid;g=mix(g,g*vec3(1.13,1.02,.78),smoothstep(.52,.80,fbm(p*vec2(.21,.17)+40.))*.35);
- float nd=1.-smoothstep(5.,34.,dc),nn=1.-smoothstep(1.5,11.,dc);
- g*=mix(vec3(1.),surfA(7.,p*.81),nd*.42);g*=1.+(vn(p*vec2(41.,37.))-.5)*.42*nd;g*=1.+(vn(p*6.3)-.5)*.13*(1.-smoothstep(25.,110.,dc));
+ // how much of the blades can be made out depends on how many of them fall in one point of the picture, not on how far away they are: a long lens brings them back
+ vec2 fx=fwidth(p);float dl=min(dc,max(min(fx.x,fx.y)*620.,max(fx.x,fx.y)*190.)),nd=1.-smoothstep(5.,34.,dl),nn=1.-smoothstep(1.5,11.,dl),nF=smoothstep(.18,.46,uFlood);
+ // under the lamps the green is deeper and cooler, and the two ways of the mower are closer together
+ g=mix(g,mix(vec3(.052,.128,.026),g*vec3(.74,1.,1.22),.68),nF);
+ // the sward is never one colour: tufts, thin places, and the fine lines the roller leaves along each band
+ {float tm=1.-smoothstep(20.,95.,dl);g*=1.+(fbm(p*vec2(2.7,3.1)+17.)-.5)*.34*tm;g*=1.+(vn(p*vec2(15.,11.))-.5)*.20*tm;g*=1.+(vn(vec2(p.x*9.,p.y*.7))-.5)*.11*tm*inn;}
+ g*=mix(vec3(1.),surfA(7.,p*.81),nd*.42);g*=1.+(vn(p*vec2(41.,37.))-.5)*.42*nd;g*=1.+(vn(p*6.3)-.5)*.13*(1.-smoothstep(25.,110.,dl));
  {vec2 q=p*vec2(170.,170.);float bl=vn(q+vec2(vn(p*23.)*5.,p.x*60.))*vn(q.yx*vec2(.31,1.)+4.);g*=1.+(bl-.25)*1.3*nn;g+=vec3(.02,.03,.006)*smoothstep(.62,.9,vn(p*vec2(95.,240.)))*nn;}
  // the green all-weather carpet round the pitch: bluer, flatter, no stripes
  vec3 cpt=vec3(.058,.098,.052)*(.90+.18*fbm(p*.5))*(1.+(vn(p*60.)-.5)*.35*nd);cpt*=1.-.12*smoothstep(.45,.7,fbm(p*vec2(.9,.2)));g=mix(cpt,g,inn);
  // wear: the keepers' patch, a few scuffs down the middle, the assistants' line
  float w=smoothstep(3.6,.8,length((a-vec2(50.6,0.))*vec2(1.1,.62)))*.36+smoothstep(1.1,.15,length(a-vec2(41.5,0.)))*.45+smoothstep(1.5,.2,length(p))*.25+smoothstep(.55,.1,abs(a.y-35.3))*step(a.x,52.)*.16;w*=smoothstep(.34,.70,fbm(p*2.6)+.10*w);g=mix(g,vec3(.150,.128,.062)*(.8+.5*vn(p*22.)),clamp(w,0.,.50));
- {vec2 c=floor(p/1.7);float r=h21(c+3.);vec2 q=(fract(p/1.7)-.5)*1.7+vec2(h21(c+5.)-.5,h21(c+8.)-.5);float dv=smoothstep(.10,.03,length(q*vec2(1.,1.9)))*step(.90,r)*inn*(1.-smoothstep(14.,40.,dc));g=mix(g,vec3(.085,.070,.035),dv*.55);}
+ {vec2 c=floor(p/1.7);float r=h21(c+3.);vec2 q=(fract(p/1.7)-.5)*1.7+vec2(h21(c+5.)-.5,h21(c+8.)-.5);float dv=smoothstep(.10,.03,length(q*vec2(1.,1.9)))*step(.90,r)*inn*(1.-smoothstep(14.,40.,dl));g=mix(g,vec3(.085,.070,.035),dv*.55);}
  float d=marks(p),fw=px*.75;float l=(1.-smoothstep(.050-fw*.5,.062+fw*.5,d))*min(1.,.060/max(fw*.55,.060)+.10);l*=.80+.20*vn(p*31.);l*=1.-.35*nn*smoothstep(.45,.8,vn(p*vec2(120.,130.)));g=mix(g,vec3(.60,.63,.57),l*.90);
  // kerb, drain and the grey resin path between the carpet and the stand
  float gv=smoothstep(8.62,8.66+px,gR);vec3 pv=vec3(.215,.212,.205)*(.84+.28*fbm(p*.6+2.))*(1.+(vn(p*47.)-.5)*.55*nd);pv*=1.-.22*smoothstep(.5,.75,fbm(p*vec2(.12,1.1)));float kb=smoothstep(8.62,8.64,gR)*(1.-smoothstep(9.02,9.04+px,gR));vec2 ar=a-vec2(50.1,31.4);float al=ar.x>ar.y?p.y:p.x;pv=mix(pv,vec3(.30,.30,.29)*(.9+.2*h21(vec2(floor(al/1.2),3.)))*(1.-.5*smoothstep(.485-px*.4,.5,abs(fract(al/1.2)-.5))),kb);pv=mix(pv,vec3(.03),smoothstep(.03+px*.5,.0,abs(gR-9.10))*.8);g=mix(g,pv,gv);
  diffuseColor.rgb=g;float wetG=mix(.16,1.,uWet)*(1.-gv)*inn;`,'roughnessmap_fragment':'float roughnessFactor=mix(.95,.74,wetG*.55+uWet*.45);','lights_fragment_end':'#include <lights_fragment_end>\n'+BLIT('vPw')+`reflectedLight.indirectSpecular*=mix(.30,.55,uWet);
  // wet blades glint when you look low across the pitch into the light
- {vec3 V=-vd3/dc,H=normalize(V+uSD);float gl=pow(max(H.y,0.),18.)*pow(gz,3.);reflectedLight.directSpecular+=uSunC*bSun(vPw)*gl*(1.-gv)*.018*(.4+1.2*vn(p*vec2(9.,9.)))*(1.+.8*lay);reflectedLight.indirectDiffuse+=uAmb*.045*pow(gz,6.)*(1.-gv)*bAmb(vPw);}`,'emissivemap_fragment':'totalEmissiveRadiance+=flood(diffuseColor.rgb,vec3(0.,1.,0.))*bLamp(vPw);'});
+ {vec3 V=-vd3/dc,H=normalize(V+uSD);float gl=pow(max(H.y,0.),18.)*pow(gz,3.);reflectedLight.directSpecular+=uSunC*bSun(vPw)*gl*(1.-gv)*.018*(.4+1.2*vn(p*vec2(9.,9.)))*(1.+.8*lay);reflectedLight.indirectDiffuse+=uAmb*.045*pow(gz,6.)*(1.-gv)*bAmb(vPw);}`,'emissivemap_fragment':`totalEmissiveRadiance+=flood(diffuseColor.rgb,vec3(0.,1.,0.))*bLamp(vPw);
+ // the rows of lamps along the two trusses shine back off the blades when you look low towards them
+ {vec3 V=-vd3/dc;float s_=0.;for(int i=0;i<2;i++){vec3 L=normalize(vec3(clamp(vPw.x-vd.x*20.,-58.,58.),64.,i==0?-44.:54.)-vPw);s_+=pow(max(normalize(V+L).y,0.),14.)*.5+pow(max(normalize(V+L).y,0.),60.)*.8;}
+ totalEmissiveRadiance+=vec3(.62,.80,.60)*uFlood*nF*s_*gz*gz*.030*(1.-gv)*mix(.3,1.,inn)*(.35+1.3*vn(p*vec2(9.,9.))*mix(1.,vn(p*vec2(61.,47.))*2.,nd))*(1.+.7*lay);}`});
  pm.onBeforeCompile=(f=>s=>{f(s);s.uniforms.uFlood=uFlood})(pm.onBeforeCompile);
  const pg=new THREE.PlaneGeometry(126,90);pg.rotateX(-Math.PI/2);const m=new THREE.Mesh(pg,pm);m.position.set(0,PY,5);m.receiveShadow=true;m.userData.pitch=1;scene.add(m)}
 const pv=(X,y,Z)=>v(X,PY+y,Z-5);

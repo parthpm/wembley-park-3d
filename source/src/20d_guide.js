@@ -6,13 +6,14 @@ const turning=()=>keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight||T-dLook
 // each lesson: keys to show, words, what counts as doing it, how long to wait before moving on anyway
 const LESSON={ride:[{k:['W'],t:'Hold to ride',on:()=>bk.v>2.2,need:.5},{k:['A','D'],t:'Steer, or just move the mouse',on:turning,need:.7},{k:['Tab'],t:'Switch to the drone. Press it again to get back on the bike',on:()=>false,need:9,skip:8,big:1},{k:['S'],t:'Brake',on:()=>keys.KeyS||keys.ArrowDown||mb.back,need:.25,skip:5}],
  drone:[{k:['W'],t:'Hold to fly',on:()=>vel.length()>5&&(keys.KeyW||keys.ArrowUp||mb.go),need:.5},{k:['A','D'],t:'Turn, or just move the mouse',on:turning,need:.7},{k:['Space','C'],t:'Up and down',on:()=>keys.Space||keys.KeyC||keys.KeyE||keys.KeyQ,need:.5},{k:['Tab'],t:'Back to the bike',on:()=>false,need:9,skip:6}]};
-const LIT={W:['KeyW','ArrowUp'],A:['KeyA','ArrowLeft'],D:['KeyD','ArrowRight'],S:['KeyS','ArrowDown'],Space:['Space','KeyE'],C:['KeyC','KeyQ'],Tab:['Tab'],R:['KeyR']};
+const LIT={W:['KeyW','ArrowUp'],A:['KeyA','ArrowLeft'],D:['KeyD','ArrowRight'],S:['KeyS','ArrowDown'],Space:['Space','KeyE'],C:['KeyC','KeyQ'],E:['KeyE'],Tab:['Tab'],R:['KeyR']};
 function tip(id,k,t){const o=$('#tip');if(GUIDE.cur!==id){GUIDE.cur=id;o.classList.remove('done');o.textContent='';for(const q of k){const b=document.createElement('kbd');b.textContent=q;o.append(b)}const s=document.createElement('span');s.textContent=t;o.append(s);o.classList.toggle('show',!!id)}for(const b of o.querySelectorAll('kbd'))b.classList.toggle('on',(LIT[b.textContent]||[]).some(c=>keys[c]))}
 $('#sw').onclick=()=>{setMode(mode==='drone'?'ride':'drone');el.focus();audioOn();capture()};
 function guide(dt){const G=GUIDE,L=LESSON[mode];place(dt);swChip();if(mobile||!L||document.body.classList.contains('clean')||!$('#map').hidden){if(G.cur)tip('',[],'');return}
  const input=Object.keys(keys).some(k=>keys[k])||T-dLook<.3||mb.go||mb.back;G.idle=input?0:G.idle+dt;
  // wedged against something with the pedals turning: offer a way out, then simply take it
  if(mode==='ride'){const push=rin.f>0&&Math.abs(bk.v)<.6&&bk.air<=0;G.stuck=push?G.stuck+dt:Math.max(0,G.stuck-dt*3);if(G.stuck>4.2){G.stuck=0;const r=toRoad(bk.x,bk.n);if(r){mount(...r);toast('Back on the road')}}else if(G.stuck>1.5){tip('stuck',['R'],'Back to the road');return}}
+ if(match&&nearGate()){tip('seat',['E'],'Take a seat for the match');return}
  if(G.gap>0){G.gap-=dt;return}const q=L[G.i[mode]];
  if(!q){// everything learned: stay quiet unless they stop and seem lost
   if(G.idle>8&&(mode==='ride'?Math.abs(bk.v)<.3:vel.length()<.6))tip('idle'+mode,L[0].k,L[0].t);else if(G.cur)tip('',[],'');return}

@@ -100,6 +100,10 @@ body.clean #mini,body.clean .panel,body.clean #attr,body.clean #labels{display:n
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
 <div id="title" hidden><h2>Bike around Wembley Park</h2><p>Real streets at true scale. Ride them, or press Tab to take off in a drone.</p><div><button id="go" class="hot">Start riding</button><button id="gowalk">Fly a drone</button></div></div>
 <div id="late" hidden><span></span><i></i></div><div id="load"><div><h1>Wembley Park Unlocked</h1><p id="msg">Loading the map…</p><i><b id="ldbar"></b></i></div></div><script>{let k=0;window.LP=()=>{const e=document.getElementById("ldbar");if(e)e.style.width=Math.min(98,++k/24*100)+"%"}}</script>
+<script>/* a start that stops says why, instead of standing still on its last message */
+{let told=0;const say=(why,e)=>{if(window.PLAY||told)return;told=window.STOPPED=1;const m=document.getElementById('msg');if(!m)return;const at=m.textContent.replace('\u2026','');m.textContent='Stopped while: '+at+'. '+why+(e?' ('+String(e).slice(0,140)+')':'');const b=document.createElement('button');b.className='again';b.textContent='Try again';b.onclick=()=>location.reload();m.after(b)};
+addEventListener('error',e=>{if(e.message)say('Something went wrong',e.message+' '+(e.lineno||''))});addEventListener('unhandledrejection',e=>{const r=e.reason;say('Something went wrong',r&&(r.message||r.type)||r)});
+addEventListener('webglcontextlost',()=>say('The browser took the graphics memory back. Close other tabs and try again'),true)}</script>
 <script src="wembley-data.js" onload="LP()"></script>
 <script src="wembley-styles.js" onload="LP()"></script>
 <script src="wembley-street.js" onload="LP()"></script>

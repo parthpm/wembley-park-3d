@@ -21,6 +21,16 @@ SLO.hook=(...R)=>{const was=R.map(r=>{const add=r.add;r.add=function(...o){for(c
 SLO.part=async(fn,...R)=>{SLO.on=true;SLO.end=0;SLO.hook(...R);await breathe(0);await fn();await SLO.show();SLO.add();SLO.on=false;SLO.end=1e18};
 // built but not ready to be drawn: reads as invisible whatever its owner sets, and gets its own setting back later
 SLO.hide=q=>{if(Object.getOwnPropertyDescriptor(q,'visible')?.get)return;let v=q.visible;SLO.q.push(q);Object.defineProperty(q,'visible',{configurable:true,enumerable:true,get:()=>false,set:x=>{v=x}});q.userData.show=()=>{delete q.userData.show;Object.defineProperty(q,'visible',{configurable:true,enumerable:true,writable:true,value:v})}};
+/* The library makes the programs for shadows and for the picture effects at the first draw, one after another, and waits for each. Here they are asked for ahead of time.
+   depth: the shadow program of a mesh, as WebGLShadowMap will want it. effects: runs the chain of effects with nothing drawn, only its programs asked for. ready: all built? */
+SLO.dk=new Set();
+SLO.depth=o=>{if(!o.castShadow||!o.isMesh||!o.geometry)return;const c=o.customDepthMaterial,kind=(o.isInstancedMesh?1:0)+(o.instanceColor?2:0)+(o.isBatchedMesh?4:0)+(o._colorsTexture?8:0)+(o.isSkinnedMesh?16:0);
+ for(const m of[].concat(o.material||[])){const side=m.shadowSide??[1,0,2][m.side],k=(c?c.uuid:'')+[side,kind,m.map?m.map.channel:'-',m.alphaTest>0?(m.alphaMap?2:1):0];if(SLO.dk.has(k))continue;SLO.dk.add(k);
+  const d=c||new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.side=side;d.map=m.map||null;d.alphaMap=m.alphaMap||null;d.alphaTest=m.alphaTest;const w=o.material,q=o.children,fog=PRE.s.fog;o.material=d;o.children=[];PRE.s.fog=null;/* the shadow pass knows no fog */try{renderer.compile(o,cam,PRE.s)}catch{}PRE.s.fog=fog;o.material=w;o.children=q}};
+SLO.effects=()=>{const r=renderer.render,e=new THREE.Scene();renderer.render=(s,c)=>{if(!s.isScene)renderer.compile(s,c,e)};try{comp.render()}finally{renderer.render=r;renderer.setRenderTarget(null)}};
+// every picture that is wanted and not on the card yet
+SLO.pictures=()=>{const S=new Set(),at=t=>{if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&!S.has(t)){S.add(t);if(renderer.properties.get(t).__version!==t.version)renderer.initTexture(t)}};scene.traverse(o=>{for(const m of[].concat(o.material||[])){for(const k in m)at(m[k]);const u=renderer.properties.get(m).uniforms;if(u)for(const k in u)at(u[k]?.value)}})};
+SLO.ready=()=>renderer.info.programs.every(p=>p.isReady());
 // compile, send pictures to the card, then show: nearest things first. Runs beside the build, one after another
 SLO.show=()=>{if(!SLO.on)return;const L=SLO.q.splice(0).filter(q=>q.parent),W=new Map(SLO.swap);SLO.swap.clear();return SLO.last=(SLO.last||Promise.resolve()).then(()=>SLO.show_(L,W)).catch(e=>{console.error('show',e);L.forEach(q=>q.userData.show?.())})};
 const rest=()=>new Promise(r=>SLO.go.unshift(r));
@@ -28,9 +38,10 @@ const slog=Q.has('log')?(k,q)=>{(SLO.log||(SLO.log=[])).push([Math.round(perform
 SLO.show_=async(L,W)=>{const P=async()=>{if(SLO.end<performance.now())await rest()};
  const at=q=>{const g=q.geometry;if(!g||q.isInstancedMesh||q.isBatchedMesh)return q.position;if(!g.boundingSphere)g.computeBoundingSphere();return g.boundingSphere.center},far=new Map();for(const q of L){far.set(q,at(q).distanceTo(cam.position));await P()}L.sort((a,b)=>far.get(a)-far.get(b));
  const mats=new Set(),run=q=>{const o=renderer.getRenderTarget();renderer.setRenderTarget(gRT);renderer.compile(q,cam,scene);renderer.setRenderTarget(o)};
- for(const q of L){const nw=[];q.traverse(o=>{for(const m of[].concat(o.material||[]))if(!mats.has(m)&&!SLO.mats.has(m)){mats.add(m);SLO.mats.add(m);nw.push(o)}});for(const o of nw){slog('compile',o);run(o.children.length?Object.assign(o.clone(false),{}):o);await P()}}
+ for(const q of L){const nw=[];q.traverse(o=>{for(const m of[].concat(o.material||[]))if(!mats.has(m)&&!SLO.mats.has(m)){mats.add(m);SLO.mats.add(m);nw.push(o)}});for(const o of nw){slog('compile',o);run(o.children.length?Object.assign(o.clone(false),{}):o);SLO.depth(o);await P()}}
  const TW=[];for(const[m,c]of W){const u=[];scene.traverse(o=>{if(o.material===m)u.push(o)});if(!u.length)continue;const d=new THREE.Mesh(u[0].geometry,c);d.receiveShadow=u[0].receiveShadow;d.castShadow=u[0].castShadow;run(d);mats.add(c);TW.push([u,c]);await P()}
  for(const m of mats){const U_=renderer.properties.get(m).uniforms||{};for(const k in U_){const t=U_[k]?.value;if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&!SLO.mats.has(t)){SLO.mats.add(t);slog('tex',t);renderer.initTexture(t);await P()}}}
+ while(!SLO.ready())for(let i=0;i<4;i++)await rest();
  for(const m of mats){const p=renderer.properties.get(m).currentProgram;while(p&&!p.isReady()){for(let i=0;i<6;i++)await rest()}if(p){slog('ready',m);p.getUniforms();p.getAttributes();await P()}}
  for(const[u,c]of TW)u.forEach(o=>o.material=c);
  // first sight of a thing is when its shape goes to the card, so no more than a megabyte or two a frame

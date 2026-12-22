@@ -1,6 +1,6 @@
 await SLO.file('wembley-rider.js');
 /* ---------- the hire bike: step-through e-bike, rider, gloves, live display ---------- */
-await tick('Wheeling out the bikes…');
+tick('Wheeling out the bikes…');
 // bike frame: x forward, y up, z right; wheels .33 m, wheelbase 1.15 m
 const bk={on:false,x:0,n:0,y:0,a:0,v:0,steer:0,lean:0,pitch:0,crank:0,air:0,vy:0,wh:0,wheel:0,look:0,lookP:0,view:0,bump:0,odo:0};
 const BIKE=(()=>{
@@ -58,11 +58,11 @@ const LAP=new THREE.Mesh(new THREE.SphereGeometry(1,28,16),KIT_.sleeve?(m=>{m.us
 diffuseColor.rgb=vec3(.012,.024,.030)*(.4+.8*fbm(vL.xz*vec2(5.,16.)));`})})(M(0xffffff,.92)):M(0x1a3a80,.9));LAP.visible=false;bIn.add(LAP);function lap(on,ft){LAP.visible=on;if(TORSO)TORSO.visible=on;if(on){LAP.position.set(-.245+.135*ft,.975-.095*ft,-.035*ft);LAP.scale.set(.120,.045,.130)}}
 const headlight=new THREE.SpotLight(0xfff1dc,0,34,.60,1,1.3);headlight.position.set(.86,.95,0);headlight.target.position.set(9,-.9,0);bSteer.children[0].add(headlight,headlight.target);const dashLight=new THREE.PointLight(0xdfeaff,0,1.6,1.4);dashLight.position.set(.05,1.45,0);bSteer.children[0].add(dashLight);
 // hire stands at every mapped cycle rack
-const STANDS=[];{const B=[],R_=[];for(const[x,n,cap]of WST.stands){if(hAt0(x,n)||x<-800||x>670||n<-420||n>1140)continue;const k=Math.min(6,Math.max(2,Math.round(cap/3)));let a=0;{let bd=1e9;for(const l of D.lines)for(let i=2;i<l.p.length;i+=2){const d=Math.hypot(l.p[i]-x,l.p[i+1]-n);if(d<bd){bd=d;a=Math.atan2(l.p[i+1]-l.p[i-1],l.p[i]-l.p[i-2])}}}
+const STANDS=[];{const B=[],R_=[];for(const[x,n,cap]of WST.stands){if(hAt0(x,n)||x<-800||x>670||n<-420||n>1140)continue;const k=Math.min(6,Math.max(2,Math.round(cap/3)));let a=0;{let bd=1e9;for(const l of D.lines)for(let i=2;i<l.p.length;i+=2){const ex=l.p[i]-x,en=l.p[i+1]-n;if(ex>bd||ex<-bd||en>bd||en<-bd)continue;const d=Math.hypot(ex,en);if(d<bd){bd=d;a=Math.atan2(l.p[i+1]-l.p[i-1],l.p[i]-l.p[i-2])}}}
   const S_={x,n,a,free:[]};for(let i=0;i<k;i++){const o=(i-(k-1)/2)*.95,px=x+Math.cos(a)*o,pn=n+Math.sin(a)*o;R_.push([px,pn,a+Math.PI/2]);if(rnd()<.72)B.push([px-Math.sin(a+Math.PI/2)*.13,pn+Math.cos(a+Math.PI/2)*.13,a+Math.PI/2+(rnd()>.5?Math.PI:0)])}STANDS.push(S_)}
  const all={},add=(o,m)=>{for(const k in o)for(const g of o[k])(all[k]=all[k]||[]).push((g.index?g.toNonIndexed():g.clone()).applyMatrix4(m))},I=new THREE.Matrix4();add(BIKE.frame,I);add(BIKE.steer,I);add(BIKE.wheel(true),new THREE.Matrix4().makeTranslation(...BIKE.FH));add(BIKE.wheel(false),new THREE.Matrix4().makeTranslation(...BIKE.RH));add(BIKE.crank,new THREE.Matrix4().makeTranslation(.02,.30,0));
  BIKEG={};for(const k in all)BIKEG[k]=mergeGeometries(all[k]);const o=new THREE.Object3D();const off=BIKE.mt.lampF.clone();off.emissiveIntensity=.05;const offR=BIKE.mt.lampR.clone();offR.emissiveIntensity=.05;for(const k in all){const m=new THREE.InstancedMesh(mergeGeometries(all[k]),k==='lampF'?off:k==='lampR'?offR:BIKE.mt[k],B.length);B.forEach((b,i)=>{o.position.set(b[0],hP(b[0],b[1])+.01,-b[1]);o.rotation.set(0,b[2],0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;m.userData.x='bike';scene.add(m)}
  const st=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-.36,0,0],[-.36,.55,0],[-.30,.74,0],[-.16,.80,0],[.16,.80,0],[.30,.74,0],[.36,.55,0],[.36,0,0]].map(p=>new V3(...p))),40,.024,10),sm=new THREE.InstancedMesh(st,steel,R_.length);R_.forEach((b,i)=>{o.position.set(b[0],hP(b[0],b[1]),-b[1]);o.rotation.set(0,b[2],0);o.updateMatrix();sm.setMatrixAt(i,o.matrix)});sm.castShadow=sm.receiveShadow=true;scene.add(sm)}
 // the vehicles that stand near the start are here before anyone looks; everything in LATER follows once the ride has begun
 await CARS0;if(SLO.full)await laterGo();else laterGo();
-function hAt0(x,n){return D.B.some(b=>{if(b.k==='canopy')return false;let a=1e9,c=-1e9;for(let i=0;i<b.p.length;i+=2){a=Math.min(a,b.p[i]);c=Math.max(c,b.p[i])}return x>a&&x<c&&inPoly(pts(b.p),x,n)})}
+function hAt0(x,n){hAt0.L??=D.B.filter(b=>b.k!=='canopy').map(b=>{let a=1e9,c=-1e9,d=1e9,e=-1e9;for(let i=0;i<b.p.length;i+=2){a=Math.min(a,b.p[i]);c=Math.max(c,b.p[i]);d=Math.min(d,b.p[i+1]);e=Math.max(e,b.p[i+1])}return[b,a,c,d,e]});return hAt0.L.some(([b,a,c,d,e])=>x>a&&x<c&&n>=d&&n<=e&&inPoly(pts(b.p),x,n))}

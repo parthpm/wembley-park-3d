@@ -11,7 +11,7 @@
 <img src="https://img.shields.io/badge/three.js-0.170-14191e?style=flat-square&logo=threedotjs&logoColor=white" alt="three.js 0.170">
 <img src="https://img.shields.io/badge/1%2C500%2B-buildings-a3202f?style=flat-square" alt="Over 1,500 buildings">
 <img src="https://img.shields.io/badge/laser--measured-heights-0f7f86?style=flat-square" alt="Laser-measured heights">
-<img src="https://img.shields.io/badge/cruise-20%20mph-d9a441?style=flat-square" alt="20 mph cruise">
+<img src="https://img.shields.io/badge/cruise-28%20mph-d9a441?style=flat-square" alt="28 mph cruise">
 
 <br>
 
@@ -45,16 +45,17 @@ Keyboard, mouse, or both at once. They turn the same heading.
 | <kbd>Mouse</kbd> | bike follows your gaze | flies where you look |
 | <kbd>Space</kbd> | hop | climb |
 | <kbd>C</kbd> | glance round | descend |
-| <kbd>Shift</kbd> | faster | faster |
+| <kbd>Shift</kbd> | flat out, 38 mph | faster |
 | <kbd>Tab</kbd> | take off | land on the bike |
 
-<sub>On the bike: <kbd>F</kbd> bell, <kbd>V</kbd> change view, <kbd>X</kbd> wheelie, <kbd>R</kbd> back to the road. Anywhere: <kbd>M</kbd> map, <kbd>P</kbd> photo. Under <b>More</b>: weather, match day and cinema mode.</sub>
+<sub>On the bike: <kbd>F</kbd> bell, <kbd>V</kbd> change view, <kbd>X</kbd> wheelie, <kbd>R</kbd> back to the road. Anywhere: <kbd>M</kbd> map, <kbd>P</kbd> photo. Scenes on <kbd>1</kbd> to <kbd>6</kbd>: day, golden hour, night, rain, match day, film.</sub>
 
 ## How it works
 
 - **Ground truth.** OpenStreetMap footprints, with heights from 1 m Environment Agency laser scans.
 - **Glass that reflects the city.** Windows and water trace rays through a height map of the area, with rooms behind the panes.
 - **Traffic with physics.** Drivers keep their distance, slow for corners and steer real front wheels on sprung bodies.
+- **A bike you can hear.** Tyre hum changes with the paving, the freewheel ticks when you coast, and the chain clicks through its gears.
 - **Smooth by design.** Objects are drawn in batches, and the resolution tunes itself to your screen.
 
 > [!NOTE]

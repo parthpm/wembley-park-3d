@@ -1,6 +1,6 @@
 /* ---------- streets at handlebar height: kerbs, crossings, signals, parked cars ---------- */
 await tick('Laying kerbs and crossings…');
-const WST=window.WSTREET,SIG=[];let sigHead,sigCols;const CAGES=[],KLN=[];
+let sigCols;const CAGES=[],KLN=[];
 // mapped post and phone boxes are plotted to a few metres; stand each one on the nearest pavement
 for(const L of[WST.post,WST.phone])for(const p of L){if(postOK(p[0],p[1],.5))continue;let b=null,bd=9;for(let a=0;a<6.28;a+=.4){const q=postAt(p[0],p[1],Math.cos(a),Math.sin(a),.5,8);if(q){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;b=q}}}if(b){p[0]=b[0];p[1]=b[1]}}
 const MAIN=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']);

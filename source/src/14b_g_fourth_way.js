@@ -47,5 +47,5 @@
  // two timber posts carry a board by the taller block; young trees tied to stakes stand along the railings
  for(const n of[104,110,128,134])for(const s of[-.35,.35]){const f=kFrame(685.1,n,0,hT(685.1,n));f.rod(s,0,0,s,0,1.5,.04,KM('#8a6a48','wood'),6)}
  const E_=/^(Fourth Way|Third Way|Second Way|Carey Way|Fifth Way|Atlas Road|South Way|Hannah Close)$/,far_=(x,n)=>x>345&&x<700;
- street(E_,['wheel','cabs','covers','sign','euro','covers','hyd','bin','cone'],{st:14,off:1.3,in:far_});atWalls(560,-60,700,420,['euro','palletst','wheel','cabs','gascage','stillage','pallet','cone','tyres'],{st:7,p:-9});atWalls(345,-330,560,430,['euro','palletst','cabs','wheel','stillage','covers'],{st:11,p:-9});
+ street(E_,['wheel','cabs','covers','sign','euro','covers','hyd','bin','cone'],{st:14,off:1.3,in:far_});for(const[a,b]of[[-60,60],[60,180],[180,300],[300,420]])atWalls(560,a,700,b,['euro','palletst','wheel','cabs','gascage','stillage','pallet','cone','tyres'],{st:7,p:-9});for(const[a,b]of[[-330,-140],[-140,50],[50,240],[240,430]])atWalls(345,a,560,b,['euro','palletst','cabs','wheel','stillage','covers'],{st:11,p:-9});
  parkAlong(/^(Third Way|Second Way|Carey Way)$/,1,6.4,(x,n)=>x>440&&x<700&&n>-20&&n<330,.32);parkAlong(/^Third Way$/,-1,6.4,(x,n)=>n>10&&n<250,.3)}

@@ -32,7 +32,8 @@ const LRIDE=LSC?(()=>{
   else b.lean+=(-b.lean)*Math.min(1,dt*4);
   // hold back for people in the way
   if(want>0){const c=Math.cos(b.a),s=Math.sin(b.a),q=personNear(b.x+c*2.6,b.n+s*2.6,1);if(q&&PNR.p!==a)want=Math.min(want,.9)}
-  b.v+=clamp(want-b.v,-2.2*dt,1.1*dt);if(want===0&&b.v<.04)b.v=0;if(b.v>.5&&want>=b.v-.1)b.cr=(b.cr+b.v*dt/4.6)%1;
+  if(want>0&&lineGap(b.x,b.n,true)<4.5&&SCN.carsAhead(b.x,b.n,b.a,Math.max(b.v,1.6),null,.75))want=0;
+  b.v+=clamp(want-b.v,-2.6*dt,1.1*dt);if(want===0&&b.v<.04)b.v=0;if(b.v>.5&&want>=b.v-.1)b.cr=(b.cr+b.v*dt/4.6)%1;
   const down=b.v<.75&&(want<b.v||!P);b.lf=clamp(b.lf+(down?-1:b.v>.35?1:0)*dt*2.4,0,1);b.rf=clamp((b.rf||0)+(b.sb>.5?1:-1)*dt*2.4,0,1);pose(a,b,dt)}
  // off again: the person is beside it, on their own feet
  function finish(a,b){const p=side(a,b);a.ride=0;a.hipT=0;a.hipW=0;for(const e of a.fT)e.w=e.tw=0;a.x=a.gx=p[0];a.n=a.gn=p[1];a.yaw=b.a;a.spd=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}a.ppT=a.lnT=a.nodT=0;a.pp=0;a.ln=0;a.still=0;a.snap(.45);b.rider=null}

@@ -27,7 +27,7 @@
 </tr>
 <tr>
 <td><img src="docs/night.jpg" alt="The lit stadium arch at night"><br><sub><b>After dark.</b> The arch lights up and so do the windows.</sub></td>
-<td><img src="docs/rain.jpg" alt="Rain on Olympic Way with umbrellas and wet paving"><br><sub><b>In the rain.</b> Paving darkens, puddles reflect, umbrellas open.</sub></td>
+<td><img src="docs/rain.jpg" alt="Riding through night rain on Olympic Way, lights reflected in the wet paving"><br><sub><b>In the rain.</b> Paving darkens, puddles reflect, umbrellas open.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/bus.jpg" alt="Route 182 double-decker with passengers"><br><sub><b>On the road.</b> The 182 runs with a driver and passengers on board.</sub></td>

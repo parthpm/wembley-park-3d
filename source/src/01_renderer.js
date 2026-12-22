@@ -49,10 +49,13 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
 await tick('Loading scanned brick, stone and paving…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
-const TAS=mobile?512:1024,TA0=mobile?0:1;U.tA.value=arrNew(TAS,WTEX.A.length+3);for(const[i,m]of(await Promise.all(WTEX.A.map(q=>bmp(q)))).entries()){arrPut(U.tA.value,i,m,TA0);m.close()}
+const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+3);
+// the pictures land while the town is being made; 18_sky_sun_light.js waits for them
+const skyTex={},TEXP=SLO.file('wembley-tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
+ ...WTEX.sky.map(async s=>{let im=await loadImg(s.img);if(mobile){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}})]);
+ a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});arrMip(U.tA.value,TA0)});
 // flat until the relief arrives (04a_relief.js)
-{const d=new Uint8Array(4*WTEX.A.length).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,WTEX.A.length);t.needsUpdate=true;U.tN.value=t}
-const skyTex={};for(const s of WTEX.sky){let im=await loadImg(s.img);if(mobile){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}}
+{const d=new Uint8Array(4*NA).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,NA);t.needsUpdate=true;U.tN.value=t}
 /* shared GLSL: city height map lets glass, water and shade know what stands around them */
 const HMAX=175;
 const LMG=`uniform sampler2D uLight,uH,uHC,uVis,uS0,uS1;uniform highp sampler2DArray tA,tN;uniform vec4 uSK;uniform vec3 uE0,uE1,uSunD,uSunC,uAmb,uFog;uniform float uNight,uTime,uWet,uRefl;

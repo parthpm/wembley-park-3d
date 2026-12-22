@@ -5,12 +5,12 @@
  // the cross section at s metres along: [x, n, kerb west, kerb east, direction, edge west, edge east]
  const sec=s=>{let i=1;while(i<C.length-1&&C[i].s<s)i++;const a=C[i-1],b=C[i],t=clamp((s-a.s)/(b.s-a.s),0,1),c=[0,1,2,3,4,5].map(k=>lerp(a[k],b[k],t)),l=Math.hypot(c[4],c[5]);c[4]/=l;c[5]/=l;c[6]=edge(W,c,-1)??10.2;c[7]=edge(E,c,1)??10.2;return c},
   XY=(c,o)=>[c[0]+c[5]*o,c[1]-c[4]*o],V=(p,h)=>[p[0],h,-p[1]],SX=at(17.3,803.1)[0],END=C.at(-1).s,
-  S=[...C.map(c=>c.s),...[...E,...W].map(p=>at(...p)[0]),...[-2.4,-1.95,-1.5,1.5,1.95,2.4].map(d=>SX+d)].sort((a,b)=>a-b).filter((s,i,A)=>!i||s-A[i-1]>.12),Q=S.map(sec);
- const lift=(p)=>y(...p)+.13*BRDG.drop(...p),quad=(a,b,c,d,h,col)=>DK.quad(V(a,h(a)),V(b,h(b)),V(c,h(c)),V(d,h(d)),col),yr=p=>y(...p);
+  S=[...C.map(c=>c.s),...[...E,...W].map(p=>at(...p)[0]),...[-2.4,-1.95,-1.5,1.5,1.95,2.4].flatMap(d=>[SX+d,NER.sX+d]),NER.sS,NER.sN].sort((a,b)=>a-b).filter((s,i,A)=>!i||s-A[i-1]>.12),Q=S.map(sec);
+ const lift=(p)=>y(...p)+.13*BRDG.drop(...p)*NER.drop(...p),quad=(a,b,c,d,h,col)=>DK.quad(V(a,h(a)),V(b,h(b)),V(c,h(c)),V(d,h(d)),col),yr=p=>y(...p);
  for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i];
   for(let k=0;k<4;k++){const o=(c,k)=>lerp(-c[2],c[3],k/4);quad(XY(a,o(a,k)),XY(a,o(a,k+1)),XY(b,o(b,k+1)),XY(b,o(b,k)),yr,ROAD)}
-  for(const g of[-1,1]){const kb=c=>g*(g>0?c[3]:c[2]),fr=c=>g*(g>0?c[7]:c[6]),P=(c,t)=>XY(c,kb(c)+g*t*(Math.abs(fr(c))-Math.abs(kb(c)))),q=(A,B,D_,F,h,col)=>g>0?quad(A,B,D_,F,h,col):quad(B,A,F,D_,h,col),m=XY(a,(kb(a)+fr(a))/2),open=g>0&&BRDG.mouth(...XY(b,kb(b)+g*2));
-   if(open){for(let k=0;k<2;k++)q(P(a,k/2),P(a,(k+1)/2),P(b,(k+1)/2),P(b,k/2),yr,ROAD);continue}
+  for(const g of[-1,1]){const kb=c=>g*(g>0?c[3]:c[2]),fr=c=>g*(g>0?c[7]:c[6]),P=(c,t)=>XY(c,kb(c)+g*t*(Math.abs(fr(c))-Math.abs(kb(c)))),q=(A,B,D_,F,h,col)=>g>0?quad(A,B,D_,F,h,col):quad(B,A,F,D_,h,col),open=g>0&&S[i]>NER.sS+.05&&S[i]<NER.sN+.05;
+   if(open)continue;/* North End Road's mouth: 09i_c */
    const ka=P(a,0),kb_=P(b,0),k1=XY(a,kb(a)+g*.15),k2=XY(b,kb(b)+g*.15);DK.quad(V(ka,yr(ka)-.02),V(kb_,yr(kb_)-.02),V(kb_,lift(kb_)),V(ka,lift(ka)),KRB);q(ka,k1,k2,kb_,lift,KRB);
    const n=Math.max(1,Math.round((Math.abs(fr(a))-Math.abs(kb(a)))/3)),T=(c,k)=>XY(c,kb(c)+g*lerp(.15,Math.abs(fr(c))-Math.abs(kb(c)),k/n));for(let k=0;k<n;k++)q(T(a,k),T(a,k+1),T(b,k+1),T(b,k),lift,PAV)}
   // the underside
@@ -18,8 +18,8 @@
  /* paint: s metres along, o metres east of the centre line */
  const paint=(s0,s1,o0,o1,col,h=.018)=>{const n=Math.max(1,Math.ceil((s1-s0)/1.2));for(let k=0;k<n;k++){const a=sec(lerp(s0,s1,k/n)),b=sec(lerp(s0,s1,(k+1)/n)),f=typeof o0==='function'?o0:()=>o0,g=typeof o1==='function'?o1:()=>o1;quad(XY(a,f(a)),XY(a,g(a)),XY(b,g(b)),XY(b,f(b)),p=>(h>.05?lift(p)-.13:yr(p))+h,col)}};
  const Z0=3.9,ZL=8*2.05;
- for(let s=2;s<END-4;s+=6)if(Math.abs(s+1-SX)>Z0+ZL+1.5)paint(s,s+2,-.06,.06,WHT);
- for(const g of[-1,1]){const lim=g>0?s=>BRDG.mouth(...XY(sec(s),sec(s)[3]+2)):()=>false;for(let s=1;s<END-3;s+=2.4)if(!lim(s)&&!lim(s+2.4)&&(s+2.4<SX-Z0-ZL-.6||s>SX+Z0+ZL+.6))paint(s,s+2.4,g>0?c=>c[3]-.36:c=>-c[2]+.26,g>0?c=>c[3]-.26:c=>-c[2]+.36,YEL_)}
+ for(let s=2;s<END-4;s+=6)if(Math.abs(s+1-SX)>Z0+ZL+1.5&&(s>NER.sN+3||s<NER.sX-9))paint(s,s+2,-.06,.06,WHT);
+ for(const g of[-1,1]){const lim=g>0?s=>s>NER.sS&&s<NER.sN:()=>false;for(let s=1;s<END-3;s+=2.4)if(!lim(s)&&!lim(s+2.4)&&(s+2.4<SX-Z0-ZL-.6||s>SX+Z0+ZL+.6))paint(s,s+2.4,g>0?c=>c[3]-.36:c=>-c[2]+.26,g>0?c=>c[3]-.26:c=>-c[2]+.36,YEL_)}
  // the crossing: studs, stop lines on the left-hand side of each approach, zigzags at both kerbs and down the middle, red tactile paving at the dropped kerbs
  for(const g of[-1,1]){const c=sec(SX+g*1.6);for(let o=-c[2]+.3;o<c[3]-.1;o+=.5)paint(SX+g*1.6-.05,SX+g*1.6+.05,o,o+.1,WHT);g<0?paint(SX-3.45,SX-3.15,c=>-c[2]+.1,-.12,WHT):paint(SX+3.15,SX+3.45,.12,c=>c[3]-.1,WHT);
   for(const f of[c=>-c[2]+.55,()=>0,c=>c[3]-.55])for(let k=0;k<8;k++){/* a long slanting stroke, then a short kick back */const s0=SX+g*(Z0+k*2.05),s1=s0+g*1.72,s2=s0+g*2.05,a=sec(s0),b=sec(s1),c2=sec(s2),L=(P,R,w)=>{const dx=R[0]-P[0],dn=R[1]-P[1],l=Math.hypot(dx,dn),X=-dn/l*w,N_=dx/l*w;quad([P[0]-X,P[1]-N_],[R[0]-X,R[1]-N_],[R[0]+X,R[1]+N_],[P[0]+X,P[1]+N_],p=>yr(p)+.018,WHT)};L(XY(a,f(a)-.2*g),XY(b,f(b)+.2*g),.05);if(k<7)L(XY(b,f(b)+.2*g),XY(c2,f(c2)-.2*g),.05)}
@@ -45,6 +45,6 @@
   // the banks rise again on the shops' side: the brick goes down to the ground there
   for(let i=E.length-4;i<E.length-2;i++)rWall(RINT,...E[i],...E[i+1],(x,n)=>y(x,n)-1.3,(x,n)=>hT(x,n)-.5,CON_,GIR,.2)}
  /* guard rails at the kerbs, open at the crossing: round posts with a cap, two rails, thin bars */
- for(const[g,n0,n1]of[[1,773,812],[-1,787,834]]){const s0=at(...(g>0?[-2.4,773]:[7,787]))[0],s1=at(...(g>0?[21.3,812]:[31.1,834]))[0];for(const[a,b]of[[s0,SX-2.7],[SX+2.7,s1]]){const n=Math.round((b-a)/2);let p=null;for(let i=0;i<=n;i++){const c=sec(lerp(a,b,i/n)),e=XY(c,g*((g>0?c[3]:c[2])+.32)),h=lift(e);tube(v(e[0],h-.05,e[1]),v(e[0],h+1.13,e[1]),.048);tube(v(e[0],h+1.13,e[1]),v(e[0],h+1.19,e[1]),.068);
+ for(const[g,n0,n1]of[[1,773,812],[-1,787,834]]){const s0=g>0?NER.sN+3.2:at(7,787)[0],s1=at(...(g>0?[21.3,812]:[31.1,834]))[0];for(const[a,b]of[[s0,SX-2.7],[SX+2.7,s1]]){const n=Math.round((b-a)/2);let p=null;for(let i=0;i<=n;i++){const c=sec(lerp(a,b,i/n)),e=XY(c,g*((g>0?c[3]:c[2])+.32)),h=lift(e);tube(v(e[0],h-.05,e[1]),v(e[0],h+1.13,e[1]),.048);tube(v(e[0],h+1.13,e[1]),v(e[0],h+1.19,e[1]),.068);
    if(p){const L=Math.hypot(e[0]-p[0],e[1]-p[1]),m=Math.round(L/.125);for(const z of[.14,1.02])tube(v(p[0],p[2]+z,p[1]),v(e[0],h+z,e[1]),.022);for(let k=1;k<m;k++){const t=k/m,X=lerp(p[0],e[0],t),N_=lerp(p[1],e[1],t),H_=lerp(p[2],h,t);tube(v(X,H_+.14,N_),v(X,H_+1.02,N_),.008)}SOLQ.push([p[0],p[1],e[0],e[1],.05,Math.min(p[2],h)-.4,Math.max(p[2],h)+1.1])}p=[e[0],e[1],h]}}}
- flushTint('#17191b')}
+ Object.assign(NER,{sec,XY,paint,quad,yr,lift});flushTint('#17191b')}

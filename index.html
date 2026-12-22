@@ -2747,7 +2747,7 @@ PRE.go();
 /* ---------- tree pits, fallen leaves, and the ducks ---------- */
 /* what the ground is at a place: [road, grass, setts]. Everybody who asks compares with one of a few levels (road 90, 150, 200; grass 60, 120; setts 85), so a byte a pixel keeps what matters of the two sheets (24 MB for 95) and they are read in strips.
    Another level to compare with has to be added here */
-const groundCls=(()=>{const rd=c=>{const g=c.getContext('2d'),w=c.width,h=c.height,o=new Uint8Array(w*h);for(let y=0;y<h;y+=512){const m=Math.min(512,h-y),d=g.getImageData(0,y,w,m).data,e=w*m;for(let i=0,k=0,p=y*w;i<e;i++,k+=4,p++){const r=d[k],q=d[k+1];o[p]=(r<90?0:r<150?1:r<200?2:3)|(q<60?0:q<120?4:q<121?8:12)|(d[k+2]>85?16:0)}}return{d:o,w,h}},g2=rd(cCls2),g1=rd(cCls),
+const groundCls=(()=>{const R_=Uint8Array.from({length:256},(_,r)=>r<90?0:r<150?1:r<200?2:3),G_=Uint8Array.from({length:256},(_,q)=>q<60?0:q<120?4:q<121?8:12),B_=Uint8Array.from({length:256},(_,b)=>b>85?16:0),rd=c=>{const g=c.getContext('2d'),w=c.width,h=c.height,o=new Uint8Array(w*h);for(let y=0;y<h;y+=512){const m=Math.min(512,h-y),d=new Uint32Array(g.getImageData(0,y,w,m).data.buffer),e=w*m,a=y*w;for(let i=0;i<e;i++){const v=d[i];o[a+i]=R_[v&255]|G_[v>>>8&255]|B_[v>>>16&255]}}return{d:o,w,h}},g2=rd(cCls2),g1=rd(cCls),
  A_=Array.from({length:32},(_,i)=>[[0,90,150,255][i&3],[0,60,120,255][i>>2&3],i&16?255:0]);return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=c?g2:g1,i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0;return A_[G.d[j*G.w+i]]}})();
 const LKND=[0,2,3,5,6,8,9,10,11,14,15,1,13];
 async function dressTrees(){const gr=GRATE(),
@@ -6959,7 +6959,7 @@ PRE.go();
    Street furniture takes its shape from the model that is drawn, so nothing you can see is missing from here. */
 let SOL=new Map(),SOLB=SOL;const solK=(i,j)=>(i+400)*4000+j+400;let solN=0;
 function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:groundAt((ax+bx)/2,(an+bn)/2,60)+2.2;const dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn,w=[ax,an,dx,dn,L,r,y0,y1,top],l=Math.sqrt(L),R=r+.7,k=Math.max(1,Math.ceil(l/1.5)),put=[];solN++;
- for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;for(const u of[-R,0,R])for(const v_ of[-R,0,R]){const c=solK(Math.floor((x+u)/4),Math.floor((n+v_)/4));if(c!==put[put.length-1]&&!put.includes(c))put.push(c)}}for(const q of put){const g=SOLB.get(q);g?g.push(w):SOLB.set(q,[w])}}
+ for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;/* the squares the disc touches, in the order west to east, south to north */const i0=Math.floor((x-R)/4),i2=Math.floor((x+R)/4),j0=Math.floor((n-R)/4),j2=Math.floor((n+R)/4),i1=Math.floor(x/4),j1=Math.floor(n/4);for(let e=0;e<3;e++){const i=e?e<2?i1:i2:i0;if(e&&i===(e<2?i0:i1))continue;for(let f=0;f<3;f++){const j=f?f<2?j1:j2:j0;if(f&&j===(f<2?j0:j1))continue;const c=solK(i,j);if(!put.includes(c))put.push(c)}}}for(const q of put){const g=SOLB.get(q);g?g.push(w):SOLB.set(q,[w])}}
 // called once for the first part of the start and again when everything is in place
 /* built beside the map in use and swapped in at the end; it stops for breath every few hundred things */
 function*solidGen(){SOLB=new Map();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them

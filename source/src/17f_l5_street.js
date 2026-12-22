@@ -1,7 +1,6 @@
 /* ---------- life, part 5: the street ---------- */
 if(LSC){const{actor,scene,door,at,wrap,R,unseen,way}=LSC,M_=k=>AX['Male_Adult_'+k],F_=k=>AX['Female_Adult_'+k],PI=Math.PI,day=(a,b)=>tod>a&&tod<b,dry=()=>wx!=='rain',wait=PPL_GR;
- const rest=SCN.keep=[];SCN.setup=()=>{// room for the scenes: whoever happened to stand there goes
-  for(let i=STILL.length-1;i>=0;i--){const q=STILL[i];if(!(q.hv&&!q.hvx)&&rest.some(c=>(c[0]-q.x)**2+(c[1]-q.n)**2<c[2]*c[2])){claim(q,0);STILL.splice(i,1)}}for(const s of SCN.scenes)s.ready?.()};
+ const rest=SCN.keep=[];SCN.setup=()=>{SCN.clearGround();for(const s of SCN.scenes)s.ready?.()};
  const O=(x,n)=>owX(n)+x;
  // a walk that ends somewhere out of sight
  SCN.leave=function*(a,x,n,o){yield a.go(x,n,o);a.rest('tx');a.pr=PR_.PHONE;yield a.gone;a.show=false;a.pr=a.pr0||0};

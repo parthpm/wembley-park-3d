@@ -6,7 +6,16 @@ const LSC=LPROP?(()=>{
  const CL=LPOSE.CL,ON=62,OFF=82,GAIT=['w1','w2','w3'],R=()=>rr();let rs=90210;const rr=()=>(rs=rs*16807%2147483647)/2147483647;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  /* ---- finding a way ---- */
- const okAt=(x,n,r,y)=>!solidPush(x,n,r,y+.3)&&!wallPush(x,n,r,y)&&!inWater(x,n,.3);
+ // whoever stands still all day, by 2 m squares: nobody walks through a conversation
+ let SH=null;const shk=(x,n)=>(Math.floor(x/2)+4096)*8192+Math.floor(n/2)+4096,standMap=()=>{SH=new Map();for(const q of STILL){if(SCN.bare&&!(q.hv&&!q.hvx))continue;const k=shk(q.x,q.n),b=SH.get(k);b?b.push(q):SH.set(k,[q])}},
+  stood=(x,n,r)=>{if(!SH)standMap();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const b=SH.get(shk(x+i*2,n+j*2));if(b)for(const q of b)if((q.x-x)**2+(q.n-n)**2<r*r)return true}return false};
+ const okAt=(x,n,r,y)=>!stood(x,n,r+.24)&&!solidPush(x,n,r,y+.3)&&!wallPush(x,n,r,y)&&!inWater(x,n,.3);
+ /* the ground a scene uses, from its first arrival to its last departure, in half-metre squares. source/tests/life.mjs --claim plays every scene and writes 17f_l0_ground.js */
+ const GA='ABCDEFGHI',ground=function*(t){for(const g of t.split(';')){const[h,m='']=g.split(':');let[x,n]=h.split(',').map(Number);yield[x/2,n/2];for(const c of m){const k=GA.indexOf(c);x+=(k/3|0)-1;n+=k%3-1;yield[x/2,n/2]}}};
+ // nobody of the standing crowd, of any day, is left on it; a knot of friends goes as a whole
+ const clearGround=()=>{const C=new Set(),out=new Set(),G=new Set(),R_=.86;for(const id in LGROUND)if(LGROUND[id])for(const[x,n]of ground(LGROUND[id]))C.add(x*2+','+n*2);for(const q of STILL){if(q.hv&&!q.hvx)continue;let hit=false;const a=Math.round(q.x*2),b=Math.round(q.n*2);for(let i=-2;i<3&&!hit;i++)for(let j=-2;j<3;j++)if(((a+i)/2-q.x)**2+((b+j)/2-q.n)**2<R_*R_&&C.has((a+i)+','+(b+j))){hit=true;break}if(!hit&&SCN.keep.some(c=>(c[0]-q.x)**2+(c[1]-q.n)**2<c[2]*c[2]))hit=true;if(hit){out.add(q);if(q.cx!==undefined)G.add(q.cx+','+q.cn)}}
+  for(let i=STILL.length-1;i>=0;i--){const q=STILL[i];if(out.has(q)||q.cx!==undefined&&G.has(q.cx+','+q.cn)&&!(q.hv&&!q.hvx)){claim(q,0);STILL.splice(i,1)}}SH=null;memo.clear();return SCN.cleared=out.size};
+ SCN.clearGround=clearGround;SCN.bareMap=()=>{SH=null;memo.clear()};
  const clear=(ax,an,bx,bn,r)=>{const L=Math.hypot(bx-ax,bn-an),k=Math.ceil(L/.25);for(let i=1;i<k;i++){const x=lerp(ax,bx,i/k),n=lerp(an,bn,i/k);if(!okAt(x,n,r,hP(x,n)))return false}return true};
  const GN=90,gC=new Float32Array(GN*GN),gF=new Int32Array(GN*GN),gS=new Uint8Array(GN*GN),heap=new Int32Array(GN*GN*2),hk=new Float32Array(GN*GN*2);
  function plan(ax,an,bx,bn,r=.30){if(clear(ax,an,bx,bn,r))return[bx,bn];
@@ -127,10 +136,10 @@ const LSC=LPROP?(()=>{
  // let a scene run on without drawing it, so that you come upon it half way through
  function runQuiet(s,dt){s.t+=dt;for(const a of s.A)resume(a,dt);for(const a of s.A)if(a.show){if(!a.ride)step(a,dt);body(a,dt)}s.tick?.(s,dt)}
  /* play one scene from beginning to end without drawing it, and report whatever is wrong with it */
- SCN.test=(id,max=190,dt=1/30)=>{const s=SCN.scenes.find(q=>q.id===id),o={id,t:0,slide:0,over:[],solid:[],err:[]},n0=SCN.errs.length,keep=[SCN.dbg,SCN.all];if(!s)return{id,err:['no such scene']};if(!ready){ready=true;SCN.setup?.()}SCN.dbg=SCN.all=1;s.place?.();if(s.on)end(s);begin(s);s.runs=1;for(const a of s.A)a.slide=a.sunk=0;if(s.loop)max=Math.min(max,s.loop);
+ SCN.test=(id,max=190,dt=1/30)=>{const trk=[],seen_=new Set(),s=SCN.scenes.find(q=>q.id===id),o={id,t:0,slide:0,over:[],solid:[],err:[]},n0=SCN.errs.length,keep=[SCN.dbg,SCN.all];if(!s)return{id,err:['no such scene']};if(!ready){ready=true;SCN.setup?.()}SCN.dbg=SCN.all=1;s.place?.();if(s.on)end(s);begin(s);s.runs=1;for(const a of s.A)a.slide=a.sunk=0;if(s.loop)max=Math.min(max,s.loop);
   try{let quiet=0;for(let i=0;i<max/dt&&s.on;i++){T+=dt;PPL_GR.dt=dt;PPL_GR.t++;PPL_GR.H.fill(-1);PPL_GR.n=0;for(const a of s.A)if(a.show)gput(a);for(const q of STILL)if(Math.abs(q.gx-s.x)+Math.abs(q.gn-s.n)<90)gput(q);LPOSE.begin();LPROP.begin();for(const B of LBIKE)B.n=0;KIT.nb=0;for(const S of KIT.S)S.n=0;for(const A of AV)A.ct[0]=A.ct[1]=0;PB.n[0]=PB.n[1]=0;DOGS.n=0;
    const r0=s.runs;run(s,dt);o.t=s.t;if(s.runs!==r0)break;let live=false;
-   for(let j=0;j<s.A.length;j++){const a=s.A[j];if(a.gen)live=true;if(!a.show)continue;if(!(a.x===a.x&&a.n===a.n&&a.yaw===a.yaw&&P_ok(a)))throw Error('actor '+j+' is not a number at '+s.t.toFixed(1));
+   for(let j=0;j<s.A.length;j++){const a=s.A[j];if(a.gen)live=true;if(!a.show)continue;if(SCN.bare){const x=Math.round(a.x*2),n=Math.round(a.n*2),k=x+','+n;if(!seen_.has(k)){seen_.add(k);const q=trk[j]||(trk[j]={s:[]}),dx=x-q.x,dn=n-q.n;if(Math.abs(dx)<2&&Math.abs(dn)<2)q.s[q.s.length-1]+=GA[(dx+1)*3+dn+1];else q.s.push(k+':');q.x=x;q.n=n}else if(trk[j]&&(trk[j].x!==x||trk[j].n!==n))trk[j].x=NaN}if(!(a.x===a.x&&a.n===a.n&&a.yaw===a.yaw&&P_ok(a)))throw Error('actor '+j+' is not a number at '+s.t.toFixed(1));
     if(SCN.trace&&SCN.trace[0]===j&&s.t>SCN.trace[1]&&s.t<SCN.trace[2])(o.tr||=[]).push([s.t.toFixed(2),a.spd.toFixed(2),a.c2.k,a.c2w.toFixed(2),(a.c2p%1).toFixed(2),'y'+a.y.toFixed(3),...a.ft.map(f=>[f.on,'c'+(f.c??9).toFixed(3),'h'+(f.h??9).toFixed(3),'D'+Math.hypot(f.dx,f.dn).toFixed(2),'p'+f.pt,'k'+f.tp,'g'+f.gy.toFixed(3),'st'+f.st.toFixed(2),((f.sl||0)*100).toFixed(1)].join(' '))].join(' | '));
     if(a.slide>.03&&!a.slid){a.slid=1;o.err.push('foot of '+j+' slides '+(a.slide*100).toFixed(1)+' cm at '+s.t.toFixed(1)+' v '+a.spd.toFixed(2)+' '+a.c.k+'/'+a.c2.k+' w'+a.c2w.toFixed(2)+' '+a.ft.map(f=>f.on+':'+f.st.toFixed(2)+':'+Math.hypot(f.dx,f.dn).toFixed(2)))}o.slide=Math.max(o.slide,a.slide);
     if(!a.fix&&!a.ride&&!a.atNet){const q=solidPush(a.x,a.n,.10,a.gy+.3);if(q&&q[2]>.06&&!a.sol){a.sol=1;o.solid.push([j,+a.x.toFixed(1),+a.n.toFixed(1),+s.t.toFixed(1),+q[2].toFixed(2)])}}
@@ -138,7 +147,7 @@ const LSC=LPROP?(()=>{
     for(let k=j+1;k<s.A.length;k++){const b=s.A[k];if(b.show)near(b,k,a.near===b||b.near===a?.24:.38)}for(const q of STILL)if(Math.abs(q.gx-a.x)<1&&Math.abs(q.gn-a.n)<1)near(q,'still',.35)}
    if(!live&&s.A.some(a=>a.script)){if((quiet+=dt)>.5)break}}
    o.sunk=+Math.max(...s.A.map(a=>a.sunk||0)).toFixed(1);if(s.A.some(a=>a.gen)&&!s.loop)o.err.push('not finished after '+max+' s: '+s.A.map((a,i)=>a.gen?i:'').join(' '))}catch(e){o.err.push(e.message+' '+(e.stack||'').split('\n').slice(1,3).join(' ').replace(/file:[^ ]*index.html\?shot/g,''))}
-  for(const a of s.A)a.slid=a.sol=0;if(s.on)end(s);o.err.push(...SCN.errs.slice(n0));SCN.dbg=keep[0];SCN.all=keep[1];for(const k in o)if(k[0]==='_')delete o[k];return o};
+  for(const a of s.A)a.slid=a.sol=0;if(s.on)end(s);o.err.push(...SCN.errs.slice(n0));SCN.dbg=keep[0];SCN.all=keep[1];if(SCN.bare)o.ground=trk.filter(Boolean).flatMap(q=>q.s).join(';');for(const k in o)if(k[0]==='_')delete o[k];return o};
  const P_ok=a=>LPOSE.P[1]===LPOSE.P[1]&&a.lp[1]===a.lp[1]&&a.lp[4]===a.lp[4];
  {const mp=movePeople;movePeople=function(dt,T_){mp(dt,T_);tick(dt,T_)}}
  return SCN.api={enter,exit,dp,actor,scene:scene_,door,at,way,okAt,wrap,R,begin,end,CL,step,body,unseen,clear}})():null;

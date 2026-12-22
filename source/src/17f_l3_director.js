@@ -147,7 +147,7 @@ const LSC=LPROP?(()=>{
  const room=(s,r,x=0,n=0)=>{const g={act:1,room:1,scn:s,a:0,g:'m',sc:1,x,n,gx:x,gn:n,gy:0,y:0,vis:0,vx:0,vn:0,yaw:null,cx:x,cn:n,mo:1,kr:r,k:3,re:0,rt:0,ls:.5,sit:0,l:null,ld:null,w:null,wm:null,on:1,put(x,n){this.x=this.gx=this.cx=x;this.n=this.gn=this.cn=n;this.gy=this.y=HG(x,n)}};g.put(x,n);people.push(g);(s.G||(s.G=[])).push(g);return g};
  /* things that are only there on some days: solid while they are drawn. q as for sol() */
  const SLD=[];const solid=(s,when,...Q)=>{for(const q of Q)SLD.push({s,when,q,w:null,on:null})};
- function solids(){for(const e of SLD){if(!e.w){sol(...e.q);const g=SOL.get(solK(Math.floor(e.q[0]/4),Math.floor(e.q[1]/4)));e.w=g[g.length-1];e.y0=e.w[6]}const v=!!e.when();if(v!==e.on){e.on=v;e.w[6]=v?e.y0:9999;memo.clear()}}}
+ function solids(){for(const e of SLD){if(!e.w){sol(...e.q);const g=SOLB.get(solK(Math.floor(e.q[0]/4),Math.floor(e.q[1]/4)));e.w=g[g.length-1];e.y0=e.w[6]}const v=!!e.when();if(v!==e.on){e.on=v;e.w[6]=v?e.y0:9999;memo.clear()}}}
  // someone may appear or vanish here without being seen to
  const unseen=(x,n)=>{if(SCN.dbg)return true;const d=(x-cam.position.x)**2+(n+cam.position.z)**2;return d>2900||d>60&&!camSees(x,HG(x,n)+1,-n,4)};
  const up=(m,A)=>{m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.needsUpdate=true}};

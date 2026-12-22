@@ -239,5 +239,7 @@ function free__(dt){if(dt<=0)return;if(B.held){inHands(B.held,dt);return}const n
 function mood(dt){const o=S.own||S.rec,play=S.phase==='play',ax=o?B.x*S.dir[o.t]:Math.abs(B.x)-6,box=cl((ax-16)/26,0,1)*(1-.4*cl((Math.abs(B.z)-16)/16,0,1));let run=0;if(play&&o&&ax>8){let n=0;for(const q of TM[1-o.t])if(q.k&&q.x*S.dir[o.t]>ax-1)n++;run=cl((5-n)/5,0,1)*.45}const w=cl(.08+box*.46+run+S.hot*.55,0,1)*(play||S.phase==='goal'?1:.55);S.att=o?o.t:-1;S.chance=cl(box+run,0,1);S.intensity+=(w-S.intensity)*(1-Math.exp(-dt*(w>S.intensity?S.hot>.7?6:1.8:.55)))}
 function kickoff(t,place){S.phase='dead';S.ph=[.3,.3];S.line=[-20,-20];if(place)for(const p of P){const q=S.dir[p.t];p.x=q*(p.k?mix(-36,-2,p.df[0]):-HX+4);p.z=p.df[1]*26;p.vx=p.vz=p.w=0;p.yaw=q>0?0:Math.PI;p.act=null;p.mood=0;p.stun=p.bar=0}stop('kickoff',t,0,0,place?5:4);B.x=B.z=0;B.y=BR;B.vx=B.vy=B.vz=0;B.held=null;pathT=-1}
 function second(){S.half=2;S.clk=2700;S.add=0;S.dir=[-S.dir[0],-S.dir[1]];kickoff(1,true)}
+// out of the tunnel in two files, referee in front
+function enter(){for(const p of P){p.x=(p.t?.75:-.75);p.z=39+(p.k===8?0:p.k+1)*1.25;p.yaw=-1.571;p.vx=p.vz=0}S.refs.forEach((r,i)=>{r.x=(i-1)*.8;r.z=37.4;r.yaw=-1.571});S.dead.wait=26}
 function restart(){S.half=1;S.clk=0;S.add=0;S.score=[0,0];S.dir=[1,-1];S.bt=S.T;S.ch=[null,null];S.byT=[0,0];S.psA=null;Object.assign(S.stats,{tkl:0,save:0});kickoff(0,true)}
-return{S,step,restart,second,stop,goalFor,shoot,take,TM,launch,seed:x=>{sd=x},R,emit,hyp,TU,angD}})();
+return{S,step,enter,restart,second,stop,goalFor,shoot,take,TM,launch,seed:x=>{sd=x},R,emit,hyp,TU,angD}})();

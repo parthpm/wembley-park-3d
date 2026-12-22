@@ -5,6 +5,8 @@ const fs=require('fs'),path=require('path');const R=process.argv[2];
 // Only what is out of sight follows: surface relief, the city beyond the site, the match inside the stadium, the acted scenes, reflections.
 const LATE=/^(04a|04b|17d|17e|17f|17g|18a|18c_far|18d|22)/;
 const all=fs.readdirSync(R).filter(f=>/^\d.*\.js$/.test(f)).sort(),early=all.filter(f=>!LATE.test(f)),late=all.filter(f=>LATE.test(f));
+// wanted only by somebody who goes there (SLO.part in 00b_stage.js): the match inside the stadium
+const NEAR=/^(17d_match_sim|17e_match|17g_match_stage)/,near=late.filter(f=>NEAR.test(f));
 const read=f=>fs.readFileSync(path.join(R,f),'utf8').replace(/\n+$/,'')+'\n\n';
 let parse=null;try{parse=require('internal/deps/acorn/acorn/dist/acorn').parse}catch{process.stderr.write('stage.cjs: no parser in this node, so no pause points\n')}
 const map=[];
@@ -19,6 +21,6 @@ function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'l
  list(ast.body,0);ins.sort((a,b)=>a[0]-b[0]);let o='',at=0;for(const[i,t]of ins){o+=src.slice(at,i)+t;at=i}return o+src.slice(at)}
 const T=process.env.FT?f=>`(window.FT??=[]).push(['${f}',performance.now()]);\n`:()=>'';
 // after these files, what has been made so far goes on show
-const SHOW=/^(04b_far|17e_match|17g|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
-process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\n'+late.map(f=>pauses(read(f),all.indexOf(f))+see(f)+T(f)).join(''));
+const SHOW=/^(04b_far|17d_a_bowl|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
+process.stdout.write(early.map(f=>read(f)+T(f)).join('')+'SLO.begin();\n\nSLO.near=async()=>{\n'+near.map(f=>pauses(read(f),all.indexOf(f))+T(f)).join('')+'};\n\n'+late.filter(f=>!NEAR.test(f)).map(f=>(/^22/.test(f)?'if(SLO.full){await SLO.near();TEAM_.out()}\n':'')+pauses(read(f),all.indexOf(f))+see(f)+T(f)).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

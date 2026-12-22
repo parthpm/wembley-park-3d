@@ -21,7 +21,7 @@ function guide(dt){const G=GUIDE,L=LESSON[mode];place(dt);swChip();if(touch||!L|
 /* no menu: the page opens in the saddle. The first key or click also wakes the sound and takes the mouse */
 function begin(){$('#title').hidden=true;document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'||e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true)}
 /* a small, constant reminder of the other way to get around */
-let swMode='';function swChip(){const o=$('#sw'),on=(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;o.querySelector('span').textContent=mode==='ride'?'Switch to drone':'Back to the bike'}}
+let swMode='';function swChip(){const o=$('#sw'),on=!mobile&&(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;o.querySelector('span').textContent=mode==='ride'?'Switch to drone':'Back to the bike'}}
 /* somewhere to go: the nearest place not yet visited, marked in the world */
 const WAY={f:null,x:0,y:0,t:0};
 function place(dt){const o=$('#way');const go=(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean')&&$('#map').hidden;if(!go){o.hidden=true;return}const px=mode==='ride'?bk.x:cam.position.x,pn=mode==='ride'?bk.n:-cam.position.z;

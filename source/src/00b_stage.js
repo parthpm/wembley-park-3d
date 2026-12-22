@@ -60,6 +60,7 @@ if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>SLO.sound||S
    add1 to add4, vec3([x,y,z]); length; at(i); out(): a trimmed copy; attr(3): the same as a three.js attribute. push(a,b,...) works too, but makes litter. */
 class Grow{constructor(n=1024,T=Float32Array){this.a=new T(n);this.n=0}
  get length(){return this.n}
+ set length(v){this.n=v}
  room(k){const o=this.a,m=this.n+k;if(m>o.length){this.a=new o.constructor(Math.max(o.length*2,m));this.a.set(o)}}
  add1(x){const n=this.n;if(n+1>this.a.length)this.room(1);this.a[n]=x;this.n=n+1}
  add2(x,y){const n=this.n;if(n+2>this.a.length)this.room(2);const a=this.a;a[n]=x;a[n+1]=y;this.n=n+2}

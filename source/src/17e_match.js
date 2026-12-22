@@ -13,7 +13,7 @@ const KITS=[
 const actors=[],MX={ready:false};
 const WMD=mobile?null:await MDATA;
 if(WMD){await tick('Letting the teams out…');
-const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),NB=22,PAR=[-1,0,1,2,3,4,4,6,7,8,4,10,11,12,0,14,15,16,0,18,19,20],CAP=112;
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),NB=22,PAR=[-1,0,1,2,3,4,4,6,7,8,4,10,11,12,0,14,15,16,0,18,19,20],CAP=150;
 /* motion clips: turns of every bone from the rest pose, plus the height of the hips */
 const CL={};for(const k in WMD.cl){const c=WMD.cl[k],q=new Int16Array(u8(c.q).buffer),p=new Int16Array(u8(c.p).buffer);CL[k]={f:c.f,st:c.st||0,d:c.d,q:Float32Array.from(q,x=>x/32767),p:Float32Array.from(p,x=>x/8000)}}
 /* textures: body sheets (kits painted here over the grey cloth) and heads */
@@ -126,7 +126,7 @@ const bM=(()=>{const[c,g]=canv(512,256);g.fillStyle='#f6f6f4';g.fillRect(0,0,512
 scene.remove(ballM);
 const qR=new THREE.Quaternion(),aR=new V3();let spare=null,acc=0,rowDt=0;
 MX.draw=dt=>{const c=cam.position,S=FB.S,B=S.ball;for(const L of LV)L.n=0;let ns=0;const sa=SHD.a;
- for(const A of actors){const p=A.p;let x=p.x,z=p.z,y=PY+(p.lift||0);if(p.act&&p.act.k==='dive'){const a=p.act,q=sst(0,1,clamp(a.t/a.hit,0,1));z=a.sz+a.hz*q}const wz=5-z,d2=(x-c.x)**2+(wz-c.z)**2+(y+1-c.y)**2;if(A.off||d2>4&&!camSees(x,y+1,wz,p.lift?2:4)){A.v=p.spd;continue}
+ for(const A of actors){const p=A.p;let x=p.x,z=p.z,y=PY+(p.lift||0)+(p.bob||0);if(p.act&&p.act.k==='dive'){const a=p.act,q=sst(0,1,clamp(a.t/a.hit,0,1));z=a.sz+a.hz*q}const wz=5-z,d2=(x-c.x)**2+(wz-c.z)**2+(y+1-c.y)**2;if(A.off||d2>4&&!camSees(x,y+1,wz,p.lift?2:4)){A.v=p.spd;continue}
   A.wait=(A.wait||0)+dt;if(p.k!==99||d2<900||(A.row+MX.fr)%3===0||!A.done){pose(A,Math.min(.1,A.wait));bones(A,x,y,wz,p.yaw);A.wait=0;A.done=1}
   const d=Math.sqrt(d2),l=d<(p.k===99?11:24)?0:d<105?1:2,L=BODY[A.b].l[l],k=L.n++,g=L.g.attributes,ia=g.iA.array,ik=g.iK.array,it=g.iT.array,iu=g.iU.array;ia[k*4]=x;ia[k*4+1]=y;ia[k*4+2]=wz;ia[k*4+3]=A.row;ik[k*4]=A.b===3?8:A.kit;ik[k*4+1]=A.num;ik[k*4+2]=A.tone;ik[k*4+3]=A.bh;it[k*4]=A.top[0];it[k*4+1]=A.top[1];it[k*4+2]=A.top[2];it[k*4+3]=A.head;iu[k*4]=A.bot[0];iu[k*4+1]=A.bot[1];iu[k*4+2]=A.bot[2];iu[k*4+3]=A.fair*255;
   if(!p.lift&&ns<CAP){sa[ns*4]=x;sa[ns*4+1]=PY+.012;sa[ns*4+2]=wz;sa[ns*4+3]=1;ns++}}
@@ -140,12 +140,13 @@ MX.fr=0;MX.ready=true}
 /* ---- running it: only while someone can see it ---- */
 function bowlSeen(){const p=cam.position,x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<138&&p.y<71)return p.y>PIT-1;if(p.y<71)return false;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}
 let mStart=false,mLast=-1;
-function matchStep(dt,T){const day=match&&MX.ready,see=day&&bowlSeen();MATCH.on=day;MATCH.seen=see;MX.fr=(MX.fr||0)+1;BOWL.visible=see||bowlSeen();if(MX.ready)for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
- const N=U.uNight.value;uFlood.value=match?N*.50+.012:N*.03;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;if(!day){if(WMD&&MX.ready){MX.hide?.()}return}
+function matchStep(dt,T){const day=match&&MX.ready,see=day&&bowlSeen();MATCH.on=day;MATCH.seen=see;MX.fr=(MX.fr||0)+1;BOWL.visible=see||bowlSeen();if(BOWL.userData.old)BOWL.userData.old.visible=!BOWL.visible;if(MX.ready)for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
+ const N=U.uNight.value;uFlood.value=match?lerp(.62,2.05,N)/renderer.toneMappingExposure:N*.03;uBrd.value=match?lerp(1.25,.60,N):.0;const S=FB.S;if(!day){STG.layer?.(bowlSeen()&&cam.position.y<66);return}
  if(!mStart){if(!see)return;mStart=true;FB.restart()}
  // the clock runs whether or not anyone looks
+ STG.layer?.(see&&cam.position.y<66);if(STG.lamp){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}
  if(!see){if(S.phase==='play'&&S.clk<2690+(S.half-1)*2700){S.clk+=dt;S.T+=dt}MATCH.minute=Math.floor(S.clk/60);MATCH.second=Math.floor(S.clk%60);MATCH.intensity=.2;return}
  const n=dt>.034?2:1;for(let i=0;i<n;i++)FB.step(dt/n);if(S.phase==='ht'&&S.T-S.brk>150)FB.second();if(S.phase==='ft'&&S.T-S.brk>180)FB.restart();
- MX.draw(dt);const B=S.ball,m=MATCH;m.minute=Math.floor(S.clk/60);m.second=Math.floor(S.clk%60);m.score[0]=S.score[0];m.score[1]=S.score[1];m.ball.x=B.x;m.ball.n=B.z-5;m.ball.y=PY+B.y;m.ball.speed=Math.hypot(B.vx,B.vy,B.vz);m.intensity=S.intensity;m.phase=S.phase;m.lastEvent=S.ev}
+ MX.mood&&MX.mood(dt);STG.fans?.();const B=S.ball;for(const t of[0,1]){const A=STG['mgr'+t];if(A){const q=A.patrol,w=q[0]+Math.sin(S.T*.05+t*2)*q[2]+Math.sin(S.T*.13+t)*1.2,p=A.p,vx=clamp((w-p.x)*1.5,-1.1,1.1),go=Math.abs(w-p.x)>.6||p.spd>.3&&Math.abs(w-p.x)>.12;p.vx=go?vx:0;p.spd=Math.abs(p.vx);p.x+=p.vx*dt;const y=p.spd>.3?(p.vx>0?0:Math.PI):Math.atan2(B.z-p.z,B.x-p.x);p.yaw+=Math.atan2(Math.sin(y-p.yaw),Math.cos(y-p.yaw))*Math.min(1,dt*4);A.clip=p.spd>.3?null:S.intensity>.5?'talk':'wait'}}MX.draw(dt);STG.screen?.(dt);const m=MATCH;m.minute=Math.floor(S.clk/60);m.second=Math.floor(S.clk%60);m.score[0]=S.score[0];m.score[1]=S.score[1];m.ball.x=B.x;m.ball.n=B.z-5;m.ball.y=PY+B.y;m.ball.speed=Math.hypot(B.vx,B.vy,B.vz);m.intensity=S.intensity;m.phase=S.phase;m.lastEvent=S.ev}
 {const f=movePeople;movePeople=(dt,T)=>{f(dt,T);matchStep(dt,T)}}
 window.MATCH=MATCH;window.SEATS=SEATS;window.MSIM=FB;

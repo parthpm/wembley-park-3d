@@ -27,6 +27,7 @@ for k in ks:
   for lv,want in(('near',c['near']),('far',c['far'])):
     P=[];N=[];M=[];U=[]
     for q,mi in bm:
+      if lv=='far' and max(q.dimensions)*c.get('k',1)<c.get('drop',0):continue # small fittings are not seen from afar
       me=q.data.copy();me.materials.clear();
       for m in range(len(mats)):me.materials.append(bpy.data.materials.get('m%d'%m) or bpy.data.materials.new('m%d'%m))
       me.polygons.foreach_set('material_index',mi.astype(np.int32));o=bpy.data.objects.new('t',me);sc.collection.objects.link(o)

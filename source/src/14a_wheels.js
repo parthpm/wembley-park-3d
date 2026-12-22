@@ -23,7 +23,7 @@ await new Promise((r,j)=>{const s=document.createElement('script');s.src='wemble
    for(const e of[-.13,.13]){f.box(u,e,b+H+.004,a+.03,.030,.004,STR);f.box(u-a/2-.010,e,b,.006,.030,H,STR)}f.box(u,0,b+H+.006,.16,.035,.012,STR);f.box(u,0,b-.02,.40,.32,.018,STL);for(const e of[-.13,.13]){f.rod(u+.20,e,b-.012,u+.34,e*.8,b-.10,.008,STL,6);f.rod(u-.12,e,b-.012,u+.10,e*.8,b-.17,.008,STL,6)}}else f.box(u,0,b,a,a,H,c)};
  const UE=['ue','#101112','Uber Eats','#06c167','500 46px "Helvetica Neue",Arial'],DL=['dl','#00b3a5','deliveroo','#f2f5f4','700 46px "Trebuchet MS",Arial'],JE=['je','#e87609','JUST EAT','#f6f3ee','800 44px Arial'],NB=['nb','#15171a',''],
  MOP=[['#16181b',UE,'KN22','XBD'],['#8f1719',NB,'LV27','OPJ'],['#d3d5d3',DL,'GK23','WRF'],['#7d8388',JE,'LB71','KZT'],['#1b2f57',NB,'YE24','HGN'],['#24272a',null,'LR19','EVU'],null,[NB]];
- for(let i=0;i<8;i++){const m=MOP[i];SZ_['moped'+i]=[130,26];PROPS['moped'+i]=(f,hi)=>{
+ for(let i=0;i<8;i++){const m=MOP[i];SZ_['moped'+i]=[130,17];PROPS['moped'+i]=(f,hi)=>{
   if(!m||i>5){put('derbi',hi);if(m)box(f,hi,m[0]);if(hi){f.rod(-.16,.10,.24,-.10,.27,.012,.010,STL,6)}lean(.13);return}
   put('moped',hi,{A:G(m[0]),B:PL('#191b1e')});if(m[1])box(f,hi,m[1]);
   if(hi){back(f,-.945,.50,.178,.140,PLATE(m[2],m[3]),.03);f.box(-.935,0,.49,.012,.19,.16,PL('#15171a'));
@@ -32,7 +32,7 @@ await new Promise((r,j)=>{const s=document.createElement('script');s.src='wemble
    f.rod(-.18,.06,.22,-.12,.27,.012,.011,STL,6);f.rod(-.12,.24,.014,-.10,.31,.012,.012,STL,5)}
   else f.quad([-.95,.09,.50],[-.95,-.09,.50],[-.93,-.09,.64],[-.93,.09,.64],KM('#c9a417','plastic'));
   lean([.10,.13,.09,.12,.11,.12][i])}}
- [['#dde1dd'],['#2d7a55'],['#d2d6d2']].forEach(([c],i)=>{SZ_['hire'+i]=[90,20];PROPS['hire'+i]=(f,hi)=>{put('ebike',hi,{A:G(c)});if(hi)f.rod(-.42,.06,.30,-.36,.24,.012,.010,STL,6);lean(.08)}});
+ [['#dde1dd'],['#2d7a55'],['#d2d6d2']].forEach(([c],i)=>{SZ_['hire'+i]=[90,15];PROPS['hire'+i]=(f,hi)=>{put('ebike',hi,{A:G(c)});if(hi)f.rod(-.42,.06,.30,-.36,.24,.012,.010,STL,6);lean(.08)}});
  [['#24272a','#24272a'],['#2a4a34','#2a4a34'],['#26292c','#235089'],['#4b3828','#4b3828'],['#3d4245','#2a2d2f']].forEach(([a,b],i)=>PROPS['wheelie'+i]=(f,hi)=>put('wheelie',hi,{A:PL(a),B:PL(b)}));
  ['#4a5053',null,'#2f5a3f','#54483b'].forEach((t,i)=>PROPS['euro'+i]=(f,hi)=>put('euro',hi,{tint:t}));
  const load=(f,hi,L)=>{f.box(0,0,.34,2.5,1.62,.60,KM('#6d6257','soil'));for(let i=0;i<(hi?34:9);i++){const a=i*2.4,r=Math.sqrt((i+.5)/34)*(hi?1:1.9);f.box(Math.cos(a)*r*1.22,Math.sin(a)*r*.70,.88+.10*(1-r)+nu(-.05,.05),nu(.15,.9)*(i%4?.6:1),nu(.05,.30),nu(.03,.13),L[i%L.length],nu(0,3))}};

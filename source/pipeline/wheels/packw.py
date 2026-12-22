@@ -38,6 +38,8 @@ for k in('wheelie','euro','skip','ebike','digger','derbi'):
     if k in cell:
       U=U-np.floor(U.mean(1,keepdims=True));cx,cy=cell[k];U=np.clip(U,.003,.997);U=np.stack([(U[...,0]+cx)/2,(U[...,1]+1-cy)/2],-1);d[lv]=pack(P,N,np.tile([255,255,255,PIC],(len(P),1)),U)
     else:
+      if k=='ebike' and lv=='far':# many small fittings: cluster them to a 3 cm grid
+        P=np.round(P/.032)*.032;ok=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)>1e-6;P,M=P[ok],M[ok];_,fi=np.unique(np.sort((P*1000).round().astype(np.int64)@np.array([1,4001,16000001]),1),axis=0,return_index=True);P,M=P[fi],M[fi];N=creased(P,1.2)
       K=np.array([MAP[k].get(m) or next((v for a,v in MAP[k].items() if m.startswith(a)),H('#202224',PLAST)) for m in mats])[M];d[lv]=pack(P,N,K)
   if k in cell:
     im=Image.open(f'{D}npz/{k}.png').convert('RGB').resize((512,512),Image.LANCZOS)

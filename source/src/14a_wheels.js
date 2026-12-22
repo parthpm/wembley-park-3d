@@ -1,6 +1,6 @@
 /* ---------- things on wheels that stand at the kerb: delivery scooters, hire bikes, bins, skips, diggers ----------
    Openly licensed models (wembley-wheels.js names each author), turned into kit parts, so they are drawn, faded and made solid like every other prop and add no draw call. */
-await new Promise((r,j)=>{const s=document.createElement('script');s.src='wembley-wheels.js';s.onload=r;s.onerror=j;document.head.append(s)});
+await SLO.file('wembley-wheels.js');
 {const un=async d=>{const u8=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0)),b=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=d.v,m=d.i,p=new Float32Array(n*3),N=new Float32Array(n*3),k=new Uint8Array(n),uv=d.t?new Float32Array(n*2):null,ix=new Uint16Array(m);let o=0;
   const s16=f=>{let v=0;for(let i=0;i<n;i++){v=(v+(b[o+i]|b[o+n+i]<<8))&65535;f(i,v)}o+=n*2};for(let a=0;a<3;a++)s16((i,v)=>p[i*3+a]=(v>32767?v-65536:v)/3000);
   let x=0,y=0,q=0;for(let i=0;i<n;i++){x=(x+b[o+i])<<24>>24;y=(y+b[o+n+i])<<24>>24;q=(q+b[o+n*2+i])&255;let u=x/127,w=y/127,z=1-Math.abs(u)-Math.abs(w);if(z<0){const t=u;u=(1-Math.abs(w))*(t>=0?1:-1);w=(1-Math.abs(t))*(w>=0?1:-1)}const L=Math.hypot(u,w,z)||1;N[i*3]=u/L;N[i*3+1]=w/L;N[i*3+2]=z/L;k[i]=q}o+=n*3;

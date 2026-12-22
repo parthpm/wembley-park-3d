@@ -1,5 +1,5 @@
 /* ---------- the crowd: who they are, what they wear and carry, where they walk, stand and sit ---------- */
-const NP=mobile?1500:3400,people=[],STILL=[],AX={};AV.forEach((a,i)=>AX[a.n]=i);
+const NP=mobile?1500:3400,AX={};AV.forEach((a,i)=>AX[a.n]=i);
 const PR_={PACK:1,BAG:2,PHONE:4,CUP:8,SCARF:16,TOTE:32,DOG:64};
 const PPL_KN={n:0};let prs=48271;const prn=()=>(prs=prs*48271%2147483647)/2147483647;// a stream of its own: nobody who was placed before has moved
 const CROWD=(()=>{const L=s=>s.split(' ').map(n=>AX[n]),lin=a=>a.map(h=>{const c=K(h);return[c.r,c.g,c.b]}),pk=h=>{const c=new C(h);return c.getHex(THREE.SRGBColorSpace)};
@@ -180,13 +180,13 @@ function walkDog(p,x,y,n,yaw,f,dt,sc){PST.l=p.le;PST.I=0;PST.S=AV[p.a].hg.S;cons
  // the lead, from hand to collar
  const A=AV[p.a];joint(A,f,4,_kp,_kq);_kv.copy(A.hb[1].d).multiplyScalar(.08).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kv.set(d.x+Math.cos(d.yw)*.26*k,g+.59*k,-(d.n+Math.sin(d.yw)*.26*k)).sub(_kp);const l=_kv.length();_kq.setFromUnitVectors(_ky,_kv.multiplyScalar(1/l));const S=KIT.S[1];if(S.n<S.cap){const j=S.n++;_ks.set(1,l,1);_km.compose(_kp,_kq,_ks);S.m.setMatrixAt(j,_km);S.m.setColorAt(j,LEAD);S.q[j]=2}}
 const ball={x:0,n:0,vx:0,vn:0},ballM=new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),M(0xffffff,.4));scene.add(ballM);
-let match=true;const GRD=new Map(),avatar={on:false,ph:0,yaw:0,sp:0,w:(()=>{const w=new Float32Array(14);w.set([.03,.045,.10,1,-1,0,0,.4]);return w})()};
+const GRD=new Map();
 // heads turn: to a friend while walking together, to a bike going by, or just around
 function glance(p,x,n,yaw,dt,T,mate){let g=0;const t=T*.11+p.ls,u=t-Math.floor(t);if(u<.30)g=(Math.sin(p.ls*7+Math.floor(t)*2.4))*.75;if(mate&&u>.42&&u<.85)g=mate*.85;if(p.c==='wt'||p.c==='tx'||p.c==='st')g*=.12;
  const ox=bk.on?bk.x:cam.position.x,on=bk.on?bk.n:-cam.position.z,dx=ox-x,dn=on-n,d=dx*dx+dn*dn;if(d<(p.look>T?200:30)&&d>.6&&(p.look>T||bk.on&&BW.mv&&(p.ls*13|0)%3!==0)){let q=Math.atan2(dn,dx)-yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.35)g=clamp(q,-1.05,1.05)*.9}p.hy+=(g-p.hy)*Math.min(1,dt*3.2);return p.hy}
 /* --- how people share the ground. A light hash grid finds neighbours; the bike's path is predicted from its steering --- */
-const PPL_GR={t:0,H:new Int32Array(16384),P:[],N:new Int32Array(9000),n:0,dt:.016},BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0},PNR=[0,0,0];
-const gcell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7),gput=p=>{if(PPL_GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=PPL_GR.n++;PPL_GR.P[i]=p;PPL_GR.N[i]=PPL_GR.H[k];PPL_GR.H[k]=i};
+const BW={a:0,w:0,mv:false,x:new Float32Array(11),n:new Float32Array(11),a_:new Float32Array(11)},THR={t:0,l:0,h:0,d:9},ME_={gx:0,gn:0,vx:0,vn:0};
+const gput=p=>{if(PPL_GR.n>=9000)return;const k=gcell(p.gx,p.gn),i=PPL_GR.n++;PPL_GR.P[i]=p;PPL_GR.N[i]=PPL_GR.H[k];PPL_GR.H[k]=i};
 /* nearest person to (x,n) within r metres: [dx, dn, distance] towards them, or null. The array is reused */
 function personNear(x,n,r){let b=r*r,q=null;const m=Math.ceil(r/2);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++)for(let k=PPL_GR.H[gcell(x+i*2,n+j*2)];k>=0;k=PPL_GR.N[k]){const p=PPL_GR.P[k];if(p.sit)continue;let d=(p.gx-x)**2+(p.gn-n)**2,X=p.gx,N=p.gn;if(p.bug&&p.yaw!=null){const fx=p.gx+Math.cos(p.yaw)*.74,fn=p.gn+Math.sin(p.yaw)*.74,e=(fx-x)**2+(fn-n)**2;if(e<d){d=e;X=fx;N=fn}}if(d<b){b=d;q=p;PNR[0]=X-x;PNR[1]=N-n}}if(!q)return null;PNR[2]=Math.sqrt(b);PNR.p=q;return PNR}
 // will this person and the bike meet within a second and a half?

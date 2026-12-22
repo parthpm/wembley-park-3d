@@ -37,9 +37,9 @@ function footOf(g){const p=g.attributes.position.array,I=g.index?.array,c=I?I.le
  for(let i=0;i<c;i+=3){const[a,b,d]=[0,1,2].map(k=>(I?I[i+k]:i+k)*3),y0=Math.min(p[a+1],p[b+1],p[d+1]),y1=Math.max(p[a+1],p[b+1],p[d+1]);if(y1<.24||y0>1.75)continue;const e=Math.max(Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2]),Math.hypot(p[d]-p[b],p[d+1]-p[b+1],p[d+2]-p[b+2]),Math.hypot(p[a]-p[d],p[a+1]-p[d+1],p[a+2]-p[d+2])),q=clamp(Math.ceil(e/.14),1,60);
   for(let u=0;u<=q;u++)for(let v_=0;v_<=q-u;v_++){const s=u/q,t=v_/q,r=1-s-t,y=p[a+1]*r+p[b+1]*s+p[d+1]*t;if(y<.24||y>1.75)continue;const x=p[a]*r+p[b]*s+p[d]*t,w=-(p[a+2]*r+p[b+2]*s+p[d+2]*t),j=Math.round(w/C);let S=R.get(j);if(!S)R.set(j,S=new Set());S.add(Math.round(x/C))}}
  const o=[];for(const[j,S]of R){const L=[...S].sort((a,b)=>a-b);let s=L[0],e=s;for(let i=1;i<=L.length;i++){if(L[i]<=e+2){e=L[i];continue}o.push([s*C,e*C,j*C,top]);s=e=L[i]}}return o}
-const PROTO=new Map(),PITEMS=[],proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){const G_=[1,0].map(hi=>{const t=new Kit(),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0),hi);SP.tgt=o;return t});PROTO.set(k,{G_,far,nr:nr_})}return k},
+const proto=(k,fn,far=170,nr_=38)=>{if(!PROTO.has(k)){const G_=[1,0].map(hi=>{const t=new Kit(),o=SP.tgt;SP.tgt=t;fn(kFrame(0,0,0,0),hi);SP.tgt=o;return t});PROTO.set(k,{G_,far,nr:nr_})}return k},
  stand=(k,x,n,a,y,s=1)=>PITEMS.push([k,x,n,a,y,s]);
-function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:tP}};
+async function kitMesh(){const tP=PRINT.tex(),m=M(0xffffff,.7,0,{side:2});m.alphaToCoverage=true;m.alphaTest=.02;m.userData.u={tPr:{value:tP}};
  patch(m,'attribute vec4 aM;attribute vec2 aU;varying vec4 vA;varying vec2 vU;varying vec3 vW;','vA=aM;vU=aU;vW=(batchingMatrix*vec4(transformed,1.)).xyz;',`varying vec4 vA;varying vec2 vU;varying vec3 vW;uniform sampler2D tPr;float kRo,kMe,kHt;
 `+LMG+`float hb(vec2 p){return fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.547);}
 float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}

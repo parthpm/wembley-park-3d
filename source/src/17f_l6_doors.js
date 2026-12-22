@@ -63,18 +63,21 @@ if(LSC){const{actor,scene,door,at,wrap,R,unseen,enter,exit,dp,inside,IN}=LSC,M_=
   s.place=()=>{let b=1e9,q=null;for(const o of STOPS){const d=(o.x-cam.position.x)**2+(o.n+cam.position.z)**2;if(d<b){b=d;q=o}}if(SCN.dbg||SCN.only)q=STOPS[0];if(q&&q!==st){st=q;s.x=q.x;s.n=q.n;frame()}};s.place();
   // along the kerb, away from the road
   const P=(u,w)=>[st.x+Math.cos(dir)*u-Math.sin(dir)*w,st.n+Math.sin(dir)*u+Math.cos(dir)*w],toR=()=>dir-PI/2,ok=(x,n)=>LSC.okAt(x,n,.22,hP(x,n));
-  const HOME=[[-2.7,.15],[2.75,-.25],[3.5,.35],[-3.4,-.3]];
+  const HOME=[[-2.7,0],[2.75,0],[3.5,0],[-3.4,0]],AW=[.1,-.3,.4,-.6,.7,-.9,1,-1.2,1.3,-1.5];
+  // everyone waits on a level bit of pavement, not with one heel over the kerb
+  const settle=()=>HOME.forEach((h,i)=>{h[1]=99;const u0=[-2.7,2.75,3.5,-3.4][i];for(let j=0;j<40;j++){const v=AW[(j+i%2)%10],u=u0+Math.sign(u0)*(j/10|0)*.55,[x,n]=P(u,v);if(HOME.some((q,k)=>k<i&&q[1]<9&&Math.hypot(q[0]-u,q[1]-v)<.75))continue;const y=hP(x,n);if(!ok(x,n)||lineGap(x,n,true)<.3)continue;let d=0;for(let k=0;k<8;k++)d=Math.max(d,Math.abs(hP(x+Math.cos(k*.785)*.27,n+Math.sin(k*.785)*.27)-y));if(d<.04){h[0]=u;h[1]=v;return}}});
   const here=()=>bus&&bus.dw>1.2;
+  s.P=P;s.HOME=HOME;let set=null;s.init=()=>{if(set!==st){set=st;settle()}};
   s.tick=(s,dt)=>{bus=null;for(const c of VT)if(c.mod.k==='bus'&&(c.dw>0)&&Math.hypot(c.x-st.x,-c.z-st.n)<13)bus=c;s.f.bus=bus;if(bus&&s.f.busy>0)bus.dw=Math.max(bus.dw,2.6);/* if none has come for a while, one that nobody can see is sent */if(!bus&&s.t>7&&T>ask){ask=T+40;send()}};
   function send(){if(!st.e)return;for(const c of VT)if(c.mod.k==='bus'&&Math.hypot(c.x-st.x,-c.z-st.n)<150)return;let c=null;for(const q of VT)if(q.mod.k==='bus'&&(q.x-cam.position.x)**2+(q.z-cam.position.z)**2>40000){c=q;break}if(!c)return;let e=st.e,d=0;const rt=[];for(let i=0;i<14;i++){const u=Math.atan2(e.b.n-e.a.n,e.b.x-e.a.x);let b=null,bd=1.2;for(const q of edges){if(q.b!==e.a||q===e.rev||q.dead||q.shut||!c.ro.has(q.c))continue;const v=Math.abs(wrap(Math.atan2(q.b.n-q.a.n,q.b.x-q.a.x)-u));if(v<bd){bd=v;b=q}}if(!b)break;rt.unshift(e);e=b;d+=b.L;if(d>85&&unseen(e.a.x,e.a.n)&&!VT.some(q=>q!==c&&Math.hypot(q.x-e.a.x,-q.z-e.a.n)<18))break}if(d<60||!unseen(e.a.x,e.a.n))return;unbook(c);c.e=e;c.s=1;c.rt=rt;c.init=1;c.v=6;c.lo=0;c.dw=0;c.done=null;c.stuck=0;c.off=0}
   // a point beside the bus: u ahead of its middle, w out from its middle to the near side
   const B=(u,w)=>{const c=Math.cos(bus.a),z=Math.sin(bus.a);return[bus.x+c*u-z*w,-bus.z+z*u+c*w]};
   const step_=(x,n)=>hP(x,n)+(bus&&Math.abs(-(x-bus.x)*Math.sin(bus.a)+(n+bus.z)*Math.cos(bus.a))<1.42?.27:0);
-  const wait_=(i,first)=>function*(a){const h=HOME[i],p=P(h[0],h[1]);if(!ok(...p)){a.show=false;yield()=>false}
-   if(first)at(a,p[0],p[1],toR()+(R()-.5)*.8);else{const q=P(h[0]+(i%2?17:-17),.2);yield 5+i*3+R()*10;yield()=>unseen(...q);at(a,q[0],q[1],dir);yield a.go(p[0],p[1],{f:toR()+(R()-.5)*.6})}
+  const wait_=(i,first)=>function*(a){const h=HOME[i],p=P(h[0],h[1]);if(h[1]>9||!ok(...p)){a.show=false;yield()=>false}
+   if(first)at(a,p[0],p[1],toR()+(R()-.5)*.8);else if(a.show){/* missed it: back to the shelter */yield a.go(p[0],p[1],{f:toR()+(R()-.5)*.6})}else{const q=P(h[0]+(i%2?17:-17),.2);yield 5+i*3+R()*10;yield()=>unseen(...q);at(a,q[0],q[1],dir);yield a.go(p[0],p[1],{f:toR()+(R()-.5)*.6})}
    const m=['tx','i2','dr','i1'][i%4];if(m==='tx')a.pr=PR_.PHONE;if(m==='dr')a.pr=PR_.CUP;a.rest(m);
    yield()=>here()||s.f.bus;a.rest('i1');if(a.pr===PR_.PHONE)a.pr=0;a.eye={x:bus.x,n:-bus.z,y:a.y+2};yield()=>here()&&(s.f.out||0)<=0;a.eye=null;s.f.busy=(s.f.busy||0)+1;s.f.q=(s.f.q||0)+1;const my=s.f.q;yield()=>!s.f.door||!here();
-   if(here()){s.f.door=1;yield a.go(...B(4.56,1.95),{tight:1,v:1.05});if(here()){a.yf=step_;const q=B(4.56,1.285);a.thru={a:bus.a+PI/2,cx:q[0],cn:q[1],hw:.49,op:1};yield a.line([...B(4.56,.55),...B(4.3,.15),...B(2.6,.05)],{v:.8});a.yf=a.thru=null;a.show=false}s.f.door=0}s.f.busy--;a.pr=0;if(a.show){yield 1}else{yield()=>!s.f.bus;yield 6+R()*14}};
+   if(here()){s.f.door=1;yield a.go(...B(4.56,2.42),{tight:1,v:1.05});if(here()){a.yf=step_;const q=B(4.56,1.285);a.thru={a:bus.a+PI/2,cx:q[0],cn:q[1],hw:.49,op:1};yield a.line([...B(4.56,.55),...B(4.3,.15),...B(2.6,.05)],{v:.8});a.yf=a.thru=null;a.show=false}s.f.door=0}s.f.busy--;a.pr=0;if(a.show){yield 1}else{yield()=>!s.f.bus;yield 6+R()*14}};
   L.forEach((a,i)=>{if(i<3)a.script=function*(a){let f=true;for(;;){yield*wait_(i,f)(a);f=false}};else a.script=function*(a){for(;;){a.show=false;yield()=>!s.f.bus;yield()=>here();s.f.out=(s.f.out||0)+1;s.f.busy=(s.f.busy||0)+1;yield .6+(i-3)*1.5;if(here()){const q=B(-.15,1.285);a.thru={a:bus.a+PI/2,cx:q[0],cn:q[1],hw:.49,op:1};at(a,...B(1.3,.05),bus.a+PI);a.show=true;a.yf=step_;yield a.line([...B(.05,.15),...B(-.15,.5),...B(-.15+(i-3)*.2,2.25)],{v:.85});a.yf=a.thru=null}s.f.out--;s.f.busy--;if(a.show){const q=P(i===3?20:-20,.3);yield*leave(a,q[0],q[1])}}}});
   s.draw=()=>{if(here())for(const u of[4.56,-.15]){const p=B(u,1.285);LROOM.at(2,p[0],bus.y+.34,p[1],bus.a+PI/2,.98,1.95)}}}
  /* ---- late for the train ---- */

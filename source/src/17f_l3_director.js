@@ -9,7 +9,7 @@ const LSC=LPROP?(()=>{
  // whoever stands still all day, by 2 m squares: nobody walks through a conversation
  let SH=null;const shk=(x,n)=>(Math.floor(x/2)+4096)*8192+Math.floor(n/2)+4096,standMap=()=>{SH=new Map();for(const q of STILL){if(SCN.bare&&!(q.hv&&!q.hvx))continue;const k=shk(q.x,q.n),b=SH.get(k);b?b.push(q):SH.set(k,[q])}},
   stood=(x,n,r)=>{if(!SH)standMap();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const b=SH.get(shk(x+i*2,n+j*2));if(b)for(const q of b)if((q.x-x)**2+(q.n-n)**2<r*r)return true}return false};
- const okAt=(x,n,r,y)=>!stood(x,n,r+.24)&&!solidPush(x,n,r,y+.3)&&!wallPush(x,n,r,y)&&!inWater(x,n,.3);
+ const okAt=(x,n,r,y)=>!stood(x,n,r+.24)&&!solidPush(x,n,r,y+.3)&&(n>145.2&&n<161&&x>-22.6&&x<12.2/* under the edge of the upper podium, between its columns */||!wallPush(x,n,r,y))&&!inWater(x,n,.3);
  /* the ground a scene uses, from its first arrival to its last departure, in half-metre squares. source/tests/life.mjs --claim plays every scene and writes 17f_l0_ground.js */
  const GA='ABCDEFGHI',ground=function*(t){for(const g of t.split(';')){const[h,m='']=g.split(':');let[x,n]=h.split(',').map(Number);yield[x/2,n/2];for(const c of m){const k=GA.indexOf(c);x+=(k/3|0)-1;n+=k%3-1;yield[x/2,n/2]}}};
  // nobody of the standing crowd, of any day, is left on it; a knot of friends goes as a whole
@@ -27,9 +27,11 @@ const LSC=LPROP?(()=>{
  SCN.errs=[];SCN.w={TUFT,DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
  const memo=new Map();const way=(ax,an,bx,bn)=>{const k=(ax*4|0)+','+(an*4|0)+','+(bx*4|0)+','+(bn*4|0);let p=memo.get(k);if(!p)memo.set(k,p=plan(ax,an,bx,bn));return p};
  /* ---- an actor ---- */
+ // the others in the scene who are standing about: the way goes round them, not up to them
+ const round_=(a,p)=>{if(!a.scn||a.scn.A.length<2)return p;let q=p;for(let k=0;k<4;k++){let ax=a.x,an=a.n,hit=null;for(let i=0;i<q.length&&!hit;i+=2){const dx=q[i]-ax,dn=q[i+1]-an,L=Math.hypot(dx,dn);if(L>.8)for(const b of a.scn.A){if(b===a||!b.show||b.path||b.ride)continue;const u=((b.x-ax)*dx+(b.n-an)*dn)/L;if(u<.35||u>L-.35)continue;const s=((b.x-ax)*dn-(b.n-an)*dx)/L;if(Math.abs(s)<.56){hit=[i,ax+dx/L*u,an+dn/L*u,dn/L,-dx/L,s,b];break}}ax=q[i];an=q[i+1]}if(!hit)break;const[i,,,nx,nn,s,b]=hit;let ok=false;for(const e of s>0?[-1,1]:[1,-1]){const X=b.x+nx*e*.74,N=b.n+nn*e*.74;if(okAt(X,N,.2,a.gy)&&!a.scn.A.some(c=>c!==a&&c!==b&&c.show&&!c.path&&Math.hypot(c.x-X,c.n-N)<.5)){if(q===p)q=p.slice();q.splice(i,0,X,N);ok=true;break}}if(!ok)break}return q};
  const PROTO_A={
   // walk to a place; how: gait, speed as a share of its natural one
-  go(x,n,o){const p=way(this.x,this.n,x,n);this.path=p;this.pi=0;this.st0=1;const g=o?.g||this.gait_;if(this.gc!==g){this.gc=g}this.vk=o?.v||1;this.end=o?.f??null;this.nar=o?.tight||0;return this.there},
+  go(x,n,o){const p=round_(this,way(this.x,this.n,x,n));this.path=p;this.pi=0;this.st0=1;const g=o?.g||this.gait_;if(this.gc!==g){this.gc=g}this.vk=o?.v||1;this.end=o?.f??null;this.nar=o?.tight||0;return this.there},
   // the same, along points already known to be clear
   line(P,o){this.go_=0;this.path=P;this.pi=0;this.gc=o?.g||this.gait_;this.vk=o?.v||1;this.end=o?.f??null;this.nar=1;return this.there},
   // a few inches or a step or two without turning round
@@ -131,10 +133,10 @@ const LSC=LPROP?(()=>{
   let P=null,bd=-1;if(LGROUND[s.id])for(const g of LGROUND[s.id].split(';')){const[x,n]=g.split(':')[0].split(',').map(v=>v/2),d=Math.min(60,Math.hypot(x-a.x,n-a.n))-Math.abs(R()*14);if(d>bd){bd=d;P=[x,n]}}if(!P||bd<9)P=[a.x+(R()-.5)*20,a.n+26];
   yield a.go(P[0]+R()-.5,P[1]+R()-.5,um?{g:'wf'}:{g:'rn'});yield a.gone;a.show=false;brolly(a,0)}
  const soak=s=>{s.wet=1;for(const[i,a]of s.A.entries()){if(!a.show||a.ride||a.thru)continue;a.gen=flee(a,s,i);a.wait=0}};
- function begin(s,off=0){s.wet=0;s.on=true;s.t=0;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.hdl=null;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.thru=a.yf=null;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
+ function begin(s,off=0){s.wet=0;s.on=true;s.t=0;s.tod=tod;s.f={};s.runs++;s.idle=0;for(const a of s.A){a.dead=false;a.gen=null;a.path=null;a.sh=0;a.ty=null;a.re=0;a.back=0;a.spd=0;a.c2w=0;a.eye=null;a.uT=a.uw=0;a.u=null;a.drop();for(const h of a.hd){h.w=0;h.gq=0;h.ga=0}for(const e of a.fT){e.w=e.tw=0}a.hipW=a.hipT=0;a.free=false;a.fix=0;a.ride=0;a.bkm=0;a.hdl=null;a.pr=a.pr0||0;a.lnT=a.ln=a.nodT=a.nod=a.twT=a.tw=a.ppT=a.pp=a.sdT=a.sd_=a.pr_=0;a.hx_=a.hy_=0;a.hyT=0;a.still=0;a.sit_=0;a.flat=0;a.thru=a.yf=null;a.gy0=undefined;a.busy=0;a.one=false;a.bt=0;a.lf_=null;a.c=CL[a.g][a.idle=a.id0||'i1'];a.cr=a.rr;a.gc=null;a.hid=1;a.show=false}
   for(const d of s.D){d.op=d.tg=d.open;d.use=0}s.init?.(s);for(const a of s.A){if(!a.script)continue;a.gen=a.script(a,s);a.wait=0}if(off)SCN.skip=[s,off]}
  function end(s){s.on=false;if(s.G)for(const g of s.G)g.vis=0;for(const a of s.A){a.vis=0;a.show=false;claim(a,0)}s.stop?.(s)}
- const at=(a,x,n,yaw=a.yaw)=>{a.x=a.gx=x;a.n=a.gn=n;a.yaw=yaw;a.gy0=undefined;a.show=true;a.ty=null;a.path=null;a.spd=0;a.c2w=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}};
+ const at=(a,x,n,yaw=a.yaw)=>{a.x=a.gx=x;a.n=a.gn=n;a.yaw=yaw;a.gy0=undefined;a.show=true;a.ty=null;a.path=null;a.spd=0;a.c2w=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0;f.tp=-1}};
  function resume(a,dt){if(!a.gen)return;const w=a.wait;if(typeof w==='number'){if(w>0){a.wait=w-dt;return}}else if(w&&!w())return;for(let g=0;g<9;g++){const r=a.gen.next();if(r.done){a.gen=null;a.dead=true;return}a.wait=r.value??0;const q=a.wait;if(typeof q==='number'?q>0:!q())return}}
  function run(s,dt){s.t+=dt;let live=false;if(wx==='rain'&&!s.wet&&!s.rainy&&!s.when()&&!SCN.only)soak(s);for(const a of s.A){resume(a,dt);if(a.gen)live=true}s.tick?.(s,dt);for(const a of s.A){if(!a.show){if(a.vis){a.vis=0;claim(a,0)}continue}if(!a.vis){a.vis=1;claim(a,1)}else if(a.sm!==match){claim(a,0);claim(a,1)}
    if(BW.mv&&!a.fix&&!a.ride&&!a.re&&(a.gx-bk.x)**2+(a.gn-bk.n)**2<900&&threat(a.gx,a.gn,a.vx,a.vn)){if(!a.rd)a.rd=T+.05+(a.ls*5%1)*.2;else if(T>=a.rd){react(a,a.vx,a.vn,T);a.rd=0;if(a.re!==1){a.re=0;a.look=T+1.2}}}else a.rd=0;
@@ -155,6 +157,9 @@ const LSC=LPROP?(()=>{
  function tick(dt,T_){const c0=performance.now();if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
   const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;
   for(const s of SCN.scenes){if(s.broken)continue;/* one scene that goes wrong is put away; it never stops the world */try{if(SCN.only&&SCN.only!==s.id){if(s.on)end(s);continue}const d=Math.hypot(s.x-cx,s.n-cn);if(!s.on){if(d<ON+s.r&&!high&&(SCN.only||s.when()))begin(s,s.start?s.start():0);else continue}else if(d>OFF+s.r||high&&d>70){end(s);continue}
+   // another day, or a jump of the clock: whatever does not belong to it is gone at once; otherwise when nobody is looking
+   if(!SCN.only&&s.on&&!s.when()&&(!!s.match&&!match||s.rainy&&wx!=='rain'||Math.abs(s.tod-tod)>.4||!(wx==='rain'&&s.wet)&&s.A.every(a=>!a.show||a.hid||a.d0>2500))){end(s);continue}
+   if(s.on&&s.when())s.tod=tod;
    if(SCN.skip&&SCN.skip[0]===s){const k=SCN.skip[1];SCN.skip=null;const q=SCN.all;for(let i=0;i<k*15&&s.on;i++)runQuiet(s,1/15);SCN.all=q}
    if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
   LPROP.end();LROOM.end();LPOSE.flush();

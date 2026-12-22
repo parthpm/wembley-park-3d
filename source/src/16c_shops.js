@@ -359,7 +359,7 @@ LIST.forEach(([nm,x,n,ty,W0,lv=0,und,fix],li)=>{const s=fix||site(x,n,W0||WD[nm]
  for(let u=-h2+.3;u<h2;u+=.75)PLOB.push([s.x+s.rx*u,s.n+s.rn*u,.5]);
  if(s.par?sd>.80&&!b.none&&!SHUT:food||sd>.6)PLP.push([s.x+s.ox*2.6+s.rx*(sd-.5)*3,s.n+s.on*2.6+s.rn*(sd-.5)*3]);
  {// light spilling out over the pavement
-  const S=lc.width/GW;for(let t=-h2+1.4;t<h2;t+=2.8){const X_=(s.x+s.rx*t+s.ox*1.6-TR.x0)*S,Y_=(TR.n0-(s.n+s.rn*t+s.on*1.6))*S,r=6.5*S,G_=lg.createRadialGradient(X_,Y_,0,X_,Y_,r);G_.addColorStop(0,'rgba(255,214,158,.95)');G_.addColorStop(.45,'rgba(255,205,145,.42)');G_.addColorStop(1,'rgba(0,0,0,0)');lg.fillStyle=G_;lg.fillRect(X_-r,Y_-r,r*2,r*2)}}});
+  const S=lc.width/GW;for(let t=-h2+1.4;t<h2;t+=2.8){const X_=(s.x+s.rx*t+s.ox*1.6-TR.x0)*S,Y_=(TR.n0-(s.n+s.rn*t+s.on*1.6))*S,r=6.5*S,G_=lg.createRadialGradient(X_,Y_,0,X_,Y_,r);G_.addColorStop(0,'rgba(255,234,208,.72)');G_.addColorStop(.45,'rgba(255,228,198,.27)');G_.addColorStop(1,'rgba(0,0,0,0)');lg.fillStyle=G_;lg.fillRect(X_-r,Y_-r,r*2,r*2)}}});
 /* --- the outlet's upper walkways: slab, steel edge, glass balustrade, columns, downlights, two bridges and a stair --- */
 {const con=K('#a9a69f'),edge=K('#2a2d30'),pst=K('#8f9496'),GLS=cell(40,40,g=>{g.fillStyle='rgba(205,226,224,.20)';g.fillRect(-2,-2,44,44);g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.moveTo(8,40);g.lineTo(24,0);g.lineTo(32,0);g.lineTo(16,40);g.fill()}),
  fr_=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ox=(b[1]-a[1])/L,on=-(b[0]-a[0])/L;return{x:(a[0]+b[0])/2,n:(a[1]+b[1])/2,ox,on,rx:-on,rn:ox,L,y:0}},

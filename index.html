@@ -190,7 +190,8 @@ vec3 surfA(float l,vec2 uv){vec3 a=pow(texture(tA,vec3(uv,l)).rgb,vec3(2.2))*4.;
 {const two={primary:9.9,secondary:8.6,tertiary:7.3,unclassified:7.0,residential:6.0,service:4.2,primary_link:6.6,tertiary_link:5.5},one={primary:6.6,secondary:6.0,tertiary:4.6,unclassified:4.6,residential:4.2,service:3.4,primary_link:4.6,tertiary_link:4.2};for(const l of[...D.lines,...D.ribs]){if(!two[l.c])continue;const n=parseInt(l.L);l.w=n?Math.max(3.6,n*3.3*(l.c==='residential'?.9:1)):(l.o?one:two)[l.c]}}
 /* ---------- terrain sampling ---------- */
 const th=new Int16Array(Uint8Array.from(atob(TR.b64),c=>c.charCodeAt(0)).buffer);
-function hT(x,n){const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
+var yardH=null;// set in 02c_m_yard.js: exact heights either side of the yard's retaining wall
+function hT(x,n){if(yardH!==null){const h=yardH(x,n);if(h!==undefined)return h}const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
  return((th[k]*(1-u)+th[k+1]*u)*(1-v)+(th[k+TR.nx]*(1-u)+th[k+TR.nx+1]*u)*v)/100}
 const pts=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(new THREE.Vector2(a[i],a[i+1]));return o};
 function inPoly(p,x,n){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a.y>n)!=(b.y>n)&&x<(b.x-a.x)*(n-a.y)/(b.y-a.y)+a.x)c=!c}return c}
@@ -266,6 +267,23 @@ function NEARBY0(x,n){return x>-470&&x<510&&n>-300&&n<940}
  const mk=(o)=>({t:8,x:1,c:'#b7ab98',c2:'#4b4a47',bw:4.2,fh:9,ww:.84,wh:.8,gf:5.4,bal:null,pal:null,wk:0,...o});for(const b of D.B)if([852414429].includes(b.i)||!b.n&&!b.rf&&b.k!=='canopy'&&b.p[0]>-100&&b.p[0]<285&&b.p[1]>120&&b.p[1]<440&&b.t-b.b<12&&b.t-b.b>3.4&&styleOf(b).t===3)b._s=mk({gf:Math.min(5.4,Math.max(3.1,b.t-(b.f0??b.b)-.9)),c:hash(b.i||1)>.5?'#b7ab98':'#8f8a80'});
 }
 
+/* ---------- the stadium's service yard is level and ends at a retaining wall ----------
+   The laser survey has a point every few metres, so a sheer wall came out as a hill ten metres wide. Find the step, keep the yard flat up to it and put the rise behind it. */
+const YARD=[];{const C=(d,r)=>{const a=d/57.29578;return[Math.cos(a)*r,10+Math.sin(a)*r]},R=[],S_=TR.s;
+ for(let d=-120;d<240;d+=1.5){const h=[];for(let r=148;r<=214;r+=1)h.push(hT(...C(d,r)));const lo=Math.min(...h.slice(0,6));let best=0,hi=lo,k0=-1;
+  // the first place where the ground gains more than three metres within twelve
+  for(let i=0;i<h.length-13;i++){const g=h[i+12]-h[i];if(g>3&&g>best&&h[i]<lo+1.6){best=g;k0=i}if(k0>=0&&i>k0+6)break}
+  if(k0<0||d>60&&d<130){R.push(null);continue}hi=Math.max(...h.slice(k0+6,k0+18));const mid=(lo+hi)/2;let r=148;for(let i=0;i<h.length;i++)if(h[i]>=mid){r=148+i;break}R.push(r<152?null:{d,r,lo,hi})}
+ // smooth the line and drop short scraps
+ for(let p=0;p<3;p++)for(let i=1;i<R.length-1;i++)if(R[i]&&R[i-1]&&R[i+1])for(const k of['r','lo','hi'])R[i][k]=(R[i-1][k]+2*R[i][k]+R[i+1][k])/4;
+ let run=[];const end=()=>{if(run.length>4)YARD.push(run);run=[]};for(const q of R){if(!q||q.hi-q.lo<2.4||run.length&&Math.abs(run.at(-1).r-q.r)>5){end();if(!q||q.hi-q.lo<2.4)continue}const[x,n]=C(q.d,q.r+1);if(lineGap(x,n,true)<1.2){end();continue}run.push(q)}end();
+ const at=(run,d)=>{const f=(d-run[0].d)/1.5,i=clamp(Math.floor(f),0,run.length-2),t=clamp(f-i,0,1),A=run[i],B=run[i+1];return{r:lerp(A.r,B.r,t),lo:lerp(A.lo,B.lo,t),hi:lerp(A.hi,B.hi,t)}};
+ for(let j=0;j<TR.nz;j++)for(let i=0;i<TR.nx;i++){const x=TR.x0+i*S_,n=TR.n0-j*S_,r=Math.hypot(x,n-10);if(r<146||r>222)continue;let d=Math.atan2(n-10,x)*57.29578;if(d<-120.1)d+=360;for(const run of YARD){const d0=run[0].d,d1=run.at(-1).d;if(d<d0-.5||d>d1+.5)continue;const q=at(run,d),e=clamp(Math.min(d-d0,d1-d)/2.5+.2,0,1),k=j*TR.nx+i,y=th[k]/100;
+   if(r<q.r)th[k]=Math.round(lerp(y,r>q.r-S_*2.2?q.lo:Math.min(y,q.lo+.05),e)*100);else if(r<q.r+S_*2.2+8)th[k]=Math.round(lerp(y,lerp(Math.max(y,q.hi),y,clamp((r-q.r-S_*2.2)/8,0,1)),e)*100)}}
+ const near=(x,n)=>{const dn=n-10,r2=x*x+dn*dn;if(r2<21000||r2>50000)return null;const r=Math.sqrt(r2);let d=Math.atan2(dn,x)*57.29578;if(d<-120.1)d+=360;for(const run of YARD){if(d<run[0].d+2||d>run.at(-1).d-2)continue;const q=at(run,d);q.s=r-q.r;return Math.abs(q.s)<S_*1.6?q:null}return null};
+ YARD.near=near;YARD.edge=d=>{for(const run of YARD)if(d>=run[0].d&&d<=run.at(-1).d)return at(run,d).r;return 0};yardH=(x,n)=>{const q=near(x,n);return q?q.s<0?q.lo:q.hi:undefined};
+ for(const run of YARD)for(const q of run){const p=C(q.d,q.r),w=C(q.d,q.r+.9);q.x=p[0];q.n=p[1];q.x2=w[0];q.n2=w[1]}}
+
 /* ---------- road field: signed metres to the edge of the carriageway (negative inside), with rounded junction corners ---------- */
 await tick('Surveying the streets…');
 const RDM=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']),RFW=GW+1,RFH=GH+1,KRAD=4;
@@ -303,13 +321,13 @@ const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 await tick('Painting streets and paving…');
 // albedo tints; and a class mask: R asphalt, G grass, B dark setts (none = paving)
-const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59'};
-const CLS={base:'#707',resi:'#0f0',comm:'#707',grass:'#0f0',bed:'#0f0',wood:'#0f0',water:'#000',pitch:'#0f0',play:'#707',ped:'#000',rail:'#770',park:'#f00'};
+const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59',apron:'#5d5a56'};
+const CLS={base:'#707',resi:'#0f0',comm:'#707',grass:'#0f0',bed:'#0f0',wood:'#0f0',water:'#000',pitch:'#0f0',play:'#707',ped:'#000',rail:'#770',park:'#f00',apron:'#f00'};
 function paintGround(x0,n0,x1,n1,s,cls=false){
  const W=Math.round((x1-x0)*s),H=Math.round((n1-n0)*s),[c,g]=canv(W,H),X=x=>(x-x0)*s,Y=n=>(n1-n)*s,CO=cls?CLS:COL,k=(a,b)=>cls?b:a;
  g.fillStyle=CO.base;g.fillRect(0,0,W,H);g.fillStyle=CO.comm;g.fillRect(X(-335),Y(700),765*s,960*s);
  const path=(a,cl)=>{for(let i=0;i<a.length;i+=2)g[i?'lineTo':'moveTo'](X(a[i]),Y(a[i+1]));cl&&g.closePath()};
- const ord={resi:0,comm:1,rail:2,grass:3,wood:4,park:4,pitch:5,play:5,ped:6,bed:7,water:8};
+ const ord={resi:0,comm:1,rail:2,grass:3,wood:4,park:4,pitch:5,play:5,ped:6,apron:6.5,bed:7,water:8};
  for(const a of[...D.areas].sort((p,q)=>(ord[p.c]-ord[q.c])||q.A-p.A)){g.fillStyle=CO[a.c];g.beginPath();path(a.p,1);a.h.forEach(h=>path(h,1));g.fill('evenodd');if(a.c==='pitch'&&!cls){g.strokeStyle='#dfe8d6';g.lineWidth=.15*s;g.stroke()}}
  g.lineCap=g.lineJoin='round';const road=['primary','secondary','tertiary','unclassified','residential','service','primary_link','tertiary_link'];
  const st=(l,w,col)=>{g.strokeStyle=col;g.lineWidth=w*s;g.beginPath();path(l.p);g.stroke()};
@@ -445,6 +463,11 @@ const groundMat=()=>{const m=M(0xffffff,.92);m.userData.u={uDeck:{value:0},uCore
 { // terrain mesh
  const g=new THREE.PlaneGeometry(GW,GH,TR.nx-1,TR.nz-1);g.rotateX(-Math.PI/2);g.translate(TR.x0+GW/2,0,-(TR.n0-GH/2));
  const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,th[i]/100);g.computeVertexNormals();
+ // cells the yard wall runs through are cut fine and laid level on either side of it, so the face can be sheer
+ if(YARD.length){const I=g.index.array,out=[],P=[],F=14,S_=TR.s;for(let c=0;c<I.length;c+=6){const k=(c/6)|0,i=k%(TR.nx-1),j=(k/(TR.nx-1))|0,x=TR.x0+i*S_,n=TR.n0-j*S_;let lo=0,hi=0,q0=null;for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const q=YARD.near(x+a*S_,n-b*S_);if(q){q0=q;q.s<0?lo++:hi++}}
+   if(!lo||!hi){for(let z=0;z<6;z++)out.push(I[c+z]);continue}
+   const s=S_/F;for(let u=0;u<F;u++)for(let w=0;w<F;w++){const X=x+u*s,N=n-w*s,q=YARD.near(X+s/2,N-s/2)||q0,lv=q.s<-s*.75?[q.lo]:q.s>s*.75?[q.hi]:[q.lo,q.hi];for(const y of lv)for(const[a,b]of[[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]])P.push(X+a*s,y,-(N-b*s))}}
+  const e=new THREE.BufferGeometry(),nr_=new Float32Array(P.length);for(let i=1;i<nr_.length;i+=3)nr_[i]=1;e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.BufferAttribute(nr_,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(out);const t=new THREE.Mesh(e,groundMat());t.receiveShadow=true;t.userData.x='ground';t.userData.yard=1;scene.add(t)}
  const m=groundMat();
  const t=new THREE.Mesh(g,m);t.receiveShadow=true;t.userData.x='ground';scene.add(t)}
 
@@ -1348,6 +1371,17 @@ let BAT,BNEAR,BLUM,BTL;const DOORS=[],PLNT=[];// every entrance placed here [x, 
   {const xa=XA-3,xb=XE+4,na=NS-3.6,nb=NN+2,f=BAT(F,xa,na,1,0,g+CP),w=xb-xa,d=nb-na;f.box(0,w,-.45,0,0,1.0,STL,1);f.box(0,w,-d,-d+.45,0,1.0,STL,1);f.box(0,.45,-d,0,0,1.0,STL,1);f.box(w-.45,w,-d,0,0,1.0,STL,1);for(let k=1;k<6;k++)f.box(k*w/6-.16,k*w/6+.16,-d,0,.05,.9,STL,1);for(let k=1;k<46;k++){const o=-k*d/46;F.part([f.P(0,o,.85),f.P(w,o,.85),f.P(w,o-.72,1.15),f.P(0,o-.72,1.15)],[0,.9,-.4],9,K('#c5c8c6'),STL,w,.8)}}
   flushTubes(white,8)}}
 
+/* ---------- retaining walls round the stadium yard: solid ledge on top, sheer face below ---------- */
+{const W=new Soup(),cc=K('#a39c90'),cp=K('#c4bdb0');for(const run of YARD)for(let i=1;i<run.length;i++){const a=run[i-1],b=run[i];
+  const f=(p,h)=>[p[0],h,-p[1]],A=[a.x,a.n],B=[b.x,b.n],A2=[a.x2,a.n2],B2=[b.x2,b.n2];
+  W.quad(f(A,a.lo-1),f(B,b.lo-1),f(B,b.hi+.28),f(A,a.hi+.28),cc);
+  // coping
+  const s=.62/Math.hypot(a.x2-a.x,a.n2-a.n),q=(p,p2,t)=>[p[0]+(p2[0]-p[0])*t,p[1]+(p2[1]-p[1])*t],Ai=q(A,A2,-s*.2),Bi=q(B,B2,-s*.2),Ao=q(A,A2,s),Bo=q(B,B2,s);W.quad(f(Ai,a.hi+.36),f(Bi,b.hi+.36),f(Bo,b.hi+.36),f(Ao,a.hi+.36),cp);W.quad(f(Ai,a.hi+.24),f(Bi,b.hi+.24),f(Bi,b.hi+.36),f(Ai,a.hi+.36),cp);W.quad(f(Bo,b.hi+.06),f(Ao,a.hi+.06),f(Ao,a.hi+.36),f(Bo,b.hi+.36),cp);
+  // railing on the coping
+  const m=q(A,A2,s*.4),m2=q(B,B2,s*.4),l=Math.hypot(m2[0]-m[0],m2[1]-m[1]),k=Math.max(1,Math.round(l/1.6));for(const h of[.62,1.05])tube(v(m[0],a.hi+.36+h,m[1]),v(m2[0],b.hi+.36+h,m2[1]),.022);for(let j=0;j<k;j++){const t=j/k;tube(v(lerp(m[0],m2[0],t),lerp(a.hi,b.hi,t)+.34,lerp(m[1],m2[1],t)),v(lerp(m[0],m2[0],t),lerp(a.hi,b.hi,t)+1.41,lerp(m[1],m2[1],t)),.024)}
+  SOLQ.push([m[0],m[1],m2[0],m2[1],.3,-99,Math.max(a.hi,b.hi)+1.6])}
+ flushTubes(M(0x4a4f51,.5,.6),6);scene.add(W.mesh(mPave(0xffffff,'vec3(.33,.315,.29)')))}
+
 /* ---------- close-up building parts, one mesh per 320 m tile ---------- */
 {const TL=BTL;
  for(const t of TL.values()){if(!t.f.p.length)continue;const m=t.f.mesh(),l=new THREE.LOD();m.userData.x='wallpart';m.position.set(-t.x,0,t.n);l.position.set(t.x,0,-t.n);l.addLevel(m,0);l.addLevel(new THREE.Object3D(),430);;scene.add(l)}}
@@ -1803,7 +1837,7 @@ function launchDucks(){if(!DUCKS.length)return;const P=[],N=[],C_=[],ring=(L,k)=
 function paintCls(list){for(const[tx,c,x0,n0,x1,n1]of[[tCls,cCls,TR.x0,NB,X1,TR.n0],[tCls2,cCls2,...CR]]){const g=c.getContext('2d'),sx=c.width/(x1-x0),sy=c.height/(n1-n0);for(const[P,col]of list){g.fillStyle=col;g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo']((p[0]-x0)*sx,(n1-p[1])*sy));g.fill()}tx.needsUpdate=true}}
 /* cut ponds and play pits out of the coarse ground mesh, so their edges are ours to draw: a class colour nothing else uses means 'no ground here' */
 const TURF=new Soup(),TG=K('#66783f');
-function cutGround(){const gm=scene.children.find(m=>m.userData.x==='ground');if(!gm)return;const m=gm.material,f=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=s=>{f(s);const mk='gSetup(vW.xz,vW);groundAt(vW.xz);';if(!s.fragmentShader.includes(mk))console.error('ground cut not applied');s.fragmentShader=s.fragmentShader.replace(mk,`{vec2 cu=vec2((vW.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-vW.z-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.;vec3 hc=co?textureLod(uCls2,cu,0.).rgb:textureLod(uCls,vec2((vW.x-(${TR.x0}.))/${GW}.,1.-(vW.z+${TR.n0}.)/${GH}.),0.).rgb;if(hc.r>.6&&hc.b>.6&&hc.g<.4)discard;}`+mk)};m.customProgramCacheKey=()=>k+'hole';m.needsUpdate=true;
+function cutGround(){const gm=scene.children.find(m=>m.userData.x==='ground'&&!m.userData.yard);if(!gm)return;const m=gm.material,f=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=s=>{f(s);const mk='gSetup(vW.xz,vW);groundAt(vW.xz);';if(!s.fragmentShader.includes(mk))console.error('ground cut not applied');s.fragmentShader=s.fragmentShader.replace(mk,`{vec2 cu=vec2((vW.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-vW.z-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.;vec3 hc=co?textureLod(uCls2,cu,0.).rgb:textureLod(uCls,vec2((vW.x-(${TR.x0}.))/${GW}.,1.-(vW.z+${TR.n0}.)/${GH}.),0.).rgb;if(hc.r>.6&&hc.b>.6&&hc.g<.4)discard;}`+mk)};m.customProgramCacheKey=()=>k+'hole';m.needsUpdate=true;
  if(TURF.p.length){const t=TURF.mesh(mPave(0xffffff,'vec3(0.,1.,0.)'));t.castShadow=false;scene.add(t)}}
 /* the bank: from the turf, down a wet earth lip, under the water */
 const HOLES=[];
@@ -2000,6 +2034,53 @@ const siteFrame=(x,n,a,l,w,fl,sd)=>{const y=hT(x,n),f=kFrame(x,n,a,y),H=3.15,cu=
 const towerCrane=(x,n,h,a)=>{const f=kFrame(x,n,a,hT(x,n)),Y=KM('#d2a02a','paint'),J=44;f.box(0,0,0,5,5,.9,CONC);for(const s of[-.8,.8])for(const e of[-.8,.8])f.rod(s,e,0,s,e,h,.085,Y,5);for(let z=0,i=0;z<h-2;z+=2,i++){const q=i&1?1:-1;for(const e of[-.8,.8]){f.rod(-.8*q,e,z,.8*q,e,z+2,.04,Y,4);f.rod(e,-.8*q,z,e,.8*q,z+2,.04,Y,4);f.rod(-.8,e,z,.8,e,z,.035,Y,4);f.rod(e,-.8,z,e,.8,z,.035,Y,4)}}
  f.bev(.2,1.35,h-.5,1.5,1.2,2.0,KM('#e4e5e2','paint'),0,.08);f.box(.75,1.35,h+.1,.42,1.05,1.1,KM('#1c262c','glass'));f.rod(0,0,h+.7,0,0,h+1.6,1.0,Y,14);for(const s of[-.6,.6])for(const e of[-.6,.6])f.rod(s,e,h+1.5,0,0,h+8.2,.07,Y,5);for(const e of[-.6,.6]){f.rod(-13,e,h+2,J,e,h+2,.065,Y,5)}f.rod(0,0,h+3.3,J,0,h+3.0,.065,Y,5);for(let u=1;u<J;u+=2)for(const e of[-.6,.6]){f.rod(u,0,h+3.25,u+1,e,h+2,.03,Y,4);f.rod(u-1,e,h+2,u,0,h+3.25,.03,Y,4)}for(let u=0;u<J;u+=2)f.rod(u,-.6,h+2,u,.6,h+2,.028,Y,4);f.box(-7,0,h+1.95,12,1.1,.05,GALV);
  f.rod(0,0,h+8.1,J*.62,0,h+3.2,.03,INOX,4);f.rod(0,0,h+8.1,-12,0,h+2.2,.03,INOX,4);for(let i=0;i<4;i++)f.box(-11.6+i*.62,0,h+.3,.55,1.3,2.0,CONC);const t=J*.55;f.box(t,0,h+1.75,1.2,1.1,.2,BLK);for(const s of[-.15,.15])f.rod(t+s,0,h+1.8,t+s*.5,0,h*.45,.014,BLK,3);f.box(t,0,h*.45-.5,.35,.25,.55,Y);f.ob(0,0,2.8)};
+
+/* ---------- the stadium's outer concourse and the Arena roof, laid out from the aerial picture ----------
+   Dark paving cut by pale radial lines, stepped terraces to the north-east, and the working side of an event venue: box lorries, a coach, containers, barriers. */
+{const WH=KM('#e3e5e3','paint'),RUB_=KM('#121314','rubber'),CHS=KM('#1d1f21','steel'),GLS_=KM('#141b1f','glass'),RED_=KM('#a3161b','plastic'),AMB=KM('#d98a1e','plastic'),INX=KM('#a9adac','steel'),LINE=KM('#a79c8a','conc'),KERB=KM('#b3ab9d','conc');
+ const wheels=(f,L,hi)=>{for(const u of L)for(const w of[-1,1]){f.rod(u,w*1.16,.48,u,w*.84,.48,.48,RUB_,hi?18:10);if(hi)f.rod(u,w*1.175,.48,u,w*1.1,.48,.27,INX,14)}};
+ // 7.5 tonne box lorry
+ proto('boxlorry',(f,hi)=>{f.box(-1.25,0,.98,6.0,2.42,2.55,WH);f.box(-1.25,0,.72,6.0,.9,.26,CHS);for(const e of[-1,1]){f.box(-1.25,e*1.215,.96,6.02,.03,.07,INX);f.box(-1.25,e*1.215,3.47,6.02,.03,.07,INX);if(hi){f.box(-1.3,e*1.1,.45,2.4,.04,.34,INX);for(let i=0;i<9;i++)f.box(-4+i*.69,e*1.213,1.02,.02,.012,2.45,INX);for(let i=0;i<5;i++)f.box(-3.9+i*1.3,e*1.225,.99,.09,.012,.04,AMB)}}
+  f.box(-4.27,0,.98,.05,2.36,2.5,INX);if(hi){f.box(-4.30,0,1.0,.02,.03,2.45,CHS);for(const e of[-.35,.35])f.rod(-4.32,e,1.0,-4.32,e,3.4,.018,INX,6)}for(const e of[-1,1])f.box(-4.26,e*.95,.70,.06,.34,.12,RED_);f.box(-4.3,0,.42,.10,2.3,.12,CHS);
+  // cab
+  const y0=.62,q=(a,b,c,d,m)=>f.quad(a,b,c,d,m);for(const e of[-1,1]){const w=e*1.08,s=e>0?1:-1,Q=(P,m)=>s>0?q(P[3],P[2],P[1],P[0],m):q(P[0],P[1],P[2],P[3],m);Q([[1.85,w,y0],[3.62,w,y0],[3.62,w,1.62],[1.85,w,1.62]],WH);Q([[1.85,w,1.62],[3.62,w,1.62],[3.28,w,2.42],[1.85,w,2.42]],GLS_);f.box(1.92,e*1.07,1.6,.14,.04,.84,WH);f.box(3.40,e*1.27,1.55,.10,.22,.42,CHS)}
+  q([3.62,1.08,y0],[3.62,-1.08,y0],[3.62,-1.08,1.6],[3.62,1.08,1.6],WH);q([3.62,1.08,1.6],[3.62,-1.08,1.6],[3.28,-1.08,2.42],[3.28,1.08,2.42],GLS_);f.box(2.57,0,2.42,1.46,2.16,.07,WH);f.box(1.86,0,y0,.05,2.14,1.8,WH);f.box(3.66,0,.45,.10,2.14,.32,CHS);f.box(3.64,0,1.18,.03,1.2,.16,CHS);for(const e of[-1,1])f.box(3.67,e*.82,.80,.05,.32,.18,KM('#dfe6e8','glass'));wheels(f,[2.75,-2.6],hi)},420,34);
+ // twelve metre coach
+ proto('coach',(f,hi)=>{for(const e of[-1,1]){f.box(0,e*1.24,.42,12,.03,1.0,WH);f.box(0,e*1.235,1.42,11.7,.03,1.15,GLS_);f.box(0,e*1.24,2.57,12,.03,.75,WH);if(hi)for(let i=0;i<8;i++)f.box(-5.1+i*1.45,e*1.245,1.42,.06,.03,1.15,CHS);f.box(6.18,e*1.32,1.9,.12,.22,.5,CHS)}f.box(0,0,3.28,12,2.5,.08,WH);f.box(-1.5,0,3.36,3.0,1.8,.22,WH);f.box(6.0,0,.42,.05,2.48,.95,WH);f.box(5.98,0,1.37,.05,2.44,1.75,GLS_);f.box(-6.0,0,.42,.05,2.48,2.9,WH);f.box(-6.03,0,2.0,.02,2.1,.9,GLS_);f.box(0,0,.30,11.6,2.3,.14,CHS);for(const e of[-1,1]){f.box(6.04,e*.9,.62,.04,.40,.20,KM('#dfe6e8','glass'));f.box(-6.04,e*1.05,.9,.04,.18,.5,RED_)}wheels(f,[3.9,-2.6,-3.75],hi)},420,36);
+ // twenty foot container, ribbed
+ for(const[k,c]of[['cont0','#3b4a55'],['cont1','#7a3a2c'],['cont2','#d5d8d6'],['cont3','#274c7a']])proto(k,(f,hi)=>{const C_=KM(c,'paint');f.box(0,0,.10,6.02,2.40,2.45,C_);if(hi){for(const e of[-1,1])for(let i=0;i<26;i++)f.box(-2.85+i*.228,e*1.215,.2,.11,.035,2.25,C_);for(const w of[-.62,-.18,.18,.62])f.rod(3.05,w,.2,3.05,w,2.5,.018,INX,6)}for(const u of[-3,3])for(const w of[-1.18,1.18])f.box(u,w,0,.14,.12,2.6,C_);for(const e of[-1,1]){f.box(0,e*1.2,0,6.05,.08,.16,C_);f.box(0,e*1.2,2.48,6.05,.08,.12,C_)}},420,30);
+ // steel crowd barrier, as every event uses
+ proto('barrier',(f,hi)=>{const r=.019,k=hi?7:4;f.rod(-1.12,0,.18,-1.12,0,1.08,r,INX,k);f.rod(1.12,0,.18,1.12,0,1.08,r,INX,k);f.rod(-1.12,0,1.08,1.12,0,1.08,r,INX,k);f.rod(-1.12,0,.18,1.12,0,.18,r,INX,k);for(let i=1;i<(hi?17:9);i++){const u=-1.12+i*(hi?.132:.25);f.rod(u,0,.18,u,0,1.08,.008,INX,4)}for(const u of[-.85,.85])f.box(u,0,0,.06,.62,.03,INX)},150,26);
+ proto('cone',(f,hi)=>{const O_=KM('#e0531c','plastic');f.box(0,0,0,.38,.38,.035,RUB_);f.lathe(0,0,[[.145,.035],[.09,.30],[.03,.73]],O_,hi?14:8);f.lathe(0,0,[[.108,.30],[.078,.46]],WH,hi?14:8)},110,24);
+ const C0=[0,10],pol=(d,r)=>{const a=d*Math.PI/180;return[C0[0]+Math.cos(a)*r,C0[1]+Math.sin(a)*r]},ok=(x,n,g=.6)=>free(x,n,g)&&lineGap(x,n,true)>.4&&!inWater(x,n,.5)&&!decks.some(d=>inPoly(d.o,x,n))&&!inPoly(podO,x,n);
+ const strip=(P,w,m)=>{for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],L=Math.hypot(c-a,d-b)||1,nx=-(d-b)/L*w/2,nn=(c-a)/L*w/2,q=(x,n)=>[x,hT(x,n)+.018,-n];if(!ok((a+c)/2,(b+d)/2)||Math.abs(hT(a,b)-hT(c,d))>.5||Math.abs(hT(a+nx,b+nn)-hT(a-nx,b-nn))>.5||Math.abs(hT(c+nx,d+nn)-hT(c-nx,d-nn))>.5)continue;SP.quad(q(a+nx,b+nn),q(a-nx,b-nn),q(c-nx,d-nn),q(c+nx,d+nn),m)}};
+ // radial bands every eight and a half metres, broken where the rings cross; two rings
+ for(let d=-122;d<52;d+=2.95){for(const[r0,r1]of[[157,167],[168.5,178.5],[180,190]]){const P=[];for(let r=r0;r<=r1+.1;r+=2.5)P.push(pol(d,r));strip(P,.34,LINE)}}
+ for(let d=131;d<236;d+=2.95){const P=[];for(let r=157;r<=176;r+=2.4)P.push(pol(d,r));strip(P,.34,LINE)}
+ for(const[r,a,b]of[[191.5,-60,40],[179.2,-122,50],[177,131,236]]){const P=[];for(let d=a;d<=b;d+=1)P.push(pol(d,r));strip(P,.5,LINE)}
+ // stepped terraces beyond the north-east edge
+ for(let k=0;k<4;k++){const r=196+k*4.2;for(let d=8+k*.6;d<27-k*.4;d+=1.1){const[x,n]=pol(d,r),[x2,n2]=pol(d+1.1,r);if(!ok(x,n,1)||!ok(x2,n2,1))continue;const y=Math.min(hT(x,n),hT(x2,n2)),L=Math.hypot(x2-x,n2-n),f=kFrame((x+x2)/2,(n+n2)/2,Math.atan2(n2-n,x2-x),y);f.box(0,0,-.3,L+.02,.55,.75,KERB);SOLQ.push([x,n,x2,n2,.27,y-1,y+.5])}}
+ // what stands there: [model, x, n, heading in degrees]
+ const deg=Math.PI/180,put=(k,x,n,h)=>{/* the aerial leans a few metres here: nothing stands in or above the wall */{let d=Math.atan2(n-10,x)*57.29578;if(d<-120.1)d+=360;const e=YARD.edge(d),r=Math.hypot(x,n-10);if(e&&r>e-3.4&&r<e+12){[x,n]=pol(d,e-(k==='coach'?6.5:3.5))}}if(free(x,n,1.2)&&!inPoly(podO,x,n))stand(k,x,n,h*deg,hT(x,n))};
+ for(const[k,x,n,h]of[['cont2',178.4,42.6,18],['cont2',181.8,38,14],['cont2',183.6,33.4,10],['cont3',185.2,26.4,85],['cont3',185.6,19.4,87],['cont1',186,11.6,89],['cont0',186.2,2,91],['cont1',185.8,-6.4,94],['cont2',178.2,-17,28],['boxlorry',184.8,-19.5,98],['cont0',179.4,-29,68],['cont0',177.4,-35.4,70],['cont0',175,-41.6,68],['boxlorry',203.8,-1.6,0],
+  ['boxlorry',153,-79.4,37],['boxlorry',145.4,-85,36],['boxlorry',137,-91,35],['cont2',129.4,-95.6,33],['boxlorry',121,-100.6,31],['cont0',112.6,-105.4,30],
+  ['boxlorry',-177.2,-1.9,90],['boxlorry',-171.6,-42.6,100],['boxlorry',-169,-52,104],['boxlorry',-169,-62.6,108],['boxlorry',-165,-61.4,108],['cont2',-162.8,-69.6,110],['coach',-155.4,-77.6,117],['cont0',-157.6,-90.6,122],['cont2',-153.4,-96.6,124]])put(k,x,n,h);
+ // barriers: a run in front of the containers, one along the outer kerb each side, cones where the run opens
+ const run=(P)=>{for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],L=Math.hypot(c-a,d-b),k=Math.max(1,Math.round(L/2.34)),h=Math.atan2(d-b,c-a);for(let j=0;j<k;j++){const x=lerp(a,c,(j+.5)/k),n=lerp(b,d,(j+.5)/k);if(ok(x,n,.4))stand('barrier',x,n,h+(hash(x+'q'+n)-.5)*.05,hT(x,n))}}};
+ run([[164.4,48.7],[165.8,30],[166.2,3.4]]);run([[170.6,-62],[163,-73.4],[158,-80]]);run([[-160,-45],[-157.4,-58],[-151.8,-70]]);
+ for(const[x,n]of[[165.6,1.2],[164.8,-1],[171.6,-59.6],[-160.6,-42.6],[-161,-39.8],[150.4,-72.6]])if(ok(x,n,.3))stand('cone',x,n,0,hT(x,n));
+ // red hatched box kept clear for emergency vehicles, west side
+ {const g=(u,w)=>{const r=158+w*17,d=184.6+u*4.2;return pol(d,r)},RD=KM('#8d4138','rubber'),q=(u,w,h)=>{const[x,n]=g(u,w);return[x,hT(x,n)+h,-n]};for(let i=0;i<8;i++)for(let j=0;j<8;j++)SP.quad(q(i/8,j/8,.022),q((i+1)/8,j/8,.022),q((i+1)/8,(j+1)/8,.022),q(i/8,(j+1)/8,.022),RD);const Lw=KM('#d8d4c8','paint');for(let k=-5;k<9;k++)for(const s of[1,-1]){const P=[];for(let t=0;t<=1.001;t+=.125){const u=s>0?(k/4+t*1.1):(1-k/4-t*1.1);if(u<0||u>1){if(P.length>1)strip(P,.16,Lw);P.length=0;continue}P.push(g(u,t))}for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],L=Math.hypot(c-a,d-b)||1,nx=-(d-b)/L*.08,nn=(c-a)/L*.08,z=(x,n)=>[x,hT(x,n)+.032,-n];SP.quad(z(a+nx,b+nn),z(a-nx,b-nn),z(c-nx,d-nn),z(c+nx,d+nn),Lw)}}}
+ // tall lighting columns round the outer edge
+ for(const d of[-112,-96,-80,-64,-48,-32,-16,0,16,30,140,156,172,188,204,220]){const[x,n]=pol(d,d>90?174.5:193);if(!ok(x,n,1))continue;const f=kFrame(x,n,d*deg,hT(x,n)),M_=KM('#7d8386','galv');f.rod(0,0,0,0,0,11.8,.12,M_,10,.07);f.box(0,0,0,.42,.42,.05,M_);f.box(-.55,0,11.75,1.5,.10,.10,M_);for(const u of[-1.15,.05])f.box(u,0,11.62,.5,.34,.12,KM('#c9cccb','paint'));f.ob(0,0,.16)}
+ /* Arena roof: broad sheeted bays between raised ribs, a ridge walkway and nine smoke vents on each slope */
+ {const x0=-276,x1=-176.6,n0=193.5,nr=229.8,ev=21.6,rg=31.4,Y=n=>lerp(ev,rg,1-Math.abs(n-nr)/(nr-n0)),RB=KM('#d3d6d4','paint'),D1=KM('#7c8182','paint'),DK_=KM('#4a4f51','steel');
+  const slab=(x,na,nb,w,h,c)=>{const q=(X,n,z)=>[X,Y(n)+z,-n];SP.quad(q(x-w/2,na,h),q(x+w/2,na,h),q(x+w/2,nb,h),q(x-w/2,nb,h),c);for(const e of[-1,1])SP.quad(q(x+e*w/2,na,0),q(x+e*w/2,nb,0),q(x+e*w/2,nb,h),q(x+e*w/2,na,h),c)};
+  for(let i=0;i<=18;i++){const x=lerp(x0+.4,x1-.5,i/18);slab(x,n0,nr,.5,.34,RB);slab(x,nr,2*nr-n0,.5,.34,RB)}
+  for(let i=0;i<18;i+=1){const x=lerp(x0,x1,(i+.5)/18);if(i%2)for(const[a,b]of[[n0+.4,nr-1],[nr+1,2*nr-n0-.4]])slab(x,a,b,5.0,.05,D1.clone?KM('#a9adac','paint'):D1)}
+  SP.box((x0+x1)/2,nr,rg-.05,x1-x0-2,1.5,.45,0,KM('#8f9493','steel'));
+  for(const s of[-1,1])for(let i=0;i<9;i++){const x=lerp(x0+9,x1-10,[0,.13,.26,.37,.45,.58,.76,.86,.95][i]),n=nr+s*14.5,y=Y(n);SP.box(x,n,y,2.3,2.9,1.25,0,DK_);SP.box(x,n,y+1.25,2.7,3.3,.12,0,KM('#2f3335','steel'));SP.box(x,n-s*2.6,y+.2,1.1,1.6,.8,0,KM('#9da1a0','galv'))}
+  for(let i=0;i<12;i++){const n=lerp(n0+5,2*nr-n0-5,i/11);SP.box(x0-6.5,n,14.6,9.5,1.0,1.0,0,KM('#a3a7a6','galv'))}}}
 
 /* ---------- Madison, 47 and 49 Olympic Way, and the play park beside it ----------
    Where it comes from: photograph of the entrance on buildington.co.uk (fins, 49 over a revolving door, MADISON down the side of a fin);

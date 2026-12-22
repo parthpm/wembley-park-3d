@@ -1234,7 +1234,7 @@ const WHD=pts([-412.6,-211.4,-412.7,-214.6,-419.8,-214.9,-425.4,-216.5,-459.2,-2
  whY=(x,n)=>{const t=((x+372)*-.842+(n+184)*-.54);/* metres along the bridge from the square */return t<0?12.42:t<46?12.42+.62*Math.sin(Math.PI*clamp(t/50,0,1))+t*.004:t<62?12.62:lerp(12.62,11.0,sst(62,122,t))};
 D.decks=D.decks.filter(d=>![12932860,12932895,12932894].includes(d.i));D.ribs=D.ribs.filter(r=>!(r.p[0]<-360&&r.p[0]>-460&&r.p[1]<-170&&r.p[1]>-225));
 // two mapped walls are the parapets of the road over the railway, not walls standing on the tracks
-;(()=>{for(const o of PLW)if(o.i===287131773||o.i===545657865)o.k='parapet';})();PLKC.clear();
+;(()=>{for(const o of PLW)if(o.i===287131773||o.i===545657865)o.k='parapet';})();PLK_.clear();
 
 /* ---------- Wembley Stadium ---------- */
 await tick('Building the stadium and its arch…');

@@ -1,6 +1,6 @@
 /* ---------- Olympic Way furniture ---------- */
 /* a drawn sheet goes to the card at once and its canvas is let go; phones get it at half the size. Only for sheets nobody draws on or reads again */
-const sent=(t,k=.5)=>{let c=t.image;if(LITE&&k<1&&c.width*c.height>4e5){const[d,g]=canv(c.width*k|0,c.height*k|0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,d.width,d.height);c.width=c.height=0;t.image=c=d}if(LEAN.keep)return t;const o={width:c.width,height:c.height,depth:1};renderer.initTexture(t);LEAN.mb+=o.width*o.height*4e-6;c.width=c.height=0;t.source.data=o;return t},sheetS=(...a)=>sent(sheet_(...a),1);
+const sent=(t,k=.5)=>{if(PIC.take(t,k))return t;let c=t.image;if(LITE&&k<1&&c.width*c.height>4e5){const[d,g]=canv(c.width*k|0,c.height*k|0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,d.width,d.height);c.width=c.height=0;t.image=c=d}if(LEAN.keep)return t;const o={width:c.width,height:c.height,depth:1};renderer.initTexture(t);LEAN.mb+=o.width*o.height*4e-6;c.width=c.height=0;t.source.data=o;return t},sheetS=(...a)=>sent(sheet_(...a),1);
 const HVM=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6.6,8.4,18.4])HVM.push([x,n]);
 {// banner artwork. Ordinary days: Wembley Park zigzags (p049), Quintain Living (p098, p139). Match days: the 2026 Emirates FA Cup Final artwork
  const cupB=(sd,wh)=>(g,w,h)=>{pour(g,0,0,w,h,sd,wh);const G=LG_(g,0,h*.30,0,h*.72,['rgba(90,10,17,0)','rgba(90,10,17,.92)','rgba(90,10,17,.92)','rgba(90,10,17,0)']);g.fillStyle=G;g.fillRect(0,h*.30,w,h*.42);LOGO.facup(g,w/2,h*.51,w*1.02,true)};

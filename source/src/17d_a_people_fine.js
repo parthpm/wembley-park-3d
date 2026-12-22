@@ -5,18 +5,19 @@ if(LITE<2){const left=AV.map((_,i)=>i),D2=new Float64Array(AV.length),own=['aI',
  const shells=q=>{const T=q.T;if(mobile||!T.length)return q;const id=new Map();for(const i of T)if(!id.has(i))id.set(i,id.size);const L=4,m=id.size,N=q.n+m*L,K_=[...id.keys()],g=(A,k)=>{const B=new A.constructor(N*k);B.set(A);for(let l=0;l<L;l++)for(let j=0;j<m;j++){const i=K_[j]*k,o=(q.n+m*l+j)*k;for(let z=0;z<k;z++)B[o+z]=A[i+z]}return B};if(N>65535)return q;const o={n:N,p:g(q.p,3),nr:g(q.nr,3),uv:g(q.uv,2),si:g(q.si,4),sw:g(q.sw,4),c:g(q.c,1),i:new Uint16Array(q.i.length+T.length*L)};o.i.set(q.i);for(let l=0;l<L;l++){for(let j=0;j<m;j++)o.c[q.n+m*l+j]=5+l;for(let k=0;k<T.length;k++)o.i[q.i.length+T.length*l+k]=q.n+m*l+id.get(T[k])}return o};
  // pictures go to the card once and are then let go of; what they replace is thrown away
  const once=t=>{t.onUpdate=()=>{t.image.close?.();t.onUpdate=null}},W=mobile?288:576,H=mobile?192:384,[,G]=canv(W,H),read=im=>{G.clearRect(0,0,W,H);G.drawImage(im,0,0,W,H);im.close?.();return G.getImageData(0,0,W,H).data};
- const faces=async()=>{await SLO.file('data/faces.js');const F=window.WFACE;if(!F)return;const k=mobile?.5:1;
-  for(const[u,L,w,h,ch]of[[TFA,F.face,F.x*k,F.y*k,4],[THM,Object.values(F.hair),F.hw*k,F.hw*k,1]]){const n=L.length,d=new Uint8Array(w*h*ch*n),t=new THREE.DataArrayTexture(d,w,h,n),g=canv(w,h)[1];t.format=ch>1?THREE.RGBAFormat:THREE.RedFormat;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.generateMipmaps=true;
+ const faces=async()=>{await SLO.file('data/faces.js');const F=window.WFACE;if(!F)return;const k=mobile?.4:1,r_=Math.round;
+  for(const[u,L,w,h,ch]of[[TFA,F.face,r_(F.x*k),r_(F.y*k),4],[THM,Object.values(F.hair),r_(F.hw*k),r_(F.hw*k),1]]){const n=L.length,d=new Uint8Array(w*h*ch*n),t=new THREE.DataArrayTexture(d,w,h,n),g=canv(w,h)[1];t.format=ch>1?THREE.RGBAFormat:THREE.RedFormat;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.generateMipmaps=true;
    for(let i=0;i<n;i++){const im=await PK.pic(PK.bin(L[i].slice(L[i].indexOf(',')+1)),false);L[i]=null;g.clearRect(0,0,w,h);g.drawImage(im,0,0,w,h);im.close?.();const p=g.getImageData(0,0,w,h).data;if(ch>1)d.set(p,i*w*h*4);else for(let k=0,o=i*w*h;k<w*h;k++)d[o+k]=p[k*4];t.addLayerUpdate(i);if((i+1)%15&&i<n-1)continue;/* fifteen at a time; generateMipmaps must never change between calls: three.js would start a new, empty texture */t.needsUpdate=true;renderer.initTexture(t)}
    t.image.data=null;const old=u.value;u.value=t;old.dispose()}
   window.WFACE=null;PB.faces=true};
  let F=null;while(left.length){D2.fill(1e12);for(const L of[people,STILL])for(const p of L)if(p.gx!==undefined){const x=p.gx-cam.position.x,n=p.gn+cam.position.z,d=x*x+n*n;if(d<D2[p.a])D2[p.a]=d}left.sort((a,b)=>D2[b]-D2[a]);const ai=left.pop();
   if(!F&&(D2[ai]>400||left.length<16)){F=1;await faces()}
   await SLO.file('data/people2'+'abcd'[ai%4]+'.js');const A=AV[ai],q=window.WPPL2[ai];
-  const z=PK.bin(q.z);delete WPPL2[ai];let at=q.m[0];const cut_=i=>z.subarray(at,at+=q.i[i]),pics=[cut_(0),cut_(1),cut_(2)].map((u,i)=>i||!mobile?PK.pic(u):null),u8=await PK.inflate(z.subarray(0,q.m[0]));
+  const z=PK.bin(q.z);delete WPPL2[ai];let at=q.m[0];const cut_=i=>z.subarray(at,at+=q.i[i]),cuts=[cut_(0),cut_(1),cut_(2)],pics=mobile?[]:cuts.map(u=>PK.pic(u)),u8=await PK.inflate(z.subarray(0,q.m[0]));
   const body=PK.mesh(u8,q.m[1],q.m[2],true,true);
   const full=shells(body);
   {const m=A.M[0],g=PK.geo(full);for(const k of own)g.setAttribute(k,m.geometry.attributes[k]);m.geometry=g}
+  if(mobile){/* the fine ones too only while near: PNEAR in 17_people.js */A.fp=[cuts[1].slice(),cuts[2].slice()];A.fine=true;continue}
   const[im,n_,m_]=await Promise.all(pics);
   const N=read(n_);
   const M_=read(m_);

@@ -18,6 +18,11 @@ const RFD=(()=>{const N=RFW*RFH,d1=new Float32Array(N).fill(9),dm=new Float32Arr
  const f=new Float32Array(N);for(let k=0;k<N;k++)f[k]=d1[k]<KRAD?Math.max(Math.min(d1[k],KRAD-Math.min(dc[k],7.5)),d1[k]-1.9):d1[k];
  return{f,dm,kerb:contour(f,0)}})();
 const rfAt=(A,x,n)=>{const fx=clamp(x-TR.x0,0,RFW-1.001),fy=clamp(TR.n0-n,0,RFH-1.001),i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*RFW+i;return(A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+RFW]*(1-u)+A[k+RFW+1]*u)*v},roadD=(x,n)=>rfAt(RFD.f,x,n),mainD=(x,n)=>rfAt(RFD.dm,x,n);
+// a post may stand here only if it is clear of every carriageway, island edge, ramp and bridge deck; otherwise it is moved straight back from the road, or dropped
+const RIBR=D.ribs.filter(r=>RDM.has(r.c)||r.c==='service'),postOK=(x,n,c=.4)=>{if(roadD(x,n)<c)return false;for(const r of RIBR){const p=r.r;for(let i=3;i<p.length;i+=3){const ax=p[i-3],an=p[i-2];if(Math.abs(ax-x)>60||Math.abs(an-n)>60)continue;const dx=p[i]-ax,dn=p[i+1]-an,u=clamp(((x-ax)*dx+(n-an)*dn)/(dx*dx+dn*dn||1),0,1);if(Math.hypot(x-ax-dx*u,n-an-dn*u)<r.w/2+c+(r.c==='primary'?2.2:0))return false}}return true},
+ postAt=(x,n,ux,un,c=.4,reach=2.4)=>{for(let q=0;q<=reach;q+=.2){const X=x+ux*q,N=n+un*q;if(postOK(X,N,c)&&free(X,N,.25))return[X,N]}return null};
+// a few surveyed tree tops lean over the kerb: root those trees on the pavement beside it
+{const T=[];for(let i=0;i<D.T.length;i+=3){let x=D.T[i],n=D.T[i+1];if(roadD(x,n)<.45){let b=null,bd=9;for(let a=0;a<6.28;a+=.3927){const q=postAt(x,n,Math.cos(a),Math.sin(a),.55,4.5);if(q){const d=Math.hypot(q[0]-x,q[1]-n);if(d<bd){bd=d;b=q}}}if(!b)continue;[x,n]=b}T.push(+x.toFixed(1),+n.toFixed(1),D.T[i+2])}D.T.length=0;for(const v of T)D.T.push(v)}
 {const hf=THREE.DataUtils.toHalfFloat,N=RFW*RFH,a=new Uint16Array(N*2),box=(x,n,x0,x1,n0,n1)=>Math.max(x0-x,x-x1,n0-n,n-n1);
  // the pedestrian street and the raised table across Engineers Way are paved, whatever runs over them
  for(let j=0,k=0;j<RFH;j++)for(let i=0;i<RFW;i++,k++){let v=RFD.f[k];if(v<6){const x=TR.x0+i,n=TR.n0-j;if(n>262&&n<774&&x>-70&&x<56)v=Math.max(v,-box(x-owX(n),n,-19,19,268,722),-box(x-owX(n),n,-15,14,716,766),-box(x-owX(n),n,-60,48,281,296))}a[k*2]=hf(v);a[k*2+1]=hf(RFD.dm[k])}

@@ -26,7 +26,7 @@ const clash=(a,b)=>{if(a.from===b.from)return false;for(let i=0;i<a.P.length;i+=
 /* bus stops: each shelter left a pair of waiting places 1.4 m apart in the list where people gather */
 const STOPS=[];for(let i=1;i<PLP.length;i++){const a=PLP[i-1],b=PLP[i],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>1.385&&d<1.42&&!STOPS.some(s=>Math.hypot(s.x-a[0],s.n-a[1])<3))STOPS.push({x:(a[0]+b[0])/2,n:(a[1]+b[1])/2})}
 const _lm=new THREE.Matrix4(),_l1={},_l2={};const _wm=new THREE.Matrix4(),_bm=new THREE.Matrix4(),_wq=new THREE.Quaternion(),_sc=new V3(),_ps=new V3(),_eu=new THREE.Euler();
-function surfY(c,x,n,y){const h=hT(x,n);let r;return typeof ribAt!=='undefined'&&(r=ribAt(x,n))!==undefined&&Math.abs(r-y)<1.6?r:Math.abs(h-y)<1.3?h+.015:y}
+function surfY(c,x,n,y){if(x>-72&&x<50&&n>712&&n<858&&inPoly(BQ,x,n)){const b=BRDG.y(x,n);if(Math.abs(b-y)<2.2)return b+.015}const h=hT(x,n);let r;return typeof ribAt!=='undefined'&&(r=ribAt(x,n))!==undefined&&Math.abs(r-y)<1.6?r:Math.abs(h-y)<1.3?h+.015:y}
 function moveCars(dt){fleetStart();const by=new Map();for(const c of VT){let l=by.get(c.e);if(!l)by.set(c.e,l=[]);l.push(c)}
  for(const c of VT){routeOf(c);const front=c.s+c.wb+(c.len-c.wb)/2;let gap=1e9,lv=0;
   // who is ahead on my route

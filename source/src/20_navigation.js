@@ -111,6 +111,7 @@ $('#mini').onclick=toggleMap;$('#mapx').onclick=()=>{$('#map').hidden=true;captu
 $('#snd').onclick=()=>{muted=!muted;$('#snd').setAttribute('aria-pressed',!muted);if(!muted)audioOn()};
 $('#sens').oninput=e=>sens=+e.target.value;$('#inv').onchange=e=>invert=e.target.checked?-1:1;$('#qual').onchange=e=>quality(e.target.value);
 function quality(q){if(q==='auto')APP.cal=calibrate();else setPx({high:5.2e6,medium:2.2e6,low:1.1e6}[q]);if(ao)ao.enabled=q!=='low';U.uRefl.value=q==='low'?0:1}
+/* the panel never holds you up: a click on the view, a move key or Escape puts it away */const shutMore=()=>{if($('#settings').hidden)return;$('#settings').hidden=true;$('#more').setAttribute('aria-expanded',false)};el.addEventListener('pointerdown',shutMore,true);addEventListener('keydown',e=>{if(/^(Key[WASDE]|Arrow|Space|Tab|Escape|Digit)/.test(e.code)&&!/SELECT/.test(e.target.tagName)&&!(e.target.type==='range'&&/^Arrow/.test(e.code)))shutMore()},true);
 $('#more').onclick=()=>{const s=$('#settings');s.hidden=!s.hidden;$('#more').setAttribute('aria-expanded',!s.hidden)};
 $('#tod').oninput=e=>{tod=+e.target.value;setSky()};
 const press=(id,val)=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val));

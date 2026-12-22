@@ -9,15 +9,17 @@ function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:gro
 const solItem=([k,x,n,a,y,s])=>{const S=PROTO.get(k)?.foot;if(!S)return;const c=Math.cos(a)*s,q=Math.sin(a)*s;for(const[u0,u1,w,t]of S)sol(x+u0*c-w*q,n+u0*q+w*c,x+u1*c-w*q,n+u1*q+w*c,.14,y-.6,y+1.9,y+t*s)};
 /* built beside the map in use and swapped in at the end; it stops for breath every few hundred things */
 function*solidGen(near){/* near: for the first part of the ride, what is within 300 m of the start */const at=(x,n)=>!near||Math.abs(x+13)<300&&Math.abs(n-560)<340;SOLB=new Map();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them
- const N=PLOB.length;for(let i=0;i<N;i++){if(i%300===299)yield;const a=PLOB[i];if(!at(a[0],a[1]))continue;const h=a[3],y=groundAt(a[0],a[1],60);let linked=false;for(let j=i+1;j<Math.min(N,i+4);j++){const b=PLOB[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>.02&&d<a[2]+b[2]+.46&&d<1.5){sol(a[0],a[1],b[0],b[1],Math.min(a[2],b[2]),-99,99,y+(h||2.2));linked=true}}if(!linked||a[2]>.5)sol(a[0],a[1],a[0],a[1],a[2],-99,99,y+(h||2.2))}
+ /* where there are two levels - a bridge, the Olympic Steps, a car park roof - a thing is solid on its own level only. Things from the list PLOB stand on the upper one unless marked (a[4]); fences, trees, posts and parked cars stand on the ground */
+ const two=(x,n)=>{const g=hT(x,n);return groundAt(x,n,60)-g>1?g+2.6:99},lev=(a,y)=>{const g=hT(a[0],a[1]);return y-g<=1?[-99,99]:a[4]?[-99,g+2.6]:[y-1.3,99]};
+ const N=PLOB.length;for(let i=0;i<N;i++){if(i%300===299)yield;const a=PLOB[i];if(!at(a[0],a[1]))continue;const h=a[3],y=groundAt(a[0],a[1],60);let linked=false;for(let j=i+1;j<Math.min(N,i+4);j++){const b=PLOB[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>.02&&d<a[2]+b[2]+.46&&d<1.5){sol(a[0],a[1],b[0],b[1],Math.min(a[2],b[2]),...lev(a,y),y+(h||2.2));linked=true}}if(!linked||a[2]>.5)sol(a[0],a[1],a[0],a[1],a[2],...lev(a,y),y+(h||2.2))}
  for(let i=0;i<PLOBY.length;i++){const a=PLOBY[i],b=PLOBY[i+1],d=b?Math.hypot(a[0]-b[0],a[1]-b[1]):9;sol(a[0],a[1],...(d<1.2&&Math.abs(a[3]-b[3])<.8?[b[0],b[1]]:[a[0],a[1]]),a[2],a[3]-1.4,a[3]+1.3)}
- yield;{let i=0;for(const q of SOLQ){if(++i%300===0)yield;if(at(q[0],q[1])||at(q[2],q[3]))sol(...q)}}
+ yield;{let i=0;for(const q of SOLQ){if(++i%300===0)yield;if(at(q[0],q[1])||at(q[2],q[3]))q.length<6?sol(...q,-99,two((q[0]+q[2])/2,(q[1]+q[3])/2)):sol(...q)}}
  // furniture drawn from the shared set: its own outline between shin and head height, in 25 cm strips
  yield;let k_=0;for(const q of PITEMS){if(++k_%300===0)yield;if(at(q[1],q[2]))solItem(q)}
- yield;for(const c of PARKED){if(++k_%300===0)yield;const q=Math.cos(c[2])*1.35,s=Math.sin(c[2])*1.35,y=hT(c[0],c[1]);sol(c[0]-q,c[1]-s,c[0]+q,c[1]+s,.95,-99,99,y+1.5)}
- yield;for(let i=0;i<D.T.length;i+=3){if(i%900===897)yield;const x=D.T[i],n=D.T[i+1],h=D.T[i+2];sol(x,n,x,n,.16+h*.006,-99,99,hT(x,n)+h*.66)}
+ yield;for(const c of PARKED){if(++k_%300===0)yield;const q=Math.cos(c[2])*1.35,s=Math.sin(c[2])*1.35,y=hT(c[0],c[1]);sol(c[0]-q,c[1]-s,c[0]+q,c[1]+s,.95,-99,two(c[0],c[1]),y+1.5)}
+ yield;for(let i=0;i<D.T.length;i+=3){if(i%900===897)yield;const x=D.T[i],n=D.T[i+1],h=D.T[i+2];sol(x,n,x,n,.16+h*.006,-99,two(x,n),hT(x,n)+h*.66)}
  for(let n=310;n<722;n+=27)for(const s of[-1,1]){const x=owX(n)+s*13.4;sol(x,n,x,n,.2,-99,99,hT(x,n)+13)}
- for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42);SOL=SOLB;solFull.on=!near}
+ for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42,-99,two(p[0],p[1]));SOL=SOLB;solFull.on=!near}
 function solidAll(near){for(const _ of solidGen(near));}
 solidAll(!SLO.full);
 // deepest overlap of a round body, radius r, standing at height y: [way out x, way out n, how far], or null. fly=1 for the drone

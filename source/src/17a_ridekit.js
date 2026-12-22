@@ -1,7 +1,9 @@
 /* ---------- things seen from half a metre away: gloves, sleeves, cockpit fittings, basket, drone ---------- */
 await SLO.file('wembley-kit.js');
-const KIT_={};
-{const b64=s=>unB64(s).buffer;for(const k in window.WKIT||{}){const q=WKIT[k],P=new Int16Array(b64(q.p)),p=new Float32Array(P.length);for(let i=0;i<P.length;i++)p[i]=P[i]/20000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b64(q.n)),3,true));g.setAttribute('aG',new THREE.BufferAttribute(new Uint8Array(b64(q.a)),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(q.i)),1));KIT_[k]=g}}
+const KIT_={},DRONE_=[];LATER.unshift(async()=>{await SLO.file('wembley-drone.js');const d=WDRONE,b=await inflate(d.z);await calm();KIT_.drone=kitGeo(d,b);for(const q of DRONE_){q.geometry=KIT_.drone;q.visible=true}});
+const kitGeo=(q,b)=>{const n=q.v,m=q.i,p=new Float32Array(n*3),N=new Int8Array(n*3),A=new Uint8Array(n*4),I=new Uint16Array(m);let o=0;for(let a=0;a<3;a++){let v=0;for(let i=0;i<n;i++){v=(v+unz16(b,o,n,i))<<16>>16;p[i*3+a]=v/20000}o+=n*2}for(let a=0;a<3;a++){let v=0;for(let i=0;i<n;i++){v+=unzig(b[o+i]);N[i*3+a]=v}o+=n}for(let a=0;a<4;a++){let v=0;for(let i=0;i<n;i++){v+=unzig(b[o+i]);A[i*4+a]=v}o+=n}let hi=-1;for(let i=0;i<m;i++){const v=hi+1-(b[o+i]|b[o+m+i]<<8);I[i]=v;if(v>hi)hi=v}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('aG',new THREE.BufferAttribute(A,4,true));g.setIndex(new THREE.BufferAttribute(I,1));return g};
+await Promise.all(Object.entries(window.WKIT||{}).map(async([k,q])=>KIT_[k]=kitGeo(q,await inflate(q.z))));
 // left hand from the right one: mirror across the bike, turn the triangles back round
 const mirrorZ=(g,dz)=>{const a=g.clone().translate(0,0,dz),b=a.clone(),p=b.attributes.position,n=b.attributes.normal,I=b.index.array;for(let i=0;i<p.count;i++){p.setZ(i,-p.getZ(i));n.setZ(i,-n.getZ(i))}for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}return mergeGeometries([a,b])};
 // bump from a height in metres, faded out once a pixel covers more than the pattern
@@ -86,7 +88,7 @@ function buildDrone(G,props){const m=M(0xffffff,.6,0);m.userData.k='drone';patch
  gE=vec3(0.);float zt=step(.098,vL.z);for(int i=0;i<4;i++){float x=-.0072+float(i)*.0048;gE+=zt*vec3(1.,1.,.96)*smoothstep(.0013,.0006,length(vL.xy-vec2(x,.0225)))*(i==3?.05:2.2);}
  vec2 a=abs(vL.xz);bool fr=vL.z<0.;vec3 L=fr?vec3(.205,.012,.150):vec3(.185,-.012,.175);float lamp=smoothstep(.0030,.0010,abs(vL.y-(L.y-.0125)))*step(length(a-L.xz),.0245)*step(.0166,length(a-L.xz));float bl=fr?1.:.12+.88*step(.86,fract(uTime*.9));gE+=lamp*(fr?vec3(2.6,.10,.05):vec3(.10,2.8,.42))*bl;}`,
  roughnessmap_fragment:'float roughnessFactor=gR;',metalnessmap_fragment:'float metalnessFactor=gM;',normal_fragment_maps:'normal=bumpH(-vViewPosition,normal,gH);',emissivemap_fragment:'totalEmissiveRadiance+=gE*mix(1.,2.4,uNight);'});
- if(KIT_.drone){const q=new THREE.Mesh(KIT_.drone,m);q.castShadow=q.receiveShadow=true;G.add(q)}
+ {const q=new THREE.Mesh(KIT_.drone||new THREE.BufferGeometry(),m);q.castShadow=q.receiveShadow=true;q.visible=!!KIT_.drone;G.add(q);DRONE_.push(q)}
  // gimbal: yoke, camera ball, stacked lenses; rotor hubs and folded blade roots
  const L=[],k=(g,x,y,z)=>L.push((g.index?g.toNonIndexed():g).translate(x,y,z));k(new RoundedBoxGeometry(.052,.034,.040,3,.012),0,-.026,-.112);k(new RoundedBoxGeometry(.012,.030,.022,2,.004),.034,-.024,-.110);k(new THREE.CylinderGeometry(.0125,.0135,.014,24).rotateX(Math.PI/2),-.010,-.026,-.136);k(new THREE.CylinderGeometry(.0085,.0085,.012,20).rotateX(Math.PI/2),.013,-.020,-.135);
  const Mo=[[.205,.0345,-.150],[-.205,.0345,-.150],[.185,.0105,.175],[-.185,.0105,.175]];for(const[x,y,z]of Mo){k(new THREE.CylinderGeometry(.0085,.0105,.0060,20),x,y+.003,z);k(new THREE.CylinderGeometry(.0030,.0036,.0050,12),x,y+.008,z)}// motor leads clipped along each arm

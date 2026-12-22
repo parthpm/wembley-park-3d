@@ -1166,14 +1166,14 @@ float pxOf(vec3 p){return max(length(dFdx(p)),length(dFdy(p)));}`,
  vec2 a=abs(vL.xz);bool fr=vL.z<0.;vec3 L=fr?vec3(.205,.012,.150):vec3(.185,-.012,.175);float lamp=smoothstep(.0030,.0010,abs(vL.y-(L.y-.0125)))*step(length(a-L.xz),.0245)*step(.0166,length(a-L.xz));float bl=fr?1.:.12+.88*step(.86,fract(uTime*.9));gE+=lamp*(fr?vec3(2.6,.10,.05):vec3(.10,2.8,.42))*bl;}`;
  ['glove','skin','sleeve','tyre','lap','drone','screen','arch'].forEach((k,i)=>PKIND[k]=i+1);const on=(k,s)=>`if(uPk==${PKIND[k]}){${s}}\n`,near=s=>'#ifndef USE_INSTANCING\n'+s+'#endif\n',noise=LMG.slice(LMG.indexOf('float h21'),LMG.indexOf('vec2 gUV'));if(!/float fbm/.test(noise))console.error('noise not found');
  const head='uniform int uPk;varying vec3 vL;varying vec4 vG;\n',
-  VH=head+near('attribute vec4 aG;uniform float uBr;\n'),VB='#include <begin_vertex>\nvL=position;vG=vec4(0.);\n'+near('vG=aG;'+on('glove','float a=-uBr*aG.z*.20,c=cos(a),s=sin(a);vec2 q=transformed.xy-vec2(.322,1.150);transformed.xy=vec2(.322,1.150)+vec2(c*q.x+s*q.y,-s*q.x+c*q.y);')),
+  VH=head+near('attribute vec4 aG;uniform float uBr;\n'),VB='#include <begin_vertex>\nvL=position;vG=vec4(0.);\n#ifdef USE_INSTANCING\n'+on('arch','vec3 aw=(instanceMatrix*vec4(position,1.)).xyz;float at=aw.x/157.,aq=1.-at*at;vG.xyz=aw-vec3(aw.x,20.8+131.8*aq,-47.-52.*aq);vec3 ad=normalize(vec3(157.,-263.6*at,104.*at));vG.xyz-=ad*dot(vG.xyz,ad);')+'#endif\n'+near('vG=aG;'+on('glove','float a=-uBr*aG.z*.20,c=cos(a),s=sin(a);vec2 q=transformed.xy-vec2(.322,1.150);transformed.xy=vec2(.322,1.150)+vec2(c*q.x+s*q.y,-s*q.x+c*q.y);')),
   FH=head+'uniform float uTime,uNight;\n'+noise+BUMP+'\n',
   R={color_fragment:'#include <color_fragment>\nfloat gH=0.,gR=roughness,gM=metalness;vec3 gE=vec3(0.);\n'+on('tyre',TYRE)+on('glove',GLOVE)+on('skin',SKIN)+on('sleeve',SLEEVE)+on('lap',LAP_)+on('drone',DRONE),
    roughnessmap_fragment:'#include <roughnessmap_fragment>\nif(uPk>0)roughnessFactor=gR;',metalnessmap_fragment:'#include <metalnessmap_fragment>\nif(uPk>0)metalnessFactor=gM;',
    normal_fragment_maps:'#include <normal_fragment_maps>\n'+`if(uPk>0&&uPk<4||uPk==${PKIND.drone})normal=bumpH(-vViewPosition,normal,gH);\n`,
    lights_physical_fragment:'#include <lights_physical_fragment>\n'+on('screen','material.specularColor*=.45;material.specularF90=.45;'),
-   // the arch is lit from below: undersides bright, tops falling away, so its lattice stays readable at night
-   emissivemap_fragment:'#include <emissivemap_fragment>\n'+on('arch','vec3 aN=(vec4(normal,0.)*viewMatrix).xyz;totalEmissiveRadiance*=.16+.95*smoothstep(.55,-.85,aN.y);')+on('drone','totalEmissiveRadiance+=gE*mix(1.,2.4,uNight);')};
+   // 228 floods stand on the rings inside the arch: the inner faces of its tubes are bright, strongest at the rings, and the near tubes stand dark against them (Geograph 5968025, 5968058, 5968070)
+   emissivemap_fragment:'#include <emissivemap_fragment>\n'+on('arch','vec3 aN=(vec4(normal,0.)*viewMatrix).xyz;totalEmissiveRadiance*=(.10+1.5*smoothstep(-.25,.9,dot(aN,-normalize(vG.xyz+1e-4))))*(.55+1.8*vL.y*vL.y);')+on('drone','totalEmissiveRadiance+=gE*mix(1.,2.4,uNight);')};
  PLAIN.f=function(s){Object.assign(s.uniforms,{uTime:U.uTime,uNight:U.uNight},PLAIN.u,{uPk:{value:this.userData.pk||0}});s.vertexShader=VH+s.vertexShader.replace('#include <begin_vertex>',VB);s.fragmentShader=FH+s.fragmentShader;for(const k in R)s.fragmentShader=s.fragmentShader.replace(`#include <${k}>`,R[k])}}})();
 
 PRE.go();
@@ -1565,17 +1565,25 @@ const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),lv=K('#85888
  for(let N2=92,i=0;i<N2;i++){const h=3.14159/N2,a=i*2*h,a2=a+h,a3=a+2*h,o=(t,r,y)=>v(Math.cos(t)*r,y,10+Math.sin(t)*r),T=tp(a2),m=v(T[0],T[2]+.4,T[1]),T2=tp(a2+2*h),m2=v(T2[0],T2[2]+.4,T2[1]),g1=o(a,144.9,47.9),g3=o(a3,144.9,47.9);tube(g1,m,.31);tube(g3,m,.31);tube(m,m2,.42);tube(o(a2,138.6,47.6),m,.17);tube(o(a,138.4,47.6),g1,.2)}
  for(let i=0;i<72;i++){const a=i/72*6.28319,b=(i+1)/72*6.28319;tube(v(Math.cos(a)*144.9,48,10+Math.sin(a)*144.9),v(Math.cos(b)*144.9,48,10+Math.sin(b)*144.9),.36)}}})();
 ;(()=>{{const m=RS.mesh(finishM('bowlroof',0xffffff,.42,.25));m.userData.x='roof';scene.add(m)}})();
-// north truss above the opening
-;(()=>{for(let x=-104;x<104;x+=8){const h=Math.sqrt(1-(x/118)**2)*8.4,h2=Math.sqrt(1-((x+8)/118)**2)*8.4,y=71.5;tube(v(x,y,44),v(x+8,y,44),.45);tube(v(x,y,53),v(x+8,y,53),.45);tube(v(x,y+h,48),v(x+8,y+h2,48),.55);tube(v(x,y,44),v(x+4,y+(h+h2)/2,48),.24);tube(v(x+8,y,44),v(x+4,y+(h+h2)/2,48),.24);tube(v(x,y,53),v(x+4,y+(h+h2)/2,48),.24);tube(v(x+8,y,53),v(x+4,y+(h+h2)/2,48),.24)}})();
+// The north roof hangs from the arch: pyramid struts on its southern edge carry twin 120 mm catenary cables that run from rim to rim
+// (K. Kayvani, Structural Design of the Arch and Roof of Wembley Stadium, 2010; struts and their places from Geograph 4963979 and a photograph from the foot of the steps)
+const PYR=[[0,80.4],[41,79.9],[78,77.6],[104,73.2]].flatMap(([x,y])=>x?[[-x,y],[x,y]]:[[x,y]]).sort((a,b)=>a[0]-b[0]);
+;(()=>{for(const[x,y]of PYR){const e=Math.abs(x)>90,w=e?5:7.7,g=y-7.2;for(const s of[-1,1]){tube(v(x+s*w,g,43.5),v(x,y,48),.24);tube(v(x+s*w*.45,g,53),v(x,y,48),.2)}}})();
+;(()=>{{const C_=[[-119,63.5,27],...PYR.map(([x,y])=>[x,y,48]),[119,63.5,27]];for(let i=1;i<C_.length;i++)for(const o of[-.45,.45])tube(v(C_[i-1][0],C_[i-1][1]-o*.3,C_[i-1][2]+o),v(C_[i][0],C_[i][1]-o*.3,C_[i][2]+o),.075)}})();
 flushTubes(white);
-// the arch: 315 m span, apex 184.6 m ASL, leaning 21.5° north. 7.4 m lattice tube tapering to its feet
+// The arch: 315 m span, apex 184.6 m above sea level, leaning 22 degrees north. Twelve 457 mm chords, six turning each way, cross on 41 rings about 11 m apart
+// and are straight from ring to ring (504 lengths); 300 mm square rings, a round gangway inside each, both ends drawn out to a pencil point (Kayvani 2010; ring by ring from photographs)
 const arch=t=>{const x=157*t,q=1-t*t;return v(x-3*q,POD+131.8*q,47+52*q)};let archMat;
-;(()=>{{const nS=88,cs=8,rings=[];for(let i=0;i<=nS;i++){const t=-1+2*i/nS,p=arch(t),d=arch(Math.min(1,t+.004)).sub(arch(Math.max(-1,t-.004))).normalize(),lean=new V3(0,Math.sin(rad(68.5)),-Math.cos(rad(68.5))),nn=new V3().crossVectors(d,new V3().crossVectors(lean,d)).normalize(),bb=new V3().crossVectors(d,nn),r=3.7*Math.min(1,Math.pow((1-Math.abs(t))*6.5+.05,.8));rings.push(Array.from({length:cs},(_,k)=>{const a=k/cs*6.28319;return p.clone().addScaledVector(nn,Math.cos(a)*r).addScaledVector(bb,Math.sin(a)*r)}))}
- for(let i=0;i<nS;i++)for(let k=0;k<cs;k++){const a=rings[i],b=rings[i+1];tube(a[k],b[k],.24);tube(a[k],b[(k+1)%cs],.12);tube(a[(k+1)%cs],b[k],.12);tube(a[k],a[(k+1)%cs],.13)}
- archMat=plainM('arch',0xf2f3f3,.4,.05,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,6);
- // cables gather in fans from a few arch nodes
- for(const t of[0,-.2,.2,-.39,.39,-.56,.56]){const p=arch(t),x=157*t*.8;for(const d of[-15,0,15]){const X=clamp(x+d,-104,104);tube(p,v(X,71.5+Math.sqrt(1-(X/118)**2)*8.4,48),.095)}tube(p,v(clamp(x*.7,-60,60),72.8,-50),.08)}
- flushTubes(M(0xf4f6f7,.6,0),4);for(const s of[-1,1]){const g=new THREE.CylinderGeometry(2.6,3.6,4,20);const m=new THREE.Mesh(g,M(0xb9b5ac,.8));m.position.copy(v(157*s,POD-1,47));scene.add(m)}}})();
+;(()=>{{const nR=20,sp=10.75,P=[];{let L=0,o=arch(0);P.push([0,0]);for(let i=1;i<=2000;i++){const t=i/2000,q=arch(t);L+=q.distanceTo(o);o=q;P.push([L,t])}}
+ const at=s=>{const a=Math.abs(s);let i=P.findIndex(p=>p[0]>=a);if(i<0)i=P.length-1;return Math.sign(s)*P[i][1]},TP=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,.94,.83,.66,.44,.10],lean=new V3(0,Math.sin(rad(68.5)),-Math.cos(rad(68.5)));
+ const node=k=>{const t=Math.abs(k)>nR?Math.sign(k):at(k*sp),p=arch(t),d=arch(Math.min(1,t+.004)).sub(arch(Math.max(-1,t-.004))).normalize(),nn=new V3().crossVectors(d,new V3().crossVectors(lean,d)).normalize(),bb=new V3().crossVectors(d,nn),R=3.45*TP[Math.abs(k)];return(a,r=1)=>p.clone().addScaledVector(nn,Math.cos(a)*R*r).addScaledVector(bb,Math.sin(a)*R*r)},N=new Map();for(let k=-nR-1;k<=nR+1;k++)N.set(k,node(k));
+ for(let k=-nR-1;k<=nR;k++){const a=N.get(k),b=N.get(k+1),h=Math.PI/6;for(let i=0;i<6;i++)for(const s of[-1,1])tube(a(i*h*2+(k&1)*h),b(i*h*2+(k&1)*h+s*h),.2285)}
+ for(let k=-nR;k<=nR;k++){const a=N.get(k),h=Math.PI/6;for(let i=0;i<12;i++)tube(a(i*h,.97),a(i*h+h,.97),.16);if(Math.abs(k)<19){for(let i=0;i<8;i++)tube(a(i*h*1.5,.52),a((i+1)*h*1.5,.52),.09);for(let i=0;i<4;i++)tube(a(i*h*3+h,.52),a(i*h*3+h,.97),.09)}}
+ archMat=plainM('arch',0xf2f3f3,.4,.05,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,8);
+ // forestays zigzag down to the struts; backstays drop to the perimeter truss on the near side. Both start at every fourth ring
+ const low=k=>N.get(k)(Math.PI,1.06),rimP=x=>v(x,64.4,10+Math.sqrt(133*133-x*x));
+ [[2,0,41,9.5,28.5],[6,41,78,34,52],[10,78,104,60,77],[14,104,104,93,93]].forEach(([k,a,b,c,d])=>{for(const s of[-1,1]){const p=low(k*s);for(const x of a===b?[a]:[a,b]){const e=PYR.find(q=>q[0]===x*s||x===0&&q[0]===0);tube(p,v(e[0],e[1],48),.085)}for(const x of c===d?[c]:[c,d])tube(p,rimP(x*s),.085)}});
+ flushTubes(M(0xe4e7e8,.6,0),5);for(const s of[-1,1]){const g=new THREE.CylinderGeometry(2.6,3.6,4,20);const m=new THREE.Mesh(g,M(0xb9b5ac,.8));m.position.copy(v(157*s,POD-1,47));scene.add(m)}}})();
 // seating bowl
 ;(()=>{{const seat=M(0xffffff,.75,0,{side:2});const tiers=[[.0,15.4,.33,25.2],[.42,29.4,.55,34.2],[.6,38.2,1,57.5]],P=[],N=[],UVs=[],I=[];const ring=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};const NN=160;
  for(const[t0,y0,t1,y1]of tiers){const k=P.length/3;for(let j=0;j<=8;j++)for(let i=0;i<=NN;i++){const t=lerp(t0,t1,j/8),a=i/NN*6.28319,p=ring(t,a);P.push(p[0],lerp(y0,y1,(j/8)**1.12),-p[1]);UVs.push(i/NN*640,(t-t0)*68)}for(let j=0;j<8;j++)for(let i=0;i<NN;i++){const q=k+j*(NN+1)+i;I.push(q,q+NN+1,q+1,q+1,q+NN+1,q+NN+2)}}
@@ -6996,7 +7004,7 @@ const _fc=new C(),_wb=new V3();let gradeOn=false;function setSky(force){// real 
  // light thrown back: sunlit fronts into the shade opposite, sunlit paving up from below
  {const k=lerp(.075,.09,low);GL.bnc.set([sc.r*k*1.05,sc.g*k*.98,sc.b*k*.86]);const g=envGround.value;g.copy(am).multiplyScalar(.30);const q=Math.max(dir.y,.05)*.060;g.r+=sc.r*q*1.06;g.g+=sc.g*q;g.b+=sc.b*q*.88}
  const L=U.uAmb.value.g*.9+I*.20+N*.10;expo=clamp(1.02/Math.pow(L,.80),.32,5.2);renderer.toneMappingExposure=expo*look.ev;_wb.set(1+.085*gold,1+.01*gold,1-.115*gold);if(gradeOn)grade.uniforms.wb.value.copy(_wb);
- archMat.emissiveIntensity=N*.32;lampMat.emissiveIntensity=N*6;pitchMat.emissiveIntensity=N*.30*(match?1:.1);bannerMats.forEach(m=>m.emissiveIntensity=N*.16);glowSigns.forEach(m=>m.emissiveIntensity=.12+N*.55);trainGlow.forEach(m=>m.emissiveIntensity=.12+N*.8);railMesh.visible=N>.2;railMat.color.setRGB(1,.9,.7).multiplyScalar(N*1.2);
+ archMat.emissiveIntensity=N*.42;lampMat.emissiveIntensity=N*6;pitchMat.emissiveIntensity=N*.30*(match?1:.1);bannerMats.forEach(m=>m.emissiveIntensity=N*.16);glowSigns.forEach(m=>m.emissiveIntensity=.12+N*.55);trainGlow.forEach(m=>m.emissiveIntensity=.12+N*.8);railMesh.visible=N>.2;railMat.color.setRGB(1,.9,.7).multiplyScalar(N*1.2);
  const led=lerp(1.35,.62,N)*(ov?.8:1);ledFac.material.color.setScalar(led*.55);ledExtra.forEach(m=>m.material.color.setScalar(led*.42));tunnelLED.forEach(m=>m.material.color.setScalar(led*.6));ledRib.forEach(m=>m.material.color.setScalar(match?led*.6:.04));screens.forEach(m=>m.material.color.setScalar(match?led*.7:.04));if(bloom)bloom.strength=lerp(ov?.03:.04,.085,N);
  rain.visible=wx==='rain';const key=(tod*8|0)+wx;if(PRE.env)scene.environment=PRE.s.environment;else if(force||key!==envKey){envKey=key;const o=envRT;envRT=pmrem.fromScene(envScene,0,.1,100);if(LITE)pmrem._pingPongRenderTarget?.dispose();/* its work sheet is as large as the result; made again at the next change of light */scene.environment=envRT.texture;o&&o.dispose()}scene.environmentIntensity=ov?1:1.05;
  $('#clock').textContent=String(Math.floor(tod)%24).padStart(2,'0')+':'+String(Math.floor(tod%1*60)).padStart(2,'0')}

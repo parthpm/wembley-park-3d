@@ -25,17 +25,19 @@ const PD=window.WPPL,AV=[],CLIP={},PB={KB:[3,4,5,9,13,16,20]};window.WPPL=PD.av;
   // how bright this person's own top, trousers and hair are, so that dyeing them lands on the chosen colour
   const D_=px(a,144,96),Q_=px(m,144,96),lin=v=>Math.pow(v/255,2.2),A_=[[],[],[]];for(let y=0;y<96;y++)for(let x=0;x<144;x++){const o=(y*144+x)*4;if(Q_[o+1]<200)continue;A_[x<96?0:2].push(lin(D_[o])*.3+lin(D_[o+1])*.6+lin(D_[o+2])*.1)}AV[i].lh=A_[2].sort((p,q)=>p-q)[A_[2].length>>1]||.05});
  /* prints for match days: names and numbers, crests, and the words on the back of a vest */
- const[pc,pg]=canv(1024,1024);{pg.clearRect(0,0,1024,1024);pg.textAlign='center';pg.fillStyle='#fff';const NM=[['CARTER','7'],['OSEI','10'],['WALSH','9'],['PATEL','4'],['REID','11'],['DOYLE','8'],['KHAN','23'],['BROOKS','1']];NM.forEach(([a,b],i)=>{const x=i%4*256+128,y=(i>>2)*256;pg.font='700 38px Arial Narrow, Arial, sans-serif';pg.fillText(a,x,y+44,220);pg.font='800 178px Arial Narrow, Arial, sans-serif';pg.fillText(b,x,y+204,210)});
+ const[pc,pg]=canv(1024,1024);{pg.clearRect(0,0,1024,1024);pg.textAlign='center';pg.fillStyle='#fff';const NM=[['SAKA','7'],['RICE','41'],['ØDEGAARD','8'],['SALIBA','2'],['PALMER','10'],['JAMES','24'],['CAICEDO','25'],['ENZO','8']];NM.forEach(([a,b],i)=>{const x=i%4*256+128,y=(i>>2)*256;pg.font='700 38px Arial Narrow, Arial, sans-serif';pg.fillText(a,x,y+44,220);pg.font='800 178px Arial Narrow, Arial, sans-serif';pg.fillText(b,x,y+204,210)});
   pg.font='800 44px Arial, sans-serif';pg.fillText('STEWARD',128,512+100,230);pg.fillText('SAFETY',256+128,512+80,230);pg.fillText('TEAM',256+128,512+130,230);
-  // front: crest and maker's mark
-  for(const k of[0,1]){const x=512+k*256;pg.beginPath();if(k){pg.arc(x+176,512+70,26,0,7)}else{pg.moveTo(x+150,512+44);pg.lineTo(x+202,512+44);pg.lineTo(x+200,512+82);pg.quadraticCurveTo(x+176,512+110,x+152,512+82);pg.closePath()}pg.lineWidth=5;pg.strokeStyle='#fff';pg.stroke();pg.beginPath();pg.arc(x+176,512+70,10,0,7);pg.fill();pg.font='italic 800 24px Arial, sans-serif';pg.fillText(k?'NORTH':'apex',x+80,512+78);pg.font='800 46px Arial, sans-serif';pg.fillText(k?'HARBOUR':'metro',x+128,512+168,210)}}
+  // front: crest, maker's mark, shirt sponsor
+  for(const k of[0,1]){const x=512+k*256;pg.beginPath();if(k){pg.arc(x+176,512+66,25,0,7)}else{pg.moveTo(x+152,512+42);pg.lineTo(x+200,512+42);pg.lineTo(x+198,512+80);pg.quadraticCurveTo(x+176,512+106,x+154,512+80);pg.closePath()}pg.lineWidth=5;pg.strokeStyle='#fff';pg.stroke();pg.beginPath();if(k)pg.arc(x+176,512+66,9,0,7);else pg.rect(x+162,512+62,28,8);pg.fill();
+   if(k){pg.lineWidth=7;pg.beginPath();pg.moveTo(x+62,512+66);pg.quadraticCurveTo(x+70,512+86,x+102,512+56);pg.stroke()}else for(let i=0;i<3;i++){pg.beginPath();pg.moveTo(x+64+i*13,512+82);pg.lineTo(x+74+i*13,512+82);pg.lineTo(x+66+i*13,512+66-i*7);pg.lineTo(x+60+i*13,512+70-i*7);pg.fill()}
+   if(!k){pg.font='600 46px Georgia, serif';pg.fillText('Emirates',x+128,512+158,200);pg.font='800 27px Arial, sans-serif';pg.fillText('FLY BETTER',x+128,512+192,200)}}}
  const PR=ct_(pc);PR.anisotropy=4;
  /* shaders */
- const VD=`attribute vec4 aI,aT,aB;varying vec4 vT,vB;varying vec3 vPw,vR;varying float vC,vA;uniform highp sampler2D tB;
+ const VD=`attribute vec4 aI,aT,aB;varying vec4 vT,vB,vR;varying vec3 vPw;varying float vC,vA;uniform highp sampler2D tB;
 void bone(int b,int a,int fa,int fb,float fr,vec3 v,vec3 n,float w,inout vec3 P,inout vec3 N){ivec2 o=ivec2((a%${COL})*${BN*2}+b*2,(a/${COL})*${F+1});vec4 q=texelFetch(tB,o+ivec2(0,fa),0),r=texelFetch(tB,o+ivec2(0,fb),0);vec3 p=mix(texelFetch(tB,o+ivec2(1,fa),0).xyz,texelFetch(tB,o+ivec2(1,fb),0).xyz,fr);q=normalize(mix(q,dot(q,r)<0.?-r:r,fr));vec3 h=texelFetch(tB,o+ivec2(0,${F}),0).xyz;
  v-=h;vec3 t=2.*cross(q.xyz,v);v+=q.w*t+cross(q.xyz,t);t=2.*cross(q.xyz,n);n+=q.w*t+cross(q.xyz,t);if(b==4||b==5){float A=b==5?aI.z:aI.z*.4,c=cos(A),s=sin(A);v=vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);n=vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s);}
  P+=w*(v+p+vec3(0.,.9,0.));N+=w*n;}
-`,BODYV=`vT=aT;vB=aB;vR=rp;vA=aI.w;int fa=int(aI.x),av=int(aI.w+.5);float fr=fract(aI.x);{float k=smoothstep(.95,1.12,rp.y)*smoothstep(1.5,1.32,rp.y)*step(abs(rp.z),.19)*step(.5,vC)*step(vC,1.5);rp+=rn*k*(fract(aB.w*13.7)-.42)*.030;}vec3 PP=vec3(0.),NN=vec3(0.);`;
+`,BODYV=`vT=aT;vB=aB;vR=vec4(rp,rn.x);vA=aI.w;int fa=int(aI.x),av=int(aI.w+.5);float fr=fract(aI.x);{float k=smoothstep(.95,1.12,rp.y)*smoothstep(1.5,1.32,rp.y)*step(abs(rp.z),.19)*step(.5,vC)*step(vC,1.5);rp+=rn*k*(fract(aB.w*13.7)-.42)*.030;}vec3 PP=vec3(0.),NN=vec3(0.);`;
  const vsN=u=>s=>{Object.assign(s.uniforms,U,u);s.vertexShader='attribute vec4 skI,skW;attribute float aC;\n'+VD+s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
 vec3 rp=position,rn=normal;vC=aC;${BODYV}for(int i=0;i<4;i++)if(skW[i]>.02)bone(int(skI[i]+.5),av,fa,int(aI.y),fr,rp,rn,skW[i],PP,NN);PP/=dot(skW,step(vec4(.0201),skW));`).replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(NN);').replace('#include <begin_vertex>','vec3 transformed=PP;vPw=(instanceMatrix*vec4(PP,1.)).xyz;')};
  const vsF=u=>s=>{Object.assign(s.uniforms,U,u);s.vertexShader='uniform highp sampler2D tF;\n'+VD+s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
@@ -43,22 +45,22 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
  #ifdef USE_MAP
  {vec4 u_=texelFetch(tF,ivec2(gl_VertexID*2+1,int(aI.w+.5)),0);float a_=floor(aI.w+.5);vMapUv=vec2((mod(a_,${GX}.)+clamp(u_.x,.01,.99))/${GX}.,1.-(floor(a_/${GX}.)+1.-clamp(u_.y,.015,.985))/${GY}.);}
  #endif`).replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(NN);').replace('#include <begin_vertex>','vec3 transformed=PP;vPw=(instanceMatrix*vec4(PP,1.)).xyz;')};
- const FD=near=>`varying vec4 vT,vB;varying vec3 vPw,vR;varying float vC,vA;uniform sampler2D tM,tPr;uniform vec4 uLm[${nA}];float gSk,gHr,gCl,gEy;\n`+LMG,
+ const FD=near=>`varying vec4 vT,vB,vR;varying vec3 vPw;varying float vC,vA;uniform sampler2D tM,tPr;uniform vec4 uLm[${nA}];float gSk,gHr,gCl,gEy;\n`+LMG,
  COLR=near=>`#include <color_fragment>
- {vec4 nm=texture2D(tM,vMapUv);vec2 k_=${near?'nm.ba':'nm.rg'};gSk=smoothstep(.3,.7,k_.x);float rec=smoothstep(.3,.75,k_.y),hd=step(2.5,vC);gHr=hd*rec*(1.-gSk);gCl=(1.-hd)*(1.-gSk);gEy=step(2.5,vC)*step(vC,3.5)*(1.-gSk)*(1.-gHr);vec4 Lm=uLm[int(vA+.5)];
+ {vec4 nm=texture2D(tM,vMapUv);vec2 k_=${near?'nm.ba':'nm.rg'};gSk=smoothstep(.3,.7,k_.x);float rec=smoothstep(.3,.75,k_.y),hd=step(2.5,vC);gHr=hd*rec*(1.-gSk);gCl=(1.-hd)*(1.-gSk);gEy=step(2.5,vC)*step(vC,3.5)*(1.-gSk)*(1.-gHr)*step(vMapUv.y,.185)*step(vMapUv.x,.79);vec4 Lm=uLm[int(vA+.5)];
  vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.6,.1)),md=floor(vT.w+.001),top=step(.5,vC)*step(vC,1.5),bot=step(1.5,vC)*step(vC,2.5);
  float lt=(l+.012)/(Lm.x+.012),lb=(l+.012)/(Lm.y+.012);
- if(md>.5){vec3 t=vT.rgb;float w=rec*top;vec3 r=vR;
+ if(md>.5){vec3 t=vT.rgb;float w=rec*top;vec4 r=vR;
   if(md>1.5&&md<3.5){// a football shirt: body, sleeves, collar, side panel, print
-   float sl=smoothstep(.185,.20,abs(r.z)),bk=step(r.x,Lm.z);vec3 b2=md<2.5?vec3(.80,.80,.78):vec3(.86,.86,.84);t=mix(t,b2,sl*step(vB.w,.72));t=mix(t,b2,smoothstep(.008,.004,abs(abs(r.z)-.178))*(1.-sl)*.8);w=max(w,top*(1.-gSk)*step(${'1.02'},r.y));
-   ${near?`vec2 q=vec2(bk>.5?r.z:-r.z,r.y-${'1.17'})/.34;if(abs(q.x)<.48&&q.y>-.5&&q.y<.75){q=q+.5;vec2 cell=bk>.5?vec2(mod(floor(vB.w*37.),4.),floor(mod(vB.w*91.,2.))):vec2(md<2.5?2.:3.,2.);q.y=(q.y-.12);if(q.y>0.&&q.y<1.){float a=texture2D(tPr,vec2((cell.x+q.x)*.25,1.-(cell.y+1.-q.y)*.25)).a;t=mix(t,dot(t,vec3(.33))>.4?vec3(.03,.04,.10):b2,a*.94);}}`:''}
+   float sl=smoothstep(.185,.20,abs(r.z)),bk=step(r.w,0.);vec3 b2=md<2.5?vec3(.80,.80,.78):vec3(.86,.86,.84);t=mix(t,b2,md<2.5?sl:0.);t=mix(t,b2,smoothstep(.008,.004,abs(abs(r.z)-.178))*(1.-sl)*.8);w=max(w,top*(1.-gSk)*step(${'1.02'},r.y));
+   ${near?`vec2 q=vec2(bk>.5?r.z:-r.z,r.y-${'1.17'})/.34,gx_=dFdx(vR.zy)*vec2(.735,.735),gy_=dFdy(vR.zy)*vec2(.735,.735);if(abs(q.x)<.48&&q.y>-.5&&q.y<.75){q=q+.5;vec2 cell=bk>.5?vec2(mod(floor(vB.w*37.),4.),md-2.):vec2(md<2.5?2.:3.,2.);q.y=(q.y-.12);if(q.y>.015&&q.y<.985){float a=textureGrad(tPr,vec2((cell.x+q.x)*.25,1.-(cell.y+1.-q.y)*.25),gx_,gy_).a;t=mix(t,dot(t,vec3(.33))>.4?vec3(.03,.04,.10):b2,a*.94);}}`:''}
    lt=mix(1.,lt,.55);}
-  c=mix(c,t*clamp(lt,.12,1.9),w);
+  c=mix(c,t*clamp(lt,.12,1.6),w);
   if(md>3.5){float vst=smoothstep(.215,.205,abs(r.z))*smoothstep(.98,.99,r.y)*(1.-gSk)*(1.-hd)*step(vC,2.5);float bd=step(abs(r.y-1.10),.026)+step(abs(r.y-1.24),.026)+step(abs(abs(r.z)-.125),.022)*step(1.24,r.y);vec3 hv=vT.rgb*(.62+.38*clamp(lt,.3,1.6));hv=mix(hv,vec3(.55,.57,.58),min(bd,1.));
-   ${near?`if(r.x<Lm.z){vec2 q=vec2(r.z,r.y-1.36)/.30+.5;if(q.x>0.&&q.x<1.&&q.y>.2&&q.y<.8){float a=texture2D(tPr,vec2((step(.5,fract(vB.w*7.))+q.x)*.25,1.-(2.9-q.y)*.25)).a;hv=mix(hv,vec3(.02,.03,.05),a*.95);}}`:''}
+   ${near?`if(r.w<0.){vec2 q=vec2(r.z,r.y-1.36)/.30+.5;if(q.x>0.&&q.x<1.&&q.y>.2&&q.y<.8){float a=texture2D(tPr,vec2((step(.5,fract(vB.w*7.))+q.x)*.25,1.-(2.9-q.y)*.25)).a;hv=mix(hv,vec3(.02,.03,.05),a*.95);}}`:''}
    c=mix(c,hv,vst);}}
  if(vB.x>=0.){vec3 t=vec3(floor(vB.x/65536.),mod(floor(vB.x/256.),256.),mod(vB.x,256.))/255.;t*=t;c=mix(c,t*clamp(lb,.15,2.1),rec*bot);}
- if(vB.z>0.){float lh=clamp((l+.004)/(Lm.w+.004),.1,3.2);vec3 t=vB.z<1.5?vec3(.013,.010,.009):vB.z<2.5?vec3(.055,.030,.018):vB.z<3.5?vec3(.16,.092,.045):vec3(.26,.25,.24);c=mix(c,t*lh,gHr);}
+ if(vB.z>0.){float lh=clamp((l+.004)/(Lm.w+.004),.1,3.2);vec3 t=vB.z<1.5?vec3(.013,.010,.009):vB.z<2.5?vec3(.055,.030,.018):vB.z<3.5?vec3(.16,.092,.045):vec3(.13,.128,.122);c=mix(c,t*min(lh,2.2),gHr);}
  c=mix(c,pow(max(c,vec3(0.)),vec3(1.06))*mix(vec3(1.),vec3(.52,.42,.35),vB.y),gSk);
  ${near?`float fd=smoothstep(7.,1.5,vViewPosition.z);c*=1.+fd*gCl*(vn(vMapUv*vec2(1100.,760.))-.5)*.22;`:''}
  diffuseColor.rgb=c;}`,

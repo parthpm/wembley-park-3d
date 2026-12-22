@@ -7,6 +7,8 @@ await SLO.file('wembley-nature.js');
 const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),
 /* finer versions of things that already stand there: fetched once the ride has begun, one after another (?full: before it), and put in place of the first ones between two frames */
 LATER=[],
+/* work that draws n numbers from the town's random stream but may be done later: the stream moves on now as if it had been done, and the work gets the numbers it would have had */
+drawn=(n,fn)=>{const s=_s;for(let i=0;i<n;i++)rnd();const after=_s;return()=>{const k=_s;_s=s;fn();if(_s!==after){let q=s,c=0;while(q!==_s&&c<1e6){q=(q*16807)%2147483647;c++}console.warn('drawn: wrong count',n,'is',c)};_s=k}},
 calm=()=>SLO.full?null:new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))),laterGo=async()=>{while(!SLO.full&&!window.PLAY)await calm();for(const f of LATER)try{await f()}catch(e){console.error('later',e)}},
 unzig=v=>v>>>1^-(v&1),
 // numbers stored as low bytes then high bytes, sign folded into the lowest bit
@@ -16,7 +18,8 @@ const NAT=window.WNAT,natT={},GROVES=[],NATF=[];
  if(!LITE)LATER.push(async()=>{await SLO.file('wembley-nature2.js');for(const k of['plantN','leafN','plant','leaf']){const m=await loadImg(WNAT2[k]);await m.decode();await calm();const t=natT[k];t.dispose();t.source=new THREE.Source(m);t.needsUpdate=true;renderer.initTexture(t);await calm()}window.WNAT2=null})}
 // own random stream, so planting never shifts the rest of the town
 // (x*16807)%(2^31-1) without the slow remainder: the product is exact in a double, so one rounded division and a correction give the same number
-let _ns=4242;const lehm=s=>{const p=s*16807,r=p-Math.floor(p*4.656612875245797e-10)*2147483647;return r<0?r+2147483647:r>=2147483647?r-2147483647:r},lehmer=s=>()=>(s=lehm(s))/2147483647,nr=()=>(_ns=lehm(_ns))/2147483647,nu=(a,b)=>a+(b-a)*nr();
+/* the number a stream stands at lives in a typed array: kept in a plain variable, every draw would make a new number object */
+const NS=new Float64Array([4242]);Object.defineProperty(globalThis,'_ns',{configurable:true,get:()=>NS[0],set:v=>{NS[0]=v}});const lehm=s=>{const p=s*16807,r=p-Math.floor(p*4.656612875245797e-10)*2147483647;return r<0?r+2147483647:r>=2147483647?r-2147483647:r},lehmer=s=>{const S=new Float64Array([s]);return()=>(S[0]=lehm(S[0]))/2147483647},nr=()=>(NS[0]=lehm(NS[0]))/2147483647,nu=(a,b)=>a+(b-a)*nr();
 const LEAFN=(w='vT.xyz',k='.72')=>`vec3 faceDirection=vec3(0.,0.,1.);vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;vec3 leafN;{vec3 q0=dFdx(${w}),q1=dFdy(${w});vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 gn=normalize(cross(q0,q1));vec3 VV0=normalize(cameraPosition-${w});if(dot(gn,VV0)<0.)gn=-gn;float dt=s0.x*s1.y-s1.x*s0.y;vec3 tt=normalize((q0*s1.y-q1*s0.y)*sign(dt)+1e-7),bb=normalize((q1*s0.x-q0*s1.x)*sign(dt)+1e-7);vec3 mn=texture2D(tNrm,vMapUv).xyz*2.-1.;leafN=normalize(tt*mn.x+bb*mn.y+gn*max(mn.z,.25));float nk=clamp(1.15-length(cameraPosition-${w})*.012,.22,${k});normal=normalize(mix(normal,normalize((viewMatrix*vec4(leafN,0.)).xyz),nk));}`,
 VTW=1024,
 /* geometry packed as three texels a vertex: [x y z flex] [nx ny nz shade] [u v phase flutter] */

@@ -21,7 +21,7 @@ function shellGeo(sh,pos,reg,nc,nr,wrap){const P=[],N=[],S=[],I=[],n=new Float32
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));const k=new Float32Array(P.length/3*4);g.setAttribute('aK',new THREE.BufferAttribute(k,4));g.setAttribute('aS',new THREE.Float32BufferAttribute(S,2));return g}
 const bare=g=>{g.setAttribute('aS',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(-1),2));return g};
 /* ---------- a current London double-decker: 10.9 m long, 2.52 m wide, 4.3 m high, doors on the near side, stairs behind the driver ---------- */
-const BUSI=MOD.length;MOD.push((()=>{const X0=-5.45,X1=5.45,H=1.26,FA=2.85,RA=-2.95,WY=.48,AR=.565,sh=new Shell(11.1,4.45,2.8,232),K0='#ffffff',PT='#0f0',BK='#08080a',GL='#008';
+MOD.push(lateCar({k:'bus',ff:2.85,wb:5.8,tr:1.09,wr:.48,side:1,len:10.9,x0:-5.45,x1:5.45,w:1.26,nw:4,y1:4.3},()=>{const X0=-5.45,X1=5.45,H=1.26,FA=2.85,RA=-2.95,WY=.48,AR=.565,sh=new Shell(11.1,4.45,2.8,232),K0='#ffffff',PT='#0f0',BK='#08080a',GL='#008';
  /* --- the drawing --- */
  for(const r of['n','o']){sh.at(r).box(-5.6,5.6,0,4.5,K0,PT);const n=r==='n';sh.box(-5.6,5.6,0,.355,'#17181a','#000');
   // upper deck: bonded glazing, one dark band from end to end
@@ -84,4 +84,4 @@ const BUSI=MOD.length;MOD.push((()=>{const X0=-5.45,X1=5.45,H=1.26,FA=2.85,RA=-2
  q.add([-5.462,2.37,-.24],[-5.462,2.37,.24],[-5.462,2.63,.24],[-5.462,2.63,-.24],0,v0,.182,v1,st,1);q.add([3.90,1.96,-1.268],[2.95,1.96,-1.268],[2.95,2.17,-1.268],[3.90,2.17,-1.268],0,v0,U1,v1,st,1);
  {const[a0,a1]=V(2048,2176);q.add([-3.5,2.355,1.266],[2.2,2.355,1.266],[2.2,2.745,1.264],[-3.5,2.745,1.264],0,a0,1,a1,1/24);q.add([2.2,2.355,-1.266],[-3.5,2.355,-1.266],[-3.5,2.745,-1.264],[2.2,2.745,-1.264],0,a0,1,a1,1/24)}
  {const f=V(6,124),b=V(132,250),x=fx(.42,.2)+.014;q.add([x,.375,.26],[x,.375,-.26],[x,.485,-.26],[x,.485,.26],1418/2048,f[0],2038/2048,f[1],st);q.add([-5.468,.70,-.26],[-5.468,.70,.26],[-5.468,.81,.26],[-5.468,.81,-.26],1418/2048,b[0],2038/2048,b[1],st)}
- return{k:'bus',mat:vehMat({bus:1,skin,arch:[FA,WY,AR,1.02],ax:RA,dim:[1,0,1.05,0]}),body:full,lod,wheel,sign:q.geo(),signM:signMat(sent(tex(c)),{t:1}),ff:FA,wb:FA-RA,tr:1.09,wr:.48,side:1,len:10.9,x0:X0,x1:X1,w:1.26,nw:4,y1:4.3}})());
+ return{k:'bus',mat:vehMat({bus:1,skin,arch:[FA,WY,AR,1.02],ax:RA,dim:[1,0,1.05,0]}),body:full,lod,wheel,sign:q.geo(),signM:signMat(sent(tex(c)),{t:1}),ff:FA,wb:FA-RA,tr:1.09,wr:.48,side:1,len:10.9,x0:X0,x1:X1,w:1.26,nw:4,y1:4.3}}));

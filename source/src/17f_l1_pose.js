@@ -9,10 +9,10 @@ const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
 if(!mobile)await SLO.file('wembley-life.js');const LDATA=mobile?null:window.WLIFE||null;
 const GY=(a,x,n)=>a.yf?a.yf(x,n):HG(x,n);
 const LPOSE=LDATA?await(async()=>{
- const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,hf=THREE.DataUtils.toHalfFloat;
+ const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>bytes(s).buffer,hf=THREE.DataUtils.toHalfFloat;
  /* the shared bone texture, with room for live rows underneath */
  const sh={uniforms:{},vertexShader:'',fragmentShader:''};AV[0].M[0].material.onBeforeCompile(sh);const uB=sh.uniforms.tB,old=uB.value,TW=old.image.width,H0=old.image.height,OD=old.image.data;
- const big=new Uint16Array(TW*(H0+ROWS)*4);big.set(OD);const tex=new THREE.DataTexture(big,TW,H0+ROWS,THREE.RGBAFormat,THREE.HalfFloatType);tex.needsUpdate=true;old.dispose();uB.value=tex;renderer.initTexture(tex);
+ const big=new Uint16Array(TW*(H0+ROWS)*4);big.set(OD);const tex=new THREE.DataTexture(big,TW,H0+ROWS,THREE.RGBAFormat,THREE.HalfFloatType);tex.needsUpdate=true;if(SLO.on)await breathe(12);renderer.initTexture(tex);uB.value=tex;old.dispose();
  const LIVE=new Uint16Array(TW*ROWS*4),used=new Int32Array(COL);
  // every clip by name, for either skeleton
  const CL={m:{},f:{}};for(const g of'mf')PD.an[g].c.forEach(([k,f0,n,dur,st],i)=>{CL[g][k]={k,s:PD.an[g],f0,n,dur,st,fi:i*120,hip:PD.an[g].hip,loop:true}});

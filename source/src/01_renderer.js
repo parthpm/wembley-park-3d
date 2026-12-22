@@ -17,12 +17,12 @@ float cloudSh(vec2 p){p=p*.0052+gGlow.w*vec2(.030,-.016)+vec2(3.3,4.5);vec2 q=p+
  K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
  // aerial perspective: blue light is scattered most, so near distance turns blue before it turns pale; brighter towards the sun; thinner with height
  K.fog_fragment=`#ifdef USE_FOG
- {float fd=length(vFogV)+1e-3;vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fd;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fd*.5,0.)*.0016)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);}
+ {float fd=length(vFogV)+1e-3;vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fd;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fd*.5,0.)*.0120)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);}
 #endif`;
  {const k='lights_fragment_begin',i=K[k].indexOf('i < NUM_DIR_LIGHTS'),j=K[k].indexOf('RE_Direct(',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else K[k]=K[k].slice(0,j)+'directLight.color*=cloudSh((cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz).xz);\n '+K[k].slice(j)}
  K.lights_fragment_maps+=`
 #if defined( RE_IndirectDiffuse )
- {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;irradiance+=gBnc.rgb*(.30+.70*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
+ {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=.62+.50*smoothstep(-.7,1.,gN.y);irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
 #endif`;
  for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;u.gSun={value:GL.sun};u.gHaze={value:GL.haze};u.gGlow={value:GL.glow};u.gBnc={value:GL.bnc}}}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);
@@ -45,10 +45,10 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
 vec2 gUV(vec2 xz){return vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);}
-vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.62+.85*l);}
+vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.10,.96,.76);}
 float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
-vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.66,.97,1.30),bl);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
+vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.38);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
 /* a ray through the city map. uH after 18a_citymap.js: r height, a metres to the nearest tall thing (so open ground is crossed in a few strides),
    g and b the nearest wall as a real plane, which keeps reflected fronts dead straight although the map has 1 m cells */
 vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;
@@ -64,7 +64,7 @@ vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;
    if(!wall&&c.g>c.r*1.1){c*=.45+1.1*vn(q.xz*1.9+q.y*vec2(1.7,-1.3));}
    vec3 l=c*(uSunC*max(dot(n,uSunD),0.)*.31831*mix(.35,1.,vis)+uAmb*mix(.45,1.,vis)+lampAt(q.xz)*uNight*.6*exp(-max(q.y-gd,0.)*.16));
    if(wall){float px=.02+b*.0035;vec2 g=vec2(dot(q.xz,vec2(-n.z,n.x))/3.1,q.y/3.1),f=abs(fract(g)-.5);float win=smoothstep(px,-px,f.x-.27)*smoothstep(px,-px,f.y-.35);win=mix(win,.36,clamp(px*3.4-.3,0.,1.));vec3 gl=uAmb*vec3(1.1,1.,.86)*(.16+.30*h21(floor(g)+7.))+uSunC*.010;bool gf=shop&&q.y-gd<4.2;if(gf)win=max(win,step(.25,q.y-gd)*.9);
-    float on=gf?.85:mix(step(.60,h21(floor(g))),.4,clamp(px*4.-.4,0.,1.));l=mix(l,gl,win*.75)+win*on*uNight*(gf?mix(vec3(1.,.82,.58),vec3(.62,.85,1.),step(.7,h21(vec2(floor(g.x/3.),3.))))*1.1:vec3(1.,.68,.38)*.55);}
+    float on=gf?.85:mix(step(.60,h21(floor(g))),.4,clamp(px*4.-.4,0.,1.));l=mix(l,gl,win*.75)+win*on*uNight*(gf?mix(vec3(1.,.82,.58),vec3(.80,.90,1.),step(.8,h21(vec2(floor(g.x/3.),3.))))*.60:vec3(1.,.68,.38)*.55);}
    return vec4(l,b);}
   pt=t;float st=max(m.a-1.,1.3+t*.055)/hl;if(d.y<0.)st=min(st,max((q.y-h)/-d.y,.4)+.25);t+=st;}
  return vec4(0.,0.,0.,-1.);}

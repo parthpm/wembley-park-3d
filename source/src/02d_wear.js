@@ -4,7 +4,7 @@
    13 broad (48 m a tile): R damp and dirt clouds, G tracks, B worn paler ground
    14 walls (8 m a tile, y up the wall): R rain streaks, G grime and repairs, B salts and pale runs */
 const WEAR={near:12,far:13,wall:14};
-{const canv0=z=>{const c=document.createElement('canvas');c.width=c.height=z;return[c,c.getContext('2d',{willReadFrequently:true})]},t=U.tA.value,S=t.image.width,n0=WTEX.A.length;let s=90210;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},k=S/1024;
+{const canv0=z=>{const c=document.createElement('canvas');c.width=c.height=z;return[c,c.getContext('2d',{willReadFrequently:true})]},t=U.tA.value,S=t.image.width,n0=NA;let s=90210;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},k=S/1024;
  const sheet=f=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,S,S);g.scale(k,k);g.globalCompositeOperation='lighter';g.lineCap=g.lineJoin='round';f(g);return c};
  const R=a=>`rgba(255,0,0,${a})`,G=a=>`rgba(0,255,0,${a})`,B=a=>`rgba(0,0,255,${a})`;
  // draw at every wrapped position that can touch the tile

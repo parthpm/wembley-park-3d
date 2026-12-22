@@ -64,10 +64,11 @@ if(LSC){const{actor,scene,door,at,wrap,R,unseen,enter,way,room,solid,brolly}=LSC
   L.forEach((a,i)=>{const e=i/9*2*PI+.2,r=i===4?.0:1.62+(i%2)*.10;a.home=[X+Math.cos(e)*r,N+Math.sin(e)*r,e+PI];a.script=function*(a){const h=a.home;at(a,h[0],h[1],i===4?1.2:h[2]);a.busy=1;for(;;){a.watch(i===4?L[(s.t/5|0)%4]:L[(i%2?4:(i+4)%9)]);yield 3+R()*4}}});
   s.pre=()=>{const{b,k,f}=bar();for(let i=0;i<9;i++){const a=L[i],o=((a.ls*7)%1-.5)*.10,p=b+o,u=p-Math.floor(p),dip=Math.abs(Math.sin(p*PI));/* knees give on every beat */a.hy_=-.012-.030*(1-dip);a.sdT=Math.sin(p*PI*.5)*.045;a.nodT=-.10+.08*dip;
     if(i===4){/* the one in the middle holds his scarf up and turns to each of them */for(const h of[0,1])a.hand(h,1,.10+.05*Math.sin(p*PI*.5),1.86+.03*dip,(h?1:-1)*.55,.85,{d:[0,.9,(h?1:-1)*.35],n:[1,0,0],rt:3});a.scf=0;a.sc_=1;a.lnT=-.04;continue}
+    if(i===6){/* and one swings a flag over all of them */a.pr=0;const w=Math.sin(p*PI*.5)*.16;a.hand(1,1,.26,1.30,.05+w*.4,.7,{rt:3});a.hand(0,1,.24,1.62,.02+w,.7,{d:[.2,.9,0],n:[0,0,1],rt:3});a.fl_=1;continue}
     const drinks=i===7,mode=drinks?3:(k+(i%4===3?1:0))%3;
     if(mode===0){/* hands clapped over the head on two and four */const c=Math.pow(Math.max(0,Math.cos((p*.5-Math.floor(p*.5)-.5)*2*PI)),3),w=.30*(1-c)+.035;for(const h of[0,1])a.hand(h,1,.14,1.82+.05*c,(h?1:-1)*w,0,{d:[.15,.97,(h?1:-1)*.12],n:[0,0,h?-1:1],e:[-.1,-.4,h?1:-1],rt:3,hard:0})}
     else if(mode===1){/* one arm thrown out towards the ground on the long notes */const c=sst(0,.35,u)*(1-sst(.6,1,u))*((Math.floor(p)%4)<2?1:.35);a.hand(1,1,.30+.26*c,1.42+.32*c,.20,.15,{d:[.75,.62,0],n:[0,-1,0],rt:3});a.drop(0)}
     else if(mode===2){/* arms along the next one's shoulders, swaying */a.drop();a.sdT=Math.sin(p*PI*.25)*.09}
     else{a.pr=PR_.CUP;a.hand(1,1,.30,1.18+.05*dip,.16,.55,{rt:3});a.drop(0)}}};
-  s.draw=()=>{const a=L[4],h=a.hd;if(a.show&&Number.isFinite(h[0].kx+h[1].kx))LPROP.at('scarf',(h[0].kx+h[1].kx)/2,(h[0].ky+h[1].ky)/2+.03,(h[0].kn+h[1].kn)/2,Math.atan2(-(h[1].kx-h[0].kx),h[1].kn-h[0].kn),1)}}
+  s.draw=()=>{{const g=L[6],h=g.hd[1];if(g.show&&Number.isFinite(h.kx+h.kn))LPROP.at('flag',h.kx,h.ky+.02,h.kn,g.yaw+PI/2+.75*Math.sin(s.t/BT*PI*.5-.6),1)}const a=L[4],h=a.hd;if(a.show&&Number.isFinite(h[0].kx+h[1].kx))LPROP.at('scarf',(h[0].kx+h[1].kx)/2,(h[0].ky+h[1].ky)/2+.03,(h[0].kn+h[1].kn)/2,Math.atan2(-(h[1].kx-h[0].kx),h[1].kn-h[0].kn),1)}}
 }

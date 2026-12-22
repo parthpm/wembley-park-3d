@@ -1,5 +1,5 @@
 /* ---------- parks, ponds and gardens: shape the ground first, so everything else sits on it ---------- */
-const PLW=window.WPLACES.W,PLN=window.WPLACES.N,PLK_=new Map(),PLK=k=>{let v=PLK_.get(k);if(!v)PLK_.set(k,v=PLW.filter(o=>o.k===k));return v},PLOB=[],SOLQ=[],FLYR=[],PLP=[],PONDS=[],CPK=[],PODIUM=[];let leafKit=null;
+const PLW=window.WPLACES.W,PLN=window.WPLACES.N,PLK_=new Map(),PLK=k=>{let v=PLK_.get(k);if(!v)PLK_.set(k,v=PLW.filter(o=>o.k===k));return v},PLOB=[],SOLQ=[],FLYR=[],PLP=[],PONDS=[],CPK=[],PODIUM=[],solFull={on:false};/* solFull: the whole map of solid things exists (20c0) */let leafKit=null;
 /* an index under a growing list, for "is anything within r of here". any() asks f only about what is near and gives the same answer as list.some(), as long as f is false beyond r.
    list: a function that returns the list; X, N: where an item is; s: size of the squares */
 const gridUp=(list,X,N,s=8)=>{let G=new Map(),L0=null,done=0,last;const sync=L=>{if(L!==L0||done&&L[done-1]!==last){G=new Map();done=0;L0=L}for(;done<L.length;done++){const q=L[done],k=Math.floor(X(q)/s)*16384+Math.floor(N(q)/s),g=G.get(k);g?g.push(q):G.set(k,[q])}last=L[done-1]};

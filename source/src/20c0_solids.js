@@ -17,7 +17,7 @@ function*solidGen(near){/* near: for the first part of the ride, what is within 
  yield;for(const c of PARKED){if(++k_%300===0)yield;const q=Math.cos(c[2])*1.35,s=Math.sin(c[2])*1.35,y=hT(c[0],c[1]);sol(c[0]-q,c[1]-s,c[0]+q,c[1]+s,.95,-99,99,y+1.5)}
  yield;for(let i=0;i<D.T.length;i+=3){if(i%900===897)yield;const x=D.T[i],n=D.T[i+1],h=D.T[i+2];sol(x,n,x,n,.16+h*.006,-99,99,hT(x,n)+h*.66)}
  for(let n=310;n<722;n+=27)for(const s of[-1,1]){const x=owX(n)+s*13.4;sol(x,n,x,n,.2,-99,99,hT(x,n)+13)}
- for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42);SOL=SOLB}
+ for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42);SOL=SOLB;solFull.on=!near}
 function solidAll(near){for(const _ of solidGen(near));}
 solidAll(!SLO.full);
 // deepest overlap of a round body, radius r, standing at height y: [way out x, way out n, how far], or null. fly=1 for the drone

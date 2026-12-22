@@ -1,0 +1,75 @@
+/* ---------- life, part 5: the street ---------- */
+if(LSC){const{actor,scene,door,at,wrap,R,unseen,way}=LSC,M_=k=>AX['Male_Adult_'+k],F_=k=>AX['Female_Adult_'+k],PI=Math.PI,day=(a,b)=>tod>a&&tod<b,dry=()=>wx!=='rain',wait=PPL_GR;
+ const rest=SCN.keep=[];SCN.setup=()=>{// room for the scenes: whoever happened to stand there goes
+  for(let i=STILL.length-1;i>=0;i--){const q=STILL[i];if(!(q.hv&&!q.hvx)&&rest.some(c=>(c[0]-q.x)**2+(c[1]-q.n)**2<c[2]*c[2])){claim(q,0);STILL.splice(i,1)}}for(const s of SCN.scenes)s.ready?.()};
+ const O=(x,n)=>owX(n)+x;
+ // a walk that ends somewhere out of sight
+ SCN.leave=function*(a,x,n,o){yield a.go(x,n,o);a.rest('tx');a.pr=PR_.PHONE;yield a.gone;a.show=false;a.pr=a.pr0||0};
+ const leave=SCN.leave;
+ /* ---- a hire bicycle is unlocked and ridden away; later another is left in its place ---- */
+ {const n0=583.6,x0=-1.4,s=scene('bike',{x:x0,n:n0,r:4,gap:5});rest.push([x0,n0+1,4.2],[-6,583,2]);
+  const a=actor(s,{a:M_('09'),sc:1.02,pr0:0,gait_:'w2'}),c=actor(s,{a:F_('08'),sc:1.0,gait_:'w3'});s.A=[a,c];
+  const B=[0,1,2,3].map(i=>Object.assign(LRIDE.make(0,'#e4e7e6'),{x:x0+[0,.06,-.05,.03][i],n:n0+i*.78,a:PI+[.03,-.04,.05,.0][i],lean:-.085})),V=LRIDE.make(0,'#e4e7e6');s.B=[...B,V];
+  s.init=()=>{Object.assign(B[0],{x:x0,n:n0,a:PI+.03,lean:-.085,v:0,on:true});V.on=false;V.v=0};
+  a.script=function*(a){const b=B[0];at(a,-8,604,-PI/2);a.pr=PR_.PHONE;a.over('tx',7);yield a.go(-3.4,582.75,{v:.95});yield a.go(...LRIDE.side(a,b,.30,.52),{f:PI+.55,tight:1});a.over(null);a.rest('tx');a.pr=PR_.PHONE;
+   yield 1.6;/* hold the phone over the lock */a.hand(1,0,b.x-.30,hP(b.x,b.n)+1.20,b.n+.0,.3,{d:[-.6,-.35,.7],n:[0,-1,0]});a.lnT=.12;a.nodT=.5;yield 2.1;a.drop(1);a.lnT=0;a.nodT=0;yield .4;a.pr=0;a.rest('i1');yield .3;
+   const p=LRIDE.side(a,b);a.shift(p[0],p[1]);a.face(b.a);yield a.shifted;yield a.faced;a.bkm=4;yield .9;a.bkm=0;yield*LRIDE.on(a,b);LRIDE.go(b,[-6.5,583.0,-9.2,578,-9.6,560,-9.0,530,-9.6,500,-10,470],3.9);yield()=>!b.path||a.d0>4900||a.d0>1500&&!camSees(a.x,a.y+1,-a.n,4);a.show=false;a.ride=0;a.bkm=0;a.hipT=a.hipW=0;for(const e of a.fT)e.w=e.tw=0;b.on=false;b.v=0;s.f.left=1};
+  c.script=function*(c){yield()=>s.f.left;yield 4;yield()=>unseen(-10,640)||s.t>75;const b=V;Object.assign(b,{x:-10.5,n:640,a:-PI/2,v:3.4,vt:3.6,mt:1,sb:1,lf:1,rf:1,on:true,lean:0});at(c,b.x,b.n,b.a);c.lp.fill(0);LRIDE.start(c,b);b.mt=1;b.sb=1;b.lf=b.rf=1;b.v=3.4;c.bkm=2;c.hipW=1;yield LRIDE.go(b,[-10.4,600,-8.6,587.2,-6.6,583.9,-3.2,583.62,x0,583.6],3.6);yield*LRIDE.off(c,b);b.a=c.yaw;yield .5;c.bkm=4;yield .7;c.bkm=0;c.drop();b.rider=null;
+   /* the lock clicks; a look at the phone, a pat on the saddle, away */c.rest('tx');c.pr=PR_.PHONE;yield 3.2;c.pr=0;c.rest('i1');yield .3;yield*leave(c,-4.5,612,{v:1})};
+  s.pre=(s,dt)=>{LRIDE.tick(a,B[0],dt);LRIDE.tick(c,V,dt)};s.draw=()=>{for(const b of s.B)LRIDE.draw(b)}}
+ /* ---- the busker at BOXPARK, and a ring of people who stop to listen ---- */
+ {const X=O(-7.4,505)+.02,N=505.08,s=scene('busker',{x:X+1.5,n:N,r:6,when:()=>day(11,22.5)&&dry(),gap:3,loop:75});rest.push([X+1.6,N,5.6]);
+  const b=actor(s,{a:M_('20'),sc:1,ax:0});s.A=[b];const L=[[3.4,-1.9,F_('14')],[3.75,-.75,M_('06')],[3.9,.35,F_('09')],[3.55,1.6,M_('12')],[2.9,2.7,AX.Female_Child_01],[3.55,3.15,F_('17')],[2.55,-2.95,M_('16')]].map(([d,w,a],i)=>{const q=actor(s,{a,sc:a===AX.Female_Child_01?.95:.97+R()*.06});q.home=[X+d,N+w];s.A.push(q);return q});
+  const G={q:new THREE.Quaternion(),x:0,y:0,n:0},q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new V3(0,1,0),Z=new V3(0,0,1),Xx=new V3(1,0,0),v=new V3(),SONG=26;
+  // a point on the guitar in the world
+  const on=(u,w,h)=>v.set(u,h,-w).applyQuaternion(G.q);
+  s.pre=()=>{if(!b.show)return;const c=Math.cos(b.yaw),z=Math.sin(b.yaw),k=b.sc*AV[b.a].lv.k,sw=Math.sin(s.t*1.9)*.02;/* neck to his left, up a little, face tipped to the sky */q1.setFromAxisAngle(Y,b.yaw+PI/2-.12+b.tw*.5);G.q.copy(q1);q2.setFromAxisAngle(Z,.33+sw);G.q.multiply(q2);q2.setFromAxisAngle(Xx,-.12);G.q.multiply(q2);G.x=b.x+c*.215*k+z*.06;G.n=b.n+z*.215*k-c*.06;G.y=b.y+1.045*k;
+   const P=s.f.play,st=s.t*4.7,up=Math.sin(st)*.055*(P?1:0),ch=[.47,.41,.52,.44][(s.t/2.4|0)%4];
+   on(.02,-.085,up);b.hand(1,0,G.x+v.x,G.y+v.y,G.n-v.z,.30,{d:[c*.25-z*.55,-.62,z*.25+c*.55],n:[-c,-.1,-z],e:[-.45,-.6,.5],hard:1,rt:3});
+   on(ch,.012,-.035);b.hand(0,0,G.x+v.x,G.y+v.y,G.n-v.z,.62,{d:[c*.75,.62,z*.75],n:[z*.55-c*.35,.55,-c*.55-z*.35],e:[-.1,-1,-.1],rt:3});b.sdT=Math.sin(s.t*2.35)*.045;b.hy_=0;b.hyT=Math.sin(s.t*.31)*.45+(P?0:.2);b.nodT=P?.06+Math.sin(s.t*4.7)*.05:0;b.twT=Math.sin(s.t*1.17)*.07};
+  b.script=function*(b){at(b,X,N,0);b.fix=1;b.still=1;b.rest('i1');for(;;){s.f.play=1;s.f.clap=0;yield SONG;s.f.play=0;s.f.clap=1;b.nodT=.3;yield 5.5;s.f.clap=0;yield 3}};
+  L.forEach((q,i)=>{q.script=function*(q){const[x,n]=q.home;if(i===6||i===2){// two arrive a little later
+     at(q,x+(i===6?9:12),n+(i===6?-9:7),PI);yield 3+i;yield q.go(x,n,{f:Math.atan2(N-n,X-x)})}else at(q,x,n,Math.atan2(N-n,X-x));q.watch(b);const mood=['ls','i2','d2','i1','d2','i1','i2'][i],kid=i===4;
+    for(let k=0;;k++){q.rest(s.f.clap?'cl':mood,.4);if(s.f.clap&&i!==1){yield()=>!s.f.clap;yield R()*.5;continue}
+     if(i===3&&k===1){/* a coin for the case */yield 6;q.eye=null;yield q.go(X+1.75,N+1.05,{f:Math.atan2(-.35,-.9),v:.9});q.lnT=.55;q.hand(1,0,X+1.28,hP(X,N)+.42,N+.75,.5);yield 1;q.hd[1].g=.05;yield .5;q.lnT=0;q.drop(1);yield .5;yield q.go(x,n,{f:Math.atan2(N-n,X-x)});q.watch(b);continue}
+     const t=s.f.clap;yield()=>!!s.f.clap!==!!t}}});
+  // the second one films it
+  L[1].script=function*(q){const[x,n]=q.home;at(q,x,n,Math.atan2(N-n,X-x));q.watch(b);for(;;){q.rest('i1');q.pr=PR_.PHONE;q.hand(1,2,.34,1.47,.06,.35,{d:[.15,.98,-.05],n:[1,-.1,0]});q.hand(0,2,.33,1.42,-.05,.3,{d:[.1,.95,.2],n:[1,0,.2]});yield 14;q.drop();yield 1.2;q.pr=0;yield 4;if(s.f.clap){q.rest('cl');yield()=>!s.f.clap;q.rest('i1')}}};
+  s.draw=()=>{if(!b.show)return;LPROP.q.copy(G.q);LPROP.set('guitar',G.x,G.y,G.n,1)}}
+ /* ---- a couple and the arch: he frames it, she poses, then they change places and look at the pictures ---- */
+ {const n0=485,x0=O(4,n0),s=scene('photo',{x:x0,n:n0+2,r:4,gap:8,when:()=>day(8,21.5)&&dry()});rest.push([x0,n0+2,4]);const a=actor(s,{a:M_('16'),gait_:'ws'}),b=actor(s,{a:F_('02'),gait_:'ws'}),c=actor(s,{a:F_('05'),gait_:'ws'});s.A=[a,b,c];
+  const shoot=function*(q,o){q.watch(o);q.rest('i1');q.pr=PR_.PHONE;q.hand(1,2,.40,1.46,.045,.3,{d:[.12,.98,-.12],n:[1,-.1,0]});q.hand(0,2,.40,1.44,-.075,.3,{d:[.12,.95,.25],n:[1,0,.15]});yield 1.4;q.hx_=0;q.lnT=-.06;q.busy=1;yield 4.6;q.drop();q.lnT=0;yield .6};
+  const show=function*(q,o,side){q.eye={x:q.x+Math.cos(q.yaw)*.4,n:q.n+Math.sin(q.yaw)*.4,y:q.y+1.2};q.hand(1,2,.36,1.22,.02,.4,{d:[.75,.55,-.3],n:[-.35,.2,-.9]})};
+  a.script=function*(a){at(a,x0-1,n0+16,-PI/2);yield a.go(x0-.2,n0+4.2,{f:-PI/2});a.watch(b);yield a.play('wv3',1.2);yield*shoot(a,b);s.f.one=1;/* she comes to look */yield a.face(-PI/2);yield*show(a,b);yield()=>s.f.near;yield 3.2;a.play('la',1.2);a.drop();a.pr=0;yield 2;s.f.two=1;a.eye=null;yield a.go(x0,n0,{f:PI/2});a.watch(b);yield()=>s.f.three;a.hand(1,1,.18,1.62,.62,.05,{d:[.1,.9,.42],n:[1,0,0]});a.sdT=.05;yield()=>s.f.four;a.drop();a.sdT=0;a.eye=null;yield 1;s.f.go=1;yield*leave(a,x0-1.5,n0-32)};
+  b.script=function*(b){at(b,x0+.1,n0+15.4,-PI/2);yield b.go(x0,n0,{f:PI/2});b.watch(a);b.hand(0,1,-.02,1.0,-.24,.5,{d:[.5,-.3,.8],n:[0,0,1],e:[-.3,0,-1]});b.sdT=-.06;yield 2;b.hand(1,1,.12,1.70,.58,0,{d:[0,.95,.3],n:[1,0,0]});yield()=>s.f.one;b.drop();b.sdT=0;yield b.go(x0+.42,n0+3.95,{f:-PI/2});s.f.near=1;b.eye={x:x0,n:n0+3.7,y:hP(x0,n0)+1.2};yield()=>s.f.two;b.eye=null;yield b.go(x0-.1,n0+4.1,{f:-PI/2,tight:1});yield()=>!a.path;s.f.three=1;yield*shoot(b,a);b.pr=0;s.f.four=1;yield()=>s.f.go;yield .4;b.eye=null;yield*leave(b,x0-.85,n0-31.3)};
+  c.script=function*(c){c.show=false;yield 1}}
+ /* ---- friends: a wave across the paving, a hug, a talk, and off together ---- */
+ {const s=scene('friends',{x:-17.5,n:566,r:5,gap:7,when:()=>dry()});rest.push([-17.5,566,3.4]);const a=actor(s,{a:F_('12'),gait_:'w1'}),b=actor(s,{a:M_('01'),gait_:'w2',sc:1}),c=actor(s,{a:F_('08'),gait_:'w3'});s.A=[a,b,c];a.near=b;const P=[-17.6,566.2];
+  // arms round one another: points on the other's back
+  const hug=function*(q,o,over){q.eye=null;const d=.36,e=Math.atan2(o.n-q.n,o.x-q.x);q.lnT=.10;q.sdT=over?.10:.12;q.hyT=over?-.5:-.6;const c=Math.cos(e),z=Math.sin(e),y=hP(q.x,q.n)+(over?1.36:1.13)*o.sc,bx=o.x+c*.10,bn=o.n+z*.10;q.hand(1,0,bx-z*.05,y,bn+c*.05,.12,{d:[-z*.8+c*.3,.15,c*.8+z*.3],n:[-c,0,-z],e:[-.1,over?.1:-.8,1],rt:2.4});q.hand(0,0,bx+z*.05,y-.08,bn-c*.05,.12,{d:[z*.8+c*.3,.1,-c*.8+z*.3],n:[-c,0,-z],e:[-.1,over?.1:-.8,-1],rt:2.4});yield 2.2;q.drop();q.lnT=0;q.sdT=0;q.hyT=0;yield .5};
+  a.script=function*(a){at(a,P[0],P[1],PI/2);a.rest('tx');a.pr=PR_.PHONE;yield 4.5;a.pr=0;a.rest('i1');yield a.to(-12.5,577);a.watch(b);yield a.play('wv1',1);yield()=>s.f.at;yield a.to(b.x,b.n);a.shift(P[0]+.10,P[1]+.17);yield a.shifted;yield*hug(a,b,0);a.shift(P[0]-.12,P[1]-.12);a.watch(b);yield 1;a.rest('t1');yield 5;a.rest('ls');yield()=>s.f.c;a.to(c.x,c.n);a.watch(c);a.rest('i1');yield()=>s.f.shake;a.watch(b);a.rest('ls');yield 6;a.rest('t1');yield 5;s.f.go=1;a.eye=null;a.rest('i1');yield*leave(a,-17.2,531,{g:'ws',v:1.1})};
+  b.script=function*(b){at(b,-9,590,-2);yield 1;b.go(-14.6,572.2);yield 6;b.watch(a);b.over('wv3',2);yield 2.6;b.over(null);yield b.there;yield b.go(P[0]+.32,P[1]+.42,{tight:1});yield b.to(a.x,a.n);s.f.at=1;yield .5;yield*hug(b,a,1);b.shift(P[0]+.42,P[1]+.62);b.watch(a);yield 1.2;b.rest('ls');yield 5;b.rest('t2');yield()=>s.f.c;b.watch(c);b.rest('i1');yield b.to(c.x,c.n);
+   // shake hands with the third
+   const mx=(b.x+c.x)/2,mn=(b.n+c.n)/2;s.f.sh=1;yield*shake(b,c);s.f.shake=1;b.watch(c);b.rest('ls');yield()=>s.f.go;yield .5;b.eye=null;yield*leave(b,-16.3,531.6,{g:'ws',v:1.1})};
+  const shake=function*(q,o){const e=Math.atan2(o.n-q.n,o.x-q.x),c=Math.cos(e),z=Math.sin(e),y=hP(q.x,q.n)+1.02;const t0=s.t;while(s.t-t0<1.9){const mx=(q.x+o.x)/2,mn=(q.n+o.n)/2;q.hand(1,0,mx+c*.035+z*.012,y+Math.sin((s.t-t0)*9)*.022*sst(.6,.9,s.t-t0),mn+z*.035-c*.012,.42,{d:[c,.05,z],n:[-z,0,c],e:[-.5,-1,.1],rt:3.2,hard:q.hd[1].w>.97});yield .02}q.drop(1);yield .3};
+  c.script=function*(c){at(c,-26,549,.6);yield 13;yield c.go(P[0]-.72,P[1]+1.05,{f:0});yield c.to(b.x,b.n);c.watch(b);s.f.c=1;yield()=>s.f.sh;yield*shake(c,b);c.watch(a);yield c.to((a.x+b.x)/2,(a.n+b.n)/2);c.rest('te',.5);yield()=>s.f.go;yield .9;c.eye=null;c.rest('i1');yield*leave(c,-18.0,532.2,{g:'ws',v:1.1})}}
+ /* ---- the street cleaner ---- */
+ {const s=scene('sweeper',{x:-24.2,n:553,r:8,gap:5,when:()=>day(6,20)});rest.push([-24.2,560,1.6],[-24.2,551,1.8],[-24.2,543,1.6]);const w=CROWD.wear(M_('07'),{hv:2});const a=actor(s,{a:M_('07'),sc:.99,w,gait_:'ws',nobody:0,ax:4});a.hv=1;s.A=[a];
+  const B={x:0,n:0,a:0,h:1},K={on:0,t:0},J=[];const q=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new V3(0,1,0),u=new V3();
+  s.init=()=>{B.x=-24.2;B.n=566;B.a=-PI/2;K.on=0;J.length=0;for(let i=0;i<4;i++)J.push([-24.1+(i%2)*.35-.2,556.9-i*.22,i,1],[-24.3+(i%3)*.3,548.2-i*.2,i,1])};
+  const push=function*(a,x,n,v=.8){a.bkm=5;yield .7;yield a.go(x,n,{v,tight:1});a.bkm=0;a.drop();yield .5};
+  const sweep=function*(a,x,n,T){yield a.go(x,n,{f:-PI/2,tight:1});K.on=1;K.t=0;yield .8;K.go=1;yield T;K.go=0;yield .5;K.on=0;a.drop();a.lnT=0;a.twT=0;yield .4};
+  a.script=function*(a){at(a,-24.2,566.9,-PI/2);for(const n of[558.9,550.2]){yield*push(a,-24.2,n+.95);yield a.go(B.x+.62,B.n+.25,{tight:1});yield*sweep(a,B.x+.35,B.n-1.05,7.5);a.eye=null;yield a.go(B.x+.62,B.n+.3,{tight:1});yield a.go(B.x,B.n+.93,{f:-PI/2,tight:1})}yield*push(a,-24.2,522);a.show=true;yield a.gone};
+  s.pre=(s,dt)=>{const c=Math.cos(a.yaw),z=Math.sin(a.yaw),g=a.y;if(a.bkm===5){const x=a.x+c*.93,n=a.n+z*.93;B.x=x;B.n=n;B.a=a.yaw;for(const e of[0,1]){const w=(e?-1:1)*.20;a.hand(e,0,B.x-c*.60-z*w,g+1.01,B.n-z*.60+c*w,.8,{d:[c*.8,-.35,z*.8],n:[0,-1,0],e:[-.6,-.5,0],hard:a.hd[e].w>.95})}a.lnT=.10}
+   if(K.on){K.t+=dt;const t=K.t*2.5,sw=K.go?Math.sin(t):0;/* the head goes from his right, ahead of him, to his left */K.hx=a.x+c*(.62+.10*Math.cos(t*2))-z*(sw*.36);K.hn=a.n+z*(.62+.10*Math.cos(t*2))+c*(sw*.36);K.hy=hP(K.hx,K.hn)+(K.go?Math.max(0,Math.cos(t))*.05*(Math.cos(t)>0?1:0):0);const tx=a.x+c*.16-z*(-.16),tn=a.n+z*.16+c*(-.16),ty=g+1.22;u.set(tx-K.hx,ty-K.hy,-(tn-K.hn));K.L=u.length();u.normalize();q.setFromUnitVectors(Y,u);
+    const pt=(l,e,G)=>a.hand(e,0,K.hx+u.x*l,K.hy+u.y*l,K.hn-u.z*l,.85,{d:e?[c*.6-z*.5,-.3,z*.6+c*.5]:[c*.6+z*.6,-.2,z*.6-c*.6],n:e?[-z*.7-c*.3,-.2,c*.7-z*.3]:[z*.7-c*.3,-.2,-c*.7-z*.3],e:[-.5,-.7,0],hard:a.hd[e].w>.95});pt(.78,0);pt(1.18,1);a.lnT=.24;a.twT=sw*.13;a.eye={x:K.hx,n:K.hn,y:K.hy};
+    if(K.go)for(const j of J)if(j[3]&&(j[0]-K.hx)**2+(j[1]-K.hn)**2<.09){j[1]-=dt*1.1;j[0]+=Math.cos(t)*dt*.8;j[4]=(j[4]||0)+dt;if(j[4]>1.1)j[3]=0}}};
+  s.draw=()=>{LPROP.at('barrow',B.x,hP(B.x,B.n),B.n,B.a);if(K.on){LPROP.q.copy(q);q2.setFromAxisAngle(Y,a.yaw);LPROP.q.multiply(q2);LPROP.set('broom',K.hx,K.hy,K.hn)}else{q2.setFromAxisAngle(Y,B.a);LPROP.q.copy(q2);LPROP.set('broom',B.x+Math.cos(B.a)*.50,hP(B.x,B.n)+.05,B.n+Math.sin(B.a)*.50)}
+   for(const j of J)if(j[3])LPROP.at(j[2]===0?'bottle':'cup',j[0],hP(j[0],j[1])+(j[2]?.036:.03),j[1],j[2]*2.1,j[2]?.9:.7,j[2]?.35:.35,1)}}
+ /* ---- a child runs ahead, is called back, and gets a hand to hold ---- */
+ {const x0=O(5.5,520),s=scene('child',{x:x0,n:512,r:9,gap:6,when:()=>day(8,20)&&dry()});const a=actor(s,{a:F_('09'),gait_:'ws'}),k=actor(s,{a:AX.Male_Child_01,sc:.94,gait_:'w1',id0:'i1'});s.A=[a,k];a.near=k;
+  const hands=()=>{const mx=(a.x+k.x)/2,mn=(a.n+k.n)/2,y=a.y+.80;a.hand(1,0,mx,y,mn,.45,{e:[-.2,-1,.2]});k.hand(0,0,mx,y-.02,mn,.35,{e:[-.1,-1,-.3]})};
+  s.pre=()=>{if(s.f.hold)hands()};
+  a.script=function*(a){at(a,x0,538,-PI/2);a.go(x0,513,{v:1});yield 6.5;a.watch(k);yield 3;a.path=null;a.over('c3',2,.9);yield 1.6;a.over(null);a.over('wv3',2);yield()=>s.f.back;a.over(null);yield .3;a.hold('ci');yield 1.3;yield()=>s.f.here;a.hand(1,0,k.x+.02,k.y+.98*k.sc,k.n+.10,.2);a.hand(0,0,k.x-.10,k.y+.92*k.sc,k.n+.06,.2);a.nodT=0;yield 3.4;a.drop();yield .4;a.play('co');yield 1.7;a.rest('i1');s.f.up=1;yield()=>s.f.side;s.f.hold=1;yield .7;a.eye=null;yield*(function*(){yield a.go(x0-.2,478,{v:.86})})();s.f.hold=0;a.drop();yield*leave(a,x0-.3,466)};
+  k.script=function*(k){at(k,x0+.75,537.6,-PI/2);k.go(x0+.8,533,{v:1.05});yield k.there;yield k.go(x0+2.4,511,{g:'rn',v:.95});yield k.to(x0+4,506);yield 1.2;yield k.to(a.x,a.n);k.watch(a);yield 1;s.f.back=1;yield k.go(a.x+.03,a.n-.62,{g:'rn',v:.85,tight:1});yield k.to(a.x,a.n);s.f.here=1;k.rest('i1');yield()=>s.f.up;yield k.go(a.x-.46,a.n-.02,{f:-PI/2,tight:1});s.f.side=1;yield .7;k.eye=null;yield*(function*(){k.ty=-PI/2;k.path=null;k.follow=a;k.go(x0-.66,478,{v:1});while(a.path){const e=(k.n-a.n);k.vk=clamp(a.spd/(k.walkSt('w1')/k.c2.dur)*(1+e*.6),.2,1.7);yield .05}})();k.drop();yield*leave(k,x0-.9,466)}}
+}

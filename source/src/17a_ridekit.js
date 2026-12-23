@@ -1,6 +1,6 @@
 /* ---------- things seen from half a metre away: gloves, sleeves, cockpit fittings, basket, drone ---------- */
 await SLO.file('data/kit.js');
-const KIT_={},DRONE_=[];LATER.unshift(async()=>{await SLO.must('data/drone.js');const d=WDRONE,b=await inflate(d.z);await calm();KIT_.drone=kitGeo(d,b);for(const q of DRONE_){q.geometry=KIT_.drone;q.visible=true}});
+const KIT_={},DRONE_=[];LATER.unshift(async()=>{await SLO.must('data/drone.js');const d=WDRONE,b=await inflate(d.z);await calm();KIT_.drone=kitGeo(d,b);for(const q of DRONE_){q.geometry.dispose();q.geometry=KIT_.drone}});
 const kitGeo=(q,b)=>{const n=q.v,m=q.i,p=new Float32Array(n*3),N=new Int8Array(n*3),A=new Uint8Array(n*4),I=new Uint16Array(m);let o=0;for(let a=0;a<3;a++){let v=0;for(let i=0;i<n;i++){v=(v+unz16(b,o,n,i))<<16>>16;p[i*3+a]=v/20000}o+=n*2}for(let a=0;a<3;a++){let v=0;for(let i=0;i<n;i++){v+=unzig(b[o+i]);N[i*3+a]=v}o+=n}for(let a=0;a<4;a++){let v=0;for(let i=0;i<n;i++){v+=unzig(b[o+i]);A[i*4+a]=v}o+=n}let hi=-1;for(let i=0;i<m;i++){const v=hi+1-(b[o+i]|b[o+m+i]<<8);I[i]=v;if(v>hi)hi=v}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('aG',new THREE.BufferAttribute(A,4,true));g.setIndex(new THREE.BufferAttribute(I,1));return g};
 await Promise.all(Object.entries(window.WKIT||{}).map(async([k,q])=>KIT_[k]=kitGeo(q,await inflate(q.z))));window.WKIT=null;
@@ -49,10 +49,21 @@ const bodyM=(c,k)=>{const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.4
 const tyreM=()=>plainM('tyre',0xffffff,.9);
 /* the camera drone: matt shell, machined motor bells, sensor eyes, cooling grille, gimbal and props blurred by speed */
 function buildDrone(G,props){const m=plainM('drone',0xffffff,.6);
- {const q=new THREE.Mesh(KIT_.drone||new THREE.BufferGeometry(),m);q.castShadow=q.receiveShadow=true;q.visible=!!KIT_.drone;G.add(q);DRONE_.push(q)}
+ const Mo=[[.205,.0345,-.150],[-.205,.0345,-.150],[.185,.0105,.175],[-.185,.0105,.175]];
+ const L=[],k=(g,x,y,z)=>L.push((g.index?g.toNonIndexed():g).translate(x,y,z));
+ /* The first flight can beat the download. Give the rotors a body and arms,
+    using the same surface and vertex layout as the model that replaces them. */
+ let body=KIT_.drone;
+ if(!body){k(new RoundedBoxGeometry(.112,.056,.22,1,.012),0,.007,0);
+  for(const[x,y,z]of Mo){const a=new V3(Math.sign(x)*.044,z<0?.028:.011,z<0?-.074:.08),d=new V3(x,y-.0225,z).sub(a),c=a.addScaledVector(d,.5);
+   k(new THREE.BoxGeometry(.021,.015,d.length()).lookAt(d),c.x,c.y,c.z);k(new THREE.CylinderGeometry(.016,.016,.03,12),x,y-.015,z)}
+  body=mergeGeometries(L);L.length=0;body.deleteAttribute('uv');const n=body.attributes.normal,A=new Uint8Array(n.count*4);
+  for(let i=3;i<A.length;i+=4)A[i]=255;
+  body.setAttribute('normal',new THREE.Int8BufferAttribute(n.array.map(v=>Math.round(v*127)),3,true));body.setAttribute('aG',new THREE.BufferAttribute(A,4,true))}
+ {const q=new THREE.Mesh(body,m);q.castShadow=q.receiveShadow=true;G.add(q);if(!KIT_.drone)DRONE_.push(q)}
  // gimbal: yoke, camera ball, stacked lenses; rotor hubs and folded blade roots
- const L=[],k=(g,x,y,z)=>L.push((g.index?g.toNonIndexed():g).translate(x,y,z));k(new RoundedBoxGeometry(.052,.034,.040,3,.012),0,-.026,-.112);k(new RoundedBoxGeometry(.012,.030,.022,2,.004),.034,-.024,-.110);k(new THREE.CylinderGeometry(.0125,.0135,.014,24).rotateX(Math.PI/2),-.010,-.026,-.136);k(new THREE.CylinderGeometry(.0085,.0085,.012,20).rotateX(Math.PI/2),.013,-.020,-.135);
- const Mo=[[.205,.0345,-.150],[-.205,.0345,-.150],[.185,.0105,.175],[-.185,.0105,.175]];for(const[x,y,z]of Mo){k(new THREE.CylinderGeometry(.0085,.0105,.0060,20),x,y+.003,z);k(new THREE.CylinderGeometry(.0030,.0036,.0050,12),x,y+.008,z)}// motor leads clipped along each arm
+ k(new RoundedBoxGeometry(.052,.034,.040,3,.012),0,-.026,-.112);k(new RoundedBoxGeometry(.012,.030,.022,2,.004),.034,-.024,-.110);k(new THREE.CylinderGeometry(.0125,.0135,.014,24).rotateX(Math.PI/2),-.010,-.026,-.136);k(new THREE.CylinderGeometry(.0085,.0085,.012,20).rotateX(Math.PI/2),.013,-.020,-.135);
+ for(const[x,y,z]of Mo){k(new THREE.CylinderGeometry(.0085,.0105,.0060,20),x,y+.003,z);k(new THREE.CylinderGeometry(.0030,.0036,.0050,12),x,y+.008,z)}// motor leads clipped along each arm
  const cab=[];for(const s of[-1,1])for(const[m,a]of[[[.205,.012,-.150],[.052,.0305,-.078]],[[.185,-.012,.175],[.050,.012,.084]]])for(const o of[-.0024,0,.0024]){const P=[];for(let i=0;i<=5;i++){const k=i/5;P.push(new V3(s*(lerp(a[0],m[0]-.016,k)),lerp(a[1],m[1]+.0065,k)+Math.sin(k*3.14)*-.002-.006*(k===0),lerp(a[2],m[2]+(m[2]<0?.008:-.008),k)+o))}cab.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),14,.00115,5).toNonIndexed())}const t=new THREE.Mesh(mergeGeometries([...L,...cab]),M(0x15171a,.34,.25));t.castShadow=true;G.add(t);
  const[c,g]=canv(512,512);g.translate(256,256);// each blade smears backwards from its leading edge; tips draw a faint ring
  for(let i=0;i<2;i++){const q=g.createConicGradient(i*Math.PI,0,0);for(const[o,a]of[[0,.10],[.004,.72],[.022,.62],[.085,.30],[.20,.15],[.42,.10],[.5,.10],[.501,0],[1,0]])q.addColorStop(o,`rgba(34,37,41,${a})`);g.fillStyle=q;g.beginPath();g.arc(0,0,250,0,7);g.fill()}

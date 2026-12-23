@@ -1,7 +1,7 @@
 // The rules of moving about: water, stairs, people, cars, trees, stepping off, film, map. Each line is a fault a reviewer once found.
 // node source/tests/feel_rules.mjs      needs playwright; PW=/path/that/has/node_modules/
 import {createRequire} from 'module';import {fileURLToPath} from 'url';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},100000);
-const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
+const b=await chromium.launch({args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
 await p.goto((process.env.SITE?'file://'+process.env.SITE+'/index.html':'file://'+fileURLToPath(new URL('../../index.html',import.meta.url)))+'?shot');await p.waitForFunction(()=>window.READY,null,{timeout:80000});
 const r=await p.evaluate(async()=>{const K=APP.keys,B=APP.bk,out=[],ok=(n,g,v)=>out.push((g?'ok   ':'BAD  ')+n+'  '+v),clr=()=>{for(const k in K)K[k]=0},go=(n,...k)=>{for(const q of k)K[q]=1;for(let i=0;i<n;i++)APP.step(1/60);for(const q of k)K[q]=0},wait=()=>new Promise(r=>setTimeout(r,30));
  APP.set({match:false,wx:'clear',tod:15});

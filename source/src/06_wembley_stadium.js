@@ -19,6 +19,7 @@ const BA=Math.PI/2+6/144,BAY=.224,BM=.2185;
    INSIDE the building: the grid runs across them and the reflections lie over them. LEDG is filled in by 07 (pictures) and 18 (brightness).
    aU = metres along the wall (to the right as you face it), height, kind: 0 the outer wall, 1 doors and ground floor, 2 the terrace floor over the bay, 3 the main wall over the entrance */
 const LEDG={uLF:{value:null},uLA:{value:null},uLC:{value:new C(0,0,0)}};
+let GLASSY=null;const GLASSYU={uFg:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uCo:{value:Array.from({length:12},()=>new V3())},uWa:{value:new THREE.Vector4()},uWl:{value:1}};
 const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx-ax,bn-an),N=[(bn-an)/L,0,(bx-ax)/L],q=[[ax,an,y0,u0],[bx,bn,y0,u1],[bx,bn,y1,u1],[ax,an,y1,u0]];for(const i of[0,1,2,0,2,3]){const[x,n,y,u]=q[i];this.p.push(x,y,-n);this.n.push(...N);this.u.push(u,y,k)}}};
 {const at=(r,a)=>[Math.cos(a)*r,10+Math.sin(a)*r],a0=BA+BAY,a1=BA-BAY+6.28319,N=156;
  for(let i=0;i<N;i++){const a=lerp(a0,a1,i/N),b=lerp(a0,a1,(i+1)/N),p=at(144,a),q=at(144,b),w=a>4.6?6.28319:0;if(Math.sin(a)>.2)GZ.wall(...p,...q,PIT-2,47,(a-w)*144,(b-w)*144);else F.wall(...p,...q,PIT-2,47,{...S(2,'#aeb3b4',2.4,4.4,i%5?.9:.0,.8),seed:.6},-(POD-PIT)-2,30)}
@@ -28,11 +29,31 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  // the glazed frontage at street level under the podium
  {let u=0;for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];if(p.y<118||q.y<118||Math.abs(p.x)>76||Math.abs(q.x)>76)continue;const L=Math.hypot(q.x-p.x,q.y-p.y),nx=(q.y-p.y)/L*.22,nn=-(q.x-p.x)/L*.22;GZ.wall(p.x+nx,p.y+nn,q.x+nx,q.y+nn,Math.min(hT(p.x,p.y),hT(q.x,q.y))+.1,13.0,u,u+L,1);u+=L}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(GZ.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(GZ.n,3));g.setAttribute('aU',new THREE.Float32BufferAttribute(GZ.u,3));
- const gm=M(0xffffff,.4,0,{side:2});gm.userData.u=LEDG;
- const m=new THREE.Mesh(g,patch(gm,'attribute vec3 aU;varying vec3 vU,vW,vNw;','vU=aU;vW=transformed;vNw=normal;','varying vec3 vU,vW,vNw;uniform sampler2D uLF,uLA;uniform vec3 uLC;'+LMG+`uniform float uMatch;
+ const gm=M(0xffffff,.4,0,{side:2});
+ /* One program for four things that read the same numbers at their corners: 0 this glass, 1 the plain stands seen from outside, 2 the Shadow Wall and 3 the ceiling above it (12d_royal_route.js).
+    The glass is in the first picture, so its program is there before anybody rides; the other three each made the card stop in the middle of the ride on a first visit. */
+ GLASSY=(m,k)=>{m.userData.k='bowlglass';m.userData.u={...LEDG,...GLASSYU,uRk:{value:k}};return patch(m,'attribute vec3 aU;varying vec3 vU,vW,vNw;','vU=aU;vW=transformed;vNw=normal;','varying vec3 vU,vW,vNw;uniform sampler2D uLF,uLA;uniform vec3 uLC;'+LMG+`uniform float uMatch,uRk,uWl;uniform vec4 uFg[4],uWa;uniform vec3 uCo[12];
+   vec3 below_(vec3 p){vec3 v=normalize(p-cameraPosition),r=vec3(v.x,-abs(v.y),v.z);float hl=max(length(r.xz),.05);vec2 h=r.xz/hl;float s=r.y/hl,g=0.;
+     for(int i=0;i<12;i++){if(uCo[i].z<.5)break;vec2 d=uCo[i].xy-p.xz;float L=dot(d,h);if(L<.1)continue;float e=d.x*h.y-d.y*h.x,w=.30+.035*L,y=p.y+s*L;g+=exp(-e*e/(w*w))*exp(-pow((y-12.7)/1.5,2.))*(.35+.65*fbm(vec2(float(i)*7.+uTime*.05,3.)));}
+     vec2 a=uWa.xy,b=uWa.zw,d=b-a;float dt=h.x*d.y-h.y*d.x;if(abs(dt)>.01){vec2 q=a-p.xz;float L=(q.x*d.y-q.y*d.x)/dt,t=(q.x*h.y-q.y*h.x)/dt;if(L>0.&&t>0.&&t<1.){float y=p.y+s*L,u=(1.-t)*uWl;g+=1.1*exp(-pow((y-12.5)/1.4,2.))*smoothstep(.42,.62,fbm(vec2(u*.62+uTime*.063,1.1-uTime*.0405)));}}
+     return vec3(1.,.62,.27)*g;}
+   float cap_(vec2 p,vec2 a,vec2 b,float r){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.))-r;}
+   float fig_(vec2 p,float ph){float s=sin(ph)*.16;return min(min(length((p-vec2(0.,1.60))*vec2(1.12,1.))-.115,cap_(p,vec2(0.,1.34),vec2(0.,.92),.175)),min(min(cap_(p,vec2(-.05,.86),vec2(-.07-s,.06),.075),cap_(p,vec2(.05,.86),vec2(.07+s,.06),.075)),min(cap_(p,vec2(-.18,1.36),vec2(-.25+s*.8,.88),.05),cap_(p,vec2(.18,1.36),vec2(.25-s*.8,.88),.05))));}
  // one slide after another off a sheet of n columns by m rows, wiped sideways; the lamps show when you stand close
  vec3 slide(sampler2D t,vec2 cr,vec2 uv,vec2 px){float n=cr.x*cr.y*.5,T=uTime/11.+.35,s0=floor(T),w=step(uv.x+sin(uv.y*9.)*.012,smoothstep(.93,1.,fract(T))*1.05-.02),c=mod(s0+w,n)+step(.5,uMatch)*n;vec2 dx=dFdx(uv)/cr,dy=dFdy(uv)/cr;
   vec3 o=textureGrad(t,(vec2(mod(c,cr.x),cr.y-1.-floor(c/cr.x))+clamp(uv,.004,.996))/cr,dx,dy).rgb;vec2 q=uv*px;float f=max(length(dFdx(q)),length(dFdy(q)));return o*mix(1.,smoothstep(.52,.20,length(fract(q)-.5))*2.1+.03,clamp(1.35-f*2.6,0.,1.));}`,{'color_fragment':`#include <color_fragment>
+ float gvis=1.,gz=0.,lit=0.;vec3 gcol=vec3(0.);
+ if(uRk>1.5){if(uRk>2.5)diffuseColor.rgb*=vU.x*(.9+.2*vn(vec2(vW.x*3.,vW.z*40.)));else{
+   float pr=vU.y/.048,rw=floor(pr),fy=(fract(pr)-.5)*.048;float hw=vn(vec2(rw*7.31+3.,rw*1.7));float cu=(vU.x+hw*3.7)/.205,ci=floor(cu),fu=fract(cu),sp_=.34+.32*vn(vec2(ci*5.3+rw*2.1,rw*9.7));
+   float a0=fu<sp_?0.:sp_,a1=fu<sp_?sp_:1.,hl=(a1-a0)*.5*.205-.012,mx_=(fu-(a0+a1)*.5)*.205;float ds=length(vec2(max(abs(mx_)-hl+.0105,0.),fy))-.0105;
+   float px=max(fwidth(vU.x),fwidth(vU.y)),band=step(.20,vU.y)*step(vU.y,vU.x<30.?2.02:1.62),sm=1.-smoothstep(-px*.6,px*.6,ds),slot=mix(sm,.36,smoothstep(.016,.045,px))*band;
+   vec2 q=vec2((floor(vU.x/.033)+.5)*.033,(rw+.5)*.048);float tt=uTime*.09,fld=fbm(q*vec2(.62,.75)+vec2(tt*.7+floor(q.x/40.)*3.1,-tt*.45));lit=smoothstep(.535,.56,fld+.05*vn(q*19.));
+   if(q.x<30.)for(int i=0;i<4;i++){vec4 g_=uFg[i];if(g_.z<=0.)continue;vec2 p=vec2(q.x-g_.x,q.y-.02)/g_.y;float d=fig_(p,g_.w),halo=smoothstep(1.55,.9,length((p-vec2(0.,1.))*vec2(1.,.72))+.35*vn(q*3.+uTime*.3));if(mod(float(i),2.)<.5)lit=mix(lit,mix(lit*smoothstep(.05,.5,d),1.,step(d,0.)),g_.z);else lit=mix(lit,max(lit,halo)*step(.0,d),g_.z);}
+   float bead=mix(1.,.72+.5*cos(vU.x/.033*6.2832)*.5+.14,smoothstep(.012,.003,px));lit*=slot*bead;diffuseColor.rgb*=1.-.72*slot;diffuseColor.rgb*=.92+.16*vn(vW.xy*3.);float sj=vU.x<30.?abs(fract(vU.x/1.2)-.5)*1.2:9.;diffuseColor.rgb*=1.-.6*smoothstep(.596,.5975,sj);}}
+ else if(uRk>.5){vec2 c=vec2(vU.x*1.7,vU.y*1.25),i=floor(c),f=fract(c);float fd=clamp(1.-fwidth(c.y)*1.3,0.,1.);float ais=step(.94,fract(vU.x/11.4));vec3 red=vec3(.46,.02,.03)*(.8+.4*h21(i));red*=mix(.75,.35+.8*smoothstep(.1,.5,f.y),fd);
+ float ab=step(.5,sin(vU.x*.0098174));vec3 kit=mix(vec3(.62,.60,.57),vec3(.55,.03,.05),step(.35,h21(i+9.))*ab);kit=mix(kit,vec3(.05,.09,.33),step(.35,h21(i+9.))*(1.-ab));kit=mix(kit,vec3(.04,.04,.05),step(.72,h21(i+3.)));vec3 fan=mix(kit,vec3(.42,.24,.16),smoothstep(.5,.75,f.y));float shp=smoothstep(.55,.4,abs(f.x-.5));fan=mix(vec3(.30,.16,.15),fan,mix(1.,shp,fd));
+ fan*=.85+.3*h21(i+floor(uTime*1.5+h21(i)*7.));diffuseColor.rgb=mix(mix(red,fan,uMatch*step(.06,h21(i+31.))),vec3(.35),ais);}
+ else{
  vec3 N0=normalize(vNw),Vv=normalize(cameraPosition-vW);float bd=length(cameraPosition-vW);bool k0=vU.z<.5,k2=vU.z>1.5&&vU.z<2.5,k3=vU.z>2.5;
  vec2 pn=k3?vec2(2.45,4.45):vec2(2.4,k2?3.:3.45);vec2 pc=vec2(vU.x,vU.y-(k3?34.6:k2?44.:26.3))/pn,pi=floor(pc),pf=fract(pc),fw=fwidth(pc)+1e-4;
  vec2 md=min(pf,1.-pf)*pn,mw=fw*pn;float mu=max(smoothstep(.045+mw.x,.03,md.x)*min(1.,.075/mw.x+.28),smoothstep(.05+mw.y,.035,md.y)*min(1.,.085/mw.y+.28));
@@ -51,9 +72,10 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  // the screens, a stride behind the panes
  {vec2 sp=vec2(vU.x,vU.y)+td.xy/td.z*.9;float sa=sp.x/144.-${BA.toFixed(5)},sd=(abs(sa)-.2526)*144.;vec2 lu=k3?vec2(sp.x/${(BM*2*140.4).toFixed(2)},(sp.y-34.9)/8.4):vec2(sa>0.?sd/16.6:1.-sd/16.6,(sp.y-34.9)/8.4);
   if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)bg=bg*mix(.45,.12,uNight)+(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8)*uLC*mix(uSK.w>.5?.44:mix(1.25,.72,smoothstep(.10,.45,uSunD.y)),1.9,uNight);}
- vec3 gcol=bg*vec3(.80,.95,.96)*(1.-Fr)+rf*mix(vec3(.39,.48,.49),vec3(1.),Fr)*Fr;float gz=1.-mu;
+ gcol=bg*vec3(.80,.95,.96)*(1.-Fr)+rf*mix(vec3(.39,.48,.49),vec3(1.),Fr)*Fr;gz=1.-mu;
  // the coloured band under the outer wall tells the green from the yellow entrances (p007, p011, p026); beneath it the wall is set back in the shade
- if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);float gvis=1.;`,'roughnessmap_fragment':'float roughnessFactor=.45;','opaque_fragment':'outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'}));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
+ if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);}`,'roughnessmap_fragment':'float roughnessFactor=uRk<.5?.45:roughness;if(uRk>2.5)roughnessFactor*=.85+.3*vn(vec2(vW.x*7.,vW.z*55.));','aomap_fragment':'if(uRk>1.5){gvis=texture2D(uVis,gUV(vW.xz)).r;'+VIS+'reflectedLight.indirectSpecular*=uRk>2.5?.5:.85;}','emissivemap_fragment':'if(uRk>2.5)totalEmissiveRadiance+=below_(vW)*vU.x*mix(.16,.42,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.4;else if(uRk>1.5)totalEmissiveRadiance+=vec3(1.,.70,.36)*lit*mix(1.5,2.3,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.5;else if(uRk>.5)totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);','opaque_fragment':'if(uRk<.5)outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'})};
+ const m=new THREE.Mesh(g,GLASSY(gm,0));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
 /* what is painted what: the steel of the roof's edge is mid grey, the raking legs and the columns of the entrance nearly white */const TINT=[],tint=(c,n0)=>{for(let i=n0;i<tubes.length;i++)TINT[i]=c};
 {const n0=tubes.length;for(let k=0;k<6;k++){const a=BA+(k-2.5)*.0705;tube(v(Math.cos(a)*139,POD,10+Math.sin(a)*139),v(Math.cos(a)*139,31.7,10+Math.sin(a)*139),.36)}tint('#dcdedb',n0)}
 // gutter ring, roof disc (centre offset 13 m south of ring – measured), trusses
@@ -104,11 +126,8 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
 // seating bowl
 {const seat=M(0xffffff,.75,0,{side:2});const tiers=[[.0,15.4,.33,25.2],[.42,29.4,.55,34.2],[.6,38.2,1,57.5]],P=[],N=[],UVs=[],I=[];const ring=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};const NN=160;
  for(const[t0,y0,t1,y1]of tiers){const k=P.length/3;for(let j=0;j<=8;j++)for(let i=0;i<=NN;i++){const t=lerp(t0,t1,j/8),a=i/NN*6.28319,p=ring(t,a);P.push(p[0],lerp(y0,y1,(j/8)**1.12),-p[1]);UVs.push(i/NN*640,(t-t0)*68)}for(let j=0;j<8;j++)for(let i=0;i<NN;i++){const q=k+j*(NN+1)+i;I.push(q,q+NN+1,q+1,q+1,q+NN+1,q+NN+2)}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(UVs,2));g.setIndex(I);g.computeVertexNormals();
- patch(seat,'attribute vec2 aS;varying vec2 vS;','vS=aS;','varying vec2 vS;uniform float uMatch;'+LMG,{'color_fragment':`#include <color_fragment>
- vec2 c=vec2(vS.x*1.7,vS.y*1.25),i=floor(c),f=fract(c);float fd=clamp(1.-fwidth(c.y)*1.3,0.,1.);float ais=step(.94,fract(vS.x/11.4));vec3 red=vec3(.46,.02,.03)*(.8+.4*h21(i));red*=mix(.75,.35+.8*smoothstep(.1,.5,f.y),fd);
- float ab=step(.5,sin(vS.x*.0098174));vec3 kit=mix(vec3(.62,.60,.57),vec3(.55,.03,.05),step(.35,h21(i+9.))*ab);kit=mix(kit,vec3(.05,.09,.33),step(.35,h21(i+9.))*(1.-ab));kit=mix(kit,vec3(.04,.04,.05),step(.72,h21(i+3.)));vec3 fan=mix(kit,vec3(.42,.24,.16),smoothstep(.5,.75,f.y));float shp=smoothstep(.55,.4,abs(f.x-.5));fan=mix(vec3(.30,.16,.15),fan,mix(1.,shp,fd));
- fan*=.85+.3*h21(i+floor(uTime*1.5+h21(i)*7.));diffuseColor.rgb=mix(mix(red,fan,uMatch*step(.06,h21(i+31.))),vec3(.35),ais);`,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);'});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));{const u=new Float32Array(UVs.length/2*3);for(let i=0;i<UVs.length/2;i++){u[i*3]=UVs[i*2];u[i*3+1]=UVs[i*2+1]}g.setAttribute('aU',new THREE.BufferAttribute(u,3))}g.setIndex(I);g.computeVertexNormals();
+ g.userData.oldBowl=1;GLASSY(seat,1);
  const m=new THREE.Mesh(g,seat);m.receiveShadow=true;scene.add(m);
  // tier fascias: LED ribbon + hospitality glass
  for(const[t,ya,yb,led]of[[.0,14.4,15.6,1],[.33,25.2,29.6,0],[.42,28.4,29.6,1],[.55,34.2,38.4,0],[.6,37.2,38.4,1]]){for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319);if(!led)F.wall(q[0],q[1],p[0],p[1],ya,yb,{...S(2,'#777',2.2,4.3,.95,.8),seed:.4},0,9.6)}

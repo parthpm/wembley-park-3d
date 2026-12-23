@@ -15,6 +15,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const 
 /* The browser takes the graphics card away: after a long time in the background, or when memory is short. Most shapes and pictures are held by the card alone (00c_memory.js), so they cannot simply be sent
    again. But the page knows where you were (20d_guide.js) and is back there in a few seconds, so it starts anew by itself, as soon as somebody looks.
    Twice within three minutes: the lighter form of the town. Three times: say so and leave the choice. */
+/* Until the reload, keep three.js in its lost state. A restored context is empty
+   and the old page has already given back the arrays it would try to upload. */
+addEventListener('webglcontextrestored',e=>{if(HAND.lost&&e.target===el)e.stopPropagation()},true);
 addEventListener('webglcontextlost',e=>{if(!window.PLAY||HAND.lost||e.target!==el)return;HAND.lost=1;try{keepPlace();sessionStorage.removeItem('wp-pic')}catch{}
  let n=1;try{const a=JSON.parse(sessionStorage.getItem('wpu-lost')||'null');if(a&&Date.now()-a.t<18e4)n=a.n+1;sessionStorage.setItem('wpu-lost',JSON.stringify({n,t:Date.now()}));if(n===2)localStorage.setItem('wpu-try',JSON.stringify({n:1,t:Date.now()}));else if(n===1)lived()}catch{n=3}
  const c=document.createElement('div');c.id='lost';c.setAttribute('role','status');c.style.cssText='position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;font-size:17px;line-height:1.45;color:#fff;background:#10161c url('+KEEP.url('data/intro-'+(innerWidth/innerHeight<.7?'tall':'wide')+'.jpg')+') center/cover;text-shadow:0 1px 10px rgba(6,12,20,.8)';

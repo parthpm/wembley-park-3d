@@ -50,6 +50,25 @@
  for(const S of HOMEST){const w=S[0].l.w;let last=[-9,-9];S.forEach((q,i)=>{if(q.h<2)return;for(const s of w<7.6?[hash(q.l.nm+'s')<.5?0:1]:[0,1]){if(i-last[s]<1.2||hash('kc'+q.x+s)<.52)continue;const sd=s?1:-1,o=Math.max(w/2-1,2.55)*sd,x=q.x-q.un*o,n=q.n+q.ux*o,ex=q.x-q.un*sd*(w/2+.2),en=q.n+q.ux*sd*(w/2+.2);if(openQ(ex,en,9,e=>Math.abs(e[0]-ex)<9&&Math.abs(e[1]-en)<9&&Math.hypot(e[0]-ex,e[1]-en)<e[2]+2.5))continue;last[s]=i;const fl=hash(x+'d')<.5;KXP.push([x,n,Math.atan2(q.un,q.ux)+(fl?Math.PI:0),w/2-1<2.8?(fl?1:-1)*-sd:0]);cars++}})}
  /* telegraph poles at the back of the footway, wires to the houses round each */
  proto('tpole',(f,hi)=>{const k=hi?10:5,WD=KM('#5f4a38','wood'),GR=KM('#6c7072','galv');f.rod(0,0,-.3,0,0,8.6,.135,WD,k,.10);f.lathe(0,0,[[.10,8.6],[.0,8.68]],GR,k);f.box(0,0,8.2,.62,.62,.03,GR);if(hi){for(let i=0;i<10;i++){const a=i*.628;f.rod(Math.cos(a)*.31,Math.sin(a)*.31,8.2,Math.cos(a)*.31,Math.sin(a)*.31,8.32,.018,KM('#c9c7bd','plastic'),5)}f.box(0,-.17,2.6,.22,.14,.42,KM('#2e3336','plastic'));f.box(0,-.15,1.55,.09,.02,.13,KM('#d8d2b8','paint'));for(let i=0;i<5;i++)for(const s of[-1,1])f.rod(s*.12,0,3+i*.95+(s>0?.45:0),s*.25,0,3+i*.95+(s>0?.45:0),.012,GR,4)}},300,32);
- {const P=[];let np=0;for(const S of HOMEST){let last=-99;const s=hash(S[0].l.nm+'p')<.5?1:-1;S.forEach((q,i)=>{if(q.h<3||i-last<8)return;for(const t of[s,-s]){const o=(q.l.w/2+1.8)*t,x=q.x-q.un*o,n=q.n+q.ux*o;if(!free(x,n,.8)||roadD(x,n)<.5||railD(x,n)<5||lineGap(x,n,true)<1.2||openQ(x,n,OPM,e=>Math.hypot(e[0]-x,e[1]-n)<e[2]+.5)||treeG(x,n,2,z=>Math.abs(z[0]-x)<2&&Math.abs(z[1]-n)<2)||itemG(x,n,28,z=>z[0]==='tpole'&&Math.hypot(z[1]-x,z[2]-n)<28))continue;last=i;np++;const y=hT(x,n);stand('tpole',x,n,hash(x)*6,y);PLOB.push([x,n,.18]);
-    for(const u of homeNear(x,n,27)){if(hash('wr'+u.x)<.18)continue;const X=u.x+u.nx*.12,N=u.n+u.nn*.12,Y1=u.h.b.t-.25,Y0=y+8.3;let px=x,py=Y0,pn=n;for(let k=1;k<=5;k++){const e=k/5,cx=lerp(x,X,e),cn=lerp(n,N,e),cy=lerp(Y0,Y1,e)-4*.55*e*(1-e);P.push(px,py,-pn,cx,cy,-cn);px=cx;py=cy;pn=cn}}break}})}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uNight:U.uNight},vertexShader:'varying float vD;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vD=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float uNight;varying float vD;void main(){gl_FragColor=vec4(vec3(.035,.037,.04)*(1.-.7*uNight),.8*smoothstep(130.,25.,vD));}'}),l=new THREE.LineSegments(g,m);l.userData.x='wire';l.renderOrder=3;scene.add(l);console.info('homes',HOMEU.length,'cars',cars,'poles',np,'wires',P.length/30)}}
+ {const P=[],poles=[];let np=0;for(const S of HOMEST){let last=-99;const s=hash(S[0].l.nm+'p')<.5?1:-1;S.forEach((q,i)=>{if(q.h<3||i-last<8)return;for(const t of[s,-s]){const o=(q.l.w/2+1.8)*t,x=q.x-q.un*o,n=q.n+q.ux*o;if(!free(x,n,.8)||roadD(x,n)<.5||railD(x,n)<5||lineGap(x,n,true)<1.2||openQ(x,n,OPM,e=>Math.hypot(e[0]-x,e[1]-n)<e[2]+.5)||treeG(x,n,2,z=>Math.abs(z[0]-x)<2&&Math.abs(z[1]-n)<2)||itemG(x,n,28,z=>z[0]==='tpole'&&Math.hypot(z[1]-x,z[2]-n)<28))continue;last=i;np++;const y=hT(x,n);stand('tpole',x,n,hash(x)*6,y);PLOB.push([x,n,.18]);
+    const start=P.length;for(const u of homeNear(x,n,27)){if(hash('wr'+u.x)<.18)continue;const X=u.x+u.nx*.12,N=u.n+u.nn*.12,Y1=u.h.b.t-.25,Y0=y+8.3;let px=x,py=Y0,pn=n;for(let k=1;k<=5;k++){const e=k/5,cx=lerp(x,X,e),cn=lerp(n,N,e),cy=lerp(Y0,Y1,e)-4*.55*e*(1-e);P.push(px,py,-pn,cx,cy,-cn);px=cx;py=cy;pn=cn}}
+    if(P.length>start){let r=0;for(let i=start;i<P.length;i+=3)r=Math.max(r,(P[i]-x)**2+(P[i+1]-y)**2+(P[i+2]+n)**2);
+     poles.push({s:new THREE.Sphere(new V3(x,y,-n),Math.sqrt(r)+1),a:start/3,b:P.length/3})}
+    break}})}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uNight:U.uNight},vertexShader:'varying float vD;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vD=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float uNight;varying float vD;void main(){gl_FragColor=vec4(vec3(.035,.037,.04)*(1.-.7*uNight),.8*smoothstep(130.,25.,vD));}'}),l=new THREE.LineSegments(g,m);l.userData.x='wire';l.renderOrder=3;scene.add(l);
+  /* The wire fades by depth, not distance. Keep a pole's whole fan when its sphere
+     meets the view before 130 m. The order of the transparent lines stays the same. */
+  const I=new (P.length/3<65536?Uint16Array:Uint32Array)(P.length/3),ix=new THREE.BufferAttribute(I,1).setUsage(THREE.DynamicDrawUsage),range={start:0,count:0};
+  g.setIndex(ix);g.setDrawRange(0,0);
+  NATF.push(()=>{
+   const e=cam.matrixWorldInverse.elements;let n=0,changed=false;
+   for(let i=0;i<poles.length;i++){
+    const q=poles[i],c=q.s.center;
+    if(-(e[2]*c.x+e[6]*c.y+e[10]*c.z+e[14])>130+q.s.radius||!CF.intersectsSphere(q.s))continue;
+    if(changed||n>=g.drawRange.count||I[n]!==q.a){for(let k=q.a;k<q.b;k++)I[n++]=k;changed=true}
+    else n+=q.b-q.a
+   }
+   if(changed){range.count=n;ix.updateRanges[0]=range;ix.needsUpdate=true}
+   g.setDrawRange(0,n);l.visible=n>0
+  });
+  console.info('homes',HOMEU.length,'cars',cars,'poles',np,'wires',P.length/30)}}

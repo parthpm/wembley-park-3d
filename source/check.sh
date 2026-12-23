@@ -7,3 +7,5 @@ P
 node --check "$T" && echo syntax ok || exit 1
 # a merge can be clean and still use a name or an element that the other side took out: the page would stop while loading
 node --expose-internals names.cjs src </dev/null && echo names ok || exit 1
+# every file the page asks for is in data/
+node files.cjs .. >/dev/null && echo files ok || exit 1

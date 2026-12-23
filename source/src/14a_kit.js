@@ -20,6 +20,8 @@ class Kit{constructor(fine){this.n=0;this.cap=0;this.fine=fine;this.P=this.N=thi
   let u0,v0,u1,v1,u2,v2,u3,v3;if(uv){u0=u3=uv[0];v0=v1=uv[1];u1=u2=uv[0]+uv[2];v2=v3=uv[1]+uv[3]}else{const w=Math.sqrt(e0*e0+e1*e1+e2*e2),h=Math.sqrt(f0*f0+f1*f1+f2*f2),s=nr()*40,t=nr()*40;u0=s;v0=t;if(w>=h){u1=u2=s+w;v1=t;v2=v3=t+h;u3=s}else{u1=s;v1=v2=t+w;u2=u3=s+h;v3=t}}
   this.v8(ax,ay,az,n0,n1,n2,col,u0,v0);this.v8(bx,by,bz,n0,n1,n2,col,u1,v1);this.v8(cx,cy,cz,n0,n1,n2,col,u2,v2);this.v8(ax,ay,az,n0,n1,n2,col,u0,v0);this.v8(cx,cy,cz,n0,n1,n2,col,u2,v2);this.v8(dx,dy,dz,n0,n1,n2,col,u3,v3)}
  tri(a,b,c,col){const e0=b[0]-a[0],e1=b[1]-a[1],e2=b[2]-a[2],g0=c[0]-a[0],g1=c[1]-a[1],g2=c[2]-a[2];let n0=e1*g2-e2*g1,n1=e2*g0-e0*g2,n2=e0*g1-e1*g0;const l=Math.sqrt(n0*n0+n1*n1+n2*n2)||1;n0/=l;n1/=l;n2/=l;const k=Math.abs(n1)>.6?2:1;this.v8(a[0],a[1],a[2],n0,n1,n2,col,a[0],a[k]);this.v8(b[0],b[1],b[2],n0,n1,n2,col,b[0],b[k]);this.v8(c[0],c[1],c[2],n0,n1,n2,col,c[0],c[k])}
+ /* the batch has its own copy now: 17 MB in all for the squares of the town, which nobody reads again */
+ empty(){this.n=0;this.P=this.N=this.A=this.U=null;this.grow(8)}
  /* finished: only what is used, and no finer than it will be drawn */
  pack(){const m=this.n,F=(T,a,k)=>new T(a.subarray(0,m*k));this.P=F(Float32Array,this.P,3);this.N=F(Int8Array,this.N,3);this.A=F(Uint8Array,this.A,4);this.U=F(Float32Array,this.U,2);this.cap=m;return this}
  /* view=true: for a reader who copies it at once, so no copy is made here */
@@ -105,14 +107,50 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
 /* everything of the kit that is on the map: what is drawn from how near to how far */
 const KSEE=[],KLP=new V3(1e9,0,0);
 NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(KLP)<.5)return;KLP.copy(p);for(let j=0;j<KSEE.length;j++){const t=KSEE[j],d=hyp3(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;t.B.setVisibleAt(t.i,w);const u=t.B.userData;if(u.on!==undefined)t.B.visible=(u.on+=w?1:-1)>0}}});
+/* The kit has just four attributes. Fold identical corners in place once the last shape is in,
+   before the first upload. A small table remembers recent corners (usually the last triangle).
+   A collision costs a missed saving, never a changed triangle. */
+function kitSeal(B){
+ const g=B.geometry,{position:p,normal:d,aM:m,aU:u}=g.attributes,n=p?.count;
+ // The depth shader discards wire mesh and meadow grass. Skip a whole run only
+ // when every corner has the same discarded material, before sharing its corners.
+ for(const a of B._geometryInfo){
+  const i=a.start*4+3,end=i+a.count*4,k=m.array[i];
+  if(k===130||k===160){let j=i;while(j<end&&m.array[j]===k)j+=4;a.noShadow=j===end;
+   if(a.noShadow&&!B.fl.depth){B.fl.main=B._multiDrawCounts;B.fl.depth=new Int32Array(B._maxInstanceCount)}}
+ }
+ if(SHARE.on&&n>=SHARE.min){
+  const t=performance.now(),P=new Uint32Array(p.array.buffer),U=new Uint32Array(u.array.buffer),M=new Uint32Array(m.array.buffer),D=d.itemSize===4?new Uint32Array(d.array.buffer):d.array,
+   w=d.itemSize===4?1:3,H=new Int32Array(4096).fill(-1),I=n<65536?new Uint16Array(n):new Uint32Array(n);
+  let c=0;
+  for(let i=0;i<n;i++){
+   const a=i*3,b=i*2,r=i*w,h=Math.imul(P[a]^Math.imul(P[a+1],31)^Math.imul(P[a+2],997)^D[r]^U[b]^Math.imul(U[b+1],71),0x9e3779b1)>>>20,j=H[h],x=j*3,y=j*2,z=j*w;
+   if(j>=0&&P[x]===P[a]&&P[x+1]===P[a+1]&&P[x+2]===P[a+2]&&M[j]===M[i]&&U[y]===U[b]&&U[y+1]===U[b+1]&&D[z]===D[r]&&(w===1||D[z+1]===D[r+1]&&D[z+2]===D[r+2])){I[i]=j;continue}
+   P[c*3]=P[a];P[c*3+1]=P[a+1];P[c*3+2]=P[a+2];M[c]=M[i];U[c*2]=U[b];U[c*2+1]=U[b+1];
+   D[c*w]=D[r];if(w===3){D[c*w+1]=D[r+1];D[c*w+2]=D[r+2]}
+   I[i]=H[h]=c++
+  }
+  if(c<n){
+   for(const k in g.attributes){const a=g.attributes[k];a.clearUpdateRanges();a.count=c;a.array=a.array.subarray(0,c*a.itemSize)}
+   g.setIndex(new THREE.BufferAttribute(I,1));SHARE.n++;SHARE.was+=n;SHARE.now+=c;SHARE.ms+=performance.now()-t
+  }
+ }
+ // Both drawing lists take byte offsets. Three's own ranges stay in corners.
+ for(let i=0;i<B._geometryInfo.length;i++){
+  const a=B._geometryInfo[i];
+  a.byteStart=a.start*(g.index?.array.BYTES_PER_ELEMENT||1);
+  // The first copy might arrive after the arrays have been released.
+  if(!a.boundingSphere)B.getBoundingSphereAt(i,_bs)
+ }
+}
 /* shapes that stand where they were drawn (tiles: [kit, fine]) and models (names: [model, 0 or 1]) with n places to put them, in one draw */
 function kitBatch(m,tiles,names=[],n=0,own){let nv=0;
  if(PARK.on&&!own){/* phones: detail drawn only within 60 m is a batch for each tile, off the card when nobody is near */const c=ZONE.cur;ZONE.cur=null;for(const t of tiles)if(t[1]){const B=kitBatch(m,[t],[],0,true),e=KSEE[KSEE.length-1];B.userData.on=1;PARK.add([B],[e.x,-e.z,,e.r],60)}ZONE.cur=c;tiles=tiles.filter(t=>!t[1]);if(!tiles.length&&!names.length)return}for(const[q]of tiles)nv+=q.n;for(const[k,l]of names)if(!lone(k,l))nv+=bake(k,l).G_[l].n;
  // counted first, then handed over one at a time, so the corners are never all in memory twice
- const B=new THREE.BatchedMesh(tiles.length+n,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);const mt=new THREE.Matrix4();
- for(const[q,fine]of tiles){const g=q.ready||q.geo(true);q.ready=null;g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:PHONE?PHONE.kit:2500,v:true});g.dispose()}
+ const B=new THREE.BatchedMesh(tiles.length+n,nv,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);const mt=new THREE.Matrix4();
+ for(const[q,fine]of tiles){const g=q.ready||q.geo(true);q.ready=null;g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:PHONE?PHONE.kit:2500,v:true});g.dispose();if(LITE)q.empty()}
  for(const[k,l]of names){const p=PROTO.get(k);if(lone(k,l)){/* only its outline now; the shape itself when somebody is near (kitNear) */const F=kfile(k);if(F){const[fine,f]=WWHEEL.foot[F.n];if(!p.foot||!fine)p.foot=f}else{const g=bake(k,0).G_[0],c=g.n,q=g.geo(true);if(!p.foot||c<=6000)p.foot=footOf(q)}p.G_[0]=null;KN.set(k,{k,p,m,B:null,Q:[],need:F?.ask});continue}const c=p.G_[l].n,g=p.G_[l].geo(true);/* what it takes up on the ground: from the close-up shape, unless that is very fine */if(!p.foot||l===0&&c<=6000)p.foot=footOf(g);const F=!l&&KFILE.get(p.fn);if(F){/* ?shot: is the outline on file still the shape's own? */const f=[c>6000?1:0,p.foot];if(JSON.stringify(f)!==JSON.stringify(WWHEEL.foot?.[F.n])){(window.FOOT||(window.FOOT={}))[F.n]=f;console.warn('outline of '+k+' is out of date: wheels_outline.mjs')}}p.id[l]=B.addGeometry(g);p.B[l]=B;p.G_[l]=null}
- if(!KDEP){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};KDEP=dm}B.customDepthMaterial=KDEP;KLP.set(1e9,0,0);scene.add(B);return B}
+ kitSeal(B);if(!KDEP){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};KDEP=dm}B.customDepthMaterial=KDEP;KLP.set(1e9,0,0);scene.add(B);return B}
 const kitPut=(()=>{const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0),A=new V3(),S=new V3();return(it,l,b)=>{const[k,x,n,a,y,s]=it,p=PROTO.get(k),B=b||p.B[l];if(!B){KN.get(k).Q.push(it);return}const i=B.addInstance(b?0:p.id[l]);B.setMatrixAt(i,mt.compose(A.set(x,y,-n),q.setFromAxisAngle(Y,a),S.set(s,s,s)));B.setVisibleAt(i,false);const e={B,i,x,y,z:-n,r:0,a:l&&(lone(k,0)?KN.get(k)?.B:true)?p.nr:-1e9,b:l?p.far:p.nr,v:false};KSEE.push(e);if(l&&lone(k,0))(p.E||(p.E=[])).push(e)}})();
 /* Phones, and on computers the models with a file of their own: the close-up shape of a model is on the card only while you are near one of its places, a batch for each model. Until it is there the far shape stands in for it,
    so there is never a gap. Its random numbers and its prints are those of the first time, so it is the same thing again. */
@@ -123,8 +161,8 @@ const KN=new Map(),kitNear=(X,N,Y,all)=>{let best=null,bd=1e9;for(const e of KN.
  kitShape=({k,p,m})=>{PRINT.held=m.userData.memo;p.G_[0]=null;const c=bake(k,0).G_[0];PRINT.held=null;return c},
  // on the way: the drawing, its corners and the batch in three pictures, not in one
  kitSoon=async e=>{if(e.soon)return;e.soon=true;const c=kitShape(e);await frames(2);const g=c.geo(true);await frames(2);e.soon=false;if(!e.B)kitClose(e,c,g)},
- kitClose=(e,c=kitShape(e),g=c.geo(true))=>{const{k,p,m,Q}=e;const B=new THREE.BatchedMesh(Q.length,c.n+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);B.userData.on=0;B.userData.shown=1;B.visible=false;B.customDepthMaterial=KDEP;
-  B.addGeometry(g);p.G_[0]=null;for(const q of Q)kitPut(q,0,B);for(const q of p.E||[])q.a=p.nr;e.B=B;KLP.set(1e9,0,0);scene.add(B)};
+ kitClose=(e,c=kitShape(e),g=c.geo(true))=>{const{k,p,m,Q}=e;const B=new THREE.BatchedMesh(Q.length,c.n,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);B.userData.on=0;B.userData.shown=1;B.visible=false;B.customDepthMaterial=KDEP;
+  B.addGeometry(g);kitSeal(B);p.G_[0]=null;for(const q of Q)kitPut(q,0,B);for(const q of p.E||[])q.a=p.nr;e.B=B;KLP.set(1e9,0,0);scene.add(B)};
 setInterval(()=>{if(KN.size&&(window.PLAY||window.READY)&&!document.hidden){const p=cam.position;kitNear(p.x,-p.z,p.y)}},250);
 /* a place further off: when its turn comes (00d_zone.js) */
 const later=(x,n,r,fn)=>ZONE.q.push([x,n,fn,r]);
@@ -132,7 +170,7 @@ const later=(x,n,r,fn)=>ZONE.q.push([x,n,fn,r]);
 const kitLate=async fn=>{const Z=SP.Z;SP.Z=new Map();const mine=SP.Z;await fn();SP.Z=Z;const L=[...mine].filter(e=>e[1].n).map(([k,q])=>[q,+k.split(',')[2]]);for(const[q]of L){q.ready=q.geo(true);await ZONE.rest()}if(L.length)kitBatch(KMAT,L)};
 let KMAT=null;
 async function kitMesh(){// what can be seen from the start now, the rest in blocks of 240 m
- const near=[],G=new Map();for(const[k,q]of SP.Z){if(!q.n)continue;const[i,j,f]=k.split(',').map(Number),x=i*80+40,n=-j*80-40;if(SLO.full||ZONE.seen(x,n,60)){near.push([q,f]);continue}const a=Math.floor(x/240),b=Math.floor(n/240),g=a+','+b;(G.get(g)||G.set(g,[]).get(g)).push([q,f])}
+ const near=[],G=new Map();for(const[k,q]of SP.Z){if(!q.n)continue;const[i,j,f]=k.split(',').map(Number),x=i*80+40,n=-j*80-40;if(SLO.full||ZONE.seen(x,n,60)){near.push([q,f]);continue}const a=Math.floor(x/240),b=Math.floor(n/240),g=a+','+b;(G.get(g)||G.set(g,[]).get(g)).push([q,f]);if(LITE)q.pack()/* it waits until you come near: without the room left over from growing */}
  const by=new Map();for(const q of PITEMS){if(q[0]==='cover')continue;/* 16b_street.js lays them in the slope of the ground */const g=by.get(q[0]);g?g.push(q):by.set(q[0],[q])}
  const now=[],then=[],at0=(q,r)=>Math.hypot(q[1]+13.2,q[2]-596)<r||r>200&&ZONE.seen(q[1],q[2],0);let n=0;
  for(const[k,L]of by)for(const l of[0,1])if(SLO.full||L.some(q=>at0(q,l?210:PROTO.get(k).nr+25))){now.push([k,l]);if(!lone(k,l))n+=L.length}else then.push([k,l]);

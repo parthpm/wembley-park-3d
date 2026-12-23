@@ -19,7 +19,8 @@
 
 ## What is published
 - The page in the repository is one file and opens from disk. What is published is laid out from the same parts by `site.py` (called by `deploy.sh`): a small shell, the town's code as `app.<print>.js`, and every file of `data/` with a print of its content in the name. `python3 source/site.py <empty folder>` makes the same folder for a look or a test (`SITE=<folder>`).
-- `src/keep.js` keeps those files in the browser's store (Cache Storage) and asks the line only for what is not there. The shell always comes fresh and names the files that belong together. No store, no trouble: then everything loads as it always did. Tests: `tests/keep.mjs` (faults, releases, a full store), `tests/strip.mjs`.
+- `src/keep.js` keeps those files in the browser's store (Cache Storage) and asks the line only for what is not there. The shell always comes fresh and names the files that belong together. No store, no trouble: then everything loads as it always did. Nothing is run or kept before its content has been compared with the print in its name. Tests: `tests/keep.mjs` (faults, releases, a full store, old pages), `tests/strip.mjs`.
+- `files.cjs` reads from the code which files the page asks for: a missing one stops `check.sh` and `site.py`, and only those go out. `stay.py` leaves the files of all releases of the last 7 days (at least three) beside the new ones, for tabs that are still open. A page that is older still loads itself anew, once. Test: `tests/site.mjs`.
 - `SLO.file('data/x.js')` answers true when the file has run, false when it could not be had. `SLO.with(file, fn)` builds a part whenever its file comes, `SLO.must` is for work in `LATER`.
 
 ## Controls and feel

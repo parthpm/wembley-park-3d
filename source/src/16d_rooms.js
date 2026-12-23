@@ -9,6 +9,9 @@ if(RO.L.length)(()=>{
  const N=RO.L.length,TW=16,DT=new Float32Array(TW*N*4),dT=new THREE.DataTexture(DT,TW,N,THREE.RGBAFormat,THREE.FloatType);dT.minFilter=dT.magFilter=THREE.NearestFilter;dT.needsUpdate=true;
  const tx=(i,k,a,b,c,d)=>{const o=(i*TW+k)*4;DT[o]=a;DT[o+1]=b;DT[o+2]=c;DT[o+3]=d};
  RO.tx=tx;RO.touch=()=>{dT.needsUpdate=true};
+ /* one row has changed: 256 bytes. The library can only send the whole table again (62 KB), and did so in every frame while a room came in behind its glass */
+ const row=i=>{const p=renderer.properties.get(dT);if(!p.__webglTexture||p.__version!==dT.version){dT.needsUpdate=true;return}const gl=renderer.getContext();renderer.state.bindTexture(gl.TEXTURE_2D,p.__webglTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+  gl.texSubImage2D(gl.TEXTURE_2D,0,0,i,TW,1,gl.RGBA,gl.FLOAT,DT,i*TW*4);renderer.state.unbindTexture()};
  /* rows of the table: 0 origin, width | 1 right and outward directions | 2 ceiling, depth, sun reaches the front, built (0 to 1) | 3 pane left, right, sill, head | 4 lamp colour, strength
     5 colour thrown about by the walls, awning reach | 6 to 15 lamps: across, up, in, strength */
  for(const r of RO.L){const a=[1e9,-1e9,1e9,-1e9];for(const p of r.P){a[0]=Math.min(a[0],p[0]);a[1]=Math.max(a[1],p[1]);a[3]=Math.max(a[3],p[3])}a[2]=r.P[0][2];r.pane=a;r.H=a[3]+(a[3]<3?.12:.30);r.dg=r.P[0][4];
@@ -119,23 +122,24 @@ if(RO.L.length)(()=>{
  const build=(r,k)=>{B.start(r.i,k?VD_:VB,k?ID_:IB);if(!r.plan)RO.plan(r);RO.furnish(r,k);const n=B.nv,nv=Math.ceil(n/PG),ni=Math.ceil(B.ni/PI_);let a=-1,c=-1;for(let t=0;t<40;t++){if(a<0)a=find(PV,nv);if(c<0)c=find(PI2,ni);if(a>=0&&c>=0)break;let w=null;for(const s of SL)if(s.r!==r&&(!w||s.r.d>w.r.d))w=s;if(!w||w.r.d<=r.d){if(a>=0)PV.fill(0,a,a+nv);if(c>=0)PI2.fill(0,c,c+ni);return false}drop(w)}if(a<0||c<0)return false;
   const best={v:a*PG,i:c*PI_,k,r,n:B.ni,pv:nv,pi:ni},o=best.v*4;aP.set(SP.subarray(0,n*4),o);aT.set(ST_.subarray(0,n*4),o);aN.set(SN.subarray(0,n*4),o);aC.set(SC.subarray(0,n*4),o);aE.set(SE.subarray(0,n*4),o);for(const q of AT)q.addUpdateRange(o,n*4),q.needsUpdate=true;
   for(let i=0;i<B.ni;i++)IX[best.i+i]=SI[i]+best.v;SL.push(best);r.sl[k]=best;if(B.over){RO.over=(RO.over||0)+1;(RO.ov=RO.ov||[]).push([r.s.nm,k,B.over])}r.tri=r.tri||[0,0,0,0];r.tri[k]=B.ni/3;r.tri[k+2]=n;dirty=true;return true};
- const drop=s=>{s.r.sl[s.k]=null;if(!s.k){DT[(s.r.i*TW+2)*4+3]=0;dT.needsUpdate=true}PV.fill(0,s.v/PG,s.v/PG+s.pv);PI2.fill(0,s.i/PI_,s.i/PI_+s.pi);SL.splice(SL.indexOf(s),1);s.r=null;s.n=0;dirty=true};let dirty=false;
+ const drop=s=>{s.r.sl[s.k]=null;if(!s.k){DT[(s.r.i*TW+2)*4+3]=0;row(s.r.i)}PV.fill(0,s.v/PG,s.v/PG+s.pv);PI2.fill(0,s.i/PI_,s.i/PI_+s.pi);SL.splice(SL.indexOf(s),1);s.r=null;s.n=0;dirty=true};let dirty=false;
  for(const r of RO.L){r.sl=[null,null];r.d=1e9;r.up=0}
  /* --- each frame: who is near, build at most one room, redo the draw list when it changes --- */
  let lx=null,lz=0,fr=0,su=9;const sig=[];
- RO.tick=()=>{if(!RO.ready||!RO.on)return;const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y,cut=lx!==null&&(cx-lx)**2+(cz-lz)**2>400;lx=cx;lz=cz;fr++;
+ /* fill: still behind the film, so as many as fit, there at once. True while more are wanted */
+ RO.tick=fill=>{if(!RO.ready||!RO.on)return false;const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y,cut=lx!==null&&(cx-lx)**2+(cz-lz)**2>400;lx=cx;lz=cz;fr++;
   // the sun reaches a front only if nothing stands in its way; looked at again as the sun moves
   const S_=U.uSunD.value,sk=S_.x*3+S_.y*7+S_.z*5;if(Math.abs(sk-su)>.012){su=sk;for(const r of RO.L)r.su=0}
   let bn=null,bd=null,nb=1e9,nd=1e9,vis=0;const t0=performance.now();
   for(const r of RO.L){const dx=cx-r.x,dn=-cz-r.n,f=dx*r.ox+dn*r.on,d=hyp3(dx,dn,(cy-r.y)*.6);r.d=d;const see=f>-.3;r.see=see;if(d<RO.FAR&&see){if(!r.sl[0]&&d<nb){nb=d;bn=r}if(d<RO.NEAR&&!r.sl[1]&&d<nd){nd=d;bd=r}
-    if(!r.su&&d<120){r.su=1;let k=0;const h=S_.y,l=Math.hypot(S_.x,S_.z),fc=S_.x*r.ox-S_.z*r.on;if(fc>.03&&h>.02){k=1;for(let t=1.5;t<140;t*=1.25){const X=r.x+r.ox*.4+S_.x/l*t,Y=r.n+r.on*.4-S_.z/l*t,Z=r.y+1.4+h/l*t;if(Z>r.y+75)break;if(bldTop(X,Y)>Z){k=0;break}}}DT[(r.i*TW+2)*4+2]=k;dT.needsUpdate=true}}
+    if(!r.su&&d<120){r.su=1;let k=0;const h=S_.y,l=Math.hypot(S_.x,S_.z),fc=S_.x*r.ox-S_.z*r.on;if(fc>.03&&h>.02){k=1;for(let t=1.5;t<140;t*=1.25){const X=r.x+r.ox*.4+S_.x/l*t,Y=r.n+r.on*.4-S_.z/l*t,Z=r.y+1.4+h/l*t;if(Z>r.y+75)break;if(bldTop(X,Y)>Z){k=0;break}}}DT[(r.i*TW+2)*4+2]=k;row(r.i)}}
    if(r.sl[0]&&(d>RO.FAR+25))drop(r.sl[0]);if(r.sl[1]&&(d>RO.NEAR+6))drop(r.sl[1])}
-  const big=cut||Q.has('shot');let k=0;while(k++<(big?400:1)){const r=bd||bn;if(!r)break;if(!build(r,bd?1:0))break;if(!big||performance.now()-t0>(Q.has('shot')?4000:22))break;bn=bd=null;nb=nd=1e9;for(const q of RO.L){if(!q.see||q.d>=RO.FAR)continue;if(!q.sl[0]&&q.d<nb){nb=q.d;bn=q}if(q.d<RO.NEAR&&!q.sl[1]&&q.d<nd){nd=q.d;bd=q}}}
+  const big=fill||cut||Q.has('shot');let k=0,more=false;while(k++<(big?400:1)){const r=bd||bn;if(!r)break;if(!build(r,bd?1:0))break;if(!big||performance.now()-t0>(Q.has('shot')?4000:22)){more=true;break}bn=bd=null;nb=nd=1e9;for(const q of RO.L){if(!q.see||q.d>=RO.FAR)continue;if(!q.sl[0]&&q.d<nb){nb=q.d;bn=q}if(q.d<RO.NEAR&&!q.sl[1]&&q.d<nd){nd=q.d;bd=q}}}
   // a new room eases in behind its glass
-  for(const s of SL)if(!s.k){const o=(s.r.i*TW+2)*4+3;if(DT[o]<1){DT[o]=big?1:Math.min(1,DT[o]+.05);dT.needsUpdate=true}}
+  for(const s of SL)if(!s.k){const o=(s.r.i*TW+2)*4+3;if(DT[o]<1){DT[o]=big?1:Math.min(1,DT[o]+.05);row(s.r.i)}}
   // rooms whose front faces away show nothing: they are left out of the draw list
   let h=0;for(const s of SL)if(s.r&&s.r.see)h=(h*31+s.r.i*2+s.k+7)|0;if(h!==sig[0])dirty=true;sig[0]=h;
   if(dirty){dirty=false;const L=SL.filter(s=>s.r&&s.r.see).sort((a,b)=>a.r.d-b.r.d);let o=0;const A=ia.array;for(const s of L){if(o+s.n>A.length)break;A.set(IX.subarray(s.i,s.i+s.n),o);o+=s.n}ia.addUpdateRange(0,o);ia.needsUpdate=true;g.setDrawRange(0,o);RO.tris=o/3;RO.n=[L.filter(s=>!s.k).length,L.filter(s=>s.k).length]}
-  const e=performance.now()-t0;RO.ms=Math.max((RO.ms||0)*.98,e)};
+  const e=performance.now()-t0;RO.ms=Math.max((RO.ms||0)*.98,e);return more};
  window.ROOMS=RO;
 })();

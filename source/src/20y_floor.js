@@ -36,10 +36,15 @@ if(FLOOR.on){const[N,MM,L]=PHONE.floor,T0=MM/1000,G=64,K=.46,LEAD=.32,
   put=(l,x,y,w,h)=>{const r=renderer,c=r.autoClear,t=T0*2**l;r.autoClear=false;R.uFar.value=Math.max(3,t*750);R.uPart.value=0;R.uTx.value=t;lay_(rl,l,x,y,w,h,N);R.uPart.value=1;R.uTx.value=t*Q4;lay_(rc,l,x/Q4,y/Q4,w/Q4,h/Q4,N/Q4);r.setRenderTarget(null);r.autoClear=c};
  const want=l=>{const e=N*T0*2**l,t=T0*2**l,p=cam.position;return[Math.round((p.x+lead.x*e)/t/G)*G-N/2,Math.round((p.z+lead.y*e)/t/G)*G-N/2]};
  Object.assign(FLOOR,{at,T0,N,K,lead});/* for the tests */
+ const make=()=>{const r=renderer,o=r.getRenderTarget();/* a program belongs to the kind of target it draws into */r.setRenderTarget(rl,0);r.compile(sc,cm);r.setRenderTarget(gRT);const q=new THREE.Mesh(own_()[0].geometry,mat);q.receiveShadow=true;r.compile(q,cam,scene.environment?scene:PRE.s/* the stand-in of 01b: without a sky it would be another program */);r.setRenderTarget(o);FLOOR.made=q},
+  own_=()=>scene.children.filter(o=>o.isMesh&&o.userData.x==='ground'),there=()=>[paint,mat].every(m=>renderer.properties.get(m).currentProgram?.isReady());
+ /* The painter's first draw keeps the card for 200 ms, and once more 120 for the second store, which is another kind of target. Left to the first picture after the town was done, that was one stop of a third of
+    a second under the thumb. So both are made and drawn once, one point each, while the film is still in front. Whoever rides already sees the same ground, it only costs the card more: for them it waits until they stand, or 20 s */
+ FLOOR.first=async()=>{if(!own_().length)return;/* not among the programs the ride waits for: that would put it off */while(!window.PLAY)await frames(1);const t0=performance.now(),may=()=>HOLD.on||SLO.win||SLO.rested()||performance.now()-t0>2e4&&SLO.may();make();while(!there())await frames(1);for(const k of[0,1]){while(!may())await frames(1);SLO.wt=performance.now();const r=renderer,c=r.autoClear;r.autoClear=false;R.uFar.value=3;R.uPart.value=k;R.uTx.value=T0;lay_(k?rc:rl,0,0,0,1,1,k?N/Q4:N);r.setRenderTarget(null);r.autoClear=c;await frames(2)}
+  PRE.want(FLOOR.made,mat,renderer.properties.get(mat).currentProgram);/* it stands in the common queue; only when nobody works on that any more is it drawn from here */while(PRE.todo.some(e=>e.m===mat)){if(!SLO.on&&PRE.passed()&&may())PRE.draw(1);await frames(1)}prog=1};
  FLOOR.look=dt=>{if(!own&&(!window.READY||SLO.on))return;
-  if(!own){own=scene.children.filter(o=>o.isMesh&&o.userData.x==='ground').map(m=>({m,old:m.material}));if(!own.length){own=null;return}
-   /* a program belongs to the kind of target it draws into */const r=renderer,o=r.getRenderTarget();r.setRenderTarget(rl,0);r.compile(sc,cm);r.setRenderTarget(gRT);{const q=new THREE.Mesh(own[0].m.geometry,mat);q.receiveShadow=true;r.compile(q,cam,scene)};r.setRenderTarget(o)}
-  if(!prog){if(![paint,mat].every(m=>renderer.properties.get(m).currentProgram?.isReady()))return;prog=1}
+  if(!own){own=own_().map(m=>({m,old:m.material}));if(!own.length){own=null;return}if(!FLOOR.made)make()}
+  if(!prog){if(FLOOR.busy||!there())return;prog=1}
   // painted anew when what it is painted from has changed
   const v=U.uCls.value.version+U.uCls2.value.version+tCore.version+tBig.version+hole()*1e6;if(v!==sig){sig=v;R.uHole.value=hole();at.fill(null)}
   const wet=U.uWet.value>0;if(!wet){
@@ -54,4 +59,5 @@ if(FLOOR.on){const[N,MM,L]=PHONE.floor,T0=MM/1000,G=64,K=.46,LEAD=.32,
    for(let l=0;l<low;l++)at[l]=null;let m=L;while(m>0&&at[m-1]&&!at[m-1].todo)m--;FLOOR.min=m;const f=Math.max(m,m<2?fast:0);
    /* it takes over only when the finest layer is there; one that comes later melts in */F.uFn.value=FLOOR.ok?Math.max(F.uFn.value-dt*4,f):f;FLOOR.ok=m<=low||FLOOR.ok&&m<=low+2;F.uFc.value.set(cam.position.x,cam.position.z,lead.x,lead.y)}
   const use=!wet&&FLOOR.ok;for(const o of own){const n=use?mat:o.old;if(o.m.material!==n)o.m.material=n}};
- renderer.domElement.addEventListener('webglcontextrestored',()=>{sig=-1})}
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{sig=-1});
+ /* as soon as the town can be ridden, before everything else that is still to come: nothing else keeps the card as long */if(!SLO.full){FLOOR.busy=true;FLOOR.first().catch(e=>console.error('floor',e)).finally(()=>{FLOOR.busy=false})}}

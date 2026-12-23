@@ -38,9 +38,11 @@ const[tBig,cBig]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.4),[tCore,cCore]=pai
 if(LITE){tBig.userData.cap=.5;tCore.userData.cap=.7}
 /* The class sheets are read back in four places (what grows, lies or rolls here?), 95 MB a time. One copy serves them all: it is brought up to date in place, and only when something has been painted since.
    When the town is finished the sheets themselves go. */
-for(const c of[cCls,cCls2]){const g=c.getContext('2d'),read=g.getImageData.bind(g);let all=null,old=true;for(const k of['fill','stroke','fillRect','clearRect','drawImage','putImageData','fillText']){const f=g[k];g[k]=function(...a){old=true;return f.apply(g,a)}}
- g.getImageData=(x,y,w,h)=>{if(x||y||w!==c.width||h!==c.height)return c.width?read(x,y,w,h):null;if(old){if(!all)all=read(0,0,w,h);else for(let r=0;r<h;r+=256){const m=Math.min(256,h-r);all.data.set(read(0,r,w,m).data,r*w*4)}old=false}return all};
- c.done=()=>{if(LEAN.keep)return;if(old)g.getImageData(0,0,c.width,c.height)/* painted on since it was last read: once more, or the sheet stayed for ever */;const im=all,W=c.width,H=c.height;c.width=c.height=0;for(const[k,v]of[['width',W],['height',H]])Object.defineProperty(c,k,{value:v});/* those who ask still get the old size */g.getImageData=()=>im}}
+for(const c of[cCls,cCls2]){const g=c.getContext('2d'),read=g.getImageData.bind(g);let all=null,old=true,tab=null;for(const k of['fill','stroke','fillRect','clearRect','drawImage','putImageData','fillText']){const f=g[k];g[k]=function(...a){old=true;return f.apply(g,a)}}
+ g.getImageData=(x,y,w,h)=>{if(x||y||w!==c.width||h!==c.height)return c.width?read(x,y,w,h):null;if(old){if(!all)all=read(0,0,w,h);else for(let r=0;r<h;r+=256){const m=Math.min(256,h-r);all.data.set(read(0,r,w,m).data,r*w*4)}old=false;tab=null}return all};
+ /* the sheet as it was last read, for questions about single places: cut into squares (00c_memory.js), a tenth of the room. One for all who ask */
+ c.table=()=>{if(!tab){const im=all||g.getImageData(0,0,c.width,c.height);tab=tab||{...thin(im.data,im.width,im.height,4),w:im.width,h:im.height}}return tab};
+ c.done=()=>{if(LEAN.keep)return;if(old)g.getImageData(0,0,c.width,c.height)/* painted on since it was last read: once more, or the sheet stayed for ever */;const t=c.table(),W=c.width,H=c.height;all=null;c.width=c.height=0;for(const[k,v]of[['width',W],['height',H]])Object.defineProperty(c,k,{value:v});/* those who ask still get the old size */g.getImageData=()=>{const im=new ImageData(W,H);for(let j=0,k=0;j<H;j++)for(let i=0;i<W;i++,k+=4){const e=t.at(i,j);for(let q=0;q<4;q++)im.data[k+q]=t.d[e+q]}return im}}}
 {const f=()=>window.READY?[cCls,cCls2].forEach(c=>c.done()):setTimeout(f,3000);f()}
 // city height map (absolute height) + facade colour map, 1 m
 {const W=GW,H=GH,[h,g]=canv(W,H,true),[c,q]=canv(W,H),X=x=>x-TR.x0,Y=n=>TR.n0-n,hs=y=>`rgb(${clamp(Math.round((y+10)/HMAX*255),0,255)},0,0)`;
@@ -268,24 +270,38 @@ const PAVE=paveRep(`int md=uPv>2.5?vK.w>4.5?0:2/* kerbs and pavements, 16b_stree
 /* Phones: the ground in tiles of 128 m, each in four versions that share the same corners: every bump, and three coarser ones for farther away (01e_cut.js picks by distance).
    A triangle is halved only where the coarse one would be off by more than its version allows; it may lie lower than the truth, hardly higher, so it never comes through a road or a kerb.
    The rim of a tile always keeps every corner: neighbours of different versions meet without a crack. */
-const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=32,I=g.index.array,has=new Uint8Array(CX*CZ),S=B+1,E=new Float32Array(S*S),KL=fine.length+1,out=[...Array(KL)].map(()=>[]),T=[];
+// Terrain planes have up to 160,000 points. Write straight to the final arrays
+// in PlaneGeometry order, including the same diagonals, UVs and float rounding.
+function terrainSheet(width,height,sx,sy){
+ const g=new THREE.PlaneGeometry(width,height),nx=sx+1,n=nx*(sy+1),dx=width/sx,dy=height/sy,
+  p=new Float32Array(n*3),u=new Float32Array(n*2),d=new Float32Array(n*3),I=n>65535?new Uint32Array(sx*sy*6):new Uint16Array(sx*sy*6);
+ for(let j=0,k=0;j<=sy;j++)for(let i=0;i<=sx;i++){
+  const a=j*nx+i,b=a+nx;
+  p[a*3]=i*dx-width/2;p[a*3+1]=-(j*dy-height/2);d[a*3+2]=1;u[a*2]=i/sx;u[a*2+1]=1-j/sy;
+  if(i<sx&&j<sy){I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1}
+ }
+ g.parameters.widthSegments=sx;g.parameters.heightSegments=sy;
+ g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(d,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g
+}
+const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=32,I=g.index.array,has=new Uint8Array(CX*CZ),S=B+1,E=new Float32Array(S*S),KL=fine.length+1,out=Array.from({length:KL},(_,i)=>new Grow(i?I.length>>1:0,Uint32Array)),T=[];
+ out[0].a=I; // after the occupancy pass the original index can hold the same cells in tile order
  for(let c=0;c<I.length;c+=6){const a=I[c],i=a%NX,j=(a-i)/NX;has[j*CX+i]=1}
  for(let tj=0;tj<CZ;tj+=B)for(let ti=0;ti<CX;ti+=B){const w=Math.min(B,CX-ti),d=Math.min(B,CZ-tj),at=out.map(o=>o.length),V=(x,y)=>(tj+y)*NX+ti+x;let all=w===B&&d===B,lo=1e9,hi=-1e9;
-  for(let y=0;y<d;y++)for(let x=0;x<w;x++){const h=th[V(x,y)];if(h<lo)lo=h;if(h>hi)hi=h;if(!has[(tj+y)*CX+ti+x]){all=false;continue}const a=V(x,y),b=a+NX;out[0].push(a,b,a+1,b,b+1,a+1)}
-  if(!all)for(let l=1;l<KL;l++)for(let k=at[0];k<out[0].length;k++)out[l].push(out[0][k]);else{const H=(x,y)=>th[V(x,y)],nT=B*B*2-2,nP=nT-B*B;E.fill(0);for(let k=0;k<S;k++)E[k]=E[B*S+k]=E[k*S]=E[k*S+B]=1e6;
+  for(let y=0;y<d;y++)for(let x=0;x<w;x++){const h=th[V(x,y)];if(h<lo)lo=h;if(h>hi)hi=h;if(!has[(tj+y)*CX+ti+x]){all=false;continue}const a=V(x,y),b=a+NX;out[0].add3(a,b,a+1);out[0].add3(b,b+1,a+1)}
+  if(!all)for(let l=1;l<KL;l++)for(let k=at[0];k<out[0].length;k++)out[l].add1(I[k]);else{const H=(x,y)=>th[V(x,y)],nT=B*B*2-2,nP=nT-B*B;E.fill(0);for(let k=0;k<S;k++)E[k]=E[B*S+k]=E[k*S]=E[k*S+B]=1e6;
    for(let k=nT-1;k>=0;k--){let id=k+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;if(id&1)bx=by=cx=B;else ax=ay=cy=B;while((id>>=1)>1){const mx=(ax+bx)>>1,my=(ay+by)>>1;if(id&1){bx=ax;by=ay;ax=cx;ay=cy}else{ax=bx;ay=by;bx=cx;by=cy}cx=mx;cy=my}
     const mx=(ax+bx)>>1,my=(ay+by)>>1,q=(H(ax,ay)+H(bx,by))/2-H(mx,my),m=my*S+mx;let e=q>0?q*PHONE.over:-q;if(k<nP)e=Math.max(e,E[((ay+cy)>>1)*S+((ax+cx)>>1)],E[((by+cy)>>1)*S+((bx+cx)>>1)]);if(e>E[m])E[m]=e}
-   for(let l=1;l<KL;l++){const o=out[l],tol=PHONE.bump[l-1],cut=(ax,ay,bx,by,cx,cy)=>{const mx=(ax+bx)>>1,my=(ay+by)>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*S+mx]>tol){cut(cx,cy,ax,ay,mx,my);cut(bx,by,cx,cy,mx,my)}else if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0)o.push(V(ax,ay),V(bx,by),V(cx,cy));else o.push(V(ax,ay),V(cx,cy),V(bx,by))};cut(0,0,B,B,B,0);cut(B,B,0,0,0,B)}}
+   for(let l=1;l<KL;l++){const o=out[l],tol=PHONE.bump[l-1],cut=(ax,ay,bx,by,cx,cy)=>{const mx=(ax+bx)>>1,my=(ay+by)>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*S+mx]>tol){cut(cx,cy,ax,ay,mx,my);cut(bx,by,cx,cy,mx,my)}else if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0)o.add3(V(ax,ay),V(bx,by),V(cx,cy));else o.add3(V(ax,ay),V(cx,cy),V(bx,by))};cut(0,0,B,B,B,0);cut(B,B,0,0,0,B)}}
   const s=TR.s;if(out[0].length>at[0])T.push({b:[TR.x0+(ti+w/2)*s,(lo+hi)/200,-(TR.n0-(tj+d/2)*s),Math.hypot(w*s/2,d*s/2,(hi-lo)/200)],r:out.map((o,l)=>[at[l],o.length-at[l]])})}
- const n0=out[0].length,A=new Uint32Array(out.reduce((a,o)=>a+o.length,0));let o0=0;out.forEach((o,l)=>{A.set(o,o0);for(const t of T)t.r[l][0]+=o0;o0+=o.length});g.setIndex(new THREE.BufferAttribute(A,1));g.setDrawRange(0,n0);/* whoever knows nothing of versions draws the first */g.userData.lod={T,at:fine}};
+ const n0=out[0].length,A=new Uint32Array(out.reduce((a,o)=>a+o.length,0));let o0=0;out.forEach((o,l)=>{A.set(o.a.subarray(0,o.length),o0);for(const t of T)t.r[l][0]+=o0;o0+=o.length});g.setIndex(new THREE.BufferAttribute(A,1));g.setDrawRange(0,n0);/* whoever knows nothing of versions draws the first */g.userData.lod={T,at:fine}};
 { // terrain mesh
- const g=new THREE.PlaneGeometry(GW,GH,TR.nx-1,TR.nz-1);g.rotateX(-Math.PI/2);g.translate(TR.x0+GW/2,0,-(TR.n0-GH/2));
+ const g=terrainSheet(GW,GH,TR.nx-1,TR.nz-1);g.rotateX(-Math.PI/2);g.translate(TR.x0+GW/2,0,-(TR.n0-GH/2));
  const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,th[i]/100);g.computeVertexNormals();
  // cells the yard wall runs through are cut fine and laid level on either side of it, so the face can be sheer
- if(YARD.length){const I=g.index.array,out=[],P=[],F=14,S_=TR.s;for(let c=0;c<I.length;c+=6){const k=(c/6)|0,i=k%(TR.nx-1),j=(k/(TR.nx-1))|0,x=TR.x0+i*S_,n=TR.n0-j*S_;let lo=0,hi=0,q0=null;for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const q=YARD.near(x+a*S_,n-b*S_);if(q){q0=q;q.s<0?lo++:hi++}}
-   if(!lo||!hi){for(let z=0;z<6;z++)out.push(I[c+z]);continue}
-   let s=S_/F;const big=[];if(PHONE)/* phones: a quarter of a cell that lies well away from the wall stays in one piece */for(let a=0;a<2;a++)for(let b=0;b<2;b++){let sg=0,ok=true;for(const e of[0,.5,1])for(const h of[0,.5,1]){const q=YARD.near(x+(a+e)*S_/2,n-(b+h)*S_/2);if(!q||Math.abs(q.s)<s*1.6||sg&&sg!==Math.sign(q.s))ok=false;else sg=Math.sign(q.s)}big.push(ok)}for(let u=0;u<F;u++)for(let w=0;w<F;w++){s=S_/F;if(PHONE&&big[(u>=F/2?2:0)+(w>=F/2?1:0)]){if(u%7||w%7)continue;s=S_/2}const X=x+u*S_/F,N=n-w*S_/F,q=YARD.near(X+s/2,N-s/2)||q0,lv=q.s<-s*.75?[q.lo]:q.s>s*.75?[q.hi]:[q.lo,q.hi];for(const y of lv){const f=q.L?y===q.lo?q.L:q.H:null;for(const[a,b]of[[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]])P.push(X+a*s,f?f(X+a*s,N-b*s):y,-(N-b*s))}}}
-  const e=new THREE.BufferGeometry(),nr_=new Float32Array(P.length);for(let i=1;i<nr_.length;i+=3)nr_[i]=1;e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.BufferAttribute(nr_,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(out);const t=new THREE.Mesh(e,groundMat());t.receiveShadow=true;t.userData.x='ground';t.userData.yard=1;scene.add(t)}
+ if(YARD.length){const I=g.index.array,P=new Grow(65536),F=14,S_=TR.s;let keep=0;for(let c=0;c<I.length;c+=6){const k=(c/6)|0,i=k%(TR.nx-1),j=(k/(TR.nx-1))|0,x=TR.x0+i*S_,n=TR.n0-j*S_;let lo=0,hi=0,q0=null;for(let k=0;k<4;k++){const q=YARD.near(x+(k&1)*S_,n-(k>>1)*S_);if(q){q0=q;q.s<0?lo++:hi++}}
+   if(!lo||!hi){for(let z=0;z<6;z++)I[keep++]=I[c+z];continue}
+   let s=S_/F;const big=[];if(PHONE)/* phones: a quarter of a cell that lies well away from the wall stays in one piece */for(let a=0;a<2;a++)for(let b=0;b<2;b++){let sg=0,ok=true;for(const e of[0,.5,1])for(const h of[0,.5,1]){const q=YARD.near(x+(a+e)*S_/2,n-(b+h)*S_/2);if(!q||Math.abs(q.s)<s*1.6||sg&&sg!==Math.sign(q.s))ok=false;else sg=Math.sign(q.s)}big.push(ok)}for(let u=0;u<F;u++)for(let w=0;w<F;w++){s=S_/F;if(PHONE&&big[(u>=F/2?2:0)+(w>=F/2?1:0)]){if(u%7||w%7)continue;s=S_/2}const X=x+u*S_/F,N=n-w*S_/F,q=YARD.near(X+s/2,N-s/2)||q0,lv=q.s<-s*.75?[q.lo]:q.s>s*.75?[q.hi]:[q.lo,q.hi];for(const y of lv){const f=q.L?y===q.lo?q.L:q.H:null;for(let k=0;k<6;k++){const a=k===2||k===3||k===5?1:0,b=k===1||k>=4?1:0;P.add3(X+a*s,f?f(X+a*s,N-b*s):y,-(N-b*s))}}}}
+  const e=new THREE.BufferGeometry(),nr_=new Float32Array(P.length);for(let i=1;i<nr_.length;i+=3)nr_[i]=1;e.setAttribute('position',P.attr(3));e.setAttribute('normal',new THREE.BufferAttribute(nr_,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(new THREE.BufferAttribute(I.subarray(0,keep),1));const t=new THREE.Mesh(e,groundMat());t.receiveShadow=true;t.userData.x='ground';t.userData.yard=1;scene.add(t)}
  if(PHONE)groundTiles(g,PHONE.fine);
  const m=groundMat();
  const t=new THREE.Mesh(whiteOn(g),m);t.receiveShadow=true;t.userData.x='ground';scene.add(t)}

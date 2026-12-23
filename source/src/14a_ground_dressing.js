@@ -1,9 +1,10 @@
 /* ---------- tree pits, fallen leaves, and the ducks ---------- */
 /* what the ground is at a place: [road, grass, setts] 0..255, from the one copy of the class sheets that everybody shares (03_textures_ground.js) */
-const groundCls=(()=>{const rd=c=>({d:c.getContext('2d').getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}),g2=rd(cCls2),g1=rd(cCls);return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=c?g2:g1,i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0,k=(j*G.w+i)*4,d=G.d;return[d[k],d[k+1],d[k+2]]}})();
+for(const c of[cCls,cCls2])c.getContext('2d').getImageData(0,0,c.width,c.height);/* read anew: what has been painted so far counts */
+const groundCls=(()=>{return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=(c?cCls2:cCls).table(),i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0,k=G.at(i,j),d=G.d;return[d[k],d[k+1],d[k+2]]}})();
 const LKND=[0,2,3,5,6,8,9,10,11,14,15,1,13];
 /* small things that only show close by are drawn cell by cell, 120 m square, and a cell only when you are near it */
-const CELLM=120,CSEE=[];NATF.push(()=>{const x=cam.position.x,n=-cam.position.z;for(const[m,cx,cn,r]of CSEE){const v=Math.abs(cx-x)<r&&Math.abs(cn-n)<r;if(m.visible!==v)m.visible=v}});
+const CELLM=120,CSEE=[];NATF.push(()=>{const p=cam.position;for(let i=0;i<CSEE.length;i++){const c=CSEE[i],m=c[0],r=c[3],v=Math.abs(c[1]-p.x)<r&&Math.abs(c[2]+p.z)<r&&(!c[4]||c[4](p));if(m.visible!==v)m.visible=v}});
 const cells=(L,X,N)=>{const G=new Map();for(const q of L){const a=Math.floor(X(q)/CELLM),b=Math.floor(N(q)/CELLM),k=a+','+b,g=G.get(k);g?g[2].push(q):G.set(k,[(a+.5)*CELLM,(b+.5)*CELLM,[q]])}return[...G.values()]},
  /* now if it can be seen from the start, else when its turn comes; with random numbers of its own */
  cellAt=(x,n,fn)=>{const go=async()=>{const k=_ns;_ns=1+Math.floor(hash('cell'+x+n)*2e9);const r=fn();_ns=k;await r};return SLO.full||ZONE.seen(x,n,85)?go():later(x,n,85,go)};

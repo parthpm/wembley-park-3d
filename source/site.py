@@ -4,7 +4,11 @@ The page in the repository is one readable file that opens from disk. The publis
 import re,os,sys,json,shutil,hashlib,subprocess
 from concurrent.futures import ThreadPoolExecutor
 R=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(R)
-node=lambda f,*a,**k:subprocess.run(['node','--expose-internals',R+'/'+f,*a],check=True,capture_output=True,text=True,**k).stdout
+def node(f,*a,**k):
+    r=subprocess.run(['node','--expose-internals',R+'/'+f,*a],capture_output=True,text=True,**k)
+    if r.stderr:print(r.stderr.strip()[-1500:],file=sys.stderr)
+    if r.returncode:raise SystemExit('site.py: '+f+' failed')
+    return r.stdout
 def code():return node('stage.cjs',R+'/src')
 def page():
     """the page with the loader in it, without the town's code"""
@@ -35,14 +39,19 @@ def shell(h,prints):
     h=re.sub(r'<script>.*?</script>',lambda m:'<script>'+next(J)+'</script>',h,flags=re.S)
     return h,app,H,name
 def site(o):
-    os.makedirs(o+'/data',exist_ok=True);d={f'data/{f}':open(f'{P}/data/{f}','rb').read() for f in sorted(os.listdir(P+'/data')) if not f.startswith('.')}
+    # what the page asks for goes out, and nothing else that lies in data/; one that is missing ends it here (files.cjs)
+    L=json.loads(node('files.cjs',P));out=['data/'+f for f in sorted(os.listdir(P+'/data')) if not f.startswith('.') and 'data/'+f not in L]
+    if out:print('not asked for by the page, stays here:',*out)
+    os.makedirs(o+'/data',exist_ok=True);d={f:open(f'{P}/{f}','rb').read() for f in L}
     h,app,H,name=shell(page(),d)
     for f,b in {**d,'app.js':app.encode()}.items():open(o+'/'+name(f),'wb').write(b)
     # every file the page names must be there
     for f in set(re.findall(r'(?<=["(])data/[\w.-]+\.(?:jpg|png|webmanifest)(?=[")])',re.sub(r'const H=\{.*?\]\}','',h))):
         if not os.path.exists(o+'/'+f):raise SystemExit('site.py: the page asks for '+f+', which is not there')
     open(o+'/index.html','w').write(h);os.makedirs(o+'/docs',exist_ok=True)
-    for a,b in(('credits.html','credits.html'),('docs/hero.jpg','hero.jpg'),('docs/hero.jpg','docs/hero.jpg'),('docs/start.webp','docs/start.webp')):shutil.copy(P+'/'+a,o+'/'+b)
+    for a,b in(('credits.html','credits.html'),('docs/hero.jpg','hero.jpg'),('docs/hero.jpg','docs/hero.jpg'),('docs/start.webp','docs/start.webp')):
+        if os.path.islink(P+'/'+a):raise SystemExit('site.py: '+a+' is a link')
+        shutil.copy(P+'/'+a,o+'/'+b)
     return h,app
 if __name__=='__main__':
     h,app=site(sys.argv[1]);print(f'page {len(h.encode())/1e3:.0f} kB, app {len(app.encode())/1e6:.2f} MB')

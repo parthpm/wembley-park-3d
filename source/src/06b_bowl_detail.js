@@ -113,7 +113,7 @@ const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],BSE
 const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uCrL={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0,0,0)},SCRW=17.6,TUNR=8,TUNW=3.6;// half width of the bay cut out for a big screen
 const BOWLT={VR:[[15,20],[4,8],[13,17]],NS:[32,44,52],mouths:[]};
 const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)**1.12)},atScreen=(ti,r,x,n)=>ti===2&&r<12&&Math.abs(n+3)<SCRW&&Math.abs(x)>60;
-{const oldBowl=scene.children.find(o=>o.isMesh&&o.geometry.attributes.aS);BOWL.userData.old=oldBowl;
+{const oldBowl=scene.children.find(o=>o.isMesh&&o.geometry.userData.oldBowl);BOWL.userData.old=oldBowl;
  const P=[],C_=[],K_=[],I=[],red=[.40,.010,.014],con=[.34,.335,.32],conD=[.235,.23,.22],lin=[.36,.355,.34],dark=[.010,.011,.013],yel=[.42,.34,.09],rail=[.30,.31,.32],teal=[.02,.27,.25];
  /* phones work out the plan now (doors, signs) and draw the 130,000 seats and steps only for somebody who can look into the bowl */let on=!LITE;const quad=(a,b,c,d,col,k0=null)=>{if(!on)return;const o=P.length/3;P.push(...a,...b,...c,...d);for(let i=0;i<4;i++){C_.push(...(col[0].length?col[i]:col));K_.push(...(k0?k0[i]:[0,0,0,0]))}I.push(o,o+1,o+2,o,o+2,o+3)};
  const at3=(p,y)=>[p[0],y,-p[1]],bar=(a,b,r,c)=>{if(!on)return;// a square rail between two points

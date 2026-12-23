@@ -2,13 +2,30 @@
    One answer for the bike, the walker and the drone. Everything is a rod with rounded ends lying flat on the ground:
    [ax, an, dx, dn, length², radius, only from this height, only up to this height, top as the drone sees it].
    Street furniture takes its shape from the model that is drawn, so nothing you can see is missing from here. */
-let SOL=new Map(),SOLB=SOL;const solK=(i,j)=>(i+400)*4000+j+400;let solN=0;
+/* Some 60,000 rods, each in up to a dozen squares of 4 m. They lie in flat number lists: as small arrays they took 26 MB, a fifth of all the small things in the page's memory.
+   R: nine numbers a rod. A square (find) has a chain of places p in the lists: id[p] is the rod, nx[p] the next place, or -1. X: what is set down or switched on later, as arrays of its own, by square */
+class Solids{constructor(){this.R=new Float64Array(9*4096);this.n=0;this.id=new Int32Array(8192);this.nx=new Int32Array(8192);this.m=0;this.K=new Int32Array(4096);this.a=new Int32Array(4096);this.z=new Int32Array(4096);this.c=0;this.H=new Int32Array(16384);this.X=new Map()}
+ slot(k){const H=this.H,q=H.length-1;let i=(Math.imul(k,-1640531527)>>>12)&q;while(H[i]&&this.K[H[i]-1]!==k)i=i+1&q;return i}
+ head(k){const c=this.H[this.slot(k)];return c?this.a[c-1]:-1}
+ add(w,put){const more=a=>{const b=new a.constructor(a.length*2);b.set(a);return b};if((this.n+1)*9>this.R.length)this.R=more(this.R);this.R.set(w,this.n*9);
+  for(const k of put){if(this.m===this.id.length){this.id=more(this.id);this.nx=more(this.nx)}const p=this.m++;this.id[p]=this.n;this.nx[p]=-1;let i=this.slot(k),c=this.H[i];
+   if(c)this.nx[this.z[c-1]]=p;else{if(this.c===this.K.length){this.K=more(this.K);this.a=more(this.a);this.z=more(this.z)}c=++this.c;this.K[c-1]=k;this.a[c-1]=p;this.H[i]=c;if(c*2>this.H.length){this.H=new Int32Array(this.H.length*4);for(let e=0;e<c;e++)this.H[this.slot(this.K[e])]=e+1}}this.z[c-1]=p}this.n++}
+ /* all are in: no room left over from growing */
+ trim(){const c=(a,n)=>a.slice(0,n);this.R=c(this.R,this.n*9);this.id=c(this.id,this.m);this.nx=c(this.nx,this.m);for(const k of['K','a','z'])this[k]=c(this[k],this.c)}
+ put(w,put){for(const k of put){const g=this.X.get(k);g?g.push(w):this.X.set(k,[w])}}
+ rod(i){return Array.from(this.R.subarray(i*9,i*9+9))}
+ get(k,was){const g=[],x=this.X.get(k);for(let p=this.head(k);p>=0;p=this.nx[p]){const i=this.id[p];g.push(was?was[i]||(was[i]=this.rod(i)):this.rod(i))}if(x)g.push(...x);return g.length?g:undefined}
+ *values(){const was=[];for(let c=0;c<this.c;c++)yield this.get(this.K[c],was);for(const[k,g]of this.X)if(this.head(k)<0)yield g}
+ /* every rod once, in the order of the squares; the array is the same one each time */
+ *rods(){const seen=new Uint8Array(this.n),had=new Set(),w=new Array(9);const ex=function*(g){if(g)for(const e of g)if(!had.has(e)){had.add(e);yield e}};for(let c=0;c<this.c;c++){for(let p=this.a[c];p>=0;p=this.nx[p]){const i=this.id[p];if(seen[i])continue;seen[i]=1;for(let e=0;e<9;e++)w[e]=this.R[i*9+e];yield w}yield*ex(this.X.get(this.K[c]))}for(const[k,g]of this.X)if(this.head(k)<0)yield*ex(g)}}
+let SOL=new Solids(),SOLB=SOL,solF=false/* true while the list as a whole is being made */;const solK=(i,j)=>(i+400)*4000+j+400;let solN=0;
 function sol(ax,an,bx,bn,r,y0=-99,y1=99,top){if(top===undefined)top=y1<99?y1:groundAt((ax+bx)/2,(an+bn)/2,60)+2.2;const dx=bx-ax,dn=bn-an,L=dx*dx+dn*dn,w=[ax,an,dx,dn,L,r,y0,y1,top],l=Math.sqrt(L),R=r+.7,k=Math.max(1,Math.ceil(l/1.5)),put=[];solN++;
- for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;/* the squares the disc touches, in the order west to east, south to north */const i0=Math.floor((x-R)/4),i2=Math.floor((x+R)/4),j0=Math.floor((n-R)/4),j2=Math.floor((n+R)/4),i1=Math.floor(x/4),j1=Math.floor(n/4);for(let e=0;e<3;e++){const i=e?e<2?i1:i2:i0;if(e&&i===(e<2?i0:i1))continue;for(let f=0;f<3;f++){const j=f?f<2?j1:j2:j0;if(f&&j===(f<2?j0:j1))continue;const c=solK(i,j);if(!put.includes(c))put.push(c)}}}for(const q of put){const g=SOLB.get(q);g?g.push(w):SOLB.set(q,[w])}}
+ for(let q=0;q<=k;q++){const x=ax+dx*q/k,n=an+dn*q/k;/* the squares the disc touches, in the order west to east, south to north */const i0=Math.floor((x-R)/4),i2=Math.floor((x+R)/4),j0=Math.floor((n-R)/4),j2=Math.floor((n+R)/4),i1=Math.floor(x/4),j1=Math.floor(n/4);for(let e=0;e<3;e++){const i=e?e<2?i1:i2:i0;if(e&&i===(e<2?i0:i1))continue;for(let f=0;f<3;f++){const j=f?f<2?j1:j2:j0;if(f&&j===(f<2?j0:j1))continue;const c=solK(i,j);if(!put.includes(c))put.push(c)}}}solF?SOLB.add(w,put):SOLB.put(w,put)}
 // called once for the first part of the start and again when everything is in place
 const solItem=([k,x,n,a,y,s])=>{const S=PROTO.get(k)?.foot;if(!S)return;const c=Math.cos(a)*s,q=Math.sin(a)*s;for(const[u0,u1,w,t]of S)sol(x+u0*c-w*q,n+u0*q+w*c,x+u1*c-w*q,n+u1*q+w*c,.14,y-.6,y+1.9,y+t*s)};
 /* built beside the map in use and swapped in at the end; it stops for breath every few hundred things */
-function*solidGen(near){/* near: for the first part of the ride, what is within 300 m of the start */const at=(x,n)=>!near||Math.abs(x+13)<300&&Math.abs(n-560)<340;SOLB=new Map();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them
+function*solidGen(near){const G=solidGo(near);for(;;){solF=true;const r=G.next();solF=false;if(r.done)return;yield}}
+function*solidGo(near){/* near: for the first part of the ride, what is within 300 m of the start */const at=(x,n)=>!near||Math.abs(x+13)<300&&Math.abs(n-560)<340;SOLB=new Solids();solN=0;// circles set down one after another closer than a bike is wide are one object: close the gaps between them
  /* where there are two levels - a bridge, the Olympic Steps, a car park roof - a thing is solid on its own level only. Things from the list PLOB stand on the upper one unless marked (a[4]) or their own height is given (a[5]: a railing on the very rim of a terrace, which is no wall for whoever passes below); fences, trees, posts and parked cars stand on the ground */
  const two=(x,n)=>{const g=hT(x,n);return groundAt(x,n,60)-g>1?g+2.6:99},lev=(a,y)=>{const g=hT(a[0],a[1]);return a[5]!==undefined&&y-g>1?[y-.6,y+2.6]:y-g<=1?[-99,99]:a[4]?[-99,g+2.6]:[y-1.3,99]};
  const N=PLOB.length;for(let i=0;i<N;i++){if(i%300===299)yield;const a=PLOB[i];if(!at(a[0],a[1]))continue;const h=a[3],y=a[5]??groundAt(a[0],a[1],60);let linked=false;for(let j=i+1;j<Math.min(N,i+4);j++){const b=PLOB[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>.02&&d<a[2]+b[2]+.46&&d<1.5){sol(a[0],a[1],b[0],b[1],Math.min(a[2],b[2]),...lev(a,y),y+(h||2.2));linked=true}}if(!linked||a[2]>.5)sol(a[0],a[1],a[0],a[1],a[2],...lev(a,y),y+(h||2.2))}
@@ -19,11 +36,11 @@ function*solidGen(near){/* near: for the first part of the ride, what is within 
  yield;for(const c of PARKED){if(++k_%300===0)yield;const q=Math.cos(c[2])*1.35,s=Math.sin(c[2])*1.35,y=hT(c[0],c[1]);sol(c[0]-q,c[1]-s,c[0]+q,c[1]+s,.95,-99,two(c[0],c[1]),y+1.5)}
  yield;for(let i=0;i<D.T.length;i+=3){if(i%900===897)yield;const x=D.T[i],n=D.T[i+1],h=D.T[i+2];sol(x,n,x,n,.16+h*.006,-99,two(x,n),hT(x,n)+h*.66)}
  for(let n=310;n<722;n+=27)for(const s of[-1,1]){const x=owX(n)+s*13.4;sol(x,n,x,n,.2,-99,99,hT(x,n)+13)}
- for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42,-99,two(p[0],p[1]));SOL=SOLB;solFull.on=!near}
+ for(const p of[...WST.post,...WST.phone])sol(p[0],p[1],p[0],p[1],.42,-99,two(p[0],p[1]));SOLB.trim();SOL=SOLB;solFull.on=!near}
 function solidAll(near){for(const _ of solidGen(near));}
 solidAll(!SLO.full);
 // deepest overlap of a round body, radius r, standing at height y: [way out x, way out n, how far], or null. fly=1 for the drone
-const _sol=[0,0,0];function solidPush(x,n,r,y,fly){const G=SOL.get(solK(Math.floor(x/4),Math.floor(n/4)));if(!G)return null;let best=0;for(const w of G){if(fly?y>w[8]+.4||y<w[6]:y!==undefined&&(y<w[6]||y>w[7]))continue;const px=x-w[0],pn=n-w[1],t=w[4]?clamp((px*w[2]+pn*w[3])/w[4],0,1):0,ex=px-w[2]*t,en=pn-w[3]*t,R=w[5]+r+(fly?.14:0),d2=ex*ex+en*en;if(d2>=R*R)continue;const d=Math.sqrt(d2),pen=R-d;if(pen>best){best=pen;if(d>1e-4){_sol[0]=ex/d;_sol[1]=en/d}else{_sol[0]=1;_sol[1]=0}_sol[2]=pen}}return best?_sol:null}
+const _sol=[0,0,0];function solidPush(x,n,r,y,fly){const S=SOL,k=solK(Math.floor(x/4),Math.floor(n/4)),X=S.X.get(k);let p=S.head(k);if(p<0&&!X)return null;let best=0,q=0;for(;;){let w,o;if(p>=0){w=S.R;o=S.id[p]*9;p=S.nx[p]}else if(X&&q<X.length){w=X[q++];o=0}else break;if(fly?y>w[o+8]+.4||y<w[o+6]:y!==undefined&&(y<w[o+6]||y>w[o+7]))continue;const px=x-w[o],pn=n-w[o+1],t=w[o+4]?clamp((px*w[o+2]+pn*w[o+3])/w[o+4],0,1):0,ex=px-w[o+2]*t,en=pn-w[o+3]*t,R=w[o+5]+r+(fly?.14:0),d2=ex*ex+en*en;if(d2>=R*R)continue;const d=Math.sqrt(d2),pen=R-d;if(pen>best){best=pen;if(d>1e-4){_sol[0]=ex/d;_sol[1]=en/d}else{_sol[0]=1;_sol[1]=0}_sol[2]=pen}}return best?_sol:null}
 const nearObst=(x,n,r,y)=>solidPush(x,n,r,y);
 // moving traffic, as boxes
 const deepAt=(x,n)=>{for(const o of PONDS)if(Math.abs(o.p[0]-x)<90&&Math.abs(o.p[1]-n)<90&&o.y-hT(x,n)>.24&&inPoly(ringOf(o),x,n))return true;return false};

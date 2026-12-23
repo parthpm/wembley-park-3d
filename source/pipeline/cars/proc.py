@@ -1,7 +1,8 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,sys,math,numpy as np,os,time,re
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
-S='/path/to/work/obj/'
+S=WORK+'obj/'
 LEN={'a28':4.88,'a8':4.36,'a98':6.95,'b46':4.69,'b27':4.44,'b17':3.99,'b64':4.20,'a73':5.05};RAD={'a28':.335,'a8':.37,'a98':.355,'b46':.345,'b27':.355,'b17':.315,'b64':.32,'a73':.385};FLIP=set((os.environ.get('FLIP') or '').split(','))
 for k in sys.argv[sys.argv.index('--')+1:]:
   t0=time.time();bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=S+f'glb/{k}.glb');bpy.context.view_layer.update()

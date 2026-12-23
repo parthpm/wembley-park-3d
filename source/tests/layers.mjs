@@ -2,7 +2,7 @@
    node source/tests/layers.mjs [folder] [query, default shot; phone = ?lite=1&shot] */
 import{createRequire}from'module';import{fileURLToPath}from'url';import path from'path';
 const here=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),dir=path.resolve(process.argv[2]||here),q=process.argv[3]||'shot';
-const{chromium}=createRequire(process.env.PW||'/path/to/node_modules_parent/')('playwright');
+const{chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
 setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},100000);
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}}),err=[];
 p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='error'&&err.push(m.text()));

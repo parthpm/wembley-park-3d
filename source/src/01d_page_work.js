@@ -16,7 +16,7 @@ const STILLB=[],_bs=new THREE.Sphere(),stillBatch=B=>{B.perObjectFrustumCulled=f
  stillSee=()=>{const F=_poolF;for(let b=STILLB.length-1;b>=0;b--){const B=STILLB[b];if(!B.parent){STILLB.splice(b,1);continue}if(!B.visible)continue;const f=B.fl,I=B._instanceInfo;
    if(B._visibilityChanged){B._visibilityChanged=false;let n=0;for(let i=0;i<I.length;i++)if(I[i].visible&&I[i].active)f.v[n++]=i;f.n=n;f.h=-1}
    const s=f.s,L=f.L;let a=0,z=f.L.length,h=17;for(let j=0;j<f.n;j++){const i=f.v[j],k=i*4,x=s[k],y=s[k+1],w=s[k+2],r=s[k+3],m=-r-2;
-    if(shSees(x,y,w,r)){L[a++]=i;h=Math.imul(h,31)+i*2+1|0;continue}
+    if(!KEPT.on&&shSees(x,y,w,r)){L[a++]=i;h=Math.imul(h,31)+i*2+1|0;continue}
     if(F[0]*x+F[1]*y+F[2]*w+F[3]<m||F[4]*x+F[5]*y+F[6]*w+F[7]<m||F[8]*x+F[9]*y+F[10]*w+F[11]<m||F[12]*x+F[13]*y+F[14]*w+F[15]<m||F[16]*x+F[17]*y+F[18]*w+F[19]<m||F[20]*x+F[21]*y+F[22]*w+F[23]<m)continue;L[--z]=i;h=Math.imul(h,31)+i*2|0}
-   const n_=a+L.length-z;B.layers.mask=n_||!f.up?1:0;B.castShadow=a>0||!f.up;if(h===f.h)continue;f.h=h;f.ns=a;const G=B._geometryInfo,S=B._multiDrawStarts,C=B._multiDrawCounts,D=B._indirectTexture.image.data;let n=0;const put=i=>{const g=G[I[i].geometryIndex];S[n]=g.start;C[n]=g.count;D[n++]=i};for(let i=0;i<a;i++)put(L[i]);for(let i=z;i<L.length;i++)put(L[i]);
+   const n_=a+L.length-z;B.layers.mask=n_||!f.up?1:0;B.castShadow=!KEPT.on&&(a>0||!f.up);if(h===f.h)continue;f.h=h;f.ns=a;const G=B._geometryInfo,S=B._multiDrawStarts,C=B._multiDrawCounts,D=B._indirectTexture.image.data;let n=0;const put=i=>{const g=G[I[i].geometryIndex];S[n]=g.start;C[n]=g.count;D[n++]=i};for(let i=0;i<a;i++)put(L[i]);for(let i=z;i<L.length;i++)put(L[i]);
    B._multiDrawCount=n;if(n)B._indirectTexture.needsUpdate=true}};

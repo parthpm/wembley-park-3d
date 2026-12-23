@@ -13,8 +13,10 @@
 const WHITE1=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);WHITE1.needsUpdate=true;WHITE1.userData.live=1;
 /* PLAIN.f: the few lines all plain lit surfaces share (03b_surfaces.js). WHITEI: one white tint for every copy of an instanced shape that has no tints of its own */
 const PLAIN={f:null,u:{uBr:{value:0}}},WHITEI=new THREE.InstancedBufferAttribute(new Float32Array([1,1,1]),3,false,1e6);
+/* the same number for things that shine by themselves (screens, lit panels, lamps): without it a shape that has no colours at its corners reads them as nought and is black */
+const BASICV=function(s){s.uniforms.uVc={value:this._vc?1:0};s.vertexShader='uniform float uVc;\n'+s.vertexShader.replace('#include <color_vertex>',THREE.ShaderChunk.color_vertex.replace('vColor *= color;','if(uVc>.5)vColor*=color;'))};
 {const P=THREE.Material.prototype,D=THREE.MeshDepthMaterial.prototype,own=(m,k)=>Object.prototype.hasOwnProperty.call(m,k),plain=/^Mesh(Standard|Physical|Basic)Material$/;let ask=0;
- Object.defineProperty(P,'precision',{configurable:true,get(){ask=2;if(!own(this,'onBeforeCompile')&&plain.test(this.type)){if(!this.map)this.map=WHITE1;if(this.emissiveMap===null){this.emissiveMap=WHITE1;if(PLAIN.f){this.onBeforeCompile=PLAIN.f;this.customProgramCacheKey=()=>'plain'}}this._pl=true}return this._pr},set(v){this._pr=v}});
+ Object.defineProperty(P,'precision',{configurable:true,get(){ask=2;if(!own(this,'onBeforeCompile')&&plain.test(this.type)){if(!this.map)this.map=WHITE1;if(this.emissiveMap===null){this.emissiveMap=WHITE1;if(PLAIN.f){this.onBeforeCompile=PLAIN.f;this.customProgramCacheKey=()=>'plain'}}else if(this.isMeshBasicMaterial){this.onBeforeCompile=BASICV;this.customProgramCacheKey=()=>'plainb'}this._pl=true}return this._pr},set(v){this._pr=v}});
  Object.defineProperty(P,'side',{configurable:true,get(){if(!ask)return this._sd;ask--;return this._sd===1&&!this.isMeshDepthMaterial?1:2},set(v){this._sd=v}});
  Object.defineProperty(P,'transparent',{configurable:true,get(){return ask?true:this._tr},set(v){this._tr=v}});
  Object.defineProperty(P,'vertexColors',{configurable:true,get(){return ask&&this._pl?true:this._vc},set(v){this._vc=v}});

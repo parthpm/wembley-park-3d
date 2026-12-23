@@ -7,7 +7,7 @@
    win=(na,nb,ya,yb,cx,cy,o=0,sd=.4)=>{const k=WALLS.length;F.wall(X(na)-D_+.04-o,na,X(nb)-D_+.04-o,nb,ya,yb,{...S(2,'#2e363a',(nb-na)/cx*1.001,(yb-ya)/cy*.999,.95,.95),fc:3,seed:sd},0,yb-ya+1.5/* the shader keeps the last 0.9 m of a wall blank for a parapet: a window has none */);WALLS.length=k},
    wall=(na,nb,ya,yb,o=0,c_=wh)=>OV.quad([X(na)-D_-o,ya,-na],[X(nb)-D_-o,ya,-nb],[X(nb)-D_-o,yb,-nb],[X(na)-D_-o,yb,-na],c_),A0=nk(K0),A1=nk(K1),E0=nk(EN),E1=nk(EN+2);
   wall(A0,E0,g-1,top-.18);wall(E1,A1,g-1,top-.18);wall(E0,E1,11.2,top-.18);
-  for(let k=K0;k<=K1;k++){if(k===EN+1)continue;const n=nk(k);Bx(X(n)-D_-.1,X(n),n-.19,n+.19,g-1,top,wh)}
+  for(let k=K0;k<=K1;k++){if(k===EN+1)continue;const n=nk(k);Bx(X(n)-D_-.1,X(n),n-.19,n+.19,g-1,top,wh);SOLQ.push([X(n)-D_,n,X(n)-.19,n,.19])/* and nobody rides through one */}
   for(let k=K0;k<K1;k++){const a=nk(k)+.36,b=nk(k)+2.75,sd=.15+.07*((k*5+30)%11);if(k===EN||k===EN+1){win(k===EN?a+.6:a+.3,k===EN?a+1.7:a+1.4,11.6,14.4,2,5,0,sd);continue}
    Bx(X(a)-D_,X(a)-.22,nk(k)+.19,nk(k+1)-.19,7.48,7.62,lo);
    if(k<1){win(a,b,12.6,14.4,4,3,0,sd);win(a,b,9.5,11.25,4,3,0,sd+.3)}else win(a,b,8.35,14.4,3,10,0,sd);
@@ -24,9 +24,9 @@
    OV.box(X+.36,i<nw/2?a:b,b0-.3,.72,.42,t-b0+.9,0,wh);if(i===(nw-1)/2)OV.box(X+.36,a,b0-.3,.72,.42,t-b0+.9,0,wh)}
   for(const e of[-1,1])OV.quad([X-.1,rg+.25,-nr],[X+.75,rg+.25,-nr],[X+.75,ev+.25,-(nr+e*(nr-n0+.5))],[X-.1,ev+.25,-(nr+e*(nr-n0+.5))],wh),OV.quad([X+.75,rg-.45,-nr],[X+.75,rg+.25,-nr],[X+.75,ev+.25,-(nr+e*(nr-n0+.5))],[X+.75,ev-.45,-(nr+e*(nr-n0+.5))],wh);}
  R.tri([x0,ev,-n1],[x0,ev,-n0],[x0,rg,-nr],c);const rc=K('#b9bcbb');R.quad([x0,ev,-n0],[x1+.6,ev,-n0],[x1+.6,rg,-nr],[x0,rg,-nr],rc);R.quad([x1+.6,ev,-n1],[x0,ev,-n1],[x0,rg,-nr],[x1+.6,rg,-nr],rc);
- for(let i=0;i<=15;i++){const x=lerp(x0,x1-4,i/15);for(const n of[n0-1.6,n1+1.6])OV.box(x,n,g-1,1.1,3.4,ev+2.6-g,0,c)}
+ for(let i=0;i<=15;i++){const x=lerp(x0,x1-4,i/15);for(const n of[n0-1.6,n1+1.6]){OV.box(x,n,g-1,1.1,3.4,ev+2.6-g,0,c);SOLQ.push([x,n-1.15,x,n+1.15,.55])}}
  // corner towers: slim shafts carrying the old water tanks
- for(const n of[n0+.6,n1-.6]){const wh=K('#ffffff');OV.box(x1+2,n,g-1,4.4,4.4,16.4-g,0,wh);OV.box(x1+2,n,15,3.3,3.3,11.5,0,wh);OV.box(x1+2,n,26.2,4.4,4.4,.5,0,wh);OV.box(x1+2,n,26.7,5.4,5.4,3.6,0,wh);OV.box(x1+2,n,30.3,6.2,6.2,.3,0,K('#dcdbd6'))}
+ for(const n of[n0+.6,n1-.6]){const wh=K('#ffffff');OV.box(x1+2,n,g-1,4.4,4.4,16.4-g,0,wh);for(const e of[-1.65,-.55,.55,1.65])SOLQ.push([x1+2-1.65,n+e,x1+2+1.65,n+e,.55]);OV.box(x1+2,n,15,3.3,3.3,11.5,0,wh);OV.box(x1+2,n,26.2,4.4,4.4,.5,0,wh);OV.box(x1+2,n,26.7,5.4,5.4,3.6,0,wh);OV.box(x1+2,n,30.3,6.2,6.2,.3,0,K('#dcdbd6'))}
  {const o=OV.mesh(finishM('arena',0xffffff,.62));scene.add(o)}
  labels.set('OVO Arena Wembley',[-220,35,229])}
 {let s; s=sign('BRENT CIVIC CENTRE',18,1.5,{bg:'none',fg:'#fff'});const L=labels.get('Brent Civic Centre');s.position.copy(v(L[0]+48.2,12,L[2]));s.rotation.y=Math.PI/2;}

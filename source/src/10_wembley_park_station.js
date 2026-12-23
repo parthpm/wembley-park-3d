@@ -6,9 +6,9 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
  // the entrance has its own axes: s across the steps (east), t up them (north)
  const NS=42,a=[-34,764.5],b=[-37.8,781.2],dx=b[0]-a[0],dn=b[1]-a[1],L=Math.hypot(dx,dn),ux=dx/L,un=dn/L,px=un,pn=-ux,W=11.4,A=Math.atan2(pn,px),SP=(s,t)=>[a[0]+px*s+ux*t,a[1]+pn*s+un*t],V=(s,t,y)=>{const p=SP(s,t);return[p[0],y,-p[1]]},T3=(s,t,y)=>new V3(...V(s,t,y)),bx=(S_,s,t,y,w,d,h,c)=>{const p=SP(s,t);S_.box(p[0],p[1],y,w,d,h,A,c)};
  // floor, roof and the soffit over the tracks
- RINT.poly(hall,[],HALL_Y,K('#85827b'));decks.push({o:hall,y:()=>HALL_Y,s:1});R.poly(hall,[],13.75,K('#8f918f'));RINT.poly(hall,[],13.3,K('#74797a'),false);RINT.poly(hall,[],8.86,K('#a5a49f'),false);
+ RINT.poly(hall,[],HALL_Y,K('#85827b'));decks.push({o:hall,y:()=>HALL_Y,s:1});{/* over the head of the steps the canopy is the roof: the flat one starts behind it */const HR=hall.map(p=>{const s=STN.s(p.x,p.y),t=STN.t(p.x,p.y),k=t<20&&s>-17&&s<29?20-t:0;return new THREE.Vector2(p.x+ux*k,p.y+un*k)});R.poly(HR,[],13.75,K('#8f918f'));RINT.poly(HR,[],13.3,K('#74797a'),false)}RINT.poly(hall,[],8.86,K('#a5a49f'),false);
  for(let i=0;i<hall.length;i++){const p=hall[i],q=hall[(i+1)%hall.length],l=Math.hypot(q.x-p.x,q.y-p.y);if(l<.05)continue;const nx=(q.y-p.y)/l,nn=-(q.x-p.x)/l,mx=(p.x+q.x)/2,mn=(p.y+q.y)/2,f=(e,y,o=0)=>[e.x+nx*o,y,-(e.y+nn*o)],s=(mx-a[0])*px+(mn-a[1])*pn,front=mn<783.2&&s>-14&&s<12.2,road=nx>.5&&mx>-10,brk=mn<784&&s>=12.2,/* beyond the office p045 shows dark brick, not our green glass */over=mn>803&&hT(mx+nx*2,mn+nn*2)<6.6&&!road;
-  RSTL.quad(f(p,13.3,.12),f(q,13.3,.12),f(q,13.95,.12),f(p,13.95,.12),rw);
+  if(!(front||mn<784&&s>=12.2))RSTL.quad(f(p,13.3,.12),f(q,13.3,.12),f(q,13.95,.12),f(p,13.95,.12),rw);
   if(over)RSTL.quad(f(p,8.5),f(q,8.5),f(q,9.25),f(p,9.25),RNAVY);else if(!front)rWall(RCLD,p.x,p.y,q.x,q.y,()=>HALL_Y,(x,n)=>hT(x,n)-1,brk?K('#6b4a3b'):terra,K('#4a4f52'));
   if(front||inPoly(BQ,mx,mn))continue;if(!road)rSolid(p.x,p.y,q.x,q.y,.35);/* under the canopy on Bridge Road the pavement runs on to the wall (09i_b): no glass there */
   if(road)continue;// green-framed glazing over a cladding sill

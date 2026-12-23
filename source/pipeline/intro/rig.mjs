@@ -1,6 +1,6 @@
 /* Offline camera rig for the opening film: opens the page with everything built, stops its own clock, and draws one frame at a time.
    Each frame is the average (in linear light) of several draws with the camera at slightly different moments (motion blur) and a fraction of a pixel apart (smooth edges). */
-import {createRequire} from 'module';const {chromium}=createRequire('/path/to/node_modules_parent/')('playwright');
+import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
 export const SHAPE={wide:{css:[1440,810]},tall:{css:[390,844]}};
 export async function open(dir,{css,out,q='full'}){
  const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:css[0],height:css[1]},deviceScaleFactor:out[0]/css[0]});

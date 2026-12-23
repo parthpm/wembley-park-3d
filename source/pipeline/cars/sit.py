@@ -1,6 +1,7 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,numpy as np,math,sys,glob,os
 from mathutils import Matrix,Vector,Quaternion
-S='/path/to/work/'
+S=WORK+''
 JOB=[('Female_Adult_02','pass'),('Male_Adult_10','pass'),('Female_Adult_12','phone'),('Male_Adult_17','pass'),('Female_Adult_14','pass'),('Male_Adult_20','phone'),('Male_Adult_07','drive'),('Female_Adult_09','drive')]
 def setup(w):
   bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.wm.fbx_import(filepath=S+f'ppl2/fbx/{w}.fbx')

@@ -1,3 +1,4 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 src=open('bake2.py').read().split("ndsm=np.nan_to_num")[0];exec(src)
 import collections
 r=lambda v:round(float(v),1);O=dict(stands=[],cross=[],sig=[],bench=[],bin=[],post=[],phone=[],tree=0);c=collections.Counter();N_={e['id']:e for e in els if e['type']=='node'}
@@ -20,4 +21,4 @@ for e in els:
   if a in('bench','waste_basket','post_box'):O[{'bench':'bench','waste_basket':'bin','post_box':'post'}[a]].append([r(x),r(n)])
   if t.get('man_made')=='telephone_box' or a=='telephone':O['phone'].append([r(x),r(n)])
 print({k:len(v) if isinstance(v,list) else v for k,v in O.items()},c)
-open('/path/to/wembley-park/data/street.js','w').write('// Street furniture from OpenStreetMap (ODbL).\nwindow.WSTREET='+json.dumps(O,separators=(',',':'))+';')
+open(ROOT+'data/street.js','w').write('// Street furniture from OpenStreetMap (ODbL).\nwindow.WSTREET='+json.dumps(O,separators=(',',':'))+';')

@@ -60,7 +60,7 @@ Use the keyboard, the mouse, or both together. Press a key and go.
 
 - **Measured, not modelled by eye.** More than 1,500 building footprints from OpenStreetMap, with heights from the Environment Agency's laser scans.
 - **The shops that are really there.** Names and fronts are checked against current maps and street photographs.
-- **People with somewhere to be.** A busker plays, couriers make deliveries, friends kick a ball about, and someone always runs for the bus.
+- **People with somewhere to be.** A busker plays, and you hear the guitar before you see it; couriers make deliveries, friends kick a ball about, and someone always runs for the bus.
 - **A bike you can feel and hear.** It leans and skids. The tyre hum changes with the paving, and the freewheel ticks when you coast.
 - **Solid things are solid.** You can't ride through a person, or fly through a bus.
 - **Smooth.** The resolution adjusts itself to your screen, aiming for 60 frames a second.

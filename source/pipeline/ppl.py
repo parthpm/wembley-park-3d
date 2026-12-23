@@ -1,6 +1,7 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,sys,time,numpy as np,glob,json
 from mathutils import Matrix
-S='/path/to/work/'
+S=WORK+''
 R=S+'ast/rb/';who=sys.argv[sys.argv.index('--')+1:]
 NF=24
 def pelv(o):return np.array(o.matrix_world@o.pose.bones['Bip01 Pelvis'].head)

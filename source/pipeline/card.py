@@ -1,5 +1,6 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,math,mathutils,sys,time,random
-S='/path/to/work/'
+S=WORK+''
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 bpy.ops.import_scene.gltf(filepath=S+'ast/tree/tree_small_02/tree_small_02.gltf')
 p=bpy.context.preferences.addons['cycles'].preferences;p.compute_device_type='METAL';p.get_devices()

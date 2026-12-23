@@ -38,7 +38,7 @@ const HVM=[],MASTS=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6
  // street lamps from the light map
  const near=lamps.filter(l=>NEARBY(l[0],l[1])||rnd()<.5);for(const[x,n,h,dx,dn]of near){const y=hT(x,n);PLOB.push([x,n,.13,h]);tube(v(x,y,n),v(x,y+h,n),.07);const e=h>6?1.5:.5;tube(v(x,y+h,n),v(x+dx*-e*-1,y+h+.15,n+dn*-e*-1),.045);heads.push([x+dx*e,y+h+.05,n+dn*e])}flushTubes(M(0x4b5054,.5,.5),5);
  const hd=new THREE.InstancedMesh(new THREE.BoxGeometry(.42,.13,.42),lampMat=M(0x8a9093,.45,.2,{emissive:0xffe2b8,emissiveIntensity:0}),heads.length);heads.forEach((p,i)=>{o.position.copy(v(...p.slice(0,2),p[2]));o.rotation.set(0,0,0);o.scale.setScalar(p[3]||1);if(p[4])o.scale.y*=p[4];o.updateMatrix();hd.setMatrixAt(i,o.matrix)});scene.add(hd);
- const rl=railGlow;for(const[a,b]of rl)tube(a,b,.028);railMat=new THREE.MeshBasicMaterial({color:0xfff0d0});railMesh=flushTubes(railMat,4);railMesh.castShadow=false}
+ const rl=railGlow;for(const[a,b]of rl)tube(a,b,.013);railMat=new THREE.MeshBasicMaterial({color:0xfff0d0});railMesh=flushTubes(railMat,4);railMesh.castShadow=false}
 
 {const m=DK.mesh(mPave(0x9a948a,1));m.userData.x='deck';scene.add(m)}
 scene.add(F.mesh());{const r=R.mesh(mRoof);r.userData.x='roof';scene.add(r)}

@@ -1,6 +1,7 @@
 # Packs out2/*.npz (from proc2.py) into data/cars.js: indexed, quantised, delta coded, deflated.
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import numpy as np,json,base64,zlib,os,sys
-S=os.environ.get('CARS','/path/to/work/obj/')
+S=os.environ.get('CARS',WORK+'obj/')
 src=dict(saloon=('Mercedes E Class W212','better_peter','119c5e10733142b197aa53b86f6aeb04'),suv=('2015 Hyundai Tucson','razor24','7674a3bd168a451daf73fc0a33d39589'),electric=('Tesla Model 3','David_Holiday','123c10f376ec4f18b93c73afc382808b'),hatch=('- NISSAN MICRA -','NissanFR','66aa00a8fd2c44498d1541c399df3673'),estate=('2015 Audi Q7','razor24','65917c52e0b24f1289126128600ed7aa'),van=('Mercedes','vardges','6c73161cb95a4ceca00be9e9f553e87f'),octavia=('Skoda Octavia RS','vershinin.nvkz','852ea89f86e647998b11b7eb9cac6f8a'),fiat=('fiat 500','greenbird3d','c33036417be149e4ba0049d66af241ee'),mini=('mini cooper','popup_0509','1d4b375df33a4bd4b2ad226c69951219'),p2008=('2020 Peugeot 2008','David_Holiday','93efd164d3374295a8ac04c36e329429'),lorry=('Truck DAF CF 75.310','Max-5532','2f2ced3e54f24b4f8bee695e3261bd30'),moped=('Scooter','Tristanvos','3167c50016f74c949de8f761a99dfda2'))
 # number plate centres: front height, rear height, how far the plate may lean
 PL=dict(saloon=(.40,.80),suv=(.46,.62),electric=(.46,.78),hatch=(.44,.80),estate=(.50,.86),van=(.52,.60),octavia=(.40,.80),fiat=(.40,.74),mini=(.40,.62),p2008=(.46,.76),lorry=(.52,None),moped=(None,None))

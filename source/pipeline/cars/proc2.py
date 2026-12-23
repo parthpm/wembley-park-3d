@@ -1,10 +1,11 @@
 # Openly licensed car models -> clean game meshes. Run: blender -b -P proc2.py -- key key ...
 # Keeps the author's own smooth normals: each kept vertex looks its normal up on the original surface, so reflections run
 # clean across a panel instead of wobbling with the simplified triangles.
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,sys,math,numpy as np,re,time,os
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=os.environ.get('CARS','/path/to/work/obj/')
+S=os.environ.get('CARS',WORK+'obj/')
 # classes: 0 as coloured, 1 paint, 2 window, 3 red lens, 4 head lamp, 5 bright metal, 6 amber lens
 CFG=dict(
  saloon=dict(f='glb/a28.glb',L=4.88,R=.335,paint='mat_body',glass='mat_glass',cover='lights_glass2?',lamp='mat_lights',chrome='mat_chrome',skip='salon|leather|inside|gauge|brake|bottom|SteeringWheel|Pedal',rub='mat_tires',wheel='mesh_Wheel|mat_wheels|mat_tires',black='mat_plastic|mat_rubber'),

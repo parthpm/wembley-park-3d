@@ -39,7 +39,7 @@ const pour=(g,x,y,w,h,sd=1,wht=.5)=>{const q=Math.min(1,420/Math.max(w,h)),W=Mat
  cupNames=(g,w,h)=>{pour(g,0,0,w,h,8,.35);g.fillStyle='rgba(84,9,16,.86)';g.fillRect(w*.12,0,w*.76,h);g.fillStyle='#fff';LOGO.txt(g,'CHELSEA v MANCHESTER CITY',w/2,h*.53,Math.min(h*.40,w*.0453),800,'center',h*.01)};
 const tRib=sheet_(1024,64,1,1,[(g,w,h)=>{fillG(g,w,h,EEBLUE);g.fillStyle='#fff';LOGO.txt(g,'WEMBLEY CONNECTED BY EE',40,h*.54,34,500,'left',2);LOGO.ee(g,620,h/2,36)}]);tRib.wrapS=tRib.wrapT=THREE.RepeatWrapping;ledRib.forEach(m=>m.material.map=tRib);
 {const t=sheet_(1024,360,1,1,[eeWall]);screens.forEach(m=>m.material.map=t)}
-const tFacade=sheet_(1760,256,1,8,[eeWall,intimate,eeWall,eeWall,cupWall,eeWall,cupNames,eeWall]);
+const tFacade=sheet_(1760,256,1,8,[eeWall,intimate,eeWall,eeWall,cupWall,eeWall,cupNames,eeWall]);tFacade.wrapS=THREE.RepeatWrapping;/* the panels under the station bridge let it slide past */
 const ledExtra=[];
 // the main screen and the two at its sides hang behind the glass and are drawn with it (06: LEDG); here are their pictures, and what goes round them
 const ledFac=(()=>{LEDG.uLF.value=tFacade;

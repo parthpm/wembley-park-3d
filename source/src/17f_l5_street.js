@@ -19,14 +19,14 @@ if(LSC){const{actor,scene,door,at,wrap,R,unseen,way}=LSC,M_=k=>AX['Male_Adult_'+
  /* ---- the busker at BOXPARK, and a ring of people who stop to listen ---- */
  {const X=O(-7.4,505)+.02,N=505.08,s=scene('busker',{x:X+1.5,n:N,r:6,when:()=>day(11,22.5)&&dry(),gap:3,loop:75});rest.push([X+1.6,N,5.6]);
   const b=actor(s,{a:M_('20'),sc:1,ax:0});s.A=[b];const L=[[3.4,-1.9,F_('14')],[3.75,-.75,M_('06')],[3.9,.35,F_('09')],[3.55,1.6,M_('12')],[2.9,2.7,AX.Female_Child_01],[3.55,3.15,F_('17')],[2.55,-2.95,M_('16')]].map(([d,w,a],i)=>{const q=actor(s,{a,sc:a===AX.Female_Child_01?.95:.97+R()*.06});q.home=[X+d,N+w];s.A.push(q);return q});
-  LSC.room(s,.55,X+.25,N+.45);LSC.room(s,.55,X+.25,N-.45);LSC.room(s,.75,X+1.35,N+.55);LSC.room(s,.70,X+1.3,N-.6);const G={q:new THREE.Quaternion(),x:0,y:0,n:0},q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new V3(0,1,0),Z=new V3(0,0,1),Xx=new V3(1,0,0),v=new V3(),SONG=26;
+  LSC.room(s,.55,X+.25,N+.45);LSC.room(s,.55,X+.25,N-.45);LSC.room(s,.75,X+1.35,N+.55);LSC.room(s,.70,X+1.3,N-.6);const G={q:new THREE.Quaternion(),x:0,y:0,n:0},q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new V3(0,1,0),Z=new V3(0,0,1),Xx=new V3(1,0,0),v=new V3(),SONG=12*4*PI/4.7,CYC=SONG*4/3;/* twelve chords of four strokes, then room for four more: 20i_street_music.js plays to the same clock */
   // a point on the guitar in the world
   const on=(u,w,h)=>v.set(u,h,-w).applyQuaternion(G.q);
   s.pre=()=>{if(!b.show)return;const c=Math.cos(b.yaw),z=Math.sin(b.yaw),k=b.sc*AV[b.a].lv.k,sw=Math.sin(s.t*1.9)*.02;/* neck to his left, up a little, face tipped to the sky */q1.setFromAxisAngle(Y,b.yaw+PI/2-.12+b.tw*.5);G.q.copy(q1);q2.setFromAxisAngle(Z,.33+sw);G.q.multiply(q2);q2.setFromAxisAngle(Xx,-.12);G.q.multiply(q2);G.x=b.x+c*.215*k+z*.06;G.n=b.n+z*.215*k-c*.06;G.y=b.y+1.045*k;
-   const P=s.f.play,st=s.t*4.7,up=Math.sin(st)*.055*(P?1:0),ch=[.47,.41,.52,.44][(s.t/2.4|0)%4];
+   const P=s.f.play,st=s.t*4.7+PI/* the first stroke of a chord goes down */,up=Math.sin(st)*.055*(P?1:0),ch=[.47,.41,.52,.44][(s.t*4.7/4/PI|0)%4];
    on(.02,-.085,up);b.hand(1,0,G.x+v.x,G.y+v.y,G.n-v.z,.30,{d:[c*.25-z*.55,-.62,z*.25+c*.55],n:[-c,-.1,-z],e:[-.45,-.6,.5],hard:1,rt:3});
    on(ch,.012,-.035);b.hand(0,0,G.x+v.x,G.y+v.y,G.n-v.z,.62,{d:[c*.75,.62,z*.75],n:[z*.55-c*.35,.55,-c*.55-z*.35],e:[-.1,-1,-.1],rt:3});b.sdT=Math.sin(s.t*2.35)*.045;b.hy_=0;b.hyT=Math.sin(s.t*.31)*.45+(P?0:.2);b.nodT=P?.06+Math.sin(s.t*4.7)*.05:0;b.twT=Math.sin(s.t*1.17)*.07};
-  b.script=function*(b){at(b,X,N,0);b.fix=1;b.still=1;b.rest('i1');for(;;){s.f.play=1;s.f.clap=0;yield SONG;s.f.play=0;s.f.clap=1;b.nodT=.3;yield 5.5;s.f.clap=0;yield 3}};
+  b.script=function*(b){at(b,X,N,0);b.fix=1;b.still=1;b.rest('i1');for(;;){s.f.play=1;s.f.clap=0;yield()=>s.t%CYC>=SONG;s.f.play=0;s.f.clap=1;b.nodT=.3;yield()=>s.t%CYC>=SONG+5.5||s.t%CYC<SONG;s.f.clap=0;yield()=>s.t%CYC<SONG}};
   L.forEach((q,i)=>{q.script=function*(q){const[x,n]=q.home;if(i===6||i===2){// two arrive a little later
      at(q,x+(i===6?9:12),n+(i===6?-9:7),PI);yield 3+i;yield q.go(x,n,{f:Math.atan2(N-n,X-x)})}else at(q,x,n,Math.atan2(N-n,X-x));q.watch(b);const mood=['ls','i2','d2','i1','d2','i1','i2'][i],kid=i===4;
     for(let k=0;;k++){q.rest(s.f.clap?'cl':mood,.4);if(s.f.clap&&i!==1){yield()=>!s.f.clap;yield R()*.5;continue}

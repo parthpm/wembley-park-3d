@@ -1,6 +1,7 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,numpy as np,math
 from mathutils import Matrix,Vector,Quaternion
-S='/path/to/work/';W='Male_Adult_17'
+S=WORK+'';W='Male_Adult_17'
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.wm.fbx_import(filepath=S+f'ast/rb/{W}.fbx')
 arm=next(o for o in bpy.data.objects if o.type=='ARMATURE');me=next(o for o in bpy.data.objects if o.type=='MESH');vl=bpy.context.view_layer
 if arm.animation_data:arm.animation_data_clear()

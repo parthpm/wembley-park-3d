@@ -1,8 +1,9 @@
 # search the Objaverse lists already on disk for openly licensed street objects, make a contact sheet
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import gzip,json,re,glob,urllib.request,os,sys
 from concurrent.futures import ProcessPoolExecutor as PP,ThreadPoolExecutor as P
 from PIL import Image,ImageDraw
-M='/path/to/work/obj/meta/'
+M=WORK+'obj/meta/'
 R=re.compile(sys.argv[1],re.I);BAD=re.compile(r"toy|cartoon|voxel|low.?poly|stylized|wreck|destroyed|burn|interior|engine\b|logo|badge|character|helmet|minecraft|lego|pixel|futur|sci.?fi|cyber|harley|chopper|sport ?bike|racing",re.I)
 def one(f):
   try:m=json.loads(gzip.decompress(open(f,'rb').read()))

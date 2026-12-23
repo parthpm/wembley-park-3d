@@ -1,5 +1,5 @@
 // how far is the boot, forehead or hand (the drawn, skinned surface) from the ball in the frame the ball changes course?   node source/tests/match_contact.mjs <match seconds> <seeds…>
-import {createRequire} from 'module';import {fileURLToPath} from 'url';const {chromium}=createRequire(process.env.PW||'/path/to/node_modules_parent/')('playwright');
+import {createRequire} from 'module';import {fileURLToPath} from 'url';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
 setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},110000);
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
 const go=async(seed,secs)=>{const p=await b.newPage({viewport:{width:480,height:270}});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));await p.goto('file://'+fileURLToPath(new URL('../../index.html',import.meta.url))+'?shot&keep');await p.waitForFunction(()=>window.READY,null,{timeout:80000});

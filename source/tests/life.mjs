@@ -1,7 +1,7 @@
 // Plays every small scene from beginning to end and reports script errors, feet that slide more than 3 cm, people inside one another and people inside solid things.
 // node source/tests/life.mjs [scene ...]      needs playwright; PW=/path/that/has/node_modules/
 // node source/tests/life.mjs --claim          after adding or changing a scene: writes the ground each one uses to source/src/17f_l0_ground.js (then rebuild), so that nobody is left standing on it
-import {createRequire} from 'module';import {fileURLToPath} from 'url';import {writeFileSync} from 'fs';const {chromium}=createRequire(process.env.PW||'/path/to/node_modules_parent/')('playwright');
+import {createRequire} from 'module';import {fileURLToPath} from 'url';import {writeFileSync} from 'fs';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:320,height:200}});let bad=0,up=0;p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);bad++;if(!up)process.exit(1)});
 await p.goto('file://'+(process.env.DIR?process.env.DIR+'/index.html':fileURLToPath(new URL('../../index.html',import.meta.url)))+'?shot');await p.waitForFunction(()=>window.READY,null,{timeout:60000});up=1;await p.evaluate(()=>APP.step(.01));
 const all=await p.evaluate(()=>APP.life.scenes.map(s=>s.id)),args=process.argv.slice(2),claim=args.includes('--claim'),want=args.filter(a=>a[0]!=='-'),t0=Date.now();

@@ -5,7 +5,13 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
 /* Nearest first. The library puts surfaces of one material together, which saves the page a few switches; but whatever is drawn and then covered costs the card its full price, and that is the larger part here.
    What stands in one piece with the town keeps its fixed order (same distance, then by number), so nothing that lies on the same plane can change places while you ride */
-renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
+/* phones: the walls, and after them the ground, come when all else stands. Both are one shape for the whole town, so 'nearest' says nothing about them, and both are by far the dearest per point:
+   whatever the bike, people, cars and pavements cover need not be worked out (up to a tenth of a frame) */
+const LATEST=PHONE?{ground:2,walls:1,wallpart:1}:{};
+/* To put things in order the library wants to know how large each group of copies is, and works through all of its corners and places at first sight. For what moves about or is always drawn that is work for nothing,
+   it goes stale at once, and the corners may be gone from memory by then. Such groups count as near: drawn first, they also cover what lies behind them */
+const NEAR_S=new THREE.Sphere(new V3(),1);{const P=THREE.InstancedMesh.prototype,f=P.computeBoundingSphere;P.computeBoundingSphere=function(){if(!this.frustumCulled&&!this.material.transparent)this.boundingSphere=NEAR_S;else f.call(this)}}
+renderer.setOpaqueSort(PHONE?(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||(LATEST[a.object.userData.x]|0)-(LATEST[b.object.userData.x]|0)||a.z-b.z||a.id-b.id:(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
 /* daylight that every material shares, written into three.js's own shader pieces so cars, people, trees and walls all obey the same air:
    GL.sun  = sun direction, cloud shadow strength   GL.haze = how strongly the air scatters red, green, blue
    GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts
@@ -18,10 +24,13 @@ float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)
 `;
  /* the edge of a shadow is sharp where it leaves the foot of a thing and wider the higher the thing that casts it: the sun is a disc, not a point. The library reads sixteen
     points of the shadow picture for one even blur; the same sixteen also tell how far up the caster is, so this costs nothing more. 1690 = far less near in 21_loop.js, metres */
- {const k='shadowmap_pars_fragment',i=K[k].indexOf('shadow = (',K[k].indexOf('SHADOWMAP_TYPE_PCF_SOFT')),j=K[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else{const R=n=>`vec4 d${n}=vec4(${[-1,0,1,2].map(x=>`unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(${x}.,${n-1}.)))`)});vec4 c${n}=step(shadowCoord.z,d${n});`;
-  K[k]=K[k].slice(0,i)+[0,1,2,3].map(R).join('\n')+`
-  float hid=16.-dot(c0+c1+c2+c3,vec4(1.));if(hid>.5){float up=(shadowCoord.z-(dot((1.-c0)*d0+(1.-c1)*d1+(1.-c2)*d2+(1.-c3)*d3,vec4(1.)))/hid)*1690.,wd=clamp(.30+up*.07,.30,1.);
+ {const k='shadowmap_pars_fragment',i=K[k].indexOf('shadow = (',K[k].indexOf('SHADOWMAP_TYPE_PCF_SOFT')),j=K[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else{const R=n=>/* one row of four */`vec4 d${n}=vec4(${[-1,0,1,2].map(x=>`unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(${x}.,${n-1}.)))`)});vec4 c${n}=step(shadowCoord.z,d${n});`;
+  K[k]=K[k].slice(0,i)+(PHONE?`float fw=smoothstep(${(1/PHONE.soft).toFixed(4)},${(1.6/PHONE.soft).toFixed(4)},gl_FragCoord.w);/* phones: far off four reads, which is what the sixteen come down to where the softness is nought */if(fw<=0.){vec4 q_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(texelSize.x,0.))),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(0.,texelSize.y))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));shadow=mix(mix(q_.x,q_.y,f.x),mix(q_.z,q_.w,f.x),f.y);}else{
+  /* nearer: six points tell whether an edge is about at all; only there the sixteen are read */vec4 k_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(-1.,-1.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(2.,-1.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(-1.,2.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*2.))));vec2 h_=step(shadowCoord.z,vec2(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));float n_=dot(k_,vec4(1.))+h_.x+h_.y;if(n_<.5)shadow=0.;else if(n_<5.5){
+`:'')+[0,1,2,3].map(R).join('\n')+`
+  float hid=16.-dot(c0+c1+c2+c3,vec4(1.));if(hid>.5){float up=(shadowCoord.z-(dot((1.-c0)*d0+(1.-c1)*d1+(1.-c2)*d2+(1.-c3)*d3,vec4(1.)))/hid)*1690.,wd=clamp(.30+up*.07,.30,1.)${PHONE?'*fw':''};
   vec4 wx=mix(vec4(0.,1.-f.x,f.x,0.),vec4(1.-f.x,1.,1.,f.x)/3.,wd),wy=mix(vec4(0.,1.-f.y,f.y,0.),vec4(1.-f.y,1.,1.,f.y)/3.,wd);shadow=dot(vec4(dot(c0,wx),dot(c1,wx),dot(c2,wx),dot(c3,wx)),wy);}
+${PHONE?'}}':''}
 `+K[k].slice(j)}}
  K.fog_pars_vertex='#ifdef USE_FOG\n varying vec3 vFogV;\n#endif';K.fog_vertex='#ifdef USE_FOG\n vFogV=mvPosition.xyz;\n#endif';
  K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
@@ -39,19 +48,23 @@ float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)
 #if defined( RE_IndirectDiffuse )
  {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=.42+.68*smoothstep(-.7,1.,gN.y);irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
 #endif`;
+ if(PHONE){/* phones: work whose result is nought, or that nobody can tell, is left out */
+  const b='lights_fragment_begin',w=K[b].indexOf('NUM_DIR_LIGHTS');K[b]=K[b].slice(0,w).replaceAll('RE_Direct( directLight','if(directLight.color.g>0.)RE_Direct( directLight')/* the cycle lamps and the drone's light are out by day */+K[b].slice(w);
+  rp(b,'( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.visible && receiveShadow\n#ifndef USE_ALPHATEST\n&&dot(geometryNormal,directLight.direction)>0.\n#endif\n) ? getShadow( directionalShadowMap');/* what faces away from the sun gets none, whether something else stands in between or not */
+  rp('lights_fragment_maps','radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );','#if defined(STANDARD)&&defined(RE_IndirectDiffuse)\nif(material.roughness>.55)radiance+=iblIrradiance*RECIPROCAL_PI;else\n#endif\nradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );')/* rough things mirror the same blurred sky that lights them */}
  for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;u.gSun={value:GL.sun};u.gHaze={value:GL.haze};u.gGlow={value:GL.glow};u.gBnc={value:GL.bnc}}}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);
 scene.fog=new THREE.FogExp2(0xbfd0de,.00025);
 const TR=D.ter,GW=(TR.nx-1)*TR.s,GH=(TR.nz-1)*TR.s;
 const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uLight:{value:null},uMatch:{value:1},tA:{value:null},tN:{value:null},uH:{value:null},uHC:{value:null},uVis:{value:null},
- uS0:{value:null},uS1:{value:null},uSK:{value:new THREE.Vector4(0,0,0,1)},uE0:{value:new C(1,1,1)},uE1:{value:new C(1,1,1)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new C(1,1,1)},uAmb:{value:new C(.3,.3,.3)},uFog:{value:new C()},uRefl:{value:1}};
+ uS0:{value:null},uS1:{value:null},uSK:{value:new THREE.Vector4(0,0,0,1)},uE0:{value:new C(1,1,1)},uE1:{value:new C(1,1,1)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new C(1,1,1)},uAmb:{value:new C(.3,.3,.3)},uFog:{value:new C()},uRefl:{value:1},...(PHONE?{uPa:{value:null},uPc:{value:new THREE.Vector4()},uPd:{value:new THREE.Vector4(0,0,0,-1)}}:{})};
 let farH,pitchMat,railGlow,bannerMats,lampMat,railMat,railMesh,leafHide;let TREES;const ledRib=[],screens=[],players=[],tunnelLED=[],glowSigns=[],trainGlow=[];
 /* scanned surfaces -> texture arrays; layers: */
 const LY={brick:0,conc:1,metal:2,plaster:3,asphalt:4,sett:5,pave:6,grass:7,granite:8,tile:9,roof:10,worn:11};
 const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
 /* an array of surfaces, each layer going straight from the decoded picture to the graphics card: no canvas, no copy in memory */
 const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.state.bindTexture(T,renderer.properties.get(t).__webglTexture);return f(gl,T)},
- arrNew=(sz,n,rep=true)=>{const t=new THREE.DataArrayTexture(null,sz,sz,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.source.dataReady=false;t.needsUpdate=true;renderer.initTexture(t);return t},
+ arrNew=(sz,n,rep=true)=>{const t=new THREE.DataArrayTexture(null,sz,sz,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?PHONE.aniso:8;t.source.dataReady=false;t.needsUpdate=true;renderer.initTexture(t);return t},
  arrPut=(t,i,im,lv=0)=>TA_(t,(gl,T)=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texSubImage3D(T,lv,0,0,i,im.width,im.height,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}),
  // smaller copies are made from level lv down; lod: the sharpest level in use, where a fraction blends two
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
@@ -59,7 +72,7 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
 await tick('Loading scanned brick, stone and paving…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
-const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+3);
+const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));
 // pictures of the shop rooms: decoded beside the build, from the moment the file is here
 SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
 // the pictures land while the town is being made; 18_sky_sun_light.js waits for them
@@ -68,14 +81,20 @@ const skyTex={},TEXP=SLO.file('data/tex.js').then(async()=>{const[a]=await Promi
  a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});arrMip(U.tA.value,TA0)});
 // flat until the relief arrives (04a_relief.js)
 {const d=new Uint8Array(4*NA).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,NA);t.needsUpdate=true;U.tN.value=t}
+/* phones: a picture of noise as one more layer: R what vn() works out, G what fbm() does (three octaves), 128 cells a side, 4 points a cell */
+const NOISE_=PHONE&&PHONE.noise?NA+3:0;if(NOISE_){const S=512,d=new Uint8ClampedArray(S*S*4),oct=(N,s)=>{const L=new Float32Array(N*N);for(let i=0;i<N*N;i++){s=(s*16807)%2147483647;L[i]=s/2147483647}const I=new Int32Array(S*2),W=new Float32Array(S);for(let i=0;i<S;i++){const u=(i+.5)/S*N,k=Math.floor(u),t=u-k;I[i*2]=k;I[i*2+1]=(k+1)%N;W[i]=t*t*(3-2*t)}return(x,y)=>{const a=I[y*2]*N,b=I[y*2+1]*N,i=I[x*2],j=I[x*2+1],w=W[x],p=L[a+i]+(L[a+j]-L[a+i])*w,q=L[b+i]+(L[b+j]-L[b+i])*w;return p+(q-p)*W[y]}},A=oct(128,11),B=oct(128,77),C_=oct(256,501),E=oct(512,9001);
+ for(let y=0,o=0;y<S;y++)for(let x=0;x<S;x++,o+=4){d[o]=A(x,y)*255;d[o+1]=(B(x,y)*.5+C_(x,y)*.25+E(x,y)*.15+.019)*255;d[o+3]=255}arrPut(U.tA.value,NOISE_,new ImageData(d,S,S))}
 /* shared GLSL: city height map lets glass, water and shade know what stands around them */
 const HMAX=175;
-const LMG=`uniform sampler2D uLight,uH,uHC,uVis,uS0,uS1;uniform highp sampler2DArray tA,tN;uniform vec4 uSK;uniform vec3 uE0,uE1,uSunD,uSunC,uAmb,uFog;uniform float uNight,uTime,uWet,uRefl;
+/* noise worked out on the spot; for shaders that do not carry the surface pictures (03b_surfaces.js) also on phones */
+const VNOWN=`float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}`;
+const LMGF=`uniform sampler2D uLight,uH,uHC,uVis,uS0,uS1;uniform highp sampler2DArray tA,tN;uniform vec4 uSK;uniform vec3 uE0,uE1,uSunD,uSunC,uAmb,uFog;uniform float uNight,uTime,uWet,uRefl;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
+${NOISE_?`float vn(vec2 p){return textureLod(tA,vec3(p*.0078125,${NOISE_}.),0.).r;}
+float fbm(vec2 p){return textureLod(tA,vec3(p*.0078125,${NOISE_}.),0.).g;}`:VNOWN}
 vec2 gUV(vec2 xz){return vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);}
-vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.17,.93,.62);}
+vec3 lampAt(vec2 xz){${PHONE?'if(uNight<=0.)return vec3(0.);/* no lamps by day */':''}vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.17,.93,.62);}
 float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
 vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.38);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
@@ -100,6 +119,12 @@ vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;
  return vec4(0.,0.,0.,-1.);}
 vec3 envRay(vec3 p,vec3 d,float j){vec4 c=uRefl>.5?cityRay(p,d,j):vec4(-1.);if(c.w>0.)return mix(c.rgb,uFog,1.-exp(-c.w*.00028));return skyCol(d)+uSunC*smoothstep(.99955,.99985,dot(d,uSunD))*28.;}
 /* how much sky a wall point sees */
-float wallVis(vec3 p,vec3 n){vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m);}return o/3.;}
+float wallVis(vec3 p,vec3 n){${PHONE?'float m_=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m_=max(m_,(hAt((p+n*r).xz)-p.y)/r);}return 1./sqrt(1.+m_*m_);/* phones look straight ahead only, not to either side as well */':''}vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m);}return o/3.;}
 vec3 surfA(float l,vec2 uv){vec3 a=pow(texture(tA,vec3(uv,l)).rgb,vec3(2.2))*4.;vec3 b=pow(texture(tA,vec3(uv*.137+.37,l)).rgb,vec3(2.2))*4.;return a*mix(vec3(1.),vec3(dot(b,vec3(.333))),.45);}
 `;
+/* phones: the walk through the city is made once for all glass (20x_mirror.js), and everybody else reads its picture: where the ray would arrive if the thing stood 30 m away, how far it really is, and again */
+const LMG=PHONE&&PHONE.mirror?LMGF.slice(0,LMGF.indexOf('/* a ray through the city map.'))+`uniform sampler2D uPa;uniform vec4 uPc,uPd;
+vec4 pan(vec3 d,float half_){d=normalize(d);return textureLod(uPa,vec2(atan(d.x,-d.z)*.1591549,.5*(half_+clamp(.5+.5*d.y/(abs(d.y)*.75+.25),.004,.996))),0.);}
+vec4 cityRay(vec3 p,vec3 d,float j){if(uPd.w<0.)return vec4(-1.);vec3 q=p-uPd.xyz,e=normalize(q+d*30.);float t=max(dot(e*pan(e,uPd.w).a-q,d),1.);vec4 c=pan(q+d*t,uPd.w);if(uPc.w<1.)c=mix(pan(p-uPc.xyz+d*t,1.-uPd.w),c,uPc.w);if(c.a>880.)c.a=-1.;return c;}
+vec3 envRay(vec3 p,vec3 d,float j){vec4 c=cityRay(p,d,j);if(uPd.w<0.)c.rgb=skyCol(d);return c.w>0.?c.rgb:c.rgb+uSunC*smoothstep(.99955,.99985,dot(d,uSunD))*28.;}
+`+LMGF.slice(LMGF.indexOf('/* how much sky a wall point sees */')):LMGF;

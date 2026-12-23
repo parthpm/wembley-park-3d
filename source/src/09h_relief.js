@@ -1,7 +1,7 @@
 /* ---------- relief you can see from a saddle: floor bands, a string course over the ground floor, brick piers between its windows ---------- */
 {let nb_=0,np_=0,ng_=0;const GF=['#26292b','#3b3f42','#40372f'].map(K),GF_=K('#98a19f');for(const b of D.B){if(b.rf||b.k==='canopy'||LMK.has(b.n)||b.s||WS.WORKS[b.i])continue;const Z=styleOf(b),f0=b.f0??b.b,H=b.t-f0;if(H<9||[2,3,5,6].includes(Z.t)||Z.nd&&Z.nd!==2)continue;const o=pts(b.dp||b.p);if(!NEARBY(o[0].x,o[0].y))continue;if(THREE.ShapeUtils.isClockWise(o))o.reverse();
   const pod=b.b-hT(o[0].x,o[0].y)>3.5,gf=pod?0:H<Z.gf+Z.fh+1?Math.min(H-.9,8.2):Math.min(Z.gf,H*.8),fl=Math.floor((H-gf-.9)/Z.fh),wc=K(Z.c),sc=wc.clone().lerp(K('#b9b4aa'),.35);let cx=0,cn=0;for(const p of o){cx+=p.x/o.length;cn+=p.y/o.length}
-  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<3)continue;const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,open=free(p.x+ux*L/2+un*.8,p.y+un*L/2-ux*.8,.1);
+  for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],L=Math.hypot(q.x-p.x,q.y-p.y);if(L<3||b.hid?.(p,q))continue;const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,open=free(p.x+ux*L/2+un*.8,p.y+un*L/2-ux*.8,.1);
    if(Z.bd&&H>12){const[c,ev,d,h]=Z.bd,col=K(c),G=BAT(F,p.x,p.y,ux,un,f0);for(let j=0;j<=fl;j+=ev){const y=gf+j*Z.fh;if(y<.5)continue;G.box(-d,L+d,0,d,y-h*.5,y+h*.5,col,1);nb_++}}
    if(pod||gf<3||!open||Z.nd===2)continue;HPART(cx,cn,f=>{const g=BAT(f,p.x,p.y,ux,un,f0);
    // the big panes of a residential ground floor: framed glazing with a dark foot, people's blinds and rooms behind it, frosted film, bike store louvres or plain brick

@@ -1,6 +1,7 @@
 # adds the standing clips (positions only, normals are rebuilt in the browser) to data/people.js
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import json,numpy as np,base64,os
-P='/path/to/wembley-park/data/people.js';t=open(P).read();h,b=t.split('window.WPPL=',1);A=json.loads(b.rstrip().rstrip(';'))
+P=ROOT+'data/people.js';t=open(P).read();h,b=t.split('window.WPPL=',1);A=json.loads(b.rstrip().rstrip(';'))
 for o in A:
   z=np.load(f"bl/ppl/{o['n']}_lo.npz");T=z['t'].reshape(-1,3);uv=z['uv'].copy();m=np.repeat(z['m'],3);uv%=1.0001
   for i,nm in enumerate(str(x) for x in z['mats']):

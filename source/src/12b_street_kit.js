@@ -36,7 +36,7 @@ const STREETKIT=(()=>{const S=2048,[c,g]=canv(S,S);let x=16,y=8,rh=0;g.fillStyle
   ob(...a){for(const[u,w,r_]of a){const p=T(u,0,w);PLOB.push([p[0],-p[2],r_])}return f},
   who(...a){for(const[u,w]of a){const p=T(u,0,w);PLP.push([p[0],-p[2]])}return f},pos:T};return f};
  return{art,pack,Kit,at,mat,tex:t}})();
-const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or the photographs */
+const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or the photographs */
 {const{art,Kit,at}=STREETKIT,INX=K('#a4a6a6'),ALU=K('#c9cdcf'),CON=K('#aaa69c'),BLK=K('#17181a'),TIM=K('#8d6d4c'),TIM2=K('#6f5237'),TEAL=K('#0f8f8a'),A={};
  /* ---- artwork ---- */
  A.leaf=art(256,256,(g,w,h)=>{const cs=['#2f4a22','#3f6129','#557a33','#274020','#6c8b3e'];for(let i=0;i<120;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*w*.42;g.save();g.translate(w/2+Math.cos(a)*r,h*.54+Math.sin(a)*r*.86);g.rotate(rnd()*6.28);g.fillStyle=cs[i%5];g.beginPath();g.ellipse(0,0,15+rnd()*9,5.5+rnd()*4,0,0,7);g.fill();g.strokeStyle='rgba(190,210,140,.35)';g.lineWidth=1;g.beginPath();g.moveTo(-14,0);g.lineTo(14,0);g.stroke();g.restore()}});
@@ -55,6 +55,10 @@ const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or th
  A.wr=[wrap('#c9606f','#7fae5c',0),wrap('#b7323f','#d04a50',1),wrap('#1f9a4c','#2aa457',2),wrap('#97a05a','#7f8c48',0),wrap('#d98aa0','#b7bfa8',1)];
  A.stg=art(150,90,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#ce1126';g.fillRect(w/2-9,0,18,h);g.fillRect(0,h/2-9,w,18)});
  A.gaz=art(256,220,(g,w,h)=>{fillG(g,w,h,['#9fbcc4','#c9d8da','#8fadb6'],1);g.fillStyle='rgba(30,44,50,.8)';g.fillRect(0,0,8,h);g.fillRect(w/2-4,0,8,h);g.fillRect(w-8,0,8,h);g.fillRect(0,56,w,6);g.fillRect(0,h-16,w,16)});
+ /* plaques of the Square of Fame: a name and a pair of hands pressed into bronze ("imprinted with her name and handprints", wembleypark.com). Only names given there and in reports of the unveilings; the hands are nobody's */
+ A.fame=['MADONNA','CLIFF RICHARD','STATUS QUO','KYLIE MINOGUE','DOLLY PARTON','GEORGE MICHAEL','LIONEL RICHIE','BRYAN ADAMS','WESTLIFE','ALICE COOPER','TORVILL & DEAN','SHIRLEY BASSEY'].map((nm,j)=>art(148,148,(g,w,h)=>{let q=j*7919+13;const r=()=>(q=q*48271%2147483647)/2147483647,G=g.createLinearGradient(0,0,w,h);G.addColorStop(0,'#5d4a33');G.addColorStop(.5,'#4b3a27');G.addColorStop(1,'#3c2e20');g.fillStyle=G;g.fillRect(0,0,w,h);for(let i=0;i<420;i++){g.fillStyle=r()<.5?'rgba(214,170,112,.10)':'rgba(40,26,14,.12)';g.beginPath();g.arc(r()*w,r()*h,1+r()*5,0,7);g.fill()}g.strokeStyle='#8a7048';g.lineWidth=1.2;g.strokeRect(6,6,w-12,h-12);
+  const hand=(s,o,c)=>{g.save();g.translate(w/2+s*32+o,70+o);g.rotate(s*.13+(r()-.5)*.06);g.scale(s,1);g.strokeStyle=g.fillStyle=c;g.lineCap='round';g.beginPath();g.ellipse(0,13,16,18,0,0,7);g.fill();for(const[x,y,X,Y,l]of[[-11,2,-16,-22,8],[-4,-1,-6,-33,8.5],[4,-1,5,-34,8.5],[11,3,15,-26,7.5],[-13,16,-27,2,9]]){g.lineWidth=l;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}g.restore()};const d=r();for(const s of[-1,1]){r();const k=q;hand(s,1.3,'#8a7048');q=k;hand(s,-1.1,'#1c130b');q=k;hand(s,0,'#a07f4c')}
+  g.font='600 '+(nm.length>12?14:16)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1c130b';g.fillText(nm,w/2-.7,125.3,w-22);g.fillStyle='#b4925c';g.fillText(nm,w/2,126,w-22)}));
  STREETKIT.pack();
  /* ---- pieces ---- */
  const flat=(kit,x,n,w,d,a,uv,cl=SK_WHITE,mt=SK_PAINT,lift=.02)=>{const c=Math.cos(a),s=Math.sin(a),P=(u,v_)=>{const X=x+u*c-v_*s,N=n+u*s+v_*c;return[X,hP(X,N)+lift,-N]},p=[P(-w/2,-d/2),P(w/2,-d/2),P(w/2,d/2),P(-w/2,d/2)],N=[0,1,0],Q=[[uv[0],uv[1]],[uv[2],uv[1]],[uv[2],uv[3]],[uv[0],uv[3]]];for(const t of[[0,1,2],[0,2,3]])kit.tri(t.map(i=>p[i]),[N,N,N],t.map(i=>Q[i]),cl,mt)};
@@ -122,6 +126,8 @@ const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or th
  PLOB.length=PL_;
  // Hello Wembley Park (p037), on its dark plinth
  {const f=at(KC,-147,235.6,-1.05);f.box(0,0,0,4.4,.20,1.9,K('#4b5054'),[.5,.3,0,0],{b:.02});f.box(0,0,0,4.5,.10,2.0,BLK,SK_PAINT);for(let i=0;i<7;i++)f.pic(0,1.86,-.16+i*.045,4.0,2.69,A.hello,i===6?SK_WHITE:K('#101012'),i===6?[.3,0,.10,0]:SK_PAINT);for(const u of[-1.35,-.45,.45,1.35]){f.cyl([u,.2,-.12],[u,1.3,-.12],.035,INX,SK_GAL,{s:7});f.cyl([u,.2,-.75],[u,1.1,-.14],.028,INX,SK_GAL,{s:6})}for(let u=-2;u<2.1;u+=.7)f.ob([u,-.5,.45],[u,.5,.45])}
+ /* the Square of Fame, on the doorstep of the arena: bronze plaques let into the paving. How they lie exactly is not known; here in one row, as one meets them walking up to the doors */
+ A.fame.forEach((uv,i)=>{const[x,n,a]=FAMEROW(i);flat(KC,x,n,.66,.66,a,uv,SK_WHITE,[.36,.62,0,0],.016)});
  KC.mesh();
  // the entrance hall throws its own light: painted into the shared lamp map
  {const L=U.uLight.value,im=L.image,g=im.getContext('2d'),k=im.width/GW,pool=(x,n,r,c)=>{const X=(x-TR.x0)*k,Y=(TR.n0-n)*k,G=g.createRadialGradient(X,Y,0,X,Y,r*k);G.addColorStop(0,c);G.addColorStop(.35,c.replace(/[\d.]+\)$/,m=>parseFloat(m)*.5+')'));G.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.fillStyle=G;g.fillRect(X-r*k,Y-r*k,2*r*k,2*r*k)};g.save();g.globalCompositeOperation='lighter';for(const x of[-20,-8,4,14])pool(x,155,9,'rgba(255,232,200,.55)');g.restore();L.needsUpdate=true}}

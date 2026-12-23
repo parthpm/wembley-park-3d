@@ -1,5 +1,6 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import bpy,sys,time,numpy as np
-S='/path/to/work/'
+S=WORK+''
 R=S+'ast/rb/'
 for x in sys.argv[sys.argv.index('--')+1:]:
   w,talk,idle=x.split(':');t0=time.time();out={}

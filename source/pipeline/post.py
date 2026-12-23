@@ -1,5 +1,6 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import OpenEXR,numpy as np,cv2,sys
-S='/path/to/work/'
+S=WORK+''
 def load(p):
   c=OpenEXR.File(p).parts;im=z=None
   for q in c:

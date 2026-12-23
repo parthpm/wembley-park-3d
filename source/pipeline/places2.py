@@ -1,3 +1,4 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import json
 d=json.load(open('places_raw.json'));O=[];N=[]
 def kind(t,i):
@@ -27,4 +28,4 @@ for x,n,t in d['P']:
   k=t.get('amenity') or t.get('leisure') or t.get('tourism') or t.get('man_made') or t.get('barrier') or t.get('advertising')
   if k in('bench','bicycle_parking','waste_basket','recycling','toilets','drinking_water','artwork','bicycle_repair_station','fountain','cafe','restaurant','fast_food','pub','bollard','obelisk','taxi','food_court','column'):N.append([x,n,k])
 import collections;print(collections.Counter(o['k'] for o in O),collections.Counter(n[2] for n in N))
-open('/path/to/wembley-park/data/places.js','w').write('// Parks, ponds, play areas, courts, planting and street furniture: OpenStreetMap contributors, ODbL.\nwindow.WPLACES='+json.dumps(dict(W=O,N=N),separators=(',',':'))+';')
+open(ROOT+'data/places.js','w').write('// Parks, ponds, play areas, courts, planting and street furniture: OpenStreetMap contributors, ODbL.\nwindow.WPLACES='+json.dumps(dict(W=O,N=N),separators=(',',':'))+';')

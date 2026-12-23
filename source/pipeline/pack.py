@@ -1,6 +1,7 @@
+import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import numpy as np,cv2,base64,io,json,glob,os
 from PIL import Image
-P='/path/to/wembley-park/';e=lambda b:base64.b64encode(b).decode()
+P=ROOT+'';e=lambda b:base64.b64encode(b).decode()
 def webp(a,q=82):
   b=io.BytesIO();Image.fromarray(a).save(b,'WEBP',quality=q,method=4);return 'data:image/webp;base64,'+e(b.getvalue())
 # surfaces: albedo as ratio to its own mean (so any building colour can be applied), normal xy + roughness

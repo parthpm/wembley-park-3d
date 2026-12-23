@@ -1,5 +1,5 @@
 // light.mjs <url> <phone|desk>: frame times while the light changes, standing and riding
-import {createRequire} from 'module';const {chromium}=createRequire('/path/to/node_modules_parent/')('playwright');const[,,U,K]=process.argv,ph=K==='phone';setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},75000);
+import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');const[,,U,K]=process.argv,ph=K==='phone';setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},75000);
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),cx=await b.newContext({viewport:ph?{width:390,height:844}:{width:1440,height:810},deviceScaleFactor:ph?3:1,isMobile:ph,hasTouch:ph}),p=await cx.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto(U,{waitUntil:'commit'});await p.waitForFunction(()=>window.READY,null,{timeout:50000});await p.keyboard.press('KeyZ');await p.waitForTimeout(3500);
 await p.evaluate(()=>{window.F=[];let l=performance.now();const f=t=>{F.push([t,t-l]);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)});

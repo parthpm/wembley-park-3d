@@ -13,67 +13,92 @@ for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];const n
  GATE.length=0;for(let i=1;i<O2.length;i++)GATE.push([...O2[i-1],...O2[i]]);
  const cut=(x)=>{for(const e of GATE)if(x>=e[0]&&x<=e[2])return[x,lerp(e[1],e[3],(x-e[0])/(e[2]-e[0]))]};for(const[a,b]of[[E0X=O2[0][0]+.01,-23.3],[13.05,E1X=O2.at(-1)[0]-.01]]){const p=cut(a),q=cut(b);F.wall(q[0],q[1],p[0],p[1],6,POD,st)}
  const R_=[o[0],...O2,o.at(-1)];for(let i=1;i<R_.length;i++){const[a,b]=[R_[i-1],R_[i]];tube(v(a[0],POD+1.1,a[1]),v(b[0],POD+1.1,b[1]),.05);tube(v(a[0],POD+.6,a[1]),v(b[0],POD+.6,b[1]),.025)}}
-// outer glazing; the north centre bay is set back between projecting glass ends, as built
-const BAY=Math.asin(46/144),inBay=a=>Math.abs(a-Math.PI/2)<BAY;
-// the bowl's own curtain wall: dark blue-green glass in tall panes, floors and galleries dimly behind it, warm when the lights are on
+// outer glazing. The entrance bay is set back between glass ends: 64 m wide and centred on the axis of the Olympic Steps (measured in p007 and p026)
+const BA=Math.PI/2+6/144,BAY=.224,BM=.2185;
+/* the bowl's curtain wall, all in one: dark blue-green panes in a thin grid, floors and galleries dimly behind them, the town mirrored in front - and the big screens, which hang
+   INSIDE the building: the grid runs across them and the reflections lie over them. LEDG is filled in by 07 (pictures) and 18 (brightness).
+   aU = metres along the wall (to the right as you face it), height, kind: 0 the outer wall, 1 doors and ground floor, 2 the terrace floor over the bay, 3 the main wall over the entrance */
+const LEDG={uLF:{value:null},uLA:{value:null},uLC:{value:new C(0,0,0)}};
 const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx-ax,bn-an),N=[(bn-an)/L,0,(bx-ax)/L],q=[[ax,an,y0,u0],[bx,bn,y0,u1],[bx,bn,y1,u1],[ax,an,y1,u0]];for(const i of[0,1,2,0,2,3]){const[x,n,y,u]=q[i];this.p.push(x,y,-n);this.n.push(...N);this.u.push(u,y,k)}}};
-{const N=180;for(let i=0;i<N;i++){const a=i/N*6.28319,b=(i+1)/N*6.28319,r=inBay((a+b)/2)?139:144,p=[Math.cos(a)*r,10+Math.sin(a)*r],q=[Math.cos(b)*r,10+Math.sin(b)*r],u0=-a*r,u1=-b*r;
-  if(r===139){const k=130.5/139,P_=[p[0]*k,10+(p[1]-10)*k],Q_=[q[0]*k,10+(q[1]-10)*k];GZ.wall(...P_,...Q_,POD,28.6,u0*k,u1*k,1);GZ.wall(...p,...q,41.5,47,u0,u1,2)}
-  else if(Math.sin(a)>.2)GZ.wall(...p,...q,PIT-2,47,u0,u1);else F.wall(...p,...q,PIT-2,47,{...S(2,'#aeb3b4',2.4,4.4,i%5?.9:.0,.8),seed:.6},-(POD-PIT)-2,30)}
- for(const s of[-1,1]){const a=Math.PI/2-s*BAY,p=[Math.cos(a)*144.2,10+Math.sin(a)*144.2],q=[Math.cos(a)*138.5,10+Math.sin(a)*138.5];s>0?GZ.wall(...p,...q,POD-6,47,0,5.7):GZ.wall(...q,...p,POD-6,47,0,5.7)}
- // returns at the ends of the deep bay, and the glazed frontage at street level under the podium
- for(const s of[-1,1]){const a=Math.PI/2-s*BAY,p=[Math.cos(a)*139,10+Math.sin(a)*139],q=[Math.cos(a)*130,10+Math.sin(a)*130];s>0?GZ.wall(...p,...q,POD,31,0,9):GZ.wall(...q,...p,POD,31,0,9)}
+{const at=(r,a)=>[Math.cos(a)*r,10+Math.sin(a)*r],a0=BA+BAY,a1=BA-BAY+6.28319,N=156;
+ for(let i=0;i<N;i++){const a=lerp(a0,a1,i/N),b=lerp(a0,a1,(i+1)/N),p=at(144,a),q=at(144,b),w=a>4.6?6.28319:0;if(Math.sin(a)>.2)GZ.wall(...p,...q,PIT-2,47,(a-w)*144,(b-w)*144);else F.wall(...p,...q,PIT-2,47,{...S(2,'#aeb3b4',2.4,4.4,i%5?.9:.0,.8),seed:.6},-(POD-PIT)-2,30)}
+ for(let i=0;i<14;i++){const f=(h,r,y0,y1,k,o)=>{const a=lerp(BA-h,BA+h,i/14),b=lerp(BA-h,BA+h,(i+1)/14);GZ.wall(...at(r,a),...at(r,b),y0,y1,(a-o)*r,(b-o)*r,k)};f(BAY,130.5,POD,31.7,1,0);f(BAY,139,44,47,2,0);f(BM,140.4,34.6,43.5,3,BA-BM)}
+ // the glass ends of the bay, and the sides of the deep part under the main wall
+ for(const s of[-1,1]){const a=BA-s*BAY;for(const[r0,r1,y0,y1]of[[144.1,138.8,POD-6,47],[139,130.4,POD,31.7]]){const p=at(r0,a),q=at(r1,a),L=r0-r1;s>0?GZ.wall(...p,...q,y0,y1,0,L,1.4):GZ.wall(...q,...p,y0,y1,0,L,1.4)}}
+ // the glazed frontage at street level under the podium
  {let u=0;for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];if(p.y<118||q.y<118||Math.abs(p.x)>76||Math.abs(q.x)>76)continue;const L=Math.hypot(q.x-p.x,q.y-p.y),nx=(q.y-p.y)/L*.22,nn=-(q.x-p.x)/L*.22;GZ.wall(p.x+nx,p.y+nn,q.x+nx,q.y+nn,Math.min(hT(p.x,p.y),hT(q.x,q.y))+.1,13.0,u,u+L,1);u+=L}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(GZ.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(GZ.n,3));g.setAttribute('aU',new THREE.Float32BufferAttribute(GZ.u,3));
- const m=new THREE.Mesh(g,patch(M(0xffffff,.4,0,{side:2}),'attribute vec3 aU;varying vec3 vU,vW,vNw;','vU=aU;vW=transformed;vNw=normal;','varying vec3 vU,vW,vNw;'+LMG,{'color_fragment':`#include <color_fragment>
- vec3 N0=normalize(vNw),Vv=normalize(cameraPosition-vW);float bd=length(cameraPosition-vW);vec2 pn=vec2(vU.z>.5&&vU.z<1.5?2.45:1.52,vU.z>1.5?2.75:3.45);vec2 pc=vec2(vU.x,vU.y-20.8)/pn,pi=floor(pc),pf=fract(pc),fw=fwidth(pc)+1e-4;
- vec2 md=min(pf,1.-pf)*pn;vec2 mw=fw*pn;float mu=max(smoothstep(.045+mw.x,.03,md.x)*min(1.,.075/mw.x+.25),smoothstep(.06+mw.y,.04,md.y)*min(1.,.1/mw.y+.25));float cap=smoothstep(.012,.0,abs(md.x-.0))*.5;
- float ph=h21(pi+7.);vec3 Tn=vec3(N0.z,0.,-N0.x);vec3 Ng=normalize(N0+Tn*(ph-.5)*.030+vec3(0.,(h21(pi+3.)-.5)*.028,0.)+Tn*(vn(vec2(vU.x,vU.y)*.7)-.5)*.02);vec3 R=reflect(-Vv,Ng);float nv=max(dot(Vv,Ng),0.),Fr=.24+.76*pow(1.-nv,5.);
- // what the glass mirrors: sky, and the towers over the way as a soft dark skyline
- float az=atan(R.x,-R.z);float sk=.10+.16*step(.45,h21(vec2(floor(az*13.),2.)))*h21(vec2(floor(az*13.),5.))+.05*vn(vec2(az*60.,1.));vec3 rs=skyCol(R),tw=mix(uAmb*.34+uSunC*.012,uAmb*.18,step(.5,fract(R.y*38.))*step(.4,fract(az*50.)))+uNight*vec3(1.,.72,.42)*.10*step(.72,h21(floor(vec2(az*50.,R.y*38.))));
- vec3 rf=mix(tw,rs,smoothstep(sk-.012,sk+.012,R.y))+uSunC*smoothstep(.9994,.9998,dot(R,uSunD))*18.;
+ const gm=M(0xffffff,.4,0,{side:2});gm.userData.u=LEDG;
+ const m=new THREE.Mesh(g,patch(gm,'attribute vec3 aU;varying vec3 vU,vW,vNw;','vU=aU;vW=transformed;vNw=normal;','varying vec3 vU,vW,vNw;uniform sampler2D uLF,uLA;uniform vec3 uLC;'+LMG+`uniform float uMatch;
+ // one slide after another off a sheet of n columns by m rows, wiped sideways; the lamps show when you stand close
+ vec3 slide(sampler2D t,vec2 cr,vec2 uv,vec2 px){float n=cr.x*cr.y*.5,T=uTime/11.+.35,s0=floor(T),w=step(uv.x+sin(uv.y*9.)*.012,smoothstep(.93,1.,fract(T))*1.05-.02),c=mod(s0+w,n)+step(.5,uMatch)*n;vec2 dx=dFdx(uv)/cr,dy=dFdy(uv)/cr;
+  vec3 o=textureGrad(t,(vec2(mod(c,cr.x),cr.y-1.-floor(c/cr.x))+clamp(uv,.004,.996))/cr,dx,dy).rgb;vec2 q=uv*px;float f=max(length(dFdx(q)),length(dFdy(q)));return o*mix(1.,smoothstep(.52,.20,length(fract(q)-.5))*2.1+.03,clamp(1.35-f*2.6,0.,1.));}`,{'color_fragment':`#include <color_fragment>
+ vec3 N0=normalize(vNw),Vv=normalize(cameraPosition-vW);float bd=length(cameraPosition-vW);bool k0=vU.z<.5,k2=vU.z>1.5&&vU.z<2.5,k3=vU.z>2.5;
+ vec2 pn=k3?vec2(2.45,4.45):vec2(2.4,k2?3.:3.45);vec2 pc=vec2(vU.x,vU.y-(k3?34.6:k2?44.:26.3))/pn,pi=floor(pc),pf=fract(pc),fw=fwidth(pc)+1e-4;
+ vec2 md=min(pf,1.-pf)*pn,mw=fw*pn;float mu=max(smoothstep(.045+mw.x,.03,md.x)*min(1.,.075/mw.x+.12),smoothstep(.05+mw.y,.035,md.y)*min(1.,.085/mw.y+.12));
+ // no two panes hang quite alike, so the picture in them breaks from one to the next
+ float ph=h21(pi+7.);vec3 Tn=vec3(N0.z,0.,-N0.x);vec3 Ng=normalize(N0+Tn*(ph-.5)*.022+vec3(0.,(h21(pi+3.)-.5)*.022,0.)+Tn*(vn(vec2(vU.x,vU.y)*.7)-.5)*.016);vec3 R=reflect(-Vv,Ng);float nv=max(dot(Vv,Ng),0.),Fr=.23+.77*pow(1.-nv,5.);
+ // what the glass mirrors: sky, and from nearby the true blocks over the way (the city map); from afar a soft dark skyline does
+ vec3 rf=vec3(0.);float wn=uRefl>.5?smoothstep(380.,320.,bd):0.;
+ if(wn>0.)rf=envRay(vW+N0*1.2,R,.5)*vec3(.92,1.,1.03);
+ if(wn<1.){float az=atan(R.x,-R.z);float sk=.07+.15*step(.45,h21(vec2(floor(az*13.),2.)))*h21(vec2(floor(az*13.),5.))+.04*vn(vec2(az*60.,1.));vec3 tw=mix(uAmb*.24+uSunC*.010,uAmb*.13,step(.5,fract(R.y*38.))*step(.4,fract(az*50.)))+uNight*vec3(1.,.72,.42)*.10*step(.72,h21(floor(vec2(az*50.,R.y*38.))));
+  rf=mix(mix(tw,skyCol(R),smoothstep(sk-.012,sk+.012,R.y))+uSunC*smoothstep(.9994,.9998,dot(R,uSunD))*18.,rf,wn);}
  // behind the glass: slab edges, columns, gallery lights
- vec3 rd=-Vv;vec3 td=vec3(dot(rd,Tn),rd.y,max(-dot(rd,N0),.08));vec2 q=vec2(vU.x,vU.y)+td.xy/td.z*3.2;vec2 fw2=fwidth(q)+1e-4;float fl=(q.y-20.8)/6.9,sl=smoothstep(.07,.04,abs(fract(fl)-.5)-.0)*1.;sl=smoothstep(.055+fw2.y/6.9,.045,abs(fract(fl)-.5));float co=smoothstep(.055+fw2.x/9.6,.045,abs(fract(q.x/9.6)-.5));float ln=smoothstep(.03+fw2.y/6.9,.0,abs(fract(fl+.07)-.5))*step(.35,fract(q.x/2.4+.2*floor(fl)));
- float upk=mix(.55,1.,smoothstep(0.,1.,fract(fl+.5)));vec3 inn=vec3(.019,.031,.034)*upk*(.7+.6*h21(vec2(floor(q.x/9.6),floor(fl))));inn=mix(inn,vec3(.15,.165,.165),sl*.8);inn=mix(inn,vec3(.17,.18,.175),co*.55*(1.-sl));vec3 bg=inn*(uAmb*1.5+uSunC*.04);bg+=vec3(1.,.93,.78)*ln*(.05*(1.-uNight)+uNight*1.1);bg+=vec3(1.,.80,.50)*uNight*(.20+.35*vn(vec2(q.x*.13,floor(fl)*3.)))*(.35+.65*fract(fl+.5))*(1.-.6*co);
- vec3 gcol=bg*vec3(.74,.94,.95)*(1.-Fr)+rf*mix(vec3(.72,.90,.90),vec3(1.),Fr)*Fr;float gz=1.-mu;diffuseColor.rgb=mix(vec3(.10,.115,.12),vec3(.02),gz);float gvis=1.;`,'roughnessmap_fragment':'float roughnessFactor=.45;','opaque_fragment':'outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'}));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
-{ for(let k=-5;k<=5;k++){const a=Math.PI/2+k*.057;tube(v(Math.cos(a)*142,POD,10+Math.sin(a)*142),v(Math.cos(a)*142,31,10+Math.sin(a)*142),.42)}}
+ vec3 td=vec3(dot(-Vv,Tn),-Vv.y,max(dot(Vv,N0),.08));vec2 q=vec2(vU.x,vU.y)+td.xy/td.z*3.2,fw2=fwidth(q)+1e-4;float fl=(q.y-20.8)/6.9,sl=smoothstep(.055+fw2.y/6.9,.045,abs(fract(fl)-.5)),co=smoothstep(.055+fw2.x/9.6,.045,abs(fract(q.x/9.6)-.5)),ln=smoothstep(.03+fw2.y/6.9,.0,abs(fract(fl+.07)-.5))*step(.35,fract(q.x/2.4+.2*floor(fl)));
+ float upk=mix(.55,1.,smoothstep(0.,1.,fract(fl+.5)));vec3 inn=vec3(.014,.026,.029)*upk*(.7+.6*h21(vec2(floor(q.x/9.6),floor(fl))));inn=mix(inn,vec3(.060,.075,.075),sl*.8);inn=mix(inn,vec3(.075,.088,.085),co*.55*(1.-sl));vec3 bg=inn*(uAmb*1.5+uSunC*.04);bg+=vec3(1.,.93,.78)*ln*(.03*(1.-uNight)+uNight*1.1);bg+=vec3(1.,.80,.50)*uNight*(.20+.35*vn(vec2(q.x*.13,floor(fl)*3.)))*(.35+.65*fract(fl+.5))*(1.-.6*co);
+ // the terrace floor: small lamps in its ceiling
+ if(k2){vec2 d=(fract(vec2(vU.x/1.9,(vU.y-44.)/1.05)+.5*vec2(floor((vU.y-44.)/1.05),0.))-.5)*vec2(1.9,1.05);bg+=vec3(1.,.95,.86)*smoothstep(.10+mw.x,.05,length(d))*min(1.,.02/(mw.x*mw.x+.02))*(.35+uNight);}
+ // the screens, a stride behind the panes
+ {vec2 sp=vec2(vU.x,vU.y)+td.xy/td.z*.9;float sa=sp.x/144.-${BA.toFixed(5)},sd=(abs(sa)-.2526)*144.;vec2 lu=k3?vec2(sp.x/${(BM*2*140.4).toFixed(2)},(sp.y-34.9)/8.4):vec2(sa>0.?sd/16.6:1.-sd/16.6,(sp.y-34.9)/8.4);
+  if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)bg=bg*.45+(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8)*uLC;}
+ vec3 gcol=bg*vec3(.80,.95,.96)*(1.-Fr)+rf*mix(vec3(.70,.89,.91),vec3(1.),Fr)*Fr;float gz=1.-mu;
+ // the coloured band under the outer wall tells the green from the yellow entrances (p007, p011, p026); beneath it the wall is set back in the shade
+ if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.045,.053,.056),vec3(.02),gz);float gvis=1.;`,'roughnessmap_fragment':'float roughnessFactor=.45;','opaque_fragment':'outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'}));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
+/* what is painted what: the steel of the roof's edge is mid grey, the raking legs and the columns of the entrance nearly white */const TINT=[],tint=(c,n0)=>{for(let i=n0;i<tubes.length;i++)TINT[i]=c};
+{const n0=tubes.length;for(let k=0;k<6;k++){const a=BA+(k-2.5)*.0705;tube(v(Math.cos(a)*139,POD,10+Math.sin(a)*139),v(Math.cos(a)*139,31.7,10+Math.sin(a)*139),.36)}tint('#dcdedb',n0)}
 // gutter ring, roof disc (centre offset 13 m south of ring – measured), trusses
 const RC=[0,-3],RR=126,rimY=a=>62+6*Math.sin(a)**2,rp=a=>[RC[0]+Math.cos(a)*RR,RC[1]+Math.sin(a)*(Math.sin(a)>0?RR*.965:RR*1.08)];
-const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),lv=K('#726f6b'),lw=K('#2f2f2f');const tp=a=>{const p=rp(a),w=Math.max(0,Math.sin(a)),k=Math.pow(w,.6);return[lerp(p[0],Math.cos(a)*133,k),lerp(p[1],10+Math.sin(a)*133,k),lerp(rimY(a),64,k)]};
+const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),re=K('#5d6365'),lv=K('#84817c'),lw=K('#54514e'),cc=K('#a19e98'),dg=K('#26272b');
+/* the edge of the roof, triangulated from the far view (p000) and two near ones (p007, p026): from the cornice a ribbed skirt climbs inwards to a concrete band; over it stands a
+   three-boomed ring truss - a top boom, one behind it at the roof's edge, one below. o metres out from the roof's edge, h metres below it, as they are in the north; elsewhere in proportion to the room there is */
+const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypot(c*145,13+n*145)-Math.hypot(p[0],p[1]+3))/36,.1,1);return[p[0]+c*o*f,p[1]+n*o*f,rimY(a)-h]};
 {const N=144;for(let i=0;i<N;i++){const a=i/N*6.28319,b=(i+1)/N*6.28319,P=(r,y,t)=>[Math.cos(t)*r,y,-(10+Math.sin(t)*r)];
   RS.quad(P(137,47.5,a),P(145.4,47.5,a),P(145.4,47.5,b),P(137,47.5,b),K('#a9acac'));RS.quad(P(145.4,46.7,a),P(145.4,46.7,b),P(145.4,47.5,b),P(145.4,47.5,a),K('#c3c6c6'));RS.quad(P(145.4,46.7,b),P(145.4,46.7,a),P(138,46.7,a),P(138,46.7,b),rd);
-  const p=rp(a),q=rp(b),ya=rimY(a),yb=rimY(b);const e=(t,pp,k,y)=>[lerp(pp[0],Math.cos(t)*138,k),y,-lerp(pp[1],10+Math.sin(t)*138,k)];
-  // ribbed louvres behind the truss, then the top chord and roof edge
-  const T0=tp(a),T1=tp(b),L=(t,T,k)=>[lerp(Math.cos(t)*138,T[0],k*.94),lerp(47.2,T[2]-1.2,k),-lerp(10+Math.sin(t)*138,T[1],k*.94)];for(let k=0;k<9;k++){const c0=k/9,c1=(k+.55)/9,c2=(k+1)/9;RS.quad(L(a,T0,c0),L(b,T1,c0),L(b,T1,c1),L(a,T0,c1),lv);RS.quad(L(a,T0,c1),L(b,T1,c1),L(b,T1,c2),L(a,T0,c2),lw)}
-  RS.quad([T0[0],T0[2]-.7,-T0[1]],[T1[0],T1[2]-.7,-T1[1]],[T1[0],T1[2]+.3,-T1[1]],[T0[0],T0[2]+.3,-T0[1]],rw);RS.quad([T0[0],T0[2]+.3,-T0[1]],[T1[0],T1[2]+.3,-T1[1]],[q[0],yb+.5,-q[1]],[p[0],ya+.5,-p[1]],rg);
-  RS.quad([p[0],ya-1.6,-p[1]],[q[0],yb-1.6,-q[1]],[q[0],yb+.5,-q[1]],[p[0],ya+.5,-p[1]],rw);
+  const p=rp(a),q=rp(b),ya=rimY(a),yb=rimY(b);
+  // ribbed skirt, concrete band, dark glazing up to the roof's edge
+  const C0=EDG(a,6.8,8.7),C1=EDG(b,6.8,8.7),L=(t,T,k)=>[lerp(Math.cos(t)*143.6,T[0],k),lerp(47.5,T[2],k),-lerp(10+Math.sin(t)*143.6,T[1],k)];for(let k=0;k<7;k++){const c0=k/7,c1=(k+.72)/7,c2=(k+1)/7;RS.quad(L(a,C0,c0),L(b,C1,c0),L(b,C1,c1),L(a,C0,c1),lv);RS.quad(L(a,C0,c1),L(b,C1,c1),L(b,C1,c2),L(a,C0,c2),lw)}
+  {const E=(t,o,h)=>{const e=EDG(t,o,h);return[e[0],e[2],-e[1]]};RS.quad(E(a,6.8,8.7),E(b,6.8,8.7),E(b,6,5.3),E(a,6,5.3),cc);RS.quad(E(a,5.6,5.3),E(b,5.6,5.3),E(b,3.6,1.2),E(a,3.6,1.2),dg);RS.quad(E(a,3.6,1.2),E(b,3.6,1.2),E(b,0,-.5),E(a,0,-.5),re)}
+  
   // roof surface: rim -> opening
   const OPN=42,OPS=-52,OPX=66;const oq=(t)=>{const c=Math.cos(t),s=Math.sin(t),k=Math.min(OPX/Math.max(1e-6,Math.abs(c)),(s>0?OPN+3:-(OPS+3))/Math.max(1e-6,Math.abs(s)));return[c*k,-3+s*k]};
   const o1=oq(a),o2=oq(b),NR=8;for(let k=0;k<NR;k++){const t0=k/NR,t1=(k+1)/NR,Y=(yr,t)=>lerp(yr,72.6,Math.sin(t*1.5708)*.75+t*.25),X=(p,o,yr,t)=>[lerp(p[0],o[0],t),Y(yr,t),-lerp(p[1],o[1],t)];RS.quad(X(p,o1,ya,t0),X(q,o2,yb,t0),X(q,o2,yb,t1),X(p,o1,ya,t1),(i%6===0||k===4)?rg:rw)}
   RS.quad([o1[0],69.6,-o1[1]],[o2[0],69.6,-o2[1]],[o2[0],72.9,-o2[1]],[o1[0],72.9,-o1[1]],rg);
   }
- // the roof-edge truss: big open W panels, about ten metres to a bay
- for(let N2=92,i=0;i<N2;i++){const h=3.14159/N2,a=i*2*h,a2=a+h,a3=a+2*h,o=(t,r,y)=>v(Math.cos(t)*r,y,10+Math.sin(t)*r),T=tp(a2),m=v(T[0],T[2]+.4,T[1]),T2=tp(a2+2*h),m2=v(T2[0],T2[2]+.4,T2[1]),g1=o(a,144.9,47.9),g3=o(a3,144.9,47.9);tube(g1,m,.36);tube(g3,m,.36);tube(m,m2,.40);tube(o(a2,138.6,47.6),m,.17);tube(o(a,138.4,47.6),g1,.2)}
- for(let i=0;i<72;i++){const a=i/72*6.28319,b=(i+1)/72*6.28319;tube(v(Math.cos(a)*144.9,48,10+Math.sin(a)*144.9),v(Math.cos(b)*144.9,48,10+Math.sin(b)*144.9),.36)}}
-flushTubes(M(0xd3d6d7,.5,.1));
+ // the ring truss: a raking post at every bay, W legs up to the back boom, short ties forward to the top boom, and under it raking legs in pairs down to the cornice
+ {const NB=96,T=(i,o,h)=>{const e=EDG(i/NB*6.28319+BA,o,h);return v(e[0],e[2],e[1])},B=i=>{const a=i/NB*6.28319+BA;return v(Math.cos(a)*143.9,47.6,10+Math.sin(a)*143.9)};let n0=tubes.length;
+  for(let i=0;i<NB;i++){const l=T(i,8,8.4),t=T(i,11.5,.7),l2=T(i+1,8,8.4),m=T(i+.5,5,1.1);tube(l,t,.27);tube(l,m,.19);tube(m,l2,.19);tube(t,m,.13);tube(m,T(i+1,11.5,.7),.13);tube(t,T(i+1,11.5,.7),.24);tube(l,l2,.27);tube(m,T(i+1.5,5,1.1),.18);tube(B(i),l,.16)}tint('#a9afb1',n0);n0=tubes.length;
+  for(let i=0;i<NB;i++)tube(T(i,8.2,8.6),B(i+(i&1?-.27:.27)),.32);tint('#d3d6d7',n0)}}
+{const m=flushTubes(M(0xffffff,.5,.1)),c=new C(),d=K('#d3d6d7');for(let i=0;i<m.count;i++)m.setColorAt(i,TINT[i]?c.set(TINT[i]):d)}
 {const m=RS.mesh(finishM('bowlroof',0xffffff,.42,.25));m.userData.x='roof';scene.add(m)}
 // The north roof hangs from the arch: pyramid struts on its southern edge carry twin 120 mm catenary cables that run from rim to rim
 // (K. Kayvani, Structural Design of the Arch and Roof of Wembley Stadium, 2010; struts and their places from Geograph 4963979 and a photograph from the foot of the steps)
-const PYR=[[0,80.4],[41,79.9],[78,77.6],[104,73.2]].flatMap(([x,y])=>x?[[-x,y],[x,y]]:[[x,y]]).sort((a,b)=>a[0]-b[0]);
-for(const[x,y]of PYR){const e=Math.abs(x)>90,w=e?5:7.7,g=y-7.2;for(const s of[-1,1]){tube(v(x+s*w,g,43.5),v(x,y,48),.24);tube(v(x+s*w*.45,g,53),v(x,y,48),.2)}}
+// they stand 33 m apart about a middle at x -4.5 and rise 14 m over the roof: the far view and the one from the steps agree on both
+const PYR=[[0,86.6,73.2],[33.2,85,72.7],[65,81,70.4],[89,75.6,67.4]].flatMap(([x,y,g])=>x?[[-x-4.5,y,g],[x-4.5,y,g]]:[[-4.5,y,g]]).sort((a,b)=>a[0]-b[0]);
+for(const[x,y,g]of PYR){const w=Math.abs(x)>80?5:7.7;for(const s of[-1,1]){tube(v(x+s*w,g,43.5),v(x,y,48),.24);tube(v(x+s*w*.45,g,53),v(x,y,48),.2)}}
 flushTubes(white);
 // The arch: 315 m span, apex 184.6 m above sea level, leaning 22 degrees north. Twelve 457 mm chords, six turning each way, cross on 41 rings about 11 m apart
 // and are straight from ring to ring (504 lengths); 300 mm square rings, a round gangway inside each, both ends drawn out to a pencil point (Kayvani 2010; ring by ring from photographs)
-const arch=t=>{const x=157*t,q=1-t*t;return v(x-3*q,POD+131.8*q,47+52*q)};let archMat;
-{const nR=20,sp=10.75,P=[];{let L=0,o=arch(0);P.push([0,0]);for(let i=1;i<=2000;i++){const t=i/2000,q=arch(t);L+=q.distanceTo(o);o=q;P.push([L,t])}}
+// rounder at the shoulders than a parabola, and its rings 10.0 m apart: fitted to p000 and p007 together
+const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD+131.8*q,47+52*q)};let archMat;
+{const nR=20,sp=10.03,P=[];{let L=0,o=arch(0);P.push([0,0]);for(let i=1;i<=2000;i++){const t=i/2000,q=arch(t);L+=q.distanceTo(o);o=q;P.push([L,t])}}
  const at=s=>{const a=Math.abs(s);let i=P.findIndex(p=>p[0]>=a);if(i<0)i=P.length-1;return Math.sign(s)*P[i][1]},TP=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,.94,.83,.66,.44,.10],lean=new V3(0,Math.sin(rad(68.5)),-Math.cos(rad(68.5)));
  const node=k=>{const t=Math.abs(k)>nR?Math.sign(k):at(k*sp),p=arch(t),d=arch(Math.min(1,t+.004)).sub(arch(Math.max(-1,t-.004))).normalize(),nn=new V3().crossVectors(d,new V3().crossVectors(lean,d)).normalize(),bb=new V3().crossVectors(d,nn),R=3.45*TP[Math.abs(k)];return(a,r=1)=>p.clone().addScaledVector(nn,Math.cos(a)*R*r).addScaledVector(bb,Math.sin(a)*R*r)},N=new Map();for(let k=-nR-1;k<=nR+1;k++)N.set(k,node(k));
  for(let k=-nR-1;k<=nR;k++){const a=N.get(k),b=N.get(k+1),h=Math.PI/6;for(let i=0;i<6;i++)for(const s of[-1,1])tube(a(i*h*2+(k&1)*h),b(i*h*2+(k&1)*h+s*h),.2285)}
  for(let k=-nR;k<=nR;k++){const a=N.get(k),h=Math.PI/6;for(let i=0;i<12;i++)tube(a(i*h,.97),a(i*h+h,.97),.16);if(Math.abs(k)<19){for(let i=0;i<8;i++)tube(a(i*h*1.5,.52),a((i+1)*h*1.5,.52),.09);for(let i=0;i<4;i++)tube(a(i*h*3+h,.52),a(i*h*3+h,.97),.09)}}
- archMat=plainM('arch',0xf2f3f3,.4,.05,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,8);
+ archMat=plainM('arch',0xd2d6d8,.42,.15,{emissive:0xffffff,emissiveIntensity:0});flushTubes(archMat,6);
  // forestays zigzag down to the struts; backstays drop to the perimeter truss on the near side. Both start at every fourth ring
- const low=k=>N.get(k)(Math.PI,1.06),rimP=x=>v(x,64.4,10+Math.sqrt(133*133-x*x));
- [[2,0,41,9.5,28.5],[6,41,78,34,52],[10,78,104,60,77],[14,104,104,93,93]].forEach(([k,a,b,c,d])=>{for(const s of[-1,1]){const p=low(k*s);for(const x of a===b?[a]:[a,b]){const e=PYR.find(q=>q[0]===x*s||x===0&&q[0]===0);tube(p,v(e[0],e[1],48),.085)}for(const x of c===d?[c]:[c,d])tube(p,rimP(x*s),.085)}});
+ const low=k=>N.get(k)(Math.PI,1.06),rimP=x=>{const e=EDG(Math.acos(clamp((x-5)/138,-1,1)),11.5,.5);return v(e[0],e[2],e[1])};
+ [[2,0,33.2,6,28],[6,33.2,65,25,54],[10,65,89,50,84],[14,89,89,98,98]].forEach(([k,a,b,c,d])=>{for(const s of[-1,1]){const p=low(k*s);for(const x of a===b?[a]:[a,b]){const e=PYR.find(q=>Math.abs(q[0]+4.5-x*s)<.01);tube(p,v(e[0],e[1],48),.085)}for(const x of c===d?[c]:[c,d])tube(p,rimP(x*s),.085)}});
  {const C_=[[-119,63.5,27],...PYR.map(([x,y])=>[x,y,48]),[119,63.5,27]];for(let i=1;i<C_.length;i++)for(const o of[-.45,.45])tube(v(C_[i-1][0],C_[i-1][1]-o*.3,C_[i-1][2]+o),v(C_[i][0],C_[i][1]-o*.3,C_[i][2]+o),.075)}
  flushTubes(plainM('cable',0xe4e7e8,.6,0),5);for(const s of[-1,1]){const g=new THREE.CylinderGeometry(2.6,3.6,4,20);const m=new THREE.Mesh(g,M(0xb9b5ac,.8));m.position.copy(v(157*s,POD-1,47));scene.add(m)}}
 // seating bowl

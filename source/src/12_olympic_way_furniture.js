@@ -19,10 +19,10 @@ const HVM=[],MASTS=[];for(const n of[280.2,297])for(const x of[-31.5,-21,-19.2,6
   BL.push([x-s*1.46,y+7.75,n,n<520?0:1+((i+(s>0))&1),3+((i+(s>0))&1)]);tube(v(x-s*.1,y+3.36,n),v(x-s*2.62,y+3.36,n),.055);tube(v(x-s*.1,y+12.14,n),v(x-s*2.62,y+12.14,n),.055)}
  {const g=bg.clone(),a=new Float32Array(BL.length*2),m=new THREE.InstancedMesh(g,bannerMats[0],BL.length);BL.forEach((b,i)=>{a[i*2]=b[3];a[i*2+1]=b[4];o.position.copy(v(b[0],b[1],b[2]));o.rotation.set(0,Math.PI,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});g.setAttribute('aB',new THREE.InstancedBufferAttribute(a,2));m.castShadow=true;m.frustumCulled=false;scene.add(m)}
  // tall masts at the foot of the steps
- const tall=[]; for(const[x,n]of[[-36,272],[-6.5,274],[23,272],[-39,302],[21,302]]){const y=hT(x,n);PLOB.push([x,n,.42,30]);tall.push([x,y,n]);for(let j=0;j<28;j++)for(const s of[-1,1])heads.push([x+s*.42,y+13+j*.6,n,.52])}
+ const tall=[]; for(const[x,n]of[[-36,272],[-6.8,266.6],[23,272],[-39,302],[21,302]]){const y=hT(x,n),m=n<270;/* the one in the middle stands at the very foot of the steps (p007, p026) */PLOB.push([x,n,m?.32:.42,30]);tall.push([x,y,n]);for(let j=0;j<28;j++)for(const s of[-1,1])heads.push(m?[x+s*.17,y+11.2+j*.67,n,.30,1.9]:[x+s*.42,y+13+j*.6,n,.52])}
  {const mm=M(0xd9dcdc,.45,.2);flushTubes(mm,10);for(const[x,n,y]of MASTS)tube(v(x,y,n),v(x,y+13.3,n),.24);flushTubes(mm,18)}
  // the tall ones are plain grey steel, slimmer towards the top, with a close column of small floods up both sides (p003)
- for(const[x,y,n]of tall){tube(v(x,y,n),v(x,y+13,n),.36);tube(v(x,y+13,n),v(x,y+30,n),.29)}flushTubes(M(0x9a9fa1,.5,.35),14);
+ for(const[x,y,n]of tall){if(n<270){/* measured in p007: 55 cm thick at the foot, 36 at eight metres, under 30 at the top */[[0,1.4,.265],[1.4,2.8,.25],[2.8,4.4,.235],[4.4,6.4,.22],[6.4,9,.203],[9,12,.186],[12,20,.168],[20,30,.15]].forEach(([a,b,r])=>tube(v(x,y+a,n),v(x,y+b,n),r));continue}tube(v(x,y,n),v(x,y+13,n),.36);tube(v(x,y+13,n),v(x,y+30,n),.29)}flushTubes(M(0x9a9fa1,.5,.35),14);
 
  // bollards, benches, planters
  const bol=[];for(const n of[280.2,297])for(let x=-34;x<22;x+=1.9)if(!HVM.some(b=>b[1]===n&&Math.abs(b[0]-x)<2.4-.0)){bol.push([x,n]);PLOB.push([x,n,.14])}

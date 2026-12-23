@@ -207,7 +207,7 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
   float wr=max(0.,(nl+.35)/1.35);reflectedLight.directDiffuse+=diffuseColor.rgb*sc_*(gCl*.30+gHr*.22)*.318*(wr*wr-max(nl,0.)*.55);
   if(gHr>.3){vec3 V=normalize(vViewPosition),H=normalize(V+directionalLights[0].direction),U_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+vec3(0.,0.,.25)),T_=normalize(U_-normal*dot(U_,normal)+vec3(1e-4));float th=dot(T_,H)+(gSt-.5)*.35,s1=sqrt(max(0.,1.-th*th));reflectedLight.directSpecular+=gHr*sc_*(pow(s1,70.)*.030+pow(s1,14.)*.35*diffuseColor.rgb)*max(0.,nl*.8+.2);}
 
-  {float th=gSk*step(2.5,vC)*(smoothstep(.066,.078,abs(gQ0.z))+.35*exp(-pow((abs(gQ0.z)-.012)/.006,2.)-pow((gQ0.y-uFc[int(vA+.5)].x+.004)/.010,2.)));reflectedLight.directDiffuse+=gTN*sc_*vec3(1.,.22,.10)*th*.13*smoothstep(.1,-.7,nl);}}// ears and nostrils let red light through
+  {float th=gSk*step(2.5,vC)*(smoothstep(.066,.078,abs(gQ0.z))+.35*exp(-pow((abs(gQ0.z)-.012)/.006,2.)-pow((gQ0.y-uFc[int(vA+.5)].x+.004)/.010,2.)));reflectedLight.directDiffuse+=gTN*sc_*vec3(1.,.22,.10)*th*.07*smoothstep(.1,-.7,nl);}}// ears and nostrils let red light through
  #endif
   if(gEy>.3){vec3 V=normalize(vViewPosition),R=reflect(-V,normal);float g=smoothstep(.93,.985,dot(R,normalize((viewMatrix*vec4(.35,.85,.2,0.)).xyz+vec3(0.,0.,.55))));reflectedLight.directSpecular+=gEy*g*irradiance*.16;}
  `,

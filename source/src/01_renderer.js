@@ -13,6 +13,13 @@ const GL={sun:new Float32Array(4),haze:new Float32Array([.6,1,1.8,0]),glow:new F
 uniform vec4 gSun,gHaze,gGlow,gBnc;
 float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)+vec2(3.3,4.5);vec2 q=p+vec2(sin(p.y*1.3+1.1),sin(p.x*1.1+.4))*.8;float c=sin(q.x)*sin(q.y*1.15+.6)+.32*sin(q.x*2.7+q.y*1.3)*sin(q.y*3.1-q.x*.9);return 1.-gSun.w*smoothstep(.24,.66,c);}
 `;
+ /* the edge of a shadow is sharp where it leaves the foot of a thing and wider the higher the thing that casts it: the sun is a disc, not a point. The library reads sixteen
+    points of the shadow picture for one even blur; the same sixteen also tell how far up the caster is, so this costs nothing more. 1690 = far less near in 21_loop.js, metres */
+ {const k='shadowmap_pars_fragment',i=K[k].indexOf('shadow = (',K[k].indexOf('SHADOWMAP_TYPE_PCF_SOFT')),j=K[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else{const R=n=>`vec4 d${n}=vec4(${[-1,0,1,2].map(x=>`unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(${x}.,${n-1}.)))`)});vec4 c${n}=step(shadowCoord.z,d${n});`;
+  K[k]=K[k].slice(0,i)+[0,1,2,3].map(R).join('\n')+`
+  float hid=16.-dot(c0+c1+c2+c3,vec4(1.));if(hid>.5){float up=(shadowCoord.z-(dot((1.-c0)*d0+(1.-c1)*d1+(1.-c2)*d2+(1.-c3)*d3,vec4(1.)))/hid)*1690.,wd=clamp(.30+up*.07,.30,1.);
+  vec4 wx=mix(vec4(0.,1.-f.x,f.x,0.),vec4(1.-f.x,1.,1.,f.x)/3.,wd),wy=mix(vec4(0.,1.-f.y,f.y,0.),vec4(1.-f.y,1.,1.,f.y)/3.,wd);shadow=dot(vec4(dot(c0,wx),dot(c1,wx),dot(c2,wx),dot(c3,wx)),wy);}
+`+K[k].slice(j)}}
  K.fog_pars_vertex='#ifdef USE_FOG\n varying vec3 vFogV;\n#endif';K.fog_vertex='#ifdef USE_FOG\n vFogV=mvPosition.xyz;\n#endif';
  K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
  // aerial perspective: blue light is scattered most, so near distance turns blue before it turns pale; brighter towards the sun; thinner with height
@@ -27,7 +34,7 @@ float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)
 #endif
 `+K.lights_fragment_maps+`
 #if defined( RE_IndirectDiffuse )
- {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=.62+.50*smoothstep(-.7,1.,gN.y);irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
+ {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=.42+.68*smoothstep(-.7,1.,gN.y);irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
 #endif`;
  for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;u.gSun={value:GL.sun};u.gHaze={value:GL.haze};u.gGlow={value:GL.glow};u.gBnc={value:GL.bnc}}}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);

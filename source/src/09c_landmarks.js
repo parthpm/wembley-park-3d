@@ -2,8 +2,8 @@
 {const lum=BLUM,ST=(t,x,c,c2,o)=>({t,x,c:K(c),c2:K(c2),bw:3,fh:4,ww:.9,wh:.9,gf:0,bal:null,pal:null,seed:.37,shop:1,...o}),frame=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(F,ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},
   wall=(ax,an,bx,bn,y0,y1,s)=>{const k=WALLS.length;F.wall(ax,an,bx,bn,y0,y1,s,0,y1-y0);WALLS.length=k};
  const nov=D.B.find(b=>b.n==='Novotel London');if(nov){
-  const f0=nov.f0??nov.b,TAN=['#b98f72','#ae8468','#c29a7d','#aa7d62'].map(K),BRD=K('#5f3d33'),DK=K('#211d1c'),GRY=K('#4a4d50'),WR=[9.8,607.1],SP=572,
-   glass=ST(8,2,'#40352f','#2b2523',{bw:3.7,fh:7,gf:4.7,ww:.92,wh:.9,wk:0}),plain=ST(8,3,'#6f4a3b','#403a37',{bw:3.05,fh:2.95,ww:.36,wh:.66,wk:4,fc:3}),
+  const f0=nov.f0??nov.b,TAN=['#a4694c','#9b6246','#ac7153','#9e664b'].map(K),BRD=K('#653629'),DK=K('#211d1c'),GRY=K('#4a4d50'),WR=[9.8,607.1],SP=572,
+   glass=ST(8,2,'#40352f','#2b2523',{bw:3.7,fh:7,gf:4.7,ww:.92,wh:.9,wk:0}),plain=ST(8,3,'#6c3a2b','#403a37',{bw:3.05,fh:2.95,ww:.36,wh:.66,wk:4,fc:3}),
    rise=u=>u<35?lerp(24.2,26.2,u/35):lerp(32.2,36.4,(u-35)/30);
   const ring=pts(nov.p);if(THREE.ShapeUtils.isClockWise(ring))ring.reverse();
   for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length],g=frame(p.x,p.y,q.x,q.y,f0),west=q.y<p.y&&Math.abs(q.x-p.x)<5&&p.x<15,south=p.y<545||q.y<545,L=g.L;
@@ -11,7 +11,7 @@
    if(west||south&&!west&&Math.abs(q.x-p.x)>10&&Math.min(p.y,q.y)<545){// boarded front, dark window slots, boxes thrown forward and staggered floor to floor
     const top=west?rise:u=>36.4-u*.02,seg=west?[[0,35],[35,L]]:[[0,L]];
     for(const[a,b]of seg){const m=Math.ceil((b-a)/6);for(let k=0;k<m;k++){const u0=lerp(a,b,k/m),u1=lerp(a,b,(k+1)/m),h0=top(u0+.01)-5.4,h1=top(u1-.01)-5.4;F.part([g.P(u0,.02,5.4),g.P(u1,.02,5.4),g.P(u1,.02,5.4+h1),g.P(u0,.02,5.4+h0)],g.dir(0,1,0),9,BRD,BRD,u1-u0,Math.max(h0,h1),{wk:1,hl:h0,hr:h1});F.part([g.P(u0,.14,5.25+h0),g.P(u1,.14,5.25+h1),g.P(u1,.14,5.48+h1),g.P(u0,.14,5.48+h0)],g.dir(0,1,0),9,GRY,GRY,u1-u0,.23);F.part([g.P(u0,.14,5.48+h0),g.P(u1,.14,5.48+h1),g.P(u1,-.5,5.48+h1),g.P(u0,-.5,5.48+h0)],[0,1,0],9,GRY,GRY,u1-u0,.6)}}
-    const pit=2.62,nc=Math.floor((L-.8)/pit);for(let j=0;j<nc;j++){const uc=.75+j*pit+pit/2,off=[0,1.45,.55,2.0][j%4];for(let y=5.75+off,k=0;;y+=2.95,k++){const cap=top(uc)-.55,sg=west&&uc>33.5&&uc<49?cap-3.6:cap;if(y+2.55>sg)break;const r=hash('nv'+i+'_'+j+'_'+k),bh=r>.72&&y+3.3<sg?3.05:2.5,bo=.50+.28*hash('no'+j+'_'+k);
+    const pit=2.62,nc=Math.floor((L-.8)/pit);for(let j=0;j<nc;j++){const uc=.75+j*pit+pit/2,off=[0,1.45,.55,2.0][j%4];for(let y=5.75+off,k=0;;y+=2.95,k++){const cap=top(uc)-.55,sg=west&&uc>42.5&&uc<59?cap-3.4:cap;if(y+2.55>sg)break;const r=hash('nv'+i+'_'+j+'_'+k),bh=r>.72&&y+3.3<sg?3.05:2.5,bo=.50+.28*hash('no'+j+'_'+k);
       g.face(uc-1.12,uc+.02,.045,y-.12,y+2.42,9,DK,DK);g.face(uc-1.04,uc-.06,.06,y+.05,y+2.2,8,GRY,GRY,{ww:.98,wh:.985,wk:3,seed:r,H:9,x:3});g.box(uc-1.14,uc,.03,.13,y-.18,y-.10,GRY,1);
       const c=TAN[r*37%4|0],b0=uc+.02,b1=uc+1.34,y0=y-.45,y1=y0+bh;g.face(b0,b1,bo,y0,y1,9,c,c,{wk:2});g.side(b0,.02,b0,bo,y0,y1,9,lum(c,.62),c,{wk:2});g.side(b1,bo,b1,.02,y0,y1,9,lum(c,.88),c,{wk:2});F.part([g.P(b0,.02,y0),g.P(b1,.02,y0),g.P(b1,bo,y0),g.P(b0,bo,y0)],[0,-1,0],9,lum(c,.42),c,1.3,.6);F.part([g.P(b0,bo,y1),g.P(b1,bo,y1),g.P(b1,.02,y1),g.P(b0,.02,y1)],[0,1,0],9,lum(c,.9),c,1.3,.6)}}}
    else{const hN=24.4,hT_=32.4,cut=(p.y>SP)!==(q.y>SP)?(SP-p.y)/(q.y-p.y):-1,part=(t0,t1,h)=>wall(lerp(p.x,q.x,t0),lerp(p.y,q.y,t0),lerp(p.x,q.x,t1),lerp(p.y,q.y,t1),f0+5.4,f0+h,plain);if(cut>0){part(0,cut,p.y>SP?hN:hT_);part(cut,1,q.y>SP?hN:hT_)}else part(0,1,Math.min(p.y,q.y)>SP?hN:hT_);g.box(-.05,L+.05,-.3,.16,(Math.min(p.y,q.y)>SP&&cut<0?hN:hT_)-.05,(Math.min(p.y,q.y)>SP&&cut<0?hN:hT_)+.2,GRY)}}

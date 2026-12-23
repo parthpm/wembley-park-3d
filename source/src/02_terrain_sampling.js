@@ -11,7 +11,8 @@ function inPoly(p,x,n){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){co
 const OW=[[-6,150],[-6,172],[-6,234],[-6.6,266],[-7,285],[-8,296],[-11,409],[-15,529],[-16,542],[-18,640],[-20,706],[-23,731],[-34,764.5],[-37.8,781],[-38,790]];
 const owX=n=>{for(let i=1;i<OW.length;i++)if(n<=OW[i][1]){const a=OW[i-1],b=OW[i];return lerp(a[0],b[0],clamp((n-a[1])/(b[1]-a[1]),0,1))}return -38};
 const ST0=5.05,ST1=13.7,SN0=265.6,SN1=233.8,NR=48;          // Olympic Steps: 48 risers, 4 flights
-const stair=[];{const land=1.9,tr=((SN0-SN1)-3*land)/44;let n=SN0,y=ST0;for(let f=0;f<4;f++){for(let i=0;i<12;i++){y+=(ST1-ST0)/NR;stair.push([n,y]);if(i<11)n-=tr}n-=f<3?land:0}}
+/* treads of 45 cm and landings 4 m deep: a flight measures 5 m in p007, and p003 and p091 look down on the wide landings with their two ribbed strips */
+const stair=[];{const land=4,tr=((SN0-SN1)-3*land)/44;let n=SN0,y=ST0;for(let f=0;f<4;f++){for(let i=0;i<12;i++){y+=(ST1-ST0)/NR;stair.push([n,y]);if(i<11)n-=tr}n-=f<3?land:0}}
 const ST_R=(ST1-ST0)/NR;function stepY(n){let y=ST0;for(const s of stair){if(n<=s[0])y=s[1];else break}return y}
 const HALL_Y=9.2;
 function owY(n){if(n<SN1)return ST1;if(n<SN0)return stepY(n);if(n>764.5)return Math.min(HALL_Y,2.2+(n-764.5)/16.5*(HALL_Y-2.2));return hT(owX(n),n)+.06}

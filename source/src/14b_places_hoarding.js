@@ -29,7 +29,7 @@
    float x=vU.x,v=vU.y,W=vG.y,u=vG.x+x,px=fwidth(x)+1e-4,py=fwidth(v)+1e-4,ap=max(px,py),h=h21(vec2(vG.z,3.7)),h2=h21(vec2(vG.z,11.3)),h3=h21(vec2(vG.z,29.1)),jx=min(x,W-x),xc=x-W*.5;vec3 wr=texture(tA,vec3(u/8.+h*.4,-v/8.+h2*.3,${WEAR.wall}.)).rgb,nr_=texture(tA,vec3(vec2(u,v)/3.1,${WEAR.near}.)).rgb;float g=dot(texture(tA,vec3(vec2(v,u*.35)/1.3+h,3.)).rgb,vec3(.333));vec3 c;hGl=.6;
    if(vK.x<.5){c=mix(vec3(.022,.095,.235),vec3(.034,.118,.265),h);c=mix(c,vec3(.024,.080,.19),step(.86,h2));c*=.90+.20*vn(vec2(u*.6,v*1.3));
     vec2 rc=vec2(xc-.12*(h-.5),v-.75-1.0*h2);float ro=step(.70,h3)*smoothstep(.035,-.035,max(abs(rc.x)-.30-.012*vn(vec2(v*14.,h*9.)),abs(rc.y)-.24-.16*h-.016*vn(vec2(u*17.,h*7.))));c=mix(c,c*1.35+vec3(.012,.02,.03),ro*(.4+.4*vn(vec2(u*5.,v*2.))));
-    // filler and scraped paint low down
+    // filler, low down 
     float sc_=smoothstep(.60,.72,vn(vec2(u*1.1,v*1.9))*.62+vn(vec2(u*7.,v*5.))*.38)*smoothstep(1.0,.25,v);c=mix(c,vec3(.20,.20,.18),sc_*.28);}
    else if(vK.x<1.5){float st=fract((u-v*1.06)/1.72),e=ap*.5;c=mix(vec3(.020,.020,.022),vec3(.72,.71,.68),smoothstep(.5+e,.5-e,abs(st-.5)*2.));hGl=.8;}
    else if(vK.x>3.5){c=texture2D(uArt,vec2((vK.y+x/W)*.1,clamp((v-.12)/2.4,.01,.99)*.49)).rgb;hGl=1.;}
@@ -49,7 +49,7 @@
    {vec3 T_=vec3(vNw.z,0.,-vNw.x);float ed=smoothstep(.03,.0,jx)*sign(xc)*.12;hN=normalize(vNw+T_*((h-.5)*.012+xc*(h2-.5)*.030-ed+(vn(vec2(u*1.3,v*.9))-.5)*.016)+vec3(0.,(h3-.5)*.012+(v-1.2)*(h-.5)*.016+(vn(vec2(u*1.1,v*1.4)+3.)-.5)*.016,0.));}`,
    'roughnessmap_fragment':'float roughnessFactor=mix(mix(.62,.30,hGl),.26,uWet*.6);if(vK.x>1.5&&vK.x<2.5)roughnessFactor=.9;',
    'normal_fragment_maps':'normal=normalize((viewMatrix*vec4(hN,0.)).xyz);','aomap_fragment':VIS,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz+vNw.xz)*uNight*.4;',
-   // gloss paint and laminate mirror the street faintly, more at a slant
-   'opaque_fragment':`{float ds=length(cameraPosition-vW);if(hGl>.05&&ds<60.){vec3 Vh=(cameraPosition-vW)/ds;float nv=max(dot(Vh,hN),0.),F=(.010+.34*pow(1.-nv,5.))*hGl*(1.-smoothstep(38.,60.,ds));if(F>.006)outgoingLight=mix(outgoingLight,envRay(vW+vNw*1.2,reflect(-Vh,hN),.5),F);}}
+   // gloss paint and laminate mirror the street faintly, more at a slant; hardly at night, or the lit fronts opposite lie on the paint like torn paper
+   'opaque_fragment':`{float ds=length(cameraPosition-vW);if(hGl>.05&&ds<60.){vec3 Vh=(cameraPosition-vW)/ds;float nv=max(dot(Vh,hN),0.),F=(.010+.34*pow(1.-nv,5.))*hGl*(1.-smoothstep(38.,60.,ds))*(1.-.82*uNight);if(F>.006)outgoingLight=mix(outgoingLight,envRay(vW+vNw*1.2,reflect(-Vh,hN),.5),F);}}
  #include <opaque_fragment>`});
   const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.userData.x='hoard';scene.add(o);console.info('hoarding',P.length/9)}}

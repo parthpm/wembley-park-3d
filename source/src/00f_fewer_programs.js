@@ -7,6 +7,7 @@
      picture pass (19_post.js) writes 1 everywhere;
    - with a picture or without: a plain surface gets one white dot for a picture;
    - shadows: the side, and a picture without cut-outs, change nothing in a depth map;
+   - with colours at the corners or without: on a plain surface a number (uVc, 03b_surfaces.js) says whether they count;
    - see-through and two-sided: drawn back, then front, with a program for each, asked for anew every frame. Panes are flat, so one pass shows the same.
    How: when it puts a program together (getParameters, r170) the library reads precision once, then the rest, then side twice. Only those readings get the shared answer. */
 const WHITE1=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);WHITE1.needsUpdate=true;WHITE1.userData.live=1;
@@ -16,6 +17,7 @@ const PLAIN={f:null,u:{uBr:{value:0}}},WHITEI=new THREE.InstancedBufferAttribute
  Object.defineProperty(P,'precision',{configurable:true,get(){ask=2;if(!own(this,'onBeforeCompile')&&plain.test(this.type)){if(!this.map)this.map=WHITE1;if(this.emissiveMap===null){this.emissiveMap=WHITE1;if(PLAIN.f){this.onBeforeCompile=PLAIN.f;this.customProgramCacheKey=()=>'plain'}}this._pl=true}return this._pr},set(v){this._pr=v}});
  Object.defineProperty(P,'side',{configurable:true,get(){if(!ask)return this._sd;ask--;return this._sd===1&&!this.isMeshDepthMaterial?1:2},set(v){this._sd=v}});
  Object.defineProperty(P,'transparent',{configurable:true,get(){return ask?true:this._tr},set(v){this._tr=v}});
+ Object.defineProperty(P,'vertexColors',{configurable:true,get(){return ask&&this._pl?true:this._vc},set(v){this._vc=v}});
  Object.defineProperty(P,'forceSinglePass',{configurable:true,get(){return true},set(){}});
  Object.defineProperty(D,'map',{configurable:true,get(){return ask&&!(this.alphaTest>0)&&!own(this,'onBeforeCompile')?null:this._mp},set(v){this._mp=v}});
 {const I=THREE.InstancedMesh.prototype,bare=m=>m&&(m._pl||plain.test(m.type)&&!own(m,'onBeforeCompile'));

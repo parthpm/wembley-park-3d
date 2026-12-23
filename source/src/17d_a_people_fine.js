@@ -2,7 +2,8 @@
    All of it comes once the ride has begun, for the people nearest to you first, and takes the place of what was there without anyone vanishing ---------- */
 if(LITE<2){const left=AV.map((_,i)=>i),D2=new Float64Array(AV.length),own=['aI','aT','aB','aX','aY'];
  // hair that stands off the head: four more layers of the same triangles, grown out by the shader
- const shells=q=>{const T=q.T;if(mobile||!T.length)return q;const id=new Map();for(const i of T)if(!id.has(i))id.set(i,id.size);const L=4,m=id.size,N=q.n+m*L,K_=[...id.keys()],g=(A,k)=>{const B=new A.constructor(N*k);B.set(A);for(let l=0;l<L;l++)for(let j=0;j<m;j++){const i=K_[j]*k,o=(q.n+m*l+j)*k;for(let z=0;z<k;z++)B[o+z]=A[i+z]}return B};if(N>65535)return q;const o={n:N,p:g(q.p,3),nr:g(q.nr,3),uv:g(q.uv,2),si:g(q.si,4),sw:g(q.sw,4),c:g(q.c,1),i:new Uint16Array(q.i.length+T.length*L)};o.i.set(q.i);for(let l=0;l<L;l++){for(let j=0;j<m;j++)o.c[q.n+m*l+j]=5+l;for(let k=0;k<T.length;k++)o.i[q.i.length+T.length*l+k]=q.n+m*l+id.get(T[k])}return o};
+ const capX=PD.av.find(a=>a.n==='Male_Adult_17').fc[1];/* he wears a cap: no loose hair */
+ const shells=(q,f)=>{/* a few triangles of the eyelids are marked as hair as well: nothing grows there */const T=f[1]===capX?[]:q.T.filter((_,k)=>{const j=k-k%3,g=o=>(q.p[q.T[j]*3+o]+q.p[q.T[j+1]*3+o]+q.p[q.T[j+2]*3+o])/3/f[3],y=g(1)-f[0];return!(g(0)>f[1]-.10&&Math.abs(g(2))<.062&&y>-.03&&y<.062)});if(mobile||!T.length)return q;const id=new Map();for(const i of T)if(!id.has(i))id.set(i,id.size);const L=4,m=id.size,N=q.n+m*L,K_=[...id.keys()],g=(A,k)=>{const B=new A.constructor(N*k);B.set(A);for(let l=0;l<L;l++)for(let j=0;j<m;j++){const i=K_[j]*k,o=(q.n+m*l+j)*k;for(let z=0;z<k;z++)B[o+z]=A[i+z]}return B};if(N>65535)return q;const o={n:N,p:g(q.p,3),nr:g(q.nr,3),uv:g(q.uv,2),si:g(q.si,4),sw:g(q.sw,4),c:g(q.c,1),i:new Uint16Array(q.i.length+T.length*L)};o.i.set(q.i);for(let l=0;l<L;l++){for(let j=0;j<m;j++)o.c[q.n+m*l+j]=5+l;for(let k=0;k<T.length;k++)o.i[q.i.length+T.length*l+k]=q.n+m*l+id.get(T[k])}return o};
  // pictures go to the card once and are then let go of; what they replace is thrown away
  const once=t=>{t.onUpdate=()=>{t.image.close?.();t.onUpdate=null}},W=mobile?288:576,H=mobile?192:384,[,G]=canv(W,H),read=im=>{G.clearRect(0,0,W,H);G.drawImage(im,0,0,W,H);im.close?.();return G.getImageData(0,0,W,H).data};
  const faces=async()=>{await SLO.file('data/faces.js');const F=window.WFACE;if(!F)return;const k=mobile?.4:1,r_=Math.round;
@@ -15,7 +16,7 @@ if(LITE<2){const left=AV.map((_,i)=>i),D2=new Float64Array(AV.length),own=['aI',
   await SLO.file('data/people2'+'abcd'[ai%4]+'.js');const A=AV[ai],q=window.WPPL2[ai];
   const z=PK.bin(q.z);delete WPPL2[ai];let at=q.m[0];const cut_=i=>z.subarray(at,at+=q.i[i]),cuts=[cut_(0),cut_(1),cut_(2)],pics=mobile?[]:cuts.map(u=>PK.pic(u)),u8=await PK.inflate(z.subarray(0,q.m[0]));
   const body=PK.mesh(u8,q.m[1],q.m[2],true,true);
-  const full=shells(body);
+  const full=shells(body,PD.av[ai].fc);
   {const m=A.M[0],g=PK.geo(full);for(const k of own)g.setAttribute(k,m.geometry.attributes[k]);m.geometry=g}
   if(mobile){/* the fine ones too only while near: PNEAR in 17_people.js */A.fp=[cuts[1].slice(),cuts[2].slice()];A.fine=true;continue}
   const[im,n_,m_]=await Promise.all(pics);

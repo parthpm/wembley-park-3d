@@ -3,6 +3,9 @@ const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPref
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
+/* Nearest first. The library puts surfaces of one material together, which saves the page a few switches; but whatever is drawn and then covered costs the card its full price, and that is the larger part here.
+   What stands in one piece with the town keeps its fixed order (same distance, then by number), so nothing that lies on the same plane can change places while you ride */
+renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
 /* daylight that every material shares, written into three.js's own shader pieces so cars, people, trees and walls all obey the same air:
    GL.sun  = sun direction, cloud shadow strength   GL.haze = how strongly the air scatters red, green, blue
    GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts
@@ -72,7 +75,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
 vec2 gUV(vec2 xz){return vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);}
-vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.10,.96,.76);}
+vec3 lampAt(vec2 xz){vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.17,.93,.62);}
 float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
 vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.38);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}

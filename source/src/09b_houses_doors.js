@@ -1,24 +1,30 @@
 /* ---------- the parts of a building you meet at eye level: house fronts, gardens, lobbies, store doors ---------- */
 // Everything is cut from the wall shader's own "parts" and kept in 320 m tiles that switch off with distance.
+/* Fronts have depth, the ground plan of a house has none: a wheel sank into ribs, piers and frames. Whatever is set on a wall between shin and handlebars is noted here by the helpers that draw it:
+   up to 47 cm it moves the solid edge of that wall outwards (20_navigation.js), beyond that - bays, porches, posts - it is a solid thing of its own.
+   x n: the wall's foot where u is 0, ux un along it, nx nn out of it, o0 o1 from and to how far out, y0 y1 true heights */
+const FRONTS=[];function stands(x,n,ux,un,nx,nn,u0,u1,o0,o1,y0,y1,only){if(u1<u0){const t=u0;u0=u1;u1=t}if(!(o1>=.05)||o1>1.6||u1-u0<.015)return;const m=(u0+u1)/2,g=hT(x+ux*m+nx*(o1+.2),n+un*m+nn*(o1+.2));if(y0>g+1.6||y1<g+.25)return;
+ if(o1<=.47){FRONTS.push(x+ux*u0,n+un*u0,x+ux*u1,n+un*u1,nx,nn,o1);return}if(only&&(o0>.2||y1-y0<.4))return;const w=u1-u0,d=o1-Math.max(0,o0),r=Math.min(w,d)/2,o=o1-d/2;if(r<.03)return;const a=w>d?u0+r:m,b=w>d?u1-r:m,p=w>d?o:o1-d+r,q=w>d?o:o1-r;SOLQ.push([x+ux*a+nx*p,n+un*a+nn*p,x+ux*b+nx*q,n+un*b+nn*q,r])}
 let BAT,BNEAR,BLUM,BTL,RIDGES,HPART;const DOORS=[],DSTORE=[],PLNT=[],HOMEU=[];// every entrance placed here [x, n]; pots to plant later [x, n, y, size]
 {const TL=new Map(),HR=new Soup(),near=(x,n)=>{const k=Math.floor(x/320)+','+Math.floor(n/320);let t=TL.get(k);if(!t)TL.set(k,t={f:new Fac(),x:(Math.floor(x/320)+.5)*320,n:(Math.floor(n/320)+.5)*320});return t.f},
  WHT=K('#dcdad4'),GRY=K('#8e8d88'),DRK=K('#26282a'),STN=K('#b7b1a5'),LEAD=K('#54585b'),PATH=K('#9c968b'),BRK=K('#96695a'),SOIL=K('#4a3b2c'),
  lum=(c,k)=>c.clone().multiplyScalar(k);
  // a frame standing on a wall: u along it (left to right from outside), o out of it, y up
+ let boxed=false;const note=(x,n,ux,un,y,u0,u1,o0,o1,y0,y1)=>stands(x,n,ux,un,un,-ux,u0,u1,o0,o1,y+y0,y+y1),noteS=(x,n,ux,un,y,u0,o0,u1,o1,y0,y1)=>{/* one side of a bay */if(Math.max(o0,o1)<=.47)note(x,n,ux,un,y,u0,u1,0,Math.max(o0,o1),y0,y1);else if(o0===o1)note(x,n,ux,un,y,u0-o1*.5,u1+o1*.5,0,o1,y0,y1)};
  const at1=(f,x,n,ux,un,y)=>{const nx=un,nn=-ux,P=(u,o,h)=>[x+ux*u+nx*o,y+h,n+un*u+nn*o],dir=(a,b,c)=>[ux*a+nx*b,c,un*a+nn*b];
   const q=(a,b,c,d,N,ty,col,c2,w,h,o)=>f.part([a,b,c,d],N,ty,col,c2,w,h,o);
   return{P,dir,y,X:(u,o)=>x+ux*u+nx*o,N:(u,o)=>n+un*u+nn*o,
-   face:(u0,u1,o,y0,y1,ty,col,c2,opt)=>q(P(u0,o,y0),P(u1,o,y0),P(u1,o,y1),P(u0,o,y1),dir(0,1,0),ty,col,c2,u1-u0,y1-y0,opt),
-   side:(u0,o0,u1,o1,y0,y1,ty,col,c2,opt)=>{const L=Math.hypot(u1-u0,o1-o0);q(P(u0,o0,y0),P(u1,o1,y0),P(u1,o1,y1),P(u0,o0,y1),dir(-(o1-o0)/L,(u1-u0)/L,0),ty,col,c2,L,y1-y0,opt)},
+   face:(u0,u1,o,y0,y1,ty,col,c2,opt)=>{if(!boxed&&o<=.47)note(x,n,ux,un,y,u0,u1,0,o,y0,y1);q(P(u0,o,y0),P(u1,o,y0),P(u1,o,y1),P(u0,o,y1),dir(0,1,0),ty,col,c2,u1-u0,y1-y0,opt)},
+   side:(u0,o0,u1,o1,y0,y1,ty,col,c2,opt)=>{if(!boxed)noteS(x,n,ux,un,y,u0,o0,u1,o1,y0,y1);const L=Math.hypot(u1-u0,o1-o0);q(P(u0,o0,y0),P(u1,o1,y0),P(u1,o1,y1),P(u0,o0,y1),dir(-(o1-o0)/L,(u1-u0)/L,0),ty,col,c2,L,y1-y0,opt)},
    slope:(u0,u1,o0,y0,o1,y1,col,ty=9,c2=col,opt)=>{const L=Math.hypot(o1-o0,y1-y0);q(P(u0,o0,y0),P(u1,o0,y0),P(u1,o1,y1),P(u0,o1,y1),dir(0,(y1-y0)/L,(o0-o1)/L),ty,col,c2,u1-u0,L,opt)},
    tri:(a,b,c,N,col)=>q(P(...a),P(...b),P(...c),P(...c),dir(...N),9,col,col,1,1),
-   brk(u0,u1,o0,o1,y0,y1,col){const O={x:0,seed:.3,H:99};this.face(u0,u1,o1,y0,y1,0,col,col,O);this.side(u0,o0,u0,o1,y0,y1,0,col,col,O);this.side(u1,o1,u1,o0,y0,y1,0,col,col,O);q(P(u1,o0,y0),P(u0,o0,y0),P(u0,o0,y1),P(u1,o0,y1),dir(0,-1,0),0,col,col,u1-u0,y1-y0,O)},
-   box(u0,u1,o0,o1,y0,y1,col,under=0){this.face(u0,u1,o1,y0,y1,9,col);this.side(u0,o0,u0,o1,y0,y1,9,lum(col,.94));this.side(u1,o1,u1,o0,y0,y1,9,lum(col,.94));q(P(u0,o1,y1),P(u1,o1,y1),P(u1,o0,y1),P(u0,o0,y1),[0,1,0],9,col,col,1,1);if(under)q(P(u0,o0,y0),P(u1,o0,y0),P(u1,o1,y0),P(u0,o1,y0),[0,-1,0],9,lum(col,.7),col,1,1)}}};
+   brk(u0,u1,o0,o1,y0,y1,col){note(x,n,ux,un,y,u0,u1,o0,o1,y0,y1);boxed=true;const O={x:0,seed:.3,H:99};this.face(u0,u1,o1,y0,y1,0,col,col,O);this.side(u0,o0,u0,o1,y0,y1,0,col,col,O);this.side(u1,o1,u1,o0,y0,y1,0,col,col,O);q(P(u1,o0,y0),P(u0,o0,y0),P(u0,o0,y1),P(u1,o0,y1),dir(0,-1,0),0,col,col,u1-u0,y1-y0,O);boxed=false},
+   box(u0,u1,o0,o1,y0,y1,col,under=0){note(x,n,ux,un,y,u0,u1,o0,o1,y0,y1);boxed=true;this.face(u0,u1,o1,y0,y1,9,col);this.side(u0,o0,u0,o1,y0,y1,9,lum(col,.94));this.side(u1,o1,u1,o0,y0,y1,9,lum(col,.94));q(P(u0,o1,y1),P(u1,o1,y1),P(u1,o0,y1),P(u0,o0,y1),[0,1,0],9,col,col,1,1);if(under)q(P(u0,o0,y0),P(u1,o0,y0),P(u1,o1,y0),P(u0,o1,y0),[0,-1,0],9,lum(col,.7),col,1,1);boxed=false}}};
  /* HPART(x,n,fn): a piece of the town drawn by fn(f,memo). Near the start it goes straight into the tile there. Elsewhere fn first runs dry, for what it tells others (doors, walls you bump into, plants),
     and draws when ZONE makes the place; pure: it tells nobody anything, so there is no dry run. memo keeps what the first run decided. */
  const DF={part(P,N,ty,c,c2,w,h,o={}){if(ty>9.5&&ty<12.5)DOORP.push([(P[0][0]+P[1][0])/2,(P[0][2]+P[1][2])/2,w]);if(ty===11)LENT.push({x:(P[0][0]+P[1][0])/2,y:(P[0][1]+P[1][1])/2,n:(P[0][2]+P[1][2])/2,a:Math.atan2(N[2],N[0]),w,h,seed:o.seed||0})}},no=()=>{},
-  dry=(x,n,ux,un,y)=>{const nx=un,nn=-ux,g={P:(u,o,h)=>[x+ux*u+nx*o,y+h,n+un*u+nn*o],dir:(a,b,c)=>[ux*a+nx*b,c,un*a+nn*b],y,X:(u,o)=>x+ux*u+nx*o,N:(u,o)=>n+un*u+nn*o,side:no,slope:no,tri:no,brk:no,box:no,face(u0,u1,o,y0,y1,ty,c,c2,opt){if(ty>9.5&&ty<12.5)DF.part([g.P(u0,o,y0),g.P(u1,o,y0)],[nx,0,nn],ty,c,c2,u1-u0,y1-y0,opt)}};return g},
-  at=(f,...a)=>f===DF?dry(...a):at1(f,...a),HP=new Map(),HL=[PLOB,PLNT,HOMEU,DOORP,LENT,SOLQ,DOORS,DSTORE];
+  dry=(x,n,ux,un,y)=>{const nx=un,nn=-ux,g={P:(u,o,h)=>[x+ux*u+nx*o,y+h,n+un*u+nn*o],dir:(a,b,c)=>[ux*a+nx*b,c,un*a+nn*b],y,X:(u,o)=>x+ux*u+nx*o,N:(u,o)=>n+un*u+nn*o,side:(...a)=>noteS(x,n,ux,un,y,...a),slope:no,tri:no,brk:(...a)=>note(x,n,ux,un,y,...a),box:(...a)=>note(x,n,ux,un,y,...a),face(u0,u1,o,y0,y1,ty,c,c2,opt){if(o<=.47)note(x,n,ux,un,y,u0,u1,0,o,y0,y1);if(ty>9.5&&ty<12.5)DF.part([g.P(u0,o,y0),g.P(u1,o,y0)],[nx,0,nn],ty,c,c2,u1-u0,y1-y0,opt)}};return g},
+  at=(f,...a)=>f===DF?dry(...a):at1(f,...a),HP=new Map(),HL=[PLOB,PLNT,HOMEU,DOORP,LENT,SOLQ,DOORS,DSTORE,FRONTS];
  HPART=(x,n,fn,pure)=>{const i=Math.floor(x/160),j=Math.floor(n/160),k=i+','+j;let p=HP.get(k);if(!p){HP.set(k,p={x:(i+.5)*160,n:(j+.5)*160,q:[]});p.now=SLO.full||ZONE.seen(p.x,p.n,110);
    if(!p.now)ZONE.at(p.x,p.n,async()=>{const f=new Fac();for(const[g,m]of p.q){const L=HL.map(a=>a.length);try{g(f,m)}finally{HL.forEach((a,i)=>{a.length=L[i]})}await ZONE.rest()}p.q=null;if(f.p.length)tileOut(f,p.x,p.n)},110)}
   const m={};if(p.now)return fn(near(x,n),m);if(!pure)fn(DF,m);p.q.push([fn,m])};

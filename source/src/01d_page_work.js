@@ -24,7 +24,7 @@ Object.defineProperty(THREE.BatchedMesh.prototype,'colorTexture',{configurable:t
 const STILLB=[],_bs=new THREE.Sphere(),stillBatch=B=>{B.perObjectFrustumCulled=false;const n=B._maxInstanceCount;B.fl={s:new Float32Array(n*4),v:new Int32Array(n),L:new Int32Array(n),n:0,h:-1,ns:0,up:0};/* it goes to the card the first time round even if nothing of it is in view: not later, when you turn */B.onBeforeRender=()=>{B.fl.up=1};
   B.onBeforeShadow=()=>{B._mc=B._multiDrawCount;B._multiDrawCount=B.fl.ns};B.onAfterShadow=()=>{B._multiDrawCount=B._mc};
   const set=B.setMatrixAt;B.setMatrixAt=function(i,m){set.call(this,i,m);const s=this.getBoundingSphereAt(this._instanceInfo[i].geometryIndex,_bs).applyMatrix4(m),f=this.fl.s;f[i*4]=s.center.x;f[i*4+1]=s.center.y;f[i*4+2]=s.center.z;f[i*4+3]=s.radius;return this};STILLB.push(B);return B},
- stillSee=()=>{const F=_poolF;for(let b=STILLB.length-1;b>=0;b--){const B=STILLB[b];if(!B.parent){STILLB.splice(b,1);continue}if(!B.visible)continue;const f=B.fl,I=B._instanceInfo;
+ stillSee=()=>{const F=_poolF;for(let b=STILLB.length-1;b>=0;b--){const B=STILLB[b];if(!B.parent){STILLB.splice(b,1);continue}if(!B.visible||B.userData.off/* off the card (PARK, 00d_zone.js): the layers are its business */)continue;const f=B.fl,I=B._instanceInfo;
    if(B._visibilityChanged){B._visibilityChanged=false;let n=0;for(let i=0;i<I.length;i++)if(I[i].visible&&I[i].active)f.v[n++]=i;f.n=n;f.h=-1}
    const s=f.s,L=f.L;let a=0,z=f.L.length,h=17;for(let j=0;j<f.n;j++){const i=f.v[j],k=i*4,x=s[k],y=s[k+1],w=s[k+2],r=s[k+3],m=-r-2;
     if(!KEPT.on&&shSees(x,y,w,r)){L[a++]=i;h=Math.imul(h,31)+i*2+1|0;continue}

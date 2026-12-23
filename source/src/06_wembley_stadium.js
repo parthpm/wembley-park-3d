@@ -39,7 +39,7 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  // no two panes hang quite alike, so the picture in them breaks from one to the next
  float ph=h21(pi+7.);vec3 Tn=vec3(N0.z,0.,-N0.x);vec3 Ng=normalize(N0+Tn*(ph-.5)*.022+vec3(0.,(h21(pi+3.)-.5)*.022,0.)+Tn*(vn(vec2(vU.x,vU.y)*.7)-.5)*.016);vec3 R=reflect(-Vv,Ng);float nv=max(dot(Vv,Ng),0.),Fr=.23+.77*pow(1.-nv,5.);
  // what the glass mirrors: sky, and from nearby the true blocks over the way (the city map); from afar a soft dark skyline does
- vec3 rf=vec3(0.);float wn=uRefl>.5?smoothstep(380.,320.,bd):0.;
+ vec3 rf=vec3(0.);float wn=${PHONE&&PHONE.mirror?'0.;/* phones: their picture of the town is taken at the height of a bike; from up here one looks over all that */':'uRefl>.5?smoothstep(380.,320.,bd):0.;'}
  if(wn>0.)rf=envRay(vW+N0*1.2,R,.5)*vec3(.92,1.,1.03);
  if(wn<1.){float az=atan(R.x,-R.z);float sk=.07+.15*step(.45,h21(vec2(floor(az*13.),2.)))*h21(vec2(floor(az*13.),5.))+.04*vn(vec2(az*60.,1.));vec3 tw=mix(uAmb*.24+uSunC*.010,uAmb*.13,step(.5,fract(R.y*38.))*step(.4,fract(az*50.)))+uNight*vec3(1.,.72,.42)*.10*step(.72,h21(floor(vec2(az*50.,R.y*38.))));
   rf=mix(mix(tw,skyCol(R),smoothstep(sk-.012,sk+.012,R.y))+uSunC*smoothstep(.9994,.9998,dot(R,uSunD))*18.,rf,wn);}

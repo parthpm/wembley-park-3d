@@ -14,11 +14,12 @@ if(LITE<2){const left=AV.map((_,i)=>i),D2=new Float64Array(AV.length),own=['aI',
  let F=null;while(left.length){D2.fill(1e12);for(const L of[people,STILL])for(const p of L)if(p.gx!==undefined){const x=p.gx-cam.position.x,n=p.gn+cam.position.z,d=x*x+n*n;if(d<D2[p.a])D2[p.a]=d}left.sort((a,b)=>D2[b]-D2[a]);const ai=left.pop();
   if(!F&&(D2[ai]>400||left.length<16)){F=1;await faces()}
   await SLO.file('data/people2'+'abcd'[ai%4]+'.js');const A=AV[ai],q=window.WPPL2[ai];
-  const z=PK.bin(q.z);delete WPPL2[ai];let at=q.m[0];const cut_=i=>z.subarray(at,at+=q.i[i]),cuts=[cut_(0),cut_(1),cut_(2)],pics=mobile?[]:cuts.map(u=>PK.pic(u)),u8=await PK.inflate(z.subarray(0,q.m[0]));
+  const z=PK.bin(q.z);delete WPPL2[ai];let at=q.m[0];const cut_=i=>z.subarray(at,at+=q.i[i]),cuts=[cut_(0),cut_(1),cut_(2)];
+  /* phones: the middle body stays for whoever stands next to you too: on a small screen nobody can tell it from one of twice the corners. Its fine pictures only while near: PNEAR in 17_people.js */if(mobile){A.fp=[cuts[1].slice(),cuts[2].slice()];continue}
+  const pics=cuts.map(u=>PK.pic(u)),u8=await PK.inflate(z.subarray(0,q.m[0]));
   const body=PK.mesh(u8,q.m[1],q.m[2],true,true);
   const full=shells(body,PD.av[ai].fc);
   {const m=A.M[0],g=PK.geo(full);for(const k of own)g.setAttribute(k,m.geometry.attributes[k]);m.geometry=g}
-  if(mobile){/* the fine ones too only while near: PNEAR in 17_people.js */A.fp=[cuts[1].slice(),cuts[2].slice()];A.fine=true;continue}
   const[im,n_,m_]=await Promise.all(pics);
   const N=read(n_);
   const M_=read(m_);

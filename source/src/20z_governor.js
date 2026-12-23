@@ -1,9 +1,11 @@
 /* ---------- phones: the pace is held, the picture gives way ----------
    A phone cannot be asked how fast it is, and it changes: warm, it is a third slower; in Low Power Mode Safari shows only 30 pictures a second, however little there is to do. So this watches two things:
    late    pictures that stood longer than one and a half times the pace
-   card    how long the graphics card had the last picture in hand: now and then a marker is sent behind a picture, and its arrival is timed. This tells of trouble before anything is late
-   and moves along PHONE.ladder: down within a second, one step at a time; up only after a long calm, with plenty of air. A climb that had to be taken back makes the next one wait twice as long, so it
-   never swings. The card should have half of every picture's time to spare: a phone that runs flat out gets hot, and then slow.
+   card    how long the graphics card had the last picture in hand: now and then a marker is sent behind a picture, and its arrival is timed. It tells whether the card is what makes them late
+   Late pictures decide; the card's time only bears them out. It cannot decide alone: a card with time to spare lowers its own clock and takes longer over the same work. Measured at an even 60 with
+   nothing late: 12 ms for the smallest picture and 8 for the largest (6 for either with the clock held up). And an answer that comes while the page is at the next picture waits until that is made.
+   So this moves along PHONE.ladder: down within a second, one step at a time; up after a long calm, by trying: at an unknown clock that is the only way to find out. A climb that had to be taken back
+   makes the next one wait half a minute, then a minute, then two, so it never swings.
    At the foot of the ladder, and still late: an even 30, with the better picture that twice the time allows. Even beats fast. */
 const GOV={on:!!PHONE&&!Q.has('px'),lv:0,slow:false,pace:1/60,scr:1/60,cap:false,card:0,C:[],gaps:[],n:0,late:0,sum:0,page:0,t:0,calm:0,wait:9000,up:-1e9,still:0,folk:1,crowd:1e4,
  step:()=>PHONE.ladder[GOV.lv],px:()=>Math.max(PHONE.pxLow,(LITE>1?Math.min(1.1e6,PHONE.px):PHONE.px)*GOV.step().px),
@@ -22,8 +24,8 @@ const GOV={on:!!PHONE&&!Q.has('px'),lv:0,slow:false,pace:1/60,scr:1/60,cap:false
   /* 30 a second: is it Low Power Mode, or does the card just miss the 60? A short try two steps lower tells. If nothing changes it is the phone's own wish: back to the better picture, and leave it alone */
   if(!GOV.cap)GOV.known=false;if(GOV.trial){if(now-GOV.trial.t<3500)return;const l=GOV.trial.l;GOV.trial=null;GOV.calm=GOV.t=now;if(GOV.cap){GOV.known=true;GOV.set(l);return}}
   else if(GOV.cap&&!GOV.known&&!GOV.slow&&full){if(c<9||GOV.lv===PHONE.ladder.length-1)GOV.known=true;else{GOV.trial={l:GOV.lv,t:now};GOV.set(GOV.lv+2);return}}
-  const over=late>.25||c>tgt*(GOV.slow?.8:.68),rough=late>.6||c>tgt*1.3;/* 30 because Safari says so: nothing is late then */if(over&&since>700){GOV.calm=now;if(build&&GOV.lv>=2)return;const end=GOV.lv===PHONE.ladder.length-1;if(end&&(GOV.slow||GOV.cap||since<2500||late<.08&&c<tgt*.95))return;if(now-GOV.up<15000)GOV.wait=Math.min(240000,GOV.wait*2);GOV.up=-1e9;GOV.t=now;if(end)GOV.set(Math.max(0,GOV.lv-2),true);else GOV.set(GOV.lv+(rough?2:1));return}
-  if(late>.04||c>tgt*.42||page>tgt*.6){GOV.calm=now;return}
+  const over=late>.25||late>.04&&c>tgt*(GOV.slow?.8:.68)||tgt>30&&c>tgt*1.1/* at 30 pictures more than a whole one is no slow clock any more */,rough=late>.6||late>.04&&c>tgt*1.3;/* 30 because Safari says so: nothing is late then */if(over&&since>700){GOV.calm=now;if(build&&GOV.lv>=2)return;const end=GOV.lv===PHONE.ladder.length-1;if(end&&(GOV.slow||GOV.cap||since<2500||late<.08&&c<tgt*.95))return;if(now-GOV.up<15000)GOV.wait=Math.min(240000,Math.max(30000,GOV.wait*2));GOV.up=-1e9;GOV.t=now;if(end)GOV.set(Math.max(0,GOV.lv-2),true);else GOV.set(GOV.lv+(rough?2:1));return}
+  if(late>.04||GOV.slow&&c>tgt*.5||page>tgt*.6){GOV.calm=now;return}
   if(now-GOV.calm<GOV.wait||since<GOV.wait)return;GOV.calm=now;
-  if(GOV.slow){/* back to 60 only if the card needed less than a quarter of the time it has now */if(full&&c<8&&page<8){GOV.up=GOV.t=now;GOV.wait=Math.max(GOV.wait,45000);GOV.set(PHONE.ladder.length-1,false)}else if(GOV.lv&&full)GOV.set(GOV.lv-1)}else if(GOV.lv&&full){GOV.up=GOV.t=now;GOV.set(GOV.lv-1)}},t0:0};
+  if(GOV.slow){/* back to 60 only if there is a good chance of it: a card at 30 pictures has its clock low */if(full&&c<14&&page<8){GOV.up=GOV.t=now;GOV.wait=Math.max(GOV.wait,45000);GOV.set(PHONE.ladder.length-1,false)}else if(GOV.lv&&full)GOV.set(GOV.lv-1)}else if(GOV.lv&&full){GOV.up=GOV.t=now;GOV.set(GOV.lv-1)}},t0:0};
 if(GOV.on){for(const k of['pointerdown','pointermove','touchstart','touchmove','keydown'])addEventListener(k,()=>{GOV.still=performance.now()},{passive:true});GOV.first()}

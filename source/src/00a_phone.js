@@ -11,13 +11,13 @@ const PHONE=LITE?{
  soft:22,          // metres. Nearer than this a shadow is soft and gets wider with height (16 reads); beyond it, where a shadow point is smaller than a screen point, 4 reads
  tube:4,           // sides of a tube in the lattice of the arch and the roof, thousands of them, hardly a point thick
  kit:260,          // metres from the rim of a tile of 80 m. Street furniture built in place (rails, planters, low walls): nothing of it is as much as a point wide out there
- folk:[10,42],     // metres. People nearer than the first have their full middle shape (the six nearest a finer one still), up to the second one of 400 triangles, then one of 150
+ folk:[10,42,75],  // metres. People nearer than the first have their full middle shape, up to the second one of 400 triangles, up to the third one of 150, then one of 72: a person is 50 points tall there
  rooms:110,       // metres. Furnished rooms behind shop windows; farther off a window shows its painted room, which on this screen is the same few points
  fine:[60,140,280],bump:[7,18,45],over:2.5, // metres and centimetres. The ground has every bump nearer than 60 m; then it may be 7 cm off, from 140 m 18 cm, from 280 m 45 cm: always less than a screen point.
                    // Above its true height it may only be a 2.5th of that, so that it does not come through a road or a kerb
  floor:[1024,3,10], // the ground as a store of pictures that travels with you (20y_floor.js): 1024 points a side, the finest 3 mm each,
                    // 10 layers, each twice as wide, up to 1.5 km. 13 MB. 0: off
- mirror:0, // on trial, [1024,192,6]: what windows, trains and water mirror: one round picture of the town from where you are, painted in 6 strips (20x_mirror.js). 1024 round is a third of a degree a point. 3 MB. 0: off
+ mirror:[512,512,16], // what windows, trains and water mirror: one picture of the town in all directions from where you are, painted in 16 strips (20x_mirror.js). 4 MB. 0: off
  idle:8,           // seconds without a touch, standing: from then on 30 pictures a second instead of 60, until the next touch
  /* what gives way when the phone cannot keep up (20z_governor.js), step by step; each is worth about a sixth of the frame. px: share of the points; far: coarser shapes begin this much nearer;
     folk: the finer bodies reach this share of their distance; crowd: metres to which people are drawn */

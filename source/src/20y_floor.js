@@ -11,11 +11,11 @@ const FLOOR={on:!!(PHONE&&PHONE.floor),st:{px:0,rects:0,full:0},ok:false,min:0};
 if(FLOOR.on){const[N,MM,L]=PHONE.floor,T0=MM/1000,G=64,K=.46,LEAD=.32,
  Q4=4,rl=new THREE.WebGLArrayRenderTarget(N,N,L,{depthBuffer:false}),rc=new THREE.WebGLArrayRenderTarget(N/Q4,N/Q4,L,{depthBuffer:false}),
  F={uFl:{value:rl.texture},uFr:{value:rc.texture},uFc:{value:new THREE.Vector4()},uFn:{value:0}},
- R={uR:{value:new THREE.Vector4()},uTx:{value:T0},uFar:{value:6},uHole:{value:0},uDeck:{value:0},uOWf:{value:(()=>{const n=1024,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=owX(150+i*640/(n-1));const t=new THREE.DataTexture(a,n,1,THREE.RedFormat,THREE.FloatType);t.needsUpdate=true;return t})()},uPart:{value:0},uCore:{value:tCore},uBig:{value:tBig}},
+ R={uR:{value:new THREE.Vector4()},uTx:{value:T0},uFar:{value:6},uHole:{value:0},uDeck:{value:0},uPart:{value:0},uCore:{value:tCore},uBig:{value:tBig}},
  // the painter: the ground's program without light, one point of the store at a time
  paint=new THREE.ShaderMaterial({uniforms:{...U,...R},depthTest:false,depthWrite:false,blending:THREE.NoBlending,
   vertexShader:'uniform vec4 uR;uniform float uTx;varying vec3 vW;void main(){vec2 p=(uR.xy+uv*uR.zw)*uTx;vW=vec3(p.x,0.,p.y);gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:'const float uPv=-1.;const vec4 vK=vec4(0.);uniform float uHole,uTx,uFar,uPart;uniform highp sampler2D uOWf;varying vec3 vW;\n/* the middle of Olympic Way in full: in half precision it moves in steps of 8 mm, and the paving tore along each of them */\nfloat owF(float z){float u=clamp((z-150.)*1.5984375,0.,1022.99);int i=int(u);return mix(texelFetch(uOWf,ivec2(i,0),0).r,texelFetch(uOWf,ivec2(i+1,0),0).r,fract(u));}\n'+LMG+GSH.replace('texture2D(uOW,vec2((z-150.)/640.,.5)).r','owF(z)')+`void main(){vec2 w=vW.xz;
+  fragmentShader:'const float uPv=-1.;const vec4 vK=vec4(0.);uniform float uHole,uTx,uFar,uPart;varying vec3 vW;\n'+LMG+GSH+`void main(){vec2 w=vW.xz;
  if(uHole>.5){vec2 cu=vec2((w.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-w.y-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.;vec3 hc=co?textureLod(uCls2,cu,0.).rgb:textureLod(uCls,vec2((w.x-(${TR.x0}.))/${GW}.,1.-(w.y+${TR.n0}.)/${GH}.),0.).rgb;if(hc.r>.6&&hc.b>.6&&hc.g<.4){gl_FragColor=uPart>.5?vec4(.33,.33,.33,0.):vec4(.3);return;}}
  gT=vec2(0.);gJ=0.;/* a little sharper than its own points, for reading it softens it again: more so near the wheel, where a point of the store is larger than one of the screen and nothing can crawl */float fw=uTx*(uTx<.01?.5:.8);gX=gX2=vec2(fw,0.);gY=gY2=vec2(0.,fw);gFw=vec2(fw);gD=uFar;gL=log2(512.*fw);
  pave(0,w,vec3(1.),vec3(0.,1.,0.));vec3 c=max(gC,1e-4);float s=c.r+c.g+c.b;gl_FragColor=uPart>.5?vec4(c/s,.4+.6*clamp(gR,0.,1.)):vec4(sqrt(min(s*.3333,1.)));}`}),

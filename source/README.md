@@ -9,6 +9,7 @@
 - `src/15b_bus.js`: hand-built double-decker. `src/16_traffic.js`: car following, steering, sprung bodies, drivers, plates.
 - `data/cars.js`: six CC BY 4.0 models (authors listed in the file and in `credits.html`, which `node source/credits.mjs` writes from the data), packed by `pipeline/cars/packc.py`.
 - `data/people.js`: run `pipeline/stillpack.py` after `pack.py` to add the standing and talking clips.
+- After any change to `data/people.js`, run `node pipeline/people_runs.mjs ../data/people.js` last: it cuts the coarse bodies into the strips and fans all of them share, and makes the coarsest one for phones.
 
 ## Controls and feel
 - One scheme for both modes: W/S go and stop, A/D turn, mouse turns the same heading. Drone: Space up, C down, flies where you look, hovers on release. Bike cruises at 28 mph, 38 with Shift; hold C to glance round.

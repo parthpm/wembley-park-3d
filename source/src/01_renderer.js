@@ -1,5 +1,8 @@
 /* ---------- renderer ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});capPics(renderer);
+/* Everything that waits for programs asks each one whether the card has it ready. One that was thrown away meanwhile (a surface changed its kind) answers null, and three.js makes 'not yet' of that, for ever:
+   whoever waits for it waits without end. It has nothing left to be waited for, so the answer is yes */
+{const gl=renderer.getContext(),gone=new WeakSet(),del=gl.deleteProgram,ask=gl.getProgramParameter;gl.deleteProgram=p=>{if(p)gone.add(p);del.call(gl,p)};gl.getProgramParameter=(p,k)=>k===0x91B1&&gone.has(p)?true:ask.call(gl,p,k)}
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
@@ -28,7 +31,7 @@ float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)
   K[k]=K[k].slice(0,i)+(PHONE?`float fw=smoothstep(${(1/PHONE.soft).toFixed(4)},${(1.6/PHONE.soft).toFixed(4)},gl_FragCoord.w);/* phones: far off four reads, which is what the sixteen come down to where the softness is nought */if(fw<=0.){vec4 q_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(texelSize.x,0.))),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(0.,texelSize.y))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));shadow=mix(mix(q_.x,q_.y,f.x),mix(q_.z,q_.w,f.x),f.y);}else{
   /* nearer: six points tell whether an edge is about at all; only there the sixteen are read */vec4 k_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(-1.,-1.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(2.,-1.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(-1.,2.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*2.))));vec2 h_=step(shadowCoord.z,vec2(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));float n_=dot(k_,vec4(1.))+h_.x+h_.y;if(n_<.5)shadow=0.;else if(n_<5.5){
 `:'')+[0,1,2,3].map(R).join('\n')+`
-  float hid=16.-dot(c0+c1+c2+c3,vec4(1.));if(hid>.5){float up=(shadowCoord.z-(dot((1.-c0)*d0+(1.-c1)*d1+(1.-c2)*d2+(1.-c3)*d3,vec4(1.)))/hid)*1690.,wd=clamp(.30+up*.07,.30,1.)${PHONE?'*fw':''};
+  float hid=16.-dot(c0+c1+c2+c3,vec4(1.));if(hid>.5){float up=(shadowCoord.z-(dot((1.-c0)*d0+(1.-c1)*d1+(1.-c2)*d2+(1.-c3)*d3,vec4(1.)))/hid)*1690.,wd=clamp(${PHONE?'.12+up*.09,.12':'.30+up*.07,.30'},1.)${PHONE?'*fw':''};
   vec4 wx=mix(vec4(0.,1.-f.x,f.x,0.),vec4(1.-f.x,1.,1.,f.x)/3.,wd),wy=mix(vec4(0.,1.-f.y,f.y,0.),vec4(1.-f.y,1.,1.,f.y)/3.,wd);shadow=dot(vec4(dot(c0,wx),dot(c1,wx),dot(c2,wx),dot(c3,wx)),wy);}
 ${PHONE?'}}':''}
 `+K[k].slice(j)}}
@@ -122,9 +125,10 @@ vec3 envRay(vec3 p,vec3 d,float j){vec4 c=uRefl>.5?cityRay(p,d,j):vec4(-1.);if(c
 float wallVis(vec3 p,vec3 n){${PHONE?'float m_=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m_=max(m_,(hAt((p+n*r).xz)-p.y)/r);}return 1./sqrt(1.+m_*m_);/* phones look straight ahead only, not to either side as well */':''}vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m);}return o/3.;}
 vec3 surfA(float l,vec2 uv){vec3 a=pow(texture(tA,vec3(uv,l)).rgb,vec3(2.2))*4.;vec3 b=pow(texture(tA,vec3(uv*.137+.37,l)).rgb,vec3(2.2))*4.;return a*mix(vec3(1.),vec3(dot(b,vec3(.333))),.45);}
 `;
-/* phones: the walk through the city is made once for all glass (20x_mirror.js), and everybody else reads its picture: where the ray would arrive if the thing stood 30 m away, how far it really is, and again */
+/* phones: the walk through the city is made once for all glass (20x_mirror.js), and everybody else reads its picture: in the direction where the ray would arrive if everything stood a good way off. (Correcting that by the true distance was tried: roofs against the sky got teeth.) */
 const LMG=PHONE&&PHONE.mirror?LMGF.slice(0,LMGF.indexOf('/* a ray through the city map.'))+`uniform sampler2D uPa;uniform vec4 uPc,uPd;
-vec4 pan(vec3 d,float half_){d=normalize(d);return textureLod(uPa,vec2(atan(d.x,-d.z)*.1591549,.5*(half_+clamp(.5+.5*d.y/(abs(d.y)*.75+.25),.004,.996))),0.);}
-vec4 cityRay(vec3 p,vec3 d,float j){if(uPd.w<0.)return vec4(-1.);vec3 q=p-uPd.xyz,e=normalize(q+d*30.);float t=max(dot(e*pan(e,uPd.w).a-q,d),1.);vec4 c=pan(q+d*t,uPd.w);if(uPc.w<1.)c=mix(pan(p-uPc.xyz+d*t,1.-uPd.w),c,uPc.w);if(c.a>880.)c.a=-1.;return c;}
+/* the ball of directions folded onto a square: no angles to work out */
+vec4 pan(vec3 d,float half_){d/=abs(d.x)+abs(d.y)+abs(d.z);vec2 o=d.y<0.?(1.-abs(d.zx))*vec2(d.x<0.?-1.:1.,d.z<0.?-1.:1.):d.xz;return textureLod(uPa,vec2(.5*(half_+.5+.498*o.x),.5+.498*o.y),0.);}
+vec4 cityRay(vec3 p,vec3 d,float j){if(uPd.w<0.)return vec4(-1.);vec3 q=p-uPd.xyz,e=d*(30.+2.*length(q));vec4 c=pan(q+e,uPd.w);if(uPc.w<1.)c=mix(pan(p-uPc.xyz+e,1.-uPd.w),c,uPc.w);if(c.a>880.)c.a=-1.;return c;}
 vec3 envRay(vec3 p,vec3 d,float j){vec4 c=cityRay(p,d,j);if(uPd.w<0.)c.rgb=skyCol(d);return c.w>0.?c.rgb:c.rgb+uSunC*smoothstep(.99955,.99985,dot(d,uSunD))*28.;}
 `+LMGF.slice(LMGF.indexOf('/* how much sky a wall point sees */')):LMGF;

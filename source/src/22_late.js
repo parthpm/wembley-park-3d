@@ -7,4 +7,4 @@ findLeaves();setMatch(SLO.full?!Q.has('shot'):match);
 await SLO.show();SLO.movers();
 SLO.on=false;SLO.end=1e18;SLO.add?.();
 if(SLO.full){if(!Q.has('shot'))ride1();else{comp.render();$('#load')?.remove();document.body.classList.remove('cover');window.RIDE=performance.now()}}
-SLO.t2=performance.now();/* what is no longer needed in ordinary memory goes, a little at a time */if(SLO.full)leanAll();else{const all=()=>scene.children.forEach(q=>LEAN.q.push({q,t:0}));all();[12,40].forEach(s=>setTimeout(all,s*1000));setInterval(leanNew,120)}window.READY=true;try{localStorage.setItem('wpu-seen',document.lastModified)}catch{}ZONE.watch();setTimeout(lived,LITE?12e3:8e3);
+SLO.t2=performance.now();/* what is no longer needed in ordinary memory goes, a little at a time */if(SLO.full)leanAll();else{const all=()=>scene.children.forEach(q=>LEAN.q.push({q,t:0}));all();[12,40].forEach(s=>setTimeout(()=>{LEAN.I?.clear();all();LEAN.q.push({q:'END',t:0})},s*1000));setInterval(leanNew,120)}window.READY=true;try{localStorage.setItem('wpu-seen',document.lastModified)}catch{}ZONE.watch();setTimeout(lived,LITE?12e3:8e3);

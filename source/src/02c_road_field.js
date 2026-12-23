@@ -33,5 +33,5 @@ const RIBR=D.ribs.filter(r=>RDM.has(r.c)||r.c==='service'),postOK=(x,n,c=.4)=>{i
  // the pedestrian street and the raised table across Engineers Way are paved, whatever runs over them
  for(let j=0,k=0;j<RFH;j++)for(let i=0;i<RFW;i++,k++){let v=RFD.f[k];if(v<6){const x=TR.x0+i,n=TR.n0-j;if(n>262&&n<774&&x>-70&&x<56)v=Math.max(v,-box(x-owX(n),n,-19,19,268,722),-box(x-owX(n),n,-15,14,716,766),-box(x-owX(n),n,-60,48,281,296))}a[k*2]=hc(v);a[k*2+1]=hc(RFD.dm[k])}
  const T=(d,w,h,f)=>{const t=new THREE.DataTexture(d,w,h,f,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};U.uRF={value:T(a,RFW,RFH,THREE.RGFormat)};
- const o=new Uint16Array(1024);for(let i=0;i<1024;i++)o[i]=hf(owX(150+i*640/1023));U.uOW={value:T(o,1024,1,THREE.RedFormat)};
+ /* the middle of Olympic Way, in full: in half precision it moved in steps of 8 mm, and the paving tore along each of them (owA in 03_textures_ground.js reads it) */const o=new Float32Array(1024);for(let i=0;i<1024;i++)o[i]=owX(150+i*640/1023);{const t=new THREE.DataTexture(o,1024,1,THREE.RedFormat,THREE.FloatType);t.needsUpdate=true;U.uOW={value:t}}
  const h=new Uint16Array(TR.nx*TR.nz);for(let i=0;i<h.length;i++)h[i]=hf(th[i]/100);U.uTH={value:T(h,TR.nx,TR.nz,THREE.RedFormat)}}

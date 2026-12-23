@@ -21,7 +21,7 @@ PRE.go=()=>{if(!PRE.lamps){PRE.lamps=1;/* the shadow pass counts the lamps of th
    draws one empty triangle into a target of four by four points, with the settings it will be used with, a few at a time, and the page breathes in between.
    (Doing it while the town is being made was tried: it ends at the same moment, because the card's compiler is busy all along.) */
 PRE.todo=[];PRE.drawn=0;PRE.had=new Set();
-PRE.want=(o,m,p,dep)=>{if(PRE.warm||!p)return;const g=o.geometry.attributes,e=[p.id,dep?1:0,m.blending,m.transparent,m.premultipliedAlpha,m.blendSrc,m.blendDst,m.alphaToCoverage,m.colorWrite,o.isLine?1:0];for(const k in g)e.push(k,g[k].array?.constructor.name||'i',g[k].itemSize,g[k].normalized);const k=e.join();if(PRE.had.has(k))return;PRE.had.add(k);PRE.todo.push({o,m,p,dep})};
+PRE.want=(o,m,p,dep)=>{if(PRE.warm&&!SLO.on||!p)return;const g=o.geometry.attributes,e=[p.id,dep?1:0,m.blending,m.transparent,m.premultipliedAlpha,m.blendSrc,m.blendDst,m.alphaToCoverage,m.colorWrite,o.isLine?1:0];for(const k in g)e.push(k,g[k].array?.constructor.name||'i',g[k].itemSize,g[k].normalized);const k=e.join();if(PRE.had.has(k))return;PRE.had.add(k);PRE.todo.push({o,m,p,dep})};
 PRE.shadow=new THREE.WebGLRenderTarget(4,4);
 PRE.draw=(most=6)=>{const gl=renderer.getContext();if(PRE.fence){if(gl.getSyncParameter(PRE.fence,gl.SYNC_STATUS)!==gl.SIGNALED)return false;gl.deleteSync(PRE.fence);PRE.fence=null}
  const now=[];for(let i=0;i<PRE.todo.length&&now.length<most;)if(PRE.todo[i].p.isReady())now.push(PRE.todo.splice(i,1)[0]);else i++;if(!now.length)return!PRE.todo.length;

@@ -11,6 +11,7 @@ for n in L:
   d=rd('diff')**2.2;m=d.mean((0,1));r=d/m
   if n in('red_brick','clay_roof_tiles_02'):l=r.mean(2,keepdims=True);r=l*.35+r*.65
   A.append(webp((np.clip(r/4,0,1)**(1/2.2)*255).astype(np.uint8),80));nm=rd('nor');rg=rd('rough');N.append(webp((np.dstack([nm[...,0],nm[...,1],rg[...,0]])*255).astype(np.uint8),84));print(n,(m**(1/2.2)*255).round())
+# the 'day' picture written here is afterwards replaced by daysky.py: larger clouds with grey undersides
 sk=[]
 for f,k in(('kloofendal_48d_partly_cloudy_puresky','day'),('qwantani_late_afternoon_puresky','late'),('qwantani_sunset_puresky','sunset'),('qwantani_dusk_2_puresky','dusk'),('kloofendal_overcast_puresky','over')):
   h=cv2.imread(f'ast/hdr/{f}_4k.hdr',cv2.IMREAD_UNCHANGED)[...,::-1].astype(np.float32);H,W=h.shape[:2]

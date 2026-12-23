@@ -6,7 +6,7 @@ window.KEEP=(()=>{const H=/*PRINTS*/{},/* other pages live at the same address: 
  log=[],K={H,on,log,NAME,ver:(H['app.js']||[document.lastModified])[0],kept:0,sent:0,busy:0,look:0,
  url:f=>on&&!H[f]?(lost(f),f):H[f]?f.replace(/(\.\w+)$/,'.'+H[f][0]+'$1'):f,
  /* files that phones have in their own size, written by source/pipeline/phone_pictures.py and people_split.py: <name>-p.js sets the same window.W... as <name>.js. Whoever needs one asks for it by its plain name */
- small:/^data\/(tex|rider|nature|rooms|faces|crowd|people1-\d+)\.js$/,pick:f=>K.phone?f.replace(K.small,'data/$1-p.js'):f,
+ small:/^data\/(tex|rider|nature|rooms|faces|crowd|match|people1-\d+)\.js$/,pick:f=>K.phone?f.replace(K.small,'data/$1-p.js'):f,
  /* tries of this browser that did not live to the end (00_imports.js counts them), and whether this page is the light one */
  fails:(()=>{try{const a=JSON.parse(localStorage.getItem('wpu-try')||'null');return a&&Date.now()-a.t<9e5?a.n:0}catch{return 0}})()};
 {const q=new URLSearchParams(location.search);K.phone=q.has('lite')?true:matchMedia('(pointer:coarse)').matches||K.fails>0}

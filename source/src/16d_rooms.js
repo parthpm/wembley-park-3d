@@ -127,7 +127,7 @@ if(RO.L.length)(()=>{
  /* --- each frame: who is near, build at most one room, redo the draw list when it changes --- */
  let lx=null,lz=0,fr=0,su=9;const sig=[];
  /* fill: still behind the film, so as many as fit, there at once. True while more are wanted */
- RO.tick=fill=>{if(!RO.ready||!RO.on)return false;const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y,cut=lx!==null&&(cx-lx)**2+(cz-lz)**2>400;lx=cx;lz=cz;fr++;
+ RO.tick=fill=>{if(!RO.ready||!RO.on)return false;const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y,cut=lx!==null&&(cx-lx)**2+(cz-lz)**2>400;lx=cx;lz=cz;fr++;if(OCC.bare?.(cam.position))return false;/* nobody in the ground sees into a shop */
   // the sun reaches a front only if nothing stands in its way; looked at again as the sun moves
   const S_=U.uSunD.value,sk=S_.x*3+S_.y*7+S_.z*5;if(Math.abs(sk-su)>.012){su=sk;for(const r of RO.L)r.su=0}
   let bn=null,bd=null,nb=1e9,nd=1e9,vis=0;const t0=performance.now();

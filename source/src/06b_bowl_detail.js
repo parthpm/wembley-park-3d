@@ -109,7 +109,7 @@ const uBrd={value:0},BRD=(()=>{const W=1024,H=96,n=8,[c,g]=canv(W,H*n),t=(s,x,y,
    Laid out from photographs of the bowl (Wikimedia Commons, used for looking only): ways in are concrete boxes with a numbered sign, about two thirds of the way up the lower tier,
    part way up the other two; block numbers run clockwise from the north; WEMBLEY is spelt in navy and white seats at both ends; the big screens stand in the front of the upper tier. */
 const bRing=(t,a)=>{const e=lerp(.36,1,Math.min(1,t*1.15)),A=lerp(61,123,t),B=lerp(43,117,t),c=Math.cos(a),s=Math.sin(a);return[A*Math.sign(c)*Math.abs(c)**e,lerp(-5,0,t)+B*Math.sign(s)*Math.abs(s)**e]};
-const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]],BSEAT=[];// x, y, n, facing, tier, row, angle
+const TIER=[[0,15.4,.33,25.2,25],[.42,29.4,.55,34.2,10],[.6,38.2,1,57.5,31]];let BSEAT=[];// x, y, n, facing, tier, row, angle
 const uCrw={value:new THREE.Vector4(.2,.2,0,0)},uCrL={value:new THREE.Vector4(.2,.2,0,0)},uNC={value:new THREE.Vector4(0,0,0,0)},SCRW=17.6,TUNR=8,TUNW=3.6;// half width of the bay cut out for a big screen
 const BOWLT={VR:[[15,20],[4,8],[13,17]],NS:[32,44,52],mouths:[]};
 const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)**1.12)},atScreen=(ti,r,x,n)=>ti===2&&r<12&&Math.abs(n+3)<SCRW&&Math.abs(x)>60;
@@ -139,7 +139,7 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
     const mid=bRing(ta,(a0+a1)/2);let code=0;if(ti===0&&r>=3&&r<12){const e=mid[0]>0?0:Math.PI,k0=NS/2*(e?1:0),q=((k-k0+3+NS*3+.001)%NS|0),li=6-q;if(q>=0&&q<7)code=li*16+(r-3)+1}
     // seats: one strip a bay, cut into seats by the shader
     const M_=N+1;let ps=null;for(let i=0;i<=M_;i++){const s=s0+ns*.52*i/M_,a=ang(s),f=bRing(ta,a),b=bRing(tb,a),q=[lerp(f[0],b[0],.74),lerp(f[1],b[1],.74)],w=[lerp(f[0],b[0],.86),lerp(f[1],b[1],.86)],l=[lerp(f[0],b[0],.40),lerp(f[1],b[1],.40)],u=ns*i/M_,of=Math.floor((ns-17)/2);if(ps&&!(atScreen(ti,r,q[0],q[1])||atScreen(ti,r,ps.q[0],ps.q[1]))){quad(at3(ps.q,y+.40),at3(q,y+.40),at3(w,y+.84),at3(ps.w,y+.84),red,[[ps.u,1,code,of],[u,1,code,of],[u,2,code,of],[ps.u,2,code,of]]);quad(at3(ps.l,y+.44),at3(l,y+.44),at3(q,y+.41),at3(ps.q,y+.41),red,[[ps.u,3,code,of],[u,3,code,of],[u,4,code,of],[ps.u,4,code,of]])}ps={q,w,l,u}}
-    for(let i=0;i<ns;i++){const a=ang(s0+(i+.5)*.52),f=bRing(ta,a),b=bRing(tb,a);const dx=f[0]-b[0],dn=f[1]-b[1];if(!atScreen(ti,r,f[0],f[1]))BSEAT.push(lerp(f[0],b[0],.66),y,lerp(f[1],b[1],.66),Math.atan2(dn,dx),ti,r,a)}}}
+    for(let i=0;i<ns;i++){const a=ang(s0+(i+.5)*.52),f=bRing(ta,a),b=bRing(tb,a);const dx=f[0]-b[0],dn=f[1]-b[1];if(!m0_/* once: phones lay the bowl out again each time you come back to it */&&!atScreen(ti,r,f[0],f[1]))BSEAT.push(lerp(f[0],b[0],.66),y,lerp(f[1],b[1],.66),Math.atan2(dn,dx),ti,r,a)}}}
    }
   // ways in: a concrete box let into the rows, dark behind, number over the door, rails on top
   for(let k=0;k<NS;k++)if(DR(k)){const a=ANG[k],r0=vr[0],r1=vr[1],c0=bRing(Tt(r0),a),c1=bRing(Tt(r1),a),dx=c1[0]-c0[0],dn=c1[1]-c0[1],D_=Math.hypot(dx,dn),ux=dx/D_,un=dn/D_,sx=-un,sn=ux,p=(q,s,yy)=>[q[0]+sx*s,yy,-(q[1]+sn*s)],ya=Y(r0),yb=Y(r1),cb=[c1[0]+ux*2.6,c1[1]+un*2.6],yt=ya+2.12,top=Math.max(yb+.12,yt+.42),cf=[c1[0]-ux*1.0,c1[1]-un*1.0];
@@ -162,7 +162,7 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
   quad(q3(-TUNW,f0-.1,PIT+.045),q3(TUNW,f0-.1,PIT+.045),q3(TUNW,nb,PIT+.045),q3(-TUNW,nb,PIT+.045),fl);const D=nb+9,H=PIT+2.75;quad(q3(-TUNW,nb,H),q3(TUNW,nb,H),q3(TUNW,nb,yb+.95),q3(-TUNW,nb,yb+.95),lin);quad(q3(-TUNW,nb,H),q3(TUNW,nb,H),q3(TUNW,D,H),q3(-TUNW,D,H),[conD,conD,dark,dark]);for(const s of[-1,1])quad(q3(s*TUNW,nb,PIT),q3(s*TUNW,D,PIT),q3(s*TUNW,D,H),q3(s*TUNW,nb,H),[conD,dark,dark,conD]);quad(q3(-TUNW,nb,PIT+.045),q3(TUNW,nb,PIT+.045),q3(TUNW,D,PIT+.045),q3(-TUNW,D,PIT+.045),[fl,fl,dark,dark]);quad(q3(-TUNW,D,PIT),q3(TUNW,D,PIT),q3(TUNW,D,H),q3(-TUNW,D,H),dark);bar(q3(-TUNW,nb,yb+1.5),q3(TUNW,nb,yb+1.5),.024,rail)}
  // the wall in front of row one, with its rail
  const wall=[.060,.062,.068];for(let i=0;i<200;i++){const p=bRing(-.0085,i/200*6.283185),q=bRing(-.0085,(i+1)/200*6.283185),p1=bRing(0,i/200*6.283185),q1=bRing(0,(i+1)/200*6.283185),mx=(p[0]+q[0])/2,mn=(p[1]+q[1])/2;if(mn>0&&Math.min(Math.abs(p[0]),Math.abs(q[0]))<TUNW)for(const o of[p,q,p1,q1])if(Math.abs(o[0])<TUNW)o[0]=Math.sign(mx)*TUNW;{quad(at3(p,PIT),at3(q,PIT),at3(q,15.55),at3(p,15.55),wall);quad(at3(p,15.38),at3(q,15.38),at3(q1,15.4),at3(p1,15.4),conD);quad(at3(p,15.55),at3(q,15.55),at3([q[0]*1.004,q[1]*1.004],15.58),at3([p[0]*1.004,p[1]*1.004],15.58),con);bar(at3(p,16.25),at3(q,16.25),.024,rail);if(i%2)bar(at3(p,15.55),at3(p,16.25),.02,rail)}}
- if(s0){SG.length=s0;BOWLT.mouths.length=m0_}};for(const _ of lay());
+ if(s0){SG.length=s0;BOWLT.mouths.length=m0_}};for(const _ of lay());BSEAT=Float32Array.from(BSEAT);
  const shape=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setAttribute('aS2',new THREE.Float32BufferAttribute(K_,4));g.setIndex(I);g.computeVertexNormals();P.length=C_.length=K_.length=I.length=0;return g};
  const uSt={value:new THREE.Vector4(0,-99,0,0)};BOWLT.uSt=uSt;
  const m=M(0xffffff,.72,0,{vertexColors:true,side:2});patch(m,'attribute vec4 aS2;flat varying vec2 vLt;varying vec2 vS2;varying vec3 vPw;varying vec3 vNw;','vS2=aS2.xy;vLt=aS2.zw;vPw=transformed;vNw=normal;','flat varying vec2 vLt;varying vec2 vS2;varying vec3 vPw,vNw;uniform sampler2D tLet;uniform vec4 uSt;uniform float uMatch;'+LMG+FLOOD,{'color_fragment':`#include <color_fragment>
@@ -175,9 +175,9 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
  if(LITE){me.visible=BOWL.visible=false;/* a few milliseconds a frame while you come near, handed over in pieces of 50,000 corners; at once only for somebody who is suddenly inside */
   let job=null,parts=null;const piece=()=>{if(!P.length)return;const q=new THREE.Mesh(shape(),m);q.receiveShadow=true;q.layers.mask=me.layers.mask;q.userData.live=1;parts.push(q);BOWL.add(q)},
    run=function*(){for(const _ of lay()){if(P.length>15e4){piece();yield}else yield}piece()};
-  BOWLT.near=(p,see)=>{const r=Math.hypot(p.x,p.z);if(!parts){if(see||r<150||p.y>45&&r<620){parts=[];job=run()}}
-   if(job){const t=performance.now();on=true;do{if(job.next().done){job=null;break}}while(see||performance.now()-t<5);on=false}
-   else if(parts&&!see&&(r>760||p.y<40&&r>230)){for(const q of parts){BOWL.remove(q);q.geometry.dispose()}parts=null}}}
+  BOWLT.near=(p,see,soon)=>{const r=Math.hypot(p.x,p.z);if(!parts){if(see||soon||r<150||p.y>45&&r<620){parts=[];job=run()}}
+   if(job){const t=performance.now();on=true;do{if(job.next().done){job=null;break}}while(see&&!soon||performance.now()-t<5);on=false;BOWLT.busy=!!job}
+   else if(parts&&!see&&!soon&&(r>760||p.y<40&&r>230)){for(const q of parts){BOWL.remove(q);q.geometry.dispose()}parts=null}}}
  // the numbers over the doors: white plate, black figures, green running man
  {const cw=64,ch=40,co=16,[c,q]=canv(cw*co,ch*Math.ceil(SG.length/co)),H=c.height;const P=[],U_=[],I=[];SG.forEach(([o,r,n],i)=>{const x=(i%co)*cw,y=(i/co|0)*ch;q.fillStyle='#f4f5f3';q.fillRect(x,y,cw,ch);q.fillStyle='#14161a';q.font='700 25px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(n,x+cw/2,y+14);q.fillStyle='#0b8f4a';q.fillRect(x+12,y+28,40,9);q.fillStyle='#fff';q.fillRect(x+18,y+31,4,4);q.fillRect(x+30,y+32,14,2);
    const w=.46,h=.29,b=P.length/3;for(const[s,t]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(o[0]+r[0]*s*w/2,o[1]+t*h/2,o[2]+r[2]*s*w/2);U_.push((x+(s+1)/2*cw)/c.width,1-(y+(1-t)/2*ch)/H)}I.push(b,b+1,b+2,b,b+2,b+3)});

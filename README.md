@@ -2,7 +2,7 @@
 
 <a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/hero.jpg" alt="Cup final crowd walking up Olympic Way towards Wembley Stadium and its arch" width="100%"></a>
 
-# Wembley Park Unlocked
+# Wembley Park
 
 **A real London neighbourhood, rebuilt true to scale in your browser.<br>Ride through it. Fly over it. Take a seat at the cup final.**
 

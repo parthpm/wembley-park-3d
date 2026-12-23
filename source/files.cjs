@@ -6,7 +6,7 @@ const read=f=>fs.readFileSync(R+f,'utf8'),src=fs.readdirSync(R).filter(f=>/^\d.*
 const people=()=>data('people').WPPL.av.map((_,i)=>i),PARTS={'car-':()=>data('cars').WCARS.map(c=>c.k),'wheels-':()=>Object.keys(data('wheels').WWHEEL.m),'people1-':people,'people2-':people,'intro-':()=>[]};
 for(const[f,t]of src){
  // written out in full
- for(const m of t.matchAll(/["'`(](data\/[\w-]+\.(?:js|jpg|png|mp4|webmanifest))["'`)]/g))want.add(m[1]);
+ for(const m of t.matchAll(/["'`(](data\/[\w-]+\.(?:js|jpg|png|mp4|webmanifest|woff2))["'`)]/g))want.add(m[1]);
  for(const m of t.matchAll(/["'`](data\/)([\w-]*)(["'`$])/g)){const[,,p,e]=m;if(t.startsWith('$1',m.index+6))continue;/* the pattern of the phone names, below */if(e!=='$'&&PARTS[p]){for(const k of PARTS[p]())want.add(`data/${p}${k}.js`);continue}
   // 'data/'+f+'.js' for each f of a list that stands just before it, or is KEEP.first
   const before=t.slice(Math.max(0,m.index-160),m.index),list=before.match(/\[((?:'[\w-]+',?)+\])[^[\]]*(?:\[[^\]]*\])?[^[\]]*$|(?:K|KEEP)\.first\b[^;]*$/);

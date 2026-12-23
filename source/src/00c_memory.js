@@ -29,6 +29,8 @@ const partSend=r=>{const gl=r.getContext(),sub=gl.bufferSubData,EL=gl.ELEMENT_AR
  gl.bufferSubData=function(to,at,d,from,n){const z=n*d?.BYTES_PER_ELEMENT;if(!(z>0)||d.byteLength<25e4||z*2>d.byteLength)return n===undefined?sub.call(gl,to,at,d):sub.call(gl,to,at,d,from,n);
   const s=gl.createBuffer(),b=to===EL?gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING):null;/* a list of corners may only be copied from another such list */if(b)gl.bindBuffer(EL,s);gl.bindBuffer(RD,s);gl.bufferData(RD,d,gl.STREAM_DRAW,from,n);if(b)gl.bindBuffer(EL,b);
   gl.copyBufferSubData(RD,to,0,at,z);gl.bindBuffer(RD,null);gl.deleteBuffer(s)};
+ /* the sheet that sorts what is nearer to the sun while a shadow picture is drawn: two bytes a point, not four. They tell 3 cm apart, and a shadow leaves 7 cm of room anyway */
+ const rb=gl.renderbufferStorage;gl.renderbufferStorage=(t,f,w,h)=>rb.call(gl,t,f===gl.DEPTH_COMPONENT24?gl.DEPTH_COMPONENT16:f,w,h);
  /* a picture to be drawn into, ordered the plain way: Safari sets a third more aside for smaller copies of it, unless it is told that there will be none. If they come after all, the door is opened again */
  const im=gl.texImage2D,mip=gl.generateMipmap,D2=gl.TEXTURE_2D,TOP=gl.TEXTURE_MAX_LEVEL;gl.texImage2D=function(...a){if(a[0]===D2&&a.length>8&&(a[1]||a[3]*a[4]>2e5))gl.texParameteri(D2,TOP,a[1]?1000:0);return im.apply(gl,a)};gl.generateMipmap=t=>{if(t===D2)gl.texParameteri(D2,TOP,1000);mip.call(gl,t)}};
 /* Phones: a picture larger than the screen can show goes to the card smaller. three.js reads the picture and right after it the card's size limit

@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');const R=process.argv[2];
 const LATE=/^(04a|04b|17d|17e|17f|17g|18a|18c_far|18d|22)/;
 const all=fs.readdirSync(R).filter(f=>/^\d.*\.js$/.test(f)).sort(),early=all.filter(f=>!LATE.test(f)),late=all.filter(f=>LATE.test(f));
 // wanted only by somebody who goes there (SLO.part in 00b_stage.js): the match inside the stadium
-const GAME=/^(17d_b_crowd|17d_match_sim|17e_match|17g_match_stage)/;
+const GAME=/^(17d_b_crowd|17d_match_sim|17e_match|17g_match_stage)/;// on phones the full stands come first (17d_b_crowd), the teams only when somebody comes near the gates (SLO.teams)
 const read=f=>fs.readFileSync(path.join(R,f),'utf8').replace(/\n+$/,'')+'\n\n';
 let parse=null;try{parse=require('internal/deps/acorn/acorn/dist/acorn').parse}catch{process.stderr.write('stage.cjs: no parser in this node, so no pause points\n')}
 const map=[];
@@ -33,5 +33,5 @@ function wrap(src){if(!parse)return src;const ast=parse(src,{ecmaVersion:'latest
 const SHOW=/^(04b_far|17d_a_bowl|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
 // what phones do without: the city beyond the site, relief, and the map that wet glass is mirrored from
 const FARF=/^(04a|04b|18a|18c_far|18d)/,out=f=>wrap(pauses(read(f),all.indexOf(f)))+see(f)+T(f),last=late.filter(f=>/^22/.test(f)),near=late.filter(f=>!FARF.test(f)&&!/^22/.test(f)&&!GAME.test(f)),far=late.filter(f=>FARF.test(f));
-process.stdout.write(early.map(f=>wrap(slices(read(f),all.indexOf(f)))+(f>'01b'?`PRE.go('${f.slice(0,-3)}');\n`:'')+T(f)).join('')+'PRE.end();SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>GAME.test(f)).map(out).join('')+'};\n\nif(SLO.on)await ZONE.run();\n'+near.map(out).join('')+'if(!mobile){\n'+far.filter(f=>/^04a/.test(f)).map(out).join('')+'await SLO.with(\'data/far.js\',async()=>{\n'+far.filter(f=>!/^04a/.test(f)).map(out).join('')+'},scene);\n}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
+process.stdout.write(early.map(f=>wrap(slices(read(f),all.indexOf(f)))+(f>'01b'?`PRE.go('${f.slice(0,-3)}');\n`:'')+T(f)).join('')+'PRE.end();SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>/^17d_b_crowd/.test(f)).map(out).join('')+'SLO.teams=async()=>{\n'+late.filter(f=>GAME.test(f)&&!/^17d_b_crowd/.test(f)).map(out).join('')+'};\nif(!mobile)await SLO.teams()};\n\nif(SLO.on)await ZONE.run();\n'+near.map(out).join('')+'if(!mobile){\n'+far.filter(f=>/^04a/.test(f)).map(out).join('')+'await SLO.with(\'data/far.js\',async()=>{\n'+far.filter(f=>!/^04a/.test(f)).map(out).join('')+'},scene);\n}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

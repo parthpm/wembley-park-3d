@@ -26,7 +26,7 @@ def shell(h,prints):
     arg=[f'M{i}' for i in range(len(mods))];head=''.join(f'const {n[5:].strip() if n.startswith("* as ") else n.replace(" as ",":")}={a};' for a,(n,_) in zip(arg,mods))
     app='"use strict";window.WPAPP=async('+','.join(arg)+')=>{'+head+'\n'+js+'\n};\n//# sourceURL=app.js\n'
     app='//# sourceURL=app.js\n'.join([node('strip.cjs',input=app.replace('//# sourceURL=app.js\n',''))+'\n',''])
-    a=app.encode();prints={'app.js':a,**{f:b for f,b in prints.items() if f.endswith(('.js','.jpg','.mp4'))}};H={f:[hashlib.sha256(b).hexdigest()[:10],len(b)] for f,b in prints.items()}
+    a=app.encode();prints={'app.js':a,**{f:b for f,b in prints.items() if f.endswith(('.js','.jpg','.mp4','.woff2'))}};H={f:[hashlib.sha256(b).hexdigest()[:10],len(b)] for f,b in prints.items()}
     boot=''.join(f"import*as M{i} from'{u}';" for i,(_,u) in enumerate(mods))+'await KEEP.app(['+','.join(arg)+'])'
     h=re.sub(r'<script type="module">\n/\*APP\*/</script>',lambda m:'<script type="module">'+boot+'</script>',h);h=re.sub(r'<script src="data/[^"]+" onload="LP\(\)"></script>\n','',h);h=re.sub(r'<link rel="preload" as="script" href="data/[^\n]*\n','',h)
     name=lambda f:re.sub(r'(\.\w+)$',lambda m:'.'+H[f][0]+m[1],f) if f in H else f
@@ -52,6 +52,7 @@ def site(o):
     for a,b in(('credits.html','credits.html'),('docs/hero.jpg','hero.jpg'),('docs/hero.jpg','docs/hero.jpg'),('docs/start.webp','docs/start.webp')):
         if os.path.islink(P+'/'+a):raise SystemExit('site.py: '+a+' is a link')
         shutil.copy(P+'/'+a,o+'/'+b)
+    c=open(o+'/credits.html').read();open(o+'/credits.html','w').write(c.replace('data/cabin.woff2',name('data/cabin.woff2')))
     return h,app
 if __name__=='__main__':
     h,app=site(sys.argv[1]);print(f'page {len(h.encode())/1e3:.0f} kB, app {len(app.encode())/1e6:.2f} MB')

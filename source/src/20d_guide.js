@@ -4,10 +4,10 @@ const GUIDE={i:{ride:0,drone:0,touch:0},t:0,ok:0,gap:.9,use:0,idle:0,stuck:0,cur
 const saveGuide=()=>{try{localStorage.setItem('wp-guide',JSON.stringify(GUIDE.i))}catch{}};
 const turning=()=>keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight||T-dLook<.15;
 // each lesson: keys to show, words, what counts as doing it, how long to wait before moving on anyway
-const LESSON={ride:[{k:['W'],t:'Hold to ride',on:()=>bk.v>2.2,need:.5},{k:['A','D'],t:'Steer, or just move the mouse',on:turning,need:.7,skip:4.5},{k:['Tab'],t:'Switch to the drone. Press it again to get back on the bike',on:()=>false,need:9,skip:5,big:1},{k:['S'],t:'Brake',on:()=>keys.KeyS||keys.ArrowDown||mb.back,need:.25,skip:5}],
- drone:[{k:['W'],t:'Hold to fly',on:()=>vel.length()>5&&(keys.KeyW||keys.ArrowUp||mb.go),need:.5},{k:['A','D'],t:'Turn, or just move the mouse',on:turning,need:.7,skip:4.5},{k:['Space','C'],t:'Up and down',on:()=>keys.Space||keys.KeyC||keys.KeyE||keys.KeyQ,need:.5,skip:5},{k:['Tab'],t:'Back to the bike',on:()=>false,need:9,skip:6}],
+const LESSON={ride:[{k:['W'],t:'Hold to ride',on:()=>bk.v>2.2,need:.5},{k:['A','D'],t:'Steer, or move the mouse',on:turning,need:.7,skip:4.5},{k:['Tab'],t:'Switch to the drone, and back',on:()=>false,need:9,skip:5,big:1},{k:['S'],t:'Brake',on:()=>keys.KeyS||keys.ArrowDown||mb.back,need:.25,skip:5}],
+ drone:[{k:['W'],t:'Hold to fly',on:()=>vel.length()>5&&(keys.KeyW||keys.ArrowUp||mb.go),need:.5},{k:['A','D'],t:'Turn, or move the mouse',on:turning,need:.7,skip:4.5},{k:['Space','C'],t:'Climb and sink',on:()=>keys.Space||keys.KeyC||keys.KeyE||keys.KeyQ,need:.5,skip:5},{k:['Tab'],t:'Back on the bike',on:()=>false,need:9,skip:6}],
  // phones: w = the right moment for it
- touch:[{k:['up'],t:'Push up to ride',on:()=>bk.v>2.2,need:.4},{k:['down'],t:'Pull back to brake',w:()=>bk.v>4,on:()=>padV[1]>.35,need:.2,skip:7},{k:['look'],t:'Drag the view to look',w:()=>!drag,had:()=>GUIDE.look>.15/* whoever has looked about already needs no telling */,on:()=>drag&&T-dLook<.2,need:.15,skip:9}]};
+ touch:[{k:['up'],t:'Push up to ride',on:()=>bk.v>2.2,need:.4},{k:['down'],t:'Pull back to brake',w:()=>bk.v>4,on:()=>padV[1]>.35,need:.2,skip:7},{k:['look'],t:'Drag to look around',w:()=>!drag,had:()=>GUIDE.look>.15/* whoever has looked about already needs no telling */,on:()=>drag&&T-dLook<.2,need:.15,skip:9}]};
 const ICO={up:'M12 20V5M5 11.5l7-7 7 7',down:'M12 4v15M5 12.5l7 7 7-7',look:'M3 12h18M7.5 7L3 12l4.5 5M16.500 7l4.500 5-4.500 5'},THUMB={up:()=>padV[1]<-.3,down:()=>padV[1]>.3,look:()=>drag};
 const LIT={W:['KeyW','ArrowUp'],A:['KeyA','ArrowLeft'],D:['KeyD','ArrowRight'],S:['KeyS','ArrowDown'],Space:['Space','KeyE'],C:['KeyC','KeyQ'],E:['KeyE'],Tab:['Tab'],R:['KeyR']};
 function tip(id,k,t){const o=$('#tip');if(GUIDE.cur!==id){GUIDE.cur=id;/* going away it keeps its words until it is gone */o.classList.toggle('show',!!id);$('#pad').classList.toggle('cue',k[0]==='up'&&!stickOn);if(!id)return;o.classList.remove('done');o.textContent='';for(const q of k){const b=document.createElement('kbd');b.dataset.k=q;if(ICO[q])b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICO[q]}"/></svg>`;else b.textContent=q;o.append(b)}const s=document.createElement('span');s.textContent=t;o.append(s)}if(!id)return;if(stickOn)$('#pad').classList.remove('cue');for(const b of o.querySelectorAll('kbd'))b.classList.toggle('on',!!(THUMB[b.dataset.k]?.()||(LIT[b.dataset.k]||[]).some(c=>keys[c])))}
@@ -18,8 +18,8 @@ function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'
  /* phones have room for one thing at a time: a place's story first */if(touch&&$('#about').textContent&&$('#head').classList.contains('show')){if(G.cur)tip('',[],'');return}
  const input=Object.keys(keys).some(k=>keys[k])||T-dLook<.3||mb.go||mb.back||stickOn;G.idle=input?0:G.idle+dt;
  // wedged against something with the pedals turning: offer a way out; rescue() takes it in the end
- if(mode==='ride'&&G.stuck>5&&!touch){tip('stuck',['R'],'Back to the road');return}
- if(REST.here()&&Math.abs(bk.v)<2.5){tip('rest',['E'],'Sit down on the steps');return}
+ if(mode==='ride'&&G.stuck>5&&!touch){tip('stuck',['R'],'Get back on the road');return}
+ if(REST.here()&&Math.abs(bk.v)<2.5){tip('rest',['E'],'Sit on the steps');return}
  if(match&&nearGate()){/* the choice between watching and playing is on the screen: 20d_match_play.js */if(G.cur)tip('',[],'');return}
  if(G.gap>0){G.gap-=dt;return}const q=L[G.i[id]];
  if(!q){// everything learned: stay quiet unless they stop and seem lost
@@ -29,7 +29,7 @@ function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'
 function begin(){document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');if(window.BACK)comeBack(BACK);else foundBefore();const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'||e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
  /* phones let sound begin only when the finger is lifted again: ask at every touch while it does not run, also later, when a call or another app has stopped it */const ear=()=>{if(!muted&&AC?.state!=='running')audioOn()};for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,ear,true)}
 /* a small, constant reminder of the other way to get around */
-let swMode='';function swChip(){const o=$('#chips'),on=!mobile&&(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='ride'?'Switch to drone':'Back to the bike'}}
+let swMode='';function swChip(){const o=$('#chips'),on=!mobile&&(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='ride'?'Drone':'Bike'}}
 /* somewhere to go: the nearest place not yet visited, marked in the world */
 const WAY={f:null,x:0,y:0,t:0,w:0,h:0};
 /* what lies on the screen now, looked up four times a second: the marker steps clear of it */

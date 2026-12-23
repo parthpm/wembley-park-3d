@@ -23,7 +23,13 @@ def faces(D):
     s=(179,146);D['face']=each(lambda u:small(u,s,86,90),D['face']);D['x'],D['y']=s
     h=D['hair'];D['hair']=dict(zip(h,each(lambda u:small(u,(256,256),80),h.values())));D['hw']=256
 def crowd(D):D['crowd']=small(D['crowd'],(1680,840),82,90)
-W=dict(tex=('WTEX',tex),rider=('WRIDER',rider),nature=('WNAT',nature),rooms=('WROOMS',rooms),faces=('WFACE',faces),crowd=('WMCROWD',crowd));z=lambda s:len(gzip.compress(s.encode(),6))
+def match(D):
+    # nobody comes nearer than the touchline: the close-up bodies stay at home, and a man is as tall as a thumbnail
+    for a in D['av']:a['l']=a['l'][1:]
+    t=D['tex']
+    for k in('fb','ma','fa'):t[k]=small(t[k],(512,512),82)
+    for k in('h0','h1','h2','h3','o1','o2','o3'):t[k]=small(t[k],(256,256),82,88)
+W=dict(match=('WMATCH',match),tex=('WTEX',tex),rider=('WRIDER',rider),nature=('WNAT',nature),rooms=('WROOMS',rooms),faces=('WFACE',faces),crowd=('WMCROWD',crowd));z=lambda s:len(gzip.compress(s.encode(),6))
 for n in sys.argv[1:] or W:
     v,f=W[n];s=open(R+n+'.js').read();k='window.'+v+'=';i=s.index(k);D=json.loads(s[i+len(k):s.rindex('}')+1]);f(D)
     o=s[:i]+k+json.dumps(D,separators=(',',':'),ensure_ascii=False)+s[s.rindex('}')+1:];open(R+n+'-p.js','w').write(o);print(f'{n:8} as sent {z(s)/1e6:.3f} -> {z(o)/1e6:.3f} MB')

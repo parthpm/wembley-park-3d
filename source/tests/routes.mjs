@@ -1,6 +1,6 @@
 /* A robot cyclist rides every road, path, ramp, bridge and square edge with the real keys and lists each place where a visitor gets stuck, falls, is thrown, sinks, floats, or meets something invisible.
-   node source/tests/routes.mjs [folder] [net|turns|free|ram|solids] [part, or 0,1,2 for three at once in one browser] [of]      env: OUT=file.json (all findings), SHOW=20 (lines printed per kind), BOX=x0,n0,x1,n1 (only there), MIN=60 (free: simulated minutes over all parts)
-   Each part takes about a minute; parts can run side by side. net 12 parts, turns 4, free 6, ram 3, solids 1. All of it: net 0,1,2 12, then 3,4,5 and so on */
+   node source/tests/routes.mjs [folder] [net|turns|free|ram|people|solids] [part, or 0,1,2 for three at once in one browser] [of]      env: OUT=file.json (all findings), SHOW=20 (lines printed per kind), BOX=x0,n0,x1,n1 (only there), MIN=60 (free: simulated minutes over all parts)
+   Each part takes about a minute; parts can run side by side. net 12 parts, turns 4, free 6, ram 3, people 3, solids 1. All of it: net 0,1,2 12, then 3,4,5 and so on */
 import{createRequire}from'module';import{fileURLToPath}from'url';import path from'path';import fs from'fs';
 const A=process.argv.slice(2),here=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),dir=path.resolve(A[0]||here),job=A[1]||'net',parts=(A[2]||'0').split(',').map(Number),of=+(A[3]||1);
 const{chromium}=createRequire(process.env.PW||'/path/to/node_modules_parent/')('playwright');setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},(+process.env.LIMIT||170)*1000);
@@ -71,7 +71,7 @@ return p.evaluate(async({job,part,of,box,min,budget})=>{
     hist.length=0;if(far||tries>2||at&&Math.hypot(at[0]-x,at[1]-n)<3){put('no way on',o);tries=0;last=t;let k=i+6;if(!set(k))break}at=[x,n]}}keysOff()};
  const walk=(p,off,rev,close)=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i],p[i+1]]);if(rev)q.reverse();const s=rev?1:1,o=[];for(let i=1;i<q.length;i++){const dx=q[i][0]-q[i-1][0],dn=q[i][1]-q[i-1][1],l=Math.hypot(dx,dn);if(l<.05)continue;const k=Math.max(1,Math.round(l));for(let j=0;j<k;j++)o.push([q[i-1][0]+dx*j/k-dn/l*off*s,q[i-1][1]+dn*j/k+dx/l*off*s])}return o};
  const IN=(x,n)=>!box||x>box[0]&&x<box[2]&&n>box[1]&&n<box[3],over=()=>performance.now()-T0>budget;let done=0,todo=0;
- if(!/^(free)$/.test(job)){const z=()=>{};APP.SLO.mv={trains:z,signals:z,cars:z,people:z,life:z};L.VT.length=0;L.PPL_GR.H.fill(-1)}
+ if(!/^(free|people)$/.test(job)){const z=()=>{};APP.SLO.mv={trains:z,signals:z,cars:z,people:z,life:z};L.VT.length=0;L.PPL_GR.H.fill(-1)}
  const jobs=[];
  if(job==='net'){
   for(const l of D.lines){if(l.c==='water'||l.p.length<4)continue;let len=0;for(let i=2;i<l.p.length;i+=2)len+=Math.hypot(l.p[i]-l.p[i-2],l.p[i+1]-l.p[i-1]);if(len<5||!l.p.some((q,i)=>i%2===0&&inside(q,l.p[i+1])&&IN(q,l.p[i+1])))continue;const road=/^(prim|sec|tert|uncl|resid)/.test(l.c),w=l.w||3;
@@ -98,6 +98,12 @@ return p.evaluate(async({job,part,of,box,min,budget})=>{
   for(const w of pick)jobs.push([()=>{const l=Math.sqrt(w[4]);let nx=1,nn=0;if(l>.3){nx=-w[3]/l;nn=w[2]/l}else{const a=(w[0]*7+w[1]*3)%6.28;nx=Math.cos(a);nn=Math.sin(a)}const s=(w[0]*13|0)&1?1:-1,y=w[6]>-90?w[6]+1.2:undefined;at(w[0]+w[2]*.5,w[1]+w[3]*.5,nx*s,nn*s,w[5],w.map(f1),y)},8]);
   // corners of buildings, the steps, the underpass from both ends and the walls beside it
   for(const w of L.WALLS){if(!inside(w[0],w[1])||!IN(w[0],w[1])||w[4]>hT(w[0],w[1])+1.2)continue;const l=Math.hypot(w[2]-w[0],w[3]-w[1]);if(l<1)continue;const nx=(w[3]-w[1])/l,nn=-(w[2]-w[0])/l;if((w[0]*31|0)%4===0)jobs.push([()=>at(w[0],w[1],nx,nn,.3,'corner'),8])}
+ }
+ if(job==='people'){// where the routes of the people on foot meet something solid, and whether anybody walks into it while the bike stands near by
+  const solidAt=(x,n,y,r)=>{const q=L.solidPush(x,n,r,y+.3);if(q&&q[2]>.12)return[1,q[2]];const w=L.wallPush(x,n,r,y);return w&&w[2]>.12&&w[2]<1.5?[2,w[2]]:null},ls=new Set();for(const p of APP.people)if(p.l)ls.add(p.l);const V=[],add=(k,x,n,o)=>{const g=R[k]??=new Map(),q=Math.round(x/4)+','+Math.round(n/4),z=g.get(q);if(z)z.times++;else g.set(q,{at:[f1(x),f1(n)],times:1,...o})};let len=0,cross=0;
+  for(const l of ls)for(let k=2,q=0;k<l.length;k+=2){const dx=l[k]-l[k-2],dn=l[k+1]-l[k-1],Q=Math.hypot(dx,dn)||1;for(let t=0;t<Q;t++){const x=l[k-2]+dx*t/Q,n=l[k-1]+dn*t/Q,y=APP.groundAt(x,n,hT(x,n)+.6);len++;const z=solidAt(x,n,y,.2);if(!z)continue;cross++;let way=false;for(let o=-6.5;o<=6.5;o+=.5)if(!solidAt(x-dn/Q*o,n+dx/Q*o,y,.25))way=true;add(way?'route meets something solid, room beside it':'route is closed',x,n,{});if(!V.some(v=>Math.hypot(v[0]-x,v[1]-n)<45))V.push([x,n])}}
+  stat.routes=ls.size;stat.routeMetres=len;stat.crossing=cross;for(let n=330;n<760;n+=55)V.push([-13,n]);stat.samples=0;stat.inside=0;
+  for(let i=part;i<V.length;i+=of)jobs.push([()=>{const[x,n]=V[i];APP.set({match:i%4===3});APP.ride(x+7,n+7,0,0);for(let k=0;k<330;k++){APP.step(1/30);if(k<30||k%6)continue;for(const p of APP.people){if(!p.vis||p.act)continue;stat.samples++;const z=solidAt(p.gx,p.gn,p.gy,.1);if(z){stat.inside++;add('somebody inside something solid',p.gx,p.gn,{deep:+z[1].toFixed(2),match:i%4===3})}}}APP.set({match:false})},11])
  }
  if(job==='solids'){// what is solid but not drawn. A rod counts if nothing upright is drawn near any part of it
   const U=new Set();for(const g of SOL.values())for(const w of g)U.add(w);const O=[];let n=0;for(const w of U){if(!inside(w[0],w[1])||!IN(w[0],w[1]))continue;n++;const l=Math.sqrt(w[4]),k=Math.max(1,Math.ceil(l/.5));let bad=0;for(let i=0;i<=k;i++){const x=w[0]+w[2]*i/k,q=w[1]+w[3]*i/k,g=hT(x,q),top=APP.groundAt(x,q,60),ys=[g,...(top-g>1?[top]:[])].filter(y=>y+.6>=w[6]&&y+.2<=w[7]);if(!ys.length)continue;if(!ys.some(y=>upright(x,q,y,w[5]+.3,.05,1.75)))bad++}if(bad)O.push([bad*l/k||w[5],w,bad,k+1])}O.sort((a,b)=>b[0]-a[0]);stat.solids=n;stat.unseen=O.length;R['solid but not drawn']=new Map(O.map(([s,w,b,k],i)=>[i,{at:[w[0],w[1],w[0]+w[2],w[1]+w[3]].map(f1),r:f1(w[5]),from:w[6],to:f1(w[7]),part:b+'/'+k,times:1}]))

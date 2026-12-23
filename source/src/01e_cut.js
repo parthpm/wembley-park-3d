@@ -1,0 +1,28 @@
+/* ---------- only the part of a large shape that is in the picture ----------
+   Paving, roofs, walls and fittings are each one large shape, so that one order draws them all; but then the card also works through every corner of them that lies behind you, and for the
+   shadow picture through everything outside its box. A shape is written building by building, so neighbours in the list are neighbours in the town: the list is divided into short runs,
+   each with a ball round it, and one order sends only the runs whose ball touches the view. The order of the triangles stays as it was, so the picture is the same to the last point.
+   CUT.take(mesh) measures a shape while its corners are still in memory (00c_memory.js lets them go afterwards); how it is drawn is decided at each draw, for the camera of that draw. */
+const CUT={L:[],now:null,off:Q.has('nocut'),was:new WeakMap(),PAD:.6};
+{const gl=renderer.getContext(),X=renderer.extensions.get('WEBGL_multi_draw'),dA=gl.drawArrays,dE=gl.drawElements,M=new THREE.Matrix4(),F=new Float64Array(24),none=THREE.Object3D.prototype,
+ // balls round runs of 32 to 512 triangles; a run ends where the shape jumps to another place
+ runs=g=>{const P=g.attributes.position,A=P.array,s=P.itemSize,I=g.index?g.index.array:null,n=I?I.length:P.count,B=96,out=[];let st=0,a=1e9,b=1e9,c=1e9,d=-1e9,e=-1e9,f=-1e9;
+  const end=at=>{out.push(st,at-st,(a+d)/2,(b+e)/2,(c+f)/2,Math.hypot(d-a,e-b,f-c)/2)};
+  for(let i=0;i<n;i+=B){let p=1e9,q=1e9,r=1e9,u=-1e9,v=-1e9,w=-1e9;const z=Math.min(n,i+B);for(let j=i;j<z;j++){const k=(I?I[j]:j)*s,x=A[k],y=A[k+1],o=A[k+2];if(x<p)p=x;if(x>u)u=x;if(y<q)q=y;if(y>v)v=y;if(o<r)r=o;if(o>w)w=o}
+   if(i>st){const D=Math.hypot(Math.max(d,u)-Math.min(a,p),Math.max(e,v)-Math.min(b,q),Math.max(f,w)-Math.min(c,r));if(i-st>=1536||D>36&&D>1.25*Math.max(Math.hypot(d-a,e-b,f-c),Math.hypot(u-p,v-q,w-r))){end(i);st=i;a=p;b=q;c=r;d=u;e=v;f=w;continue}}
+   a=Math.min(a,p);b=Math.min(b,q);c=Math.min(c,r);d=Math.max(d,u);e=Math.max(e,v);f=Math.max(f,w)}
+  end(n);const m=out.length/6,R={m,n,st:new Int32Array(m+1),s:new Float32Array(m*4)};for(let i=0;i<m;i++){R.st[i]=out[i*6];for(let k=0;k<4;k++)R.s[i*4+k]=out[i*6+2+k]}R.st[m]=n;return R},
+ see=(o,cam_)=>{if(CUT.off)return;const R=o.userData.cut,E=M.multiplyMatrices(cam_.projectionMatrix,cam_.matrixWorldInverse).multiply(o.matrixWorld).elements,s=R.s,S=R.S,N=R.N,pad=CUT.PAD;
+  for(let k=0;k<6;k++){const a=k>>1,g=k&1?-1:1,x=E[3]+g*E[a],y=E[7]+g*E[4+a],z=E[11]+g*E[8+a],w=E[15]+g*E[12+a],l=1/Math.sqrt(x*x+y*y+z*z);F[k*4]=x*l;F[k*4+1]=y*l;F[k*4+2]=z*l;F[k*4+3]=w*l}
+  let n=0,to=-1e9;for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
+   if(F[0]*x+F[1]*y+F[2]*z+F[3]<r||F[4]*x+F[5]*y+F[6]*z+F[7]<r||F[8]*x+F[9]*y+F[10]*z+F[11]<r||F[12]*x+F[13]*y+F[14]*z+F[15]<r||F[16]*x+F[17]*y+F[18]*z+F[19]<r||F[20]*x+F[21]*y+F[22]*z+F[23]<r)continue;
+   const a=R.st[i],b=R.st[i+1];/* a short gap costs less than another order */if(a-to<=288)N[n-1]+=b-to;else{S[n]=a;N[n++]=b-a}to=b}
+  R.k=n;CUT.now=R};
+ CUT.take=o=>{if(!X||CUT.off||!o.isMesh||o.userData.cut!==undefined||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh)return;const g=o.geometry,P=g?.attributes.position,m=o.material;if(!P)return;const n=g.index?g.index.count:P.count;
+  if(n<9000||Array.isArray(m)||m.transparent||o.userData.live||o.frustumCulled===false||g.isInstancedBufferGeometry||P.isInterleavedBufferAttribute||P.usage!==THREE.StaticDrawUsage||g.morphAttributes.position||g.drawRange.start||g.drawRange.count<n||o.onBeforeRender!==none.onBeforeRender||o.onBeforeShadow!==none.onBeforeShadow)return;
+  let R=CUT.was.get(g);if(!R){if(!P.array?.length||g.index&&!g.index.array.length)return;R=runs(g);CUT.was.set(g,R)}if(R.m<4)return;
+  const q=o.userData.cut={...R,S:new Int32Array(R.m),N:new Int32Array(R.m),O:new Int32Array(R.m),k:0};CUT.L.push(o);
+  o.onBeforeRender=function(r,s,c){see(this,c)};o.onBeforeShadow=function(r,b,c,l){see(this,l)};o.onAfterRender=o.onAfterShadow=()=>{CUT.now=null}};
+ CUT.all=(r=scene)=>{CUT.take(r);for(const c of r.children)if(!c.userData.show)CUT.all(c)};/* what is still being built is measured just before it is shown */
+ gl.drawArrays=function(m,s,n){const R=CUT.now;if(!R||n!==R.n)return dA.call(gl,m,s,n);if(R.k===1)dA.call(gl,m,R.S[0],R.N[0]);else if(R.k)X.multiDrawArraysWEBGL(m,R.S,0,R.N,0,R.k)};
+ gl.drawElements=function(m,n,t,s){const R=CUT.now;if(!R||n!==R.n)return dE.call(gl,m,n,t,s);const z=t===gl.UNSIGNED_INT?4:t===gl.UNSIGNED_SHORT?2:1;if(R.k===1)dE.call(gl,m,R.N[0],t,R.S[0]*z);else if(R.k){const O=R.O;for(let i=0;i<R.k;i++)O[i]=R.S[i]*z;X.multiDrawElementsWEBGL(m,R.N,0,t,O,0,R.k)}}}

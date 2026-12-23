@@ -3,6 +3,9 @@ const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPref
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
+/* Nearest first. The library puts surfaces of one material together, which saves the page a few switches; but whatever is drawn and then covered costs the card its full price, and that is the larger part here.
+   What stands in one piece with the town keeps its fixed order (same distance, then by number), so nothing that lies on the same plane can change places while you ride */
+renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
 /* daylight that every material shares, written into three.js's own shader pieces so cars, people, trees and walls all obey the same air:
    GL.sun  = sun direction, cloud shadow strength   GL.haze = how strongly the air scatters red, green, blue
    GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts

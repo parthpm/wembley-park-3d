@@ -27,7 +27,5 @@
  for(let i=0;i<=15;i++){const x=lerp(x0,x1-4,i/15);for(const n of[n0-1.6,n1+1.6]){OV.box(x,n,g-1,1.1,3.4,ev+2.6-g,0,c);SOLQ.push([x,n-1.15,x,n+1.15,.55])}}
  // corner towers: slim shafts carrying the old water tanks
  for(const n of[n0+.6,n1-.6]){const wh=K('#ffffff');OV.box(x1+2,n,g-1,4.4,4.4,16.4-g,0,wh);for(const e of[-1.65,-.55,.55,1.65])SOLQ.push([x1+2-1.65,n+e,x1+2+1.65,n+e,.55]);OV.box(x1+2,n,15,3.3,3.3,11.5,0,wh);OV.box(x1+2,n,26.2,4.4,4.4,.5,0,wh);OV.box(x1+2,n,26.7,5.4,5.4,3.6,0,wh);OV.box(x1+2,n,30.3,6.2,6.2,.3,0,K('#dcdbd6'))}
- {const o=OV.mesh(finishM('arena',0xffffff,.62));scene.add(o)}
- labels.set('OVO Arena Wembley',[-220,35,229])}
-{let s; s=sign('BRENT CIVIC CENTRE',18,1.5,{bg:'none',fg:'#fff'});const L=labels.get('Brent Civic Centre');s.position.copy(v(L[0]+48.2,12,L[2]));s.rotation.y=Math.PI/2;}
-labels.set('Wembley Stadium',[0,158,99]);labels.set('Wembley Park station',[-38,24,790]);labels.set('Olympic Steps',[-6,16,250]);labels.set('Bobby Moore Bridge',[-30,12,745]);labels.set('Olympic Way',[-14,20,520]);
+ {const o=OV.mesh(finishM('arena',0xffffff,.62));scene.add(o)}}
+{let s; s=sign('BRENT CIVIC CENTRE',18,1.5,{bg:'none',fg:'#fff'});s.position.copy(v(-100.0143,12,335.5143));s.rotation.y=Math.PI/2;}

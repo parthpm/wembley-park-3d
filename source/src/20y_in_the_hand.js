@@ -4,7 +4,7 @@ const HAND={map:$('#map'),
  // the map lies over the whole picture, dark and nearly solid: the town goes on, but nobody sees it, so it is not drawn. The last picture stays where it is
  covered:()=>!!PHONE&&!HAND.map.hidden,
  // nobody rides, flies or walks (after PHONE.idle seconds without a touch this is worth 30 pictures a second, not 60). A film or a match moves by itself
- standing:()=>mode==='ride'?Math.abs(bk.v)<.05:mode==='drone'?vel.lengthSq()<.01:mode==='walk'?Math.hypot(me.vx,me.vn)<.05:mode==='orbit'&&!anim,
+ standing:()=>mode==='ride'?Math.abs(bk.v)<.05:mode==='drone'?vel.lengthSq()<.01:mode==='walk'?Math.hypot(me.vx,me.vn)<.05:mode==='orbit',
  lost:0};
 /* Turning the phone, or the address bar coming and going, tells of several sizes one after another, some of them wrong. Every one used to throw away and make anew all the pictures the town is drawn into.
    Now the view takes the new shape at once (the old picture is stretched to the new screen, and the lens allows for that, so nothing looks squashed), and the pictures follow once, when it is over. */

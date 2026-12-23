@@ -1,2 +1,0 @@
-/* ---------- the directed shots, moved to the same light on the real 16 May clock (sunset 20:48) ---------- */
-{const at={'Match-day walk-up':14.2,'Drone reveal':18.6,'Up the Olympic Steps':15.6,'Under the arch':19.9,'Through the roof':20.6,'Train arrival':9.4,'Wet evening':21.2,'Aerial orbit':18.4,'Follow a bus':15};for(const s of SHOTS){if(at[s.n])s.tod=at[s.n];if(s.todEnd){s.tod=19.4;s.todEnd=22}}}

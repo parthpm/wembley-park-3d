@@ -7,7 +7,7 @@
 ## Places, people and vehicles (latest pass)
 - `src/02b_places_ground.js`, `src/14b_places.js`: ponds, the Wealdstone Brook, play areas, gym, courts, dog areas, beds, car parks, podium gardens and building sites. Positions come from OpenStreetMap (`data/places.js`, baked by `pipeline/places.py` then `places2.py`). The exact equipment, planting, podium layouts, building-site contents and the furniture between mapped items are inferred.
 - `src/15b_bus.js`: hand-built double-decker. `src/16_traffic.js`: car following, steering, sprung bodies, drivers, plates.
-- `data/cars.js`: six CC BY 4.0 models (authors listed in the file and under More), packed by `pipeline/cars/packc.py`.
+- `data/cars.js`: six CC BY 4.0 models (authors listed in the file and in `credits.html`, which `node source/credits.mjs` writes from the data), packed by `pipeline/cars/packc.py`.
 - `data/people.js`: run `pipeline/stillpack.py` after `pack.py` to add the standing and talking clips.
 
 ## Controls and feel

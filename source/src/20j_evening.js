@@ -1,9 +1,9 @@
 /* ---------- the evening comes, if one wishes, and there is a place to watch it from ----------
-   Let the day go by (in More, under the time): the sun moves on while you ride, slowly enough that one forgets it and looks up to find the lamps lit. From the start of the ride to night is a good quarter of an hour, and it lingers
+   While somebody sits on the steps the sun moves on, slowly enough that one forgets it and looks up to find the lamps lit. From afternoon to night is a good quarter of an hour, and it lingers
    at sunset. Any light chosen by hand ends it. The sky is set four times a second; between two steps the sun moves less than a shadow's own softness. */
-const EVE=(()=>{const E={on:false,fast:1,t:0,env:0,g:1},b=$('#pass');E.set=(v,say)=>{if(v===E.on)return;E.on=v;b?.setAttribute('aria-pressed',v);E.env=0;E.g=U.uAmb.value.g;if(say&&v)toast('The day goes by')};if(b)b.onclick=()=>{E.set(!E.on,1);el.focus()};
- E.step=dt=>{if(!E.on||mode==='cine'||mode==='intro'||LIGHT.on||LIGHT.busy||LIGHT.snap)return;E.t+=dt;if(E.t<.25)return;const night=tod>=22.6||tod<8,r=(!night&&tod>19.8&&tod<21.5?.0068:.0112)*E.fast;tod=(tod+E.t*r)%24;E.t=0;$('#tod').value=tod;const N=Math.abs(tod-E.env)>.06;if(N){E.env=tod;setSky(true);E.g=U.uAmb.value.g}else{setSky('light');scene.environmentIntensity*=clamp(U.uAmb.value.g/E.g,.02,4)}/* rest at night, and rest again in the morning */if(!night&&tod>=22.6||night&&tod>=8&&tod<8.1)E.set(false)};
- {const f=lightTo;lightTo=(...a)=>{E.set(false);f(...a)}}$('#tod').addEventListener('input',()=>E.set(false));
+const EVE=(()=>{const E={on:false,fast:1,t:0,env:0,g:1};E.set=v=>{if(v===E.on)return;E.on=v;E.env=0;E.g=U.uAmb.value.g;};
+ E.step=dt=>{if(!E.on||mode==='cine'||mode==='intro'||LIGHT.on||LIGHT.busy||LIGHT.snap)return;E.t+=dt;if(E.t<.25)return;const night=tod>=22.6||tod<8,r=(!night&&tod>19.8&&tod<21.5?.0068:.0112)*E.fast;tod=(tod+E.t*r)%24;E.t=0;const N=Math.abs(tod-E.env)>.06;if(N){E.env=tod;setSky(true);E.g=U.uAmb.value.g}else{setSky('light');scene.environmentIntensity*=clamp(U.uAmb.value.g/E.g,.02,4)}/* rest at night, and rest again in the morning */if(!night&&tod>=22.6||night&&tod>=8&&tod<8.1)E.set(false)};
+ {const f=lightTo;lightTo=(...a)=>{E.set(false);f(...a)}}
  return E})();
 /* Sit down at the head of the Olympic Steps: the bike waits behind you, everything on the screen goes away, and the evening moves on a little quicker. Any key to ride gets you up again, exactly where you were. */
 const REST={on:false,k:0,p0:new V3(),q0:new THREE.Quaternion(),e:[0,0,0],P:null,was:false};

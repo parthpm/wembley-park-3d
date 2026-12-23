@@ -214,7 +214,7 @@ const HOUSES=[],inThin=o=>{let L=0;o.forEach((p,i)=>L+=Math.hypot(o[(i+1)%o.leng
 const LMK=new Set(['Novotel London','Brent Civic Centre']);// drawn volume by volume in 09c
 const R0B=(F,p,q,L,u,y0,y1,w,d,c,st)=>{const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,nx=un,nn=-ux,P=(a,o,y)=>[p.x+ux*a+nx*o,y,p.y+un*a+nn*o],a=u-w/2,b=u+w/2,h=y1-y0,o={x:st.x===2?2:st.x,seed:st.seed,H:h*2+9},t=st.x===0?0:8;if(st.fc===4)o.wk=4000;F.part([P(a,d,y0),P(b,d,y0),P(b,d,y1),P(a,d,y1)],[nx,0,nn],t,c,c,w,h,o);F.part([P(a,0,y0),P(a,d,y0),P(a,d,y1),P(a,0,y1)],[-ux,0,-un],t,c,c,d,h,o);F.part([P(b,d,y0),P(b,0,y0),P(b,0,y1),P(b,d,y1)],[ux,0,un],t,c,c,d,h,o);F.part([P(a,d,y1),P(b,d,y1),P(b,0,y1),P(a,0,y1)],[0,1,0],9,c,c,w,d)};
 const F=new Fac(),R=new Soup(),bal=[];const roofCols=['#8d8a84','#a19d95','#77756f','#6b6d6e','#9a958a'].map(K),tile=['#7d5344','#6b4a40','#5d544d','#855f4b','#74706a'].map(K);
-const labels=new Map(),tops=[];const kc=new Map(),KC=c=>{let k=kc.get(c);if(!k)kc.set(c,k=new C(c));return k};
+const tops=[];const kc=new Map(),KC=c=>{let k=kc.get(c);if(!k)kc.set(c,k=new C(c));return k};
 for(const b of D.B){const o=pts(b.dp||b.p),x=o.reduce((s,p)=>s+p.x,0)/o.length,n=o.reduce((s,p)=>s+p.y,0)/o.length,H=b.t-b.b,sd=hash(b.i?b.i:b.p.slice(0,4).join());
  if(b.k==='canopy'){R.poly(o,[],b.t,K('#d9dad8'));R.poly(o,[],b.b,K('#9a9b99'),false);for(let i=0;i<o.length;i+=2)if(b.b-hT(o[i].x,o[i].y)<9)R.box(lerp(o[i].x,x,.1),lerp(o[i].y,n,.1),hT(o[i].x,o[i].y),.2,.2,b.b-hT(o[i].x,o[i].y),0,K('#dddddd'));continue}
  const Z=styleOf(b),resi=/apart|resid|dorm|hotel/.test(b.k)||!!Z.bal,area=Math.abs(THREE.ShapeUtils.area(o)),pod=b.b-hT(x,n)>3.5;
@@ -232,7 +232,7 @@ for(const b of D.B){const o=pts(b.dp||b.p),x=o.reduce((s,p)=>s+p.x,0)/o.length,n
  if(b.rf&&b.n!=='Black Sheep Coffee'){const V=b.rf.v,T=b.rf.t,tc=tile[sd*41%5|0];for(let i=0;i<T.length;i+=3)R.tri(...[0,1,2].map(k=>{const q=T[i+k]*3;return[V[q],V[q+2],-V[q+1]]}),tc);if(area>45&&sd>.15){let q=0;for(let i=0;i<V.length;i+=3)if(V[i+2]>V[q+2])q=i;R.box(V[q],V[q+1],V[q+2]-1.2,1.1,.62,2.2,b.a,K('#8e6350'));R.box(V[q],V[q+1],V[q+2]+1,.7,.25,.35,b.a,K('#a8623f'))}}
  else if(!F.skip)R.poly(o,hs,b.t-(H>9?.9:.1),roofCols[sd*31%5|0]);F.skip=0;
  if(area>140&&H>9&&!b.rf&&!LMK.has(b.n))tops.push([b.dp?(q=>THREE.ShapeUtils.isClockWise(q)?q.reverse():q)(pts(b.p)):o,b,sd,x,n]);
- if(b.n&&near&&H>8&&(!labels.has(b.n)||b.t+3>labels.get(b.n)[1]))labels.set(b.n,[x,b.t+3,n])}
+}
 // warehouse and shed roofs: rows of rooflights, ducts, extract units
 for(const b of D.B){if(b.rf||b.k==='canopy'||!NEARBY(b.p[0],b.p[1]))continue;const r0=R.p.length,r1=R.c.length,o=b._q||(b._q=pts(b.p)),area=Math.abs(THREE.ShapeUtils.area(o)),H=b.t-b.b;if(area<520||H>24)continue;const y=b.t-(H>9?.9:.1),a=b.a||0,c=Math.cos(a),s=Math.sin(a);let cx=0,cn=0,U0=1e9,U1=-1e9,W0=1e9,W1=-1e9;for(const p of o){cx+=p.x/o.length;cn+=p.y/o.length}for(const p of o){const u=(p.x-cx)*c+(p.y-cn)*s,w=-(p.x-cx)*s+(p.y-cn)*c;U0=Math.min(U0,u);U1=Math.max(U1,u);W0=Math.min(W0,w);W1=Math.max(W1,w)}
  const holes=(b.h||[]).map(pts),ok=(u,w,e)=>[[0,0],[e,0],[-e,0],[0,e],[0,-e]].every(([i,j])=>{const x=cx+(u+i)*c-(w+j)*s,n=cn+(u+i)*s+(w+j)*c;return inPoly(o,x,n)&&!holes.some(h=>inPoly(h,x,n))&&bldTop(x,n)<=b.t+.05}),at=(u,w,l,d,h,k,lift=0)=>R.box(cx+u*c-w*s,cn+u*s+w*c,y+lift,l,d,h,a,K(k)),shed=H<14&&area>800,sd=hash(b.i||b.p[0]);

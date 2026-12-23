@@ -68,7 +68,7 @@ function bowlSeen(p=cam.position){const x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<
    Until then nothing of it is in memory; the browser is only asked to have the file ready on disk, once everything else is in and the page has nothing to do */
 const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
  /* on match day they come before anyone heads there, but not in the middle of a ride: the programs for ten thousand people under a roof make the card stop for a fifth of a second, twice */
- near(see){if(mobile)return match&&(see||cam.position.length()<600&&(SLO.calm()||cam.position.length()<330));if(match&&SLO.calm()||see||SEAT.wait!=null||mode==='seat')return true;const p=cam.position;if(Math.hypot(p.x,p.z)<390)return true;if(mode==='drone'){_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play&&(cs.film||!!cs.path||SHOTS[cs.i]?.m===1)},
+ near(see){if(mobile)return match&&(see||cam.position.length()<600&&(SLO.calm()||cam.position.length()<330));if(match&&SLO.calm()||see||SEAT.wait!=null||mode==='seat')return true;const p=cam.position;if(Math.hypot(p.x,p.z)<390)return true;if(mode==='drone'){_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play},
  async go(){this.st=1;await SLO.part(async()=>{await SLO.game();await this.wait()},BOWL);mobile?this.st=9:this.out()},
  // the stands fill first, and gently if they are being looked at
  async full(){await this.wait();if(!SLO.full&&bowlSeen())uFull.value=0;return SLO.show()},

@@ -45,7 +45,7 @@ const bikeDetail=mt=>{const O={dark:[],alloy:[],lev:[],brass:[]},tor=(R,r,x,y,z,
 const bottleG=()=>new THREE.LatheGeometry([[0,0],[.031,0],[.034,.004],[.034,.165],[.031,.180],[.022,.192],[.022,.196]].map(p=>new THREE.Vector2(...p)),32),capG=()=>new THREE.LatheGeometry([[.021,.196],[.0245,.197],[.0245,.223],[.022,.226],[0,.226]].map(p=>new THREE.Vector2(...p)),28);
 // paint under lacquer, with road dirt thrown up from the wheels
 const bodyM=(c,k)=>{const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.42,metalness:.05,clearcoat:1,clearcoatRoughness:.07});m.userData.k='bikepaint';return patch(m,'varying vec3 vL;','vL=position;','varying vec3 vL;'+LMG,{color_fragment:`#include <color_fragment>
-{float px=max(length(dFdx(vL)),length(dFdy(vL))),fd=1.-smoothstep(.0012,.006,px),lo=smoothstep(.66,.22,vL.y);float sp=smoothstep(.62,.80,vn(vL.xy*210.+vL.z*160.)*.55+vn(vL.xy*70.+vL.z*50.)*.45+lo*.10);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.092,.074),clamp(lo*(.12+.20*vn(vL.xy*22.+vL.z*9.))+sp*lo*.7*fd,0.,.75));}`})};
+{float px=max(length(dFdx(vL)),length(dFdy(vL))),fd=1.-smoothstep(.0012,.006,px),lo=smoothstep(.66,.22,vL.y);float sp=smoothstep(.66,.84,vn(vL.xy*430.+vL.z*330.)*.62+vn(vL.xy*90.+vL.z*70.)*.38+lo*.10);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.092,.074),clamp(lo*(.12+.20*vn(vL.xy*22.+vL.z*9.))+sp*lo*.42*fd,0.,.75));}`})};
 const tyreM=()=>plainM('tyre',0xffffff,.9);
 /* the camera drone: matt shell, machined motor bells, sensor eyes, cooling grille, gimbal and props blurred by speed */
 function buildDrone(G,props){const m=plainM('drone',0xffffff,.6);

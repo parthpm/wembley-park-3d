@@ -14,6 +14,8 @@ const RRT=(()=>{const F=11.42,T=14.4,ID=1543187513,XW=-309.4,S_=TR.s,
  for(let x=-308;x<=-268;x+=4)for(let n=4;n>=-8;n-=4){const s=side(x,n,99);if(s!==null&&s>0)continue;th[K_(x,n)]=Math.round(100*(n===4&&x>-276?x===-272?11.47:11.58:n===-8?F+.04:F))}
  th[K_(-296,8)]=1162;th[K_(-228,4)]=1410;th[K_(-224,4)]=1430;/* the pavement's end at road level, the bank beside it falls away further out */
  for(let x=-276;x<=-228;x+=4)for(const n of[0,-4,-8]){const k=K_(x,n),s=side(x,n);if(x>-236||s===null||s>0)th[k]=Math.min(th[k],n===-8?1440:1420)}
+ // the south pavement lies level as far as the hotel's wall; the grid point behind that wall dragged it down
+ for(const x of[-328,-324,-320,-316,-312])th[K_(x,-12)]=Math.max(th[K_(x,-12)],1432);for(const x of[-332,-328,-324])th[K_(x,-8)]=Math.max(th[K_(x,-8)],1440);
  // either side of a wall the ground is read from its own level, carried on past the wall
  const LO=new Map(),HI=new Map(),nd=[];for(let x=-316;x<=-232;x+=4)for(let n=12;n>=-16;n-=4)nd.push([x,n,side(x,n)]);
  for(const[x,n,s]of nd){const v=th[K_(x,n)];if(s===null||s<0)LO.set(K_(x,n),v);if(s===null||s>=0)HI.set(K_(x,n),v)}

@@ -12,11 +12,13 @@ const ICO={up:'M12 20V5M5 11.5l7-7 7 7',down:'M12 4v15M5 12.5l7 7 7-7',look:'M3 
 const LIT={W:['KeyW','ArrowUp'],A:['KeyA','ArrowLeft'],D:['KeyD','ArrowRight'],S:['KeyS','ArrowDown'],Space:['Space','KeyE'],C:['KeyC','KeyQ'],E:['KeyE'],Tab:['Tab'],R:['KeyR']};
 function tip(id,k,t){const o=$('#tip');if(GUIDE.cur!==id){GUIDE.cur=id;/* going away it keeps its words until it is gone */o.classList.toggle('show',!!id);$('#pad').classList.toggle('cue',k[0]==='up'&&!stickOn);if(!id)return;o.classList.remove('done');o.textContent='';for(const q of k){const b=document.createElement('kbd');b.dataset.k=q;if(ICO[q])b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICO[q]}"/></svg>`;else b.textContent=q;o.append(b)}const s=document.createElement('span');s.textContent=t;o.append(s)}if(!id)return;if(stickOn)$('#pad').classList.remove('cue');for(const b of o.querySelectorAll('kbd'))b.classList.toggle('on',!!(THUMB[b.dataset.k]?.()||(LIT[b.dataset.k]||[]).some(c=>keys[c])))}
 $('#sw').onclick=()=>{setMode(mode==='drone'?'ride':'drone');el.focus();audioOn();capture()};
-function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'touch':'':mode,L=LESSON[id];place(dt);swChip();if(!L||document.body.classList.contains('clean')||!$('#map').hidden||!$('#keys').hidden/* all keys are on show already */){if(G.cur)tip('',[],'');return}
+function rescue(dt){const G=GUIDE;if(mode!=='ride'||!bk.push||bk.air>0||T-(bk.pn||-9)<1.5||G.x===undefined||Math.hypot(bk.x-G.x,bk.n-G.n)>3){if(mode!=='ride'||G.x===undefined||Math.hypot(bk.x-G.x,bk.n-G.n)>3){G.x=bk.x;G.n=bk.n;G.stuck=0}else G.stuck=Math.max(0,G.stuck-dt*(bk.push?1:3));return}
+ G.stuck+=dt;if(G.stuck>9){G.stuck=0;const r=clearSpot(bk.x,bk.n,bk.a,bk.y)||toRoad(bk.x,bk.n,bk.a);if(r){mount(...r);bk.esc=null;G.x=undefined;toast('Back on the road')}}}
+function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'touch':'':mode,L=LESSON[id];place(dt);swChip();rescue(dt);if(!L||document.body.classList.contains('clean')||!$('#map').hidden||!$('#keys').hidden/* all keys are on show already */){if(G.cur)tip('',[],'');return}
  /* phones have room for one thing at a time: a place's story first */if(touch&&$('#about').textContent&&$('#head').classList.contains('show')){if(G.cur)tip('',[],'');return}
  const input=Object.keys(keys).some(k=>keys[k])||T-dLook<.3||mb.go||mb.back||stickOn;G.idle=input?0:G.idle+dt;
- // wedged against something with the pedals turning: offer a way out, then simply take it
- if(mode==='ride'){const push=rin.f>0&&Math.abs(bk.v)<.6&&bk.air<=0;G.stuck=push?G.stuck+dt:Math.max(0,G.stuck-dt*3);if(G.stuck>4.2){G.stuck=0;const r=toRoad(bk.x,bk.n);if(r){mount(...r);toast('Back on the road')}}else if(G.stuck>1.5&&!touch){tip('stuck',['R'],'Back to the road');return}}
+ // wedged against something with the pedals turning: offer a way out; rescue() takes it in the end
+ if(mode==='ride'&&G.stuck>5&&!touch){tip('stuck',['R'],'Back to the road');return}
  if(match&&nearGate()){tip('seat',['E'],'Take a seat for the match');return}
  if(G.gap>0){G.gap-=dt;return}const q=L[G.i[id]];
  if(!q){// everything learned: stay quiet unless they stop and seem lost

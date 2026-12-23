@@ -117,8 +117,9 @@ const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or th
  KB.mesh();
  /* ---- 3. Arena Square ---- */
  const KC=new Kit(),ux=.608,un=.794,rowR=Math.atan2(-un,-ux);
- for(const[x,n,r]of[[-104,263.5,0],[-96,263.6,0],[-88,263.6,0],[-80,263.6,0],[-112,263.5,0]]){if(!free(x,n,1.6)||lineGap(x,n,true)<1.3)continue;bench(at(KC,x,n,r),2.0);planter(at(KC,x+Math.cos(r)*2.3,n+Math.sin(r)*2.3,r),2.0,1.0,.55,0);PLP.push([x,n-1.5])}
- for(const[x,n]of[[-100,263.6]])bin(at(KC,x,n,0));
+ /* the benches and planters that stood here are gone (p141, p142): the dice are thrown as before and nothing of it is kept */
+ const KN=new Kit(),PL_=PLOB.length;for(const[x,n,r]of[[-104,263.5,0],[-96,263.6,0],[-88,263.6,0],[-80,263.6,0],[-112,263.5,0]]){if(!free(x,n,1.6)||lineGap(x,n,true)<1.3)continue;bench(at(KN,x,n,r),2.0);planter(at(KN,x+Math.cos(r)*2.3,n+Math.sin(r)*2.3,r),2.0,1.0,.55,0);PLP.push([x,n-1.5])}
+ PLOB.length=PL_;
  // Hello Wembley Park (p037), on its dark plinth
  {const f=at(KC,-147,235.6,-1.05);f.box(0,0,0,4.4,.20,1.9,K('#4b5054'),[.5,.3,0,0],{b:.02});f.box(0,0,0,4.5,.10,2.0,BLK,SK_PAINT);for(let i=0;i<7;i++)f.pic(0,1.86,-.16+i*.045,4.0,2.69,A.hello,i===6?SK_WHITE:K('#101012'),i===6?[.3,0,.10,0]:SK_PAINT);for(const u of[-1.35,-.45,.45,1.35]){f.cyl([u,.2,-.12],[u,1.3,-.12],.035,INX,SK_GAL,{s:7});f.cyl([u,.2,-.75],[u,1.1,-.14],.028,INX,SK_GAL,{s:6})}for(let u=-2;u<2.1;u+=.7)f.ob([u,-.5,.45],[u,.5,.45])}
  KC.mesh();

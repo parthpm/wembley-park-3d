@@ -108,7 +108,7 @@ const DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or th
  const KB=new Kit();
  for(let i=0;i<D.T.length;i+=3){const x=D.T[i],n=D.T[i+1];if(n>305&&n<726&&Math.abs(x-owX(n))<16){flat(KB,x,n,1.7,1.7,0,A.grille,SK_WHITE,[.6,.3,0,0],.024);PLOB.push([x,n,.28])}}
  for(const s of[-1,1])for(let n=301;n<720;n+=2.6){const a=owX(n)+s*9.78,b=owX(n+2.6)+s*9.78,w=.10,P=[[a-w,hP(a,n)+.021,-n],[a+w,hP(a,n)+.021,-n],[b+w,hP(b,n+2.6)+.021,-n-2.6],[b-w,hP(b,n+2.6)+.021,-n-2.6]],u=A.drain,Q=[[u[0],u[1]],[u[0],u[3]],[u[2],u[3]],[u[2],u[1]]],N=[0,1,0];for(const t of[[0,1,2],[0,2,3]])KB.tri(t.map(i=>P[i]),[N,N,N],t.map(i=>Q[i]),SK_WHITE,[.55,.3,0,0])}
- for(let n=316,i=0;n<712;n+=23.7,i++)for(const s of[-1,1])flat(KB,owX(n)+s*(i&1?4.3:7.6),n+s*3,.62,.62,rnd()*.06,A.cover,SK_WHITE,[.5,.4,0,0],.022);
+ for(let n=316,i=0;n<712;n+=23.7,i++)for(const s of[-1,1]){rnd();OWCOV.push([owX(n)+s*(i&1?4.3:7.6),n+s*3,OWCOV.length])}/* laid by 16b_street.js */
  // wrapped bollards at the station end, each in its own pattern (p053)
  for(let k=0;k<17;k++){const x=owX(712)-15.6+k*1.95,f=at(KB,x,712,k*1.7),u=A.wr[(k*3)%5];f.cyl([0,.02,0],[0,1.0,0],.155,SK_WHITE,[.35,0,0,0],{s:22,o:1,uv:u});f.cyl([0,1.0,0],[0,1.09,0],.165,BLK,SK_PAINT,{s:22});f.cyl([0,0,0],[0,.03,0],.18,BLK,SK_PAINT,{s:18});f.ob([0,0,.16])}
  for(const[n,s]of[[690,1]]){const f=at(KB,owX(n)+s*12.4,n,-s*Math.PI/2);f.box(0,0,0,.95,2.55,.16,K('#ded9cc'),SK_PAINT,{b:.015});f.pic(0,1.30,.083,.80,2.10,A.map,SK_WHITE,[.12,0,.25,0]);f.pic(0,1.30,-.083,.80,2.10,A.map,SK_WHITE,[.12,0,.25,0],Math.PI);f.ob([-.3,0,.28],[.3,0,.28])}

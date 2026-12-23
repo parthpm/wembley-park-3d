@@ -1,6 +1,6 @@
 /* ---------- the stadium's margins, the yards and side roads east, north and west, back gardens, and the railway's edge ----------
    Evidence: corrected aerial picture (15 August 2025); looks along First Way and South Way in autumn 2026; what such places need to work. */
-const IND=st=>st.t===3||st.t===6,SHED_=['palletst','stillage','euro','cabs','drums','wheel','gascage','ibc','tyres','skipg','bagstack','palletst','cone','hgvbuf','cabledrum'],
+const SHED_=['palletst','stillage','euro','cabs','drums','wheel','gascage','ibc','tyres','skipg','bagstack','palletst','cone','hgvbuf','cabledrum'],
  many=(L,o={})=>{for(const[k,x,n,d]of L)/planter|pot|bed$|corten/.test(k)&&k!=='potset'?bedDown(k,x,n,d||0,{p:.1,...o}):setDown(k,x,n,d||0,{p:.1,...o})},HARD={p:-9,r:.3,f:.6};
 /* --- the stadium concourse, Royal Route and South Way --- */
 {const pol=(d,r)=>{const a=d/57.29578;return[Math.cos(a)*r,10+Math.sin(a)*r]};

@@ -6,7 +6,7 @@ let GRATE=null;
    The Emirates FA Cup Final, Chelsea v Manchester City, 15:00 KO (wembleystadium.com, 11 May 2026); Hello Wembley Park (p037); POLICE and METROPOLITAN POLICE on the vans (p000);
    BOBBY MOORE on the statue's base (photographs on Wikimedia Commons). The musicians' pitch outside BOXPARK: wembleypark.com/news/busking-back-live-music-returns-wembley-park. */
 tick('Dressing Olympic Way…');
-const SK_PAINT=[.55,0,0,0],SK_CLOTH=[.9,0,0,0],SK_TIMB=[.72,0,0,0],SK_STL=[.30,1,0,0],SK_GAL=[.48,.85,0,0],SK_GLOSS=[.18,0,0,0],SK_LITE=[.5,0,1,0],SK_DIM=[.6,0,.35,0],SK_WAFT=[.9,0,0,.05],SK_WHITE=K('#ffffff');
+const SK_PAINT=[.55,0,0,0],SK_CLOTH=[.9,0,0,0],SK_TIMB=[.72,0,0,0],SK_STL=[.30,1,0,0],SK_GAL=[.48,.85,0,0],SK_GLOSS=[.18,0,0,0],SK_LITE=[.5,0,1,0],SK_WAFT=[.9,0,0,.05],SK_WHITE=K('#ffffff');
 const STREETKIT=(()=>{const S=2048,[c,g]=canv(S,S);let x=16,y=8,rh=0;g.fillStyle='#fff';g.fillRect(0,0,12,12);
  // pictures are queued, then packed tallest first
  const QU=[],art=(w,h,f)=>{const r=[0,0,0,0];QU.push([w,h,f,r]);return r},pack=()=>{QU.sort((a,b)=>b[1]-a[1]);for(const[w,h,f,r]of QU){if(x+w+8>S){x=8;y+=rh+8;rh=0}if(y+h>S)throw new Error('street atlas full');g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();f(g,w,h);g.restore();r[0]=x/S;r[1]=1-(y+h)/S;r[2]=(x+w)/S;r[3]=1-y/S;x+=w+8;rh=Math.max(rh,h)}sent(t)};

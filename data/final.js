@@ -1,11 +1,11 @@
-/* ---------- the final as it was played on Saturday 16 May 2026: a light hand over the simulation while nobody plays ----------
+/* ---------- the final as it was played on Saturday 16 May 2026: a light hand over the simulation ----------
    Two things are fixed, the rest is alive: WHEN something happened (minute, side, shirt number, kind of ending: the list MOM, from the match reports named in the README), and that
    nothing else may count. For a moment the hand lets the right side have the ball, sends the right men to the right places and gives the last touch its ending; every pass, run, dive
    and bounce in between is the simulation's own. Between moments it watches one thing only: a ball that would go in, and that the keeper would not reach, leaves the boot a little wider.
    Shirt numbers only. What the reports do not say stays open: a substitute whose number is not known wears none, and the added time of the first half is not claimed.
    Attacking frame of a side: f metres from the centre spot towards the goal it attacks, r metres to its own right. */
 /* a file of its own: it comes with the teams, to those who come near the ground (17e_match.js puts it over the simulation) */
-window.WFINAL=FB=>{FB.real=(()=>{const{X,S,TM,emit,TU,angD}=FB,{P,B,HX,HZ,PW,PH,BR,hyp,cl,mix,rr,gs,plan,free_,roll,near,foul,stop,kick,fly,move,doPass,dirU,glance}=X,abs=Math.abs,at2=Math.atan2,sg=x=>x<0?-1:1;
+window.WFINAL=FB=>{FB.real=(()=>{const{X,S,TM,emit,TU,angD}=FB,{P,B,HX,HZ,PW,PH,BR,hyp,cl,mix,rr,gs,plan,free_,roll,near,foul,stop,kick,fly,doPass,dirU,glance}=X,abs=Math.abs,at2=Math.atan2,sg=x=>x<0?-1:1;
 const M=(m,s=0)=>m*60+s,ANY=-1;
 // [match clock, side, the way there [number, f, r, high?], ending, by]
 const MOM=[
@@ -113,7 +113,7 @@ const rest=dt=>{if(S.phase==='pre')warm(dt);else if(S.phase==='ft')after(dt)};
 const now=()=>S.phase==='pre'||S.phase==='ht'||S.phase==='ft'?H.sec:S.half===1?S.clk:K2+S.clk-2700;
 const clean=()=>{P.forEach((p,j)=>{const q=D0[j];p.num=q[0];p.role=q[1];p.df=q[2];p.at=q[3];p.act=p.job=null;p.throw=p.stun=p.mood=0;p.ges=null;p.wall=0});mo=null;H.on=H.st=H.m=H.s=H.beat=H.in_=H.pace=0;H.fly=H.card=H.slide=null;for(const m of MOM)m.tr=0;S.cele=null;S.shot=null;S.own=null;S.rec=null;S.refs[0].act=null};
 /* put the match where that moment of the day finds it */
-function seek(sec,walk){H.sec=sec;S.me||(S.hd=H);clean();FB.restart();if(sec<-50){S.phase='pre';S.dead=null;for(const p of P){const g=p.t?-1:1;if(walk){p.x=g;p.z=41+p.k;p.yaw=-1.571}else{p.x=g*WP[p.i][0];p.z=WP[p.i][1]}p.vx=p.vz=0}B.x=99;return}
+function seek(sec,walk){H.sec=sec;S.hd=H;clean();FB.restart();if(sec<-50){S.phase='pre';S.dead=null;for(const p of P){const g=p.t?-1:1;if(walk){p.x=g;p.z=41+p.k;p.yaw=-1.571}else{p.x=g*WP[p.i][0];p.z=WP[p.i][1]}p.vx=p.vz=0}B.x=99;return}
  if(sec<60){if(walk)FB.enter();return}const sc=sec-K2>=M(71,40)-2700;const half=sec<2720?1:2;S.clk=half===1?sec:Math.max(2700,sec-K2+2700);if(half===2){if(sec>=K2)change({t:1,off:7,on:10});S.score=[0,sc?1:0];S.stats.goal=sc?1:0}
  while(MOM[H.m]&&MOM[H.m].at<S.clk-20)H.m++;if(!sc)while(H.m>0&&MOM.findIndex(m=>m.must)<H.m)H.m--;while(SUB[H.s]&&SUB[H.s].at<S.clk)change(SUB[H.s++]);
  if(half===2)S.dir=[1,-1];S.half=half;if(sec>=2720&&sec<K2){S.half=1;S.clk=2700;S.dir=[-1,1];S.phase='ht';S.brk=S.T;S.dead=null;for(const p of P){p.x=p.tx=rr(-1.2,1.2);p.z=p.tz=44+p.i*.9;p.vx=p.vz=0}return}
@@ -121,7 +121,7 @@ function seek(sec,walk){H.sec=sec;S.me||(S.hd=H);clean();FB.restart();if(sec<-50
  const c=S.clk;X.kickoff(half===1?0:1,true);S.clk=c+.01;S.dead.wait=.1;const k=S.hd;for(let n=0;n<160;n++)FB.step(.04);S.clk=c}
 function second(){change({t:1,off:7,on:10});S.half=2;S.clk=2700;S.add=0;S.dir=[1,-1];X.kickoff(1,!H.see)}
 /* once a picture, before the simulation's step. see: is the pitch in sight? Out of sight the day goes on faster, as it does on the steps in the evening */
-function tick(dt,see){H.see=see;if(S.me)return;const ph=S.phase;H.rate=1;
+function tick(dt,see){H.see=see;const ph=S.phase;H.rate=1;
  if(ph==='pre'){/* nobody waits long for kick-off: ten seconds of the warm-up, then they jog in, and come out in two files */if(!see){H.pace=0;H.sec+=dt*(H.in_?60:30);if(H.sec>=0){H.in_=0;seek(0);H.rate=0}}
   else if(!H.in_){H.pace=H.pace||Math.max(40,(-480-H.sec)/10);H.sec+=dt*H.pace;if(H.sec>-480)H.in_=S.T}
   else{H.sec=Math.min(-60,H.sec+dt*30);if(P.every(p=>p.z>42)||S.T-H.in_>19){H.in_=0;clean();FB.restart();FB.enter();S.dead.wait=12;H.sec=-45;H.rate=0}}}
@@ -131,12 +131,11 @@ function tick(dt,see){H.see=see;if(S.me)return;const ph=S.phase;H.rate=1;
  else{H.rate=see||H.st||H.card||S.phase==='goal'||S.clk>M(84)?1:H.quick;const n=MOM[H.m];if(H.rate>1&&n&&S.clk<n.at)H.rate=Math.min(H.rate,Math.max(1,(n.at-S.clk)/dt));if(mo&&mo.must&&S.clk>mo.must&&!S.score[1])H.rate=.2/* the clock waits a little for the one thing that must be on time */;H.sec=now()}
  S.stay=ph==='ft'}
 /* how many are not in their seats. Below nought: not yet come, on both sides; above: gone home, on the losing side */
-const empty=()=>S.me?0:S.phase==='pre'?-cl(-(H.sec+300)/4200,0,.62):S.phase==='ft'?cl((H.sec-END-60)/900,0,.93):0;
+const empty=()=>S.phase==='pre'?-cl(-(H.sec+300)/4200,0,.62):S.phase==='ft'?cl((H.sec-END-60)/900,0,.93):0;
 /* while he waits for the others he carries the ball to his own place and on towards the goal, not round in circles */
 function lead(p){const c=mo&&mo.c[i-1],d=S.dir[p.t],w=c?W(p.t,c[1],c[2]):[p.x+d*9,p.z*.9],D=hyp(w[0]-p.x,w[1]-p.z);p.da=D>2.5?at2(w[1]-p.z,w[0]-p.x):at2(-p.z*.6,d*HX-p.x);p.ds=D>2.5?3.2:p.x*d>HX-8?.6:1.3;const g=angD(p.da,p.yaw);if(abs(g)>1.6)p.da=p.yaw+sg(g)*1.6}
 Object.assign(H,{lead,decide,receive,guard,frame,men,goal,restart,rest,tick,seek,empty,change,now,MOM,SUB,
  off:t=>H.on&&(!mo||t!==mo.t||H.st===3&&!0),not:p=>H.on&&mo&&p.t===mo.t&&S.rec&&S.rec.t===p.t&&p!==S.rec,
  sh:1.9/* fewer shots of its own: the reports name those there were */,tk:(p,own)=>H.st===1&&mo&&!mo.foul&&own.t!==mo.t?.75:TU.tk,add:()=>S.half===1?15:300,/* the referee lets the last of it be played */wait:()=>S.half===2&&(!!mo||!!H.card||H.m<MOM.length)&&S.clk<5820,
- // somebody plays, and has done
- leave(){H.kept=now();S.hd=null;clean()},back(){S.dir=[-1,1];seek(H.kept??-60)},hour:()=>15+now()/3600});
+ hour:()=>15+now()/3600});
 return H})();};

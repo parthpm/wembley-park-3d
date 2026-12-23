@@ -1,5 +1,5 @@
 /* ---------- shrubs, hedges, grasses, perennials, reeds and fallen leaves ---------- */
-const PN_={meadow:0,seed:1,reed:2,gold:3,lavender:4,salvia:5,rudbeckia:6,daisy:7,poppy:8,geranium:9,fern:10,iris:11,leafy:12,hosta:13,hydrangea:14,low:15},
+const 
  PH_=[.5,.95,2.1,1.25,.62,.85,.82,.62,.72,.46,.62,.95,.85,.42,1.1,.22],BUSH=[],TUFT=[],LITTER=[],DUCKS=[];
 // bush kinds: 0 laurel, 1 privet or box, 2 mixed native, 3 clipped hedge block, 4 low mound, 5 purple
 function bushSet(kind,N,lod){_ns=9000+kind*17;const A=[],cell=[7,8,2,7,8,9][kind],mk=lod?1.9:1;for(let i=0;i<N;i++){let p,o;if(kind===3){/* a clipped block, one metre long */const f=nr();if(f<.38){p=V_(nu(-.55,.55),nu(.90,1.0),nu(-.36,.36));o=V_(0,1,0)}else{const s=nr()<.5?1:-1;p=V_(nu(-.55,.55),nu(.02,.95),s*nu(.30,.40));o=V_(0,.12,s)}}else{const y=1-1.35*(i+.5)/N,a=i*2.39996,r=Math.sqrt(Math.max(0,1-y*y)),lob=1+.22*Math.sin(a*3+kind*2)*r+nu(-.16,.10);o=V_(Math.cos(a)*r,y,Math.sin(a)*r);p=V_(o.x*.43*lob,.40+y*.46*lob,o.z*.43*lob);if(p.y<.04)p.y=nu(.02,.1)}

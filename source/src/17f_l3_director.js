@@ -164,7 +164,7 @@ const LSC=LPROP?(()=>{
  const jumped=(cx,cn)=>{if(SLO.full&&!J.k||Math.hypot(cx-J.x,cn-J.n)>14||mode==='cine')J.p=12;else if(J.p>0)J.p--;if(SLO.full&&!J.k||J.k&&(Math.hypot(cx-J.x,cn-J.n)>14||J.m!==match||Math.abs(J.t-tod)>.4))J.k=12;else if(!J.k)J.k=1;else if(J.k>1)J.k--;J.x=cx;J.n=cn;J.m=match;J.t=tod;free=J.k>1;if(LEFT.length&&(free||(seen=(seen+1)%6)===0))sendOff()};
  const up=(m,A)=>{m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.needsUpdate=true}};
  const ups=(m,n,A)=>{if(m.count===n)return;m.count=n;m.visible=n>0;if(m.shA)shShut(m);m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,n*16);m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}};
- const BRANGE=[0,1,2,3];
+ 
  let ready=false,seen=0;
  function tick(dt,T_){const c0=performance.now();jumped(cam.position.x,-cam.position.z);if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
   const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(letIn(c,c.x,-c.z,4)&&PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;

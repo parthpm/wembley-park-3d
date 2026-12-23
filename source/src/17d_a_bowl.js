@@ -82,7 +82,7 @@ const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
   if(w.g){for(const o of w.on)o.layers.disable(9);w.g.depthTexture.dispose();w.g.dispose();w.g=null}
   if(w.n++<3)return;this.w=null;this.out()},
  /* The player can ask again at once. Automatic attempts still wait twenty seconds. */
- missing(){this.st=0;this.t=-20;SLO.rush=false;if(SEAT.wait!=null){SEAT.wait=null;PLY.want=0;toast('The match didn’t load. Try the gate again.')}},
+ missing(){this.st=0;this.t=-20;SLO.rush=false;if(SEAT.wait!=null){SEAT.wait=null;toast('The match didn’t load. Try the gate again.')}},
  // the stands fill first, and gently if they are being looked at
  async full(){await this.wait();if(!SLO.full&&bowlSeen())uFull.value=0;return SLO.show()},
  // built, but its programs wait until the rider stands still, something else is on the screen, or the ground is close (computers: on phones the places ahead come first and must not wait behind this)
@@ -94,8 +94,8 @@ const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
   if(SLO.on||!window.READY||SEAT.wait==null&&(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});
   else if(!mobile&&!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{KEEP.ahead('data/match.js');KEEP.ahead('data/final.js')})}}};
 /* runs always, teams or not */
-function bowlStep(dt,T){const day=match,see=bowlSeen();BOWLT.near?.(cam.position,see,mobile&&LITE<2&&(TEAM_.st===3||TEAM_.st===4||TEAM_.st===2&&(mode==='seat'||mode==='match'||TEAM_.want())));MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
- const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(mode==='match'||mobile&&mode==='seat'?STG.none:cam.position);/* from the camera over the pitch no seat is near */STG.rib(!!day);STG.layer(roofIn.under(cam.position));if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
+function bowlStep(dt,T){const day=match,see=bowlSeen();BOWLT.near?.(cam.position,see,mobile&&LITE<2&&(TEAM_.st===3||TEAM_.st===4||TEAM_.st===2&&(mode==='seat'||TEAM_.want())));MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
+ const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(tvOn()?STG.none:cam.position);/* from the camera over the pitch no seat is near */STG.rib(!!day);STG.layer(roofIn.under(cam.position));if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
  TEAM_.tick(dt,see);MX.step?.(dt,T,!!day,see)}
 {const f=movePeople;movePeople=(dt,T)=>{f(dt,T);bowlStep(dt,T)};if(!SLO.full){const g=SLO.mv.people;SLO.mv.people=(dt,T)=>{g(dt,T);bowlStep(dt,T)}}}
 STG.none=new V3(1e5,0,0);APP.teams=TEAM_;

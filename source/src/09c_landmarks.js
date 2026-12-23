@@ -2,24 +2,40 @@
 {const lum=BLUM,ST=(t,x,c,c2,o)=>({t,x,c:K(c),c2:K(c2),bw:3,fh:4,ww:.9,wh:.9,gf:0,bal:null,pal:null,seed:.37,shop:1,...o}),frame=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(F,ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},
   wall=(ax,an,bx,bn,y0,y1,s)=>{const k=WALLS.length;F.wall(ax,an,bx,bn,y0,y1,s,0,y1-y0);WALLS.length=k};
  const nov=D.B.find(b=>b.n==='Novotel London');if(nov){
-  const f0=nov.f0??nov.b,TAN=['#a4694c','#9b6246','#ac7153','#9e664b'].map(K),BRD=K('#653629'),DK=K('#211d1c'),GRY=K('#4a4d50'),WR=[9.8,607.1],SP=572,
-   glass=ST(8,2,'#40352f','#2b2523',{bw:3.7,fh:7,gf:4.7,ww:.92,wh:.9,wk:0}),plain=ST(8,3,'#6c3a2b','#403a37',{bw:3.05,fh:2.95,ww:.36,wh:.66,wk:4,fc:3}),
-   rise=u=>u<35?lerp(24.2,26.2,u/35):lerp(32.2,36.4,(u-35)/30);
-  const ring=pts(nov.p);if(THREE.ShapeUtils.isClockWise(ring))ring.reverse();
-  for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length],g=frame(p.x,p.y,q.x,q.y,f0),west=q.y<p.y&&Math.abs(q.x-p.x)<5&&p.x<15,south=p.y<545||q.y<545,L=g.L;
-   wall(p.x,p.y,q.x,q.y,f0-3,f0+.02,ST(8,1,'#6f6a62','#555',{ww:0}));wall(p.x,p.y,q.x,q.y,f0,f0+5.05,glass);g.box(-.1,L+.1,0,.5,4.55,5.5,K('#4d453f'),1);g.box(-.1,L+.1,.5,.56,4.6,4.66,K('#8a8178'));
-   if(west||south&&!west&&Math.abs(q.x-p.x)>10&&Math.min(p.y,q.y)<545){// boarded front, dark window slots, boxes thrown forward and staggered floor to floor
-    const top=west?rise:u=>36.4-u*.02,seg=west?[[0,35],[35,L]]:[[0,L]];
-    for(const[a,b]of seg){const m=Math.ceil((b-a)/6);for(let k=0;k<m;k++){const u0=lerp(a,b,k/m),u1=lerp(a,b,(k+1)/m),h0=top(u0+.01)-5.4,h1=top(u1-.01)-5.4;F.part([g.P(u0,.02,5.4),g.P(u1,.02,5.4),g.P(u1,.02,5.4+h1),g.P(u0,.02,5.4+h0)],g.dir(0,1,0),9,BRD,BRD,u1-u0,Math.max(h0,h1),{wk:1,hl:h0,hr:h1});F.part([g.P(u0,.14,5.25+h0),g.P(u1,.14,5.25+h1),g.P(u1,.14,5.48+h1),g.P(u0,.14,5.48+h0)],g.dir(0,1,0),9,GRY,GRY,u1-u0,.23);F.part([g.P(u0,.14,5.48+h0),g.P(u1,.14,5.48+h1),g.P(u1,-.5,5.48+h1),g.P(u0,-.5,5.48+h0)],[0,1,0],9,GRY,GRY,u1-u0,.6)}}
-    const pit=2.62,nc=Math.floor((L-.8)/pit);for(let j=0;j<nc;j++){const uc=.75+j*pit+pit/2,off=[0,1.45,.55,2.0][j%4];for(let y=5.75+off,k=0;;y+=2.95,k++){const cap=top(uc)-.55,sg=west&&uc>42.5&&uc<59?cap-3.4:cap;if(y+2.55>sg)break;const r=hash('nv'+i+'_'+j+'_'+k),bh=r>.72&&y+3.3<sg?3.05:2.5,bo=.50+.28*hash('no'+j+'_'+k);
-      g.face(uc-1.12,uc+.02,.045,y-.12,y+2.42,9,DK,DK);g.face(uc-1.04,uc-.06,.06,y+.05,y+2.2,8,GRY,GRY,{ww:.98,wh:.985,wk:3,seed:r,H:9,x:3});g.box(uc-1.14,uc,.03,.13,y-.18,y-.10,GRY,1);
-      const c=TAN[r*37%4|0],b0=uc+.02,b1=uc+1.34,y0=y-.45,y1=y0+bh;g.face(b0,b1,bo,y0,y1,9,c,c,{wk:2});g.side(b0,.02,b0,bo,y0,y1,9,lum(c,.62),c,{wk:2});g.side(b1,bo,b1,.02,y0,y1,9,lum(c,.88),c,{wk:2});F.part([g.P(b0,.02,y0),g.P(b1,.02,y0),g.P(b1,bo,y0),g.P(b0,bo,y0)],[0,-1,0],9,lum(c,.42),c,1.3,.6);F.part([g.P(b0,bo,y1),g.P(b1,bo,y1),g.P(b1,.02,y1),g.P(b0,.02,y1)],[0,1,0],9,lum(c,.9),c,1.3,.6)}}}
-   else{const hN=24.4,hT_=32.4,cut=(p.y>SP)!==(q.y>SP)?(SP-p.y)/(q.y-p.y):-1,part=(t0,t1,h)=>wall(lerp(p.x,q.x,t0),lerp(p.y,q.y,t0),lerp(p.x,q.x,t1),lerp(p.y,q.y,t1),f0+5.4,f0+h,plain);if(cut>0){part(0,cut,p.y>SP?hN:hT_);part(cut,1,q.y>SP?hN:hT_)}else part(0,1,Math.min(p.y,q.y)>SP?hN:hT_);g.box(-.05,L+.05,-.3,.16,(Math.min(p.y,q.y)>SP&&cut<0?hN:hT_)-.05,(Math.min(p.y,q.y)>SP&&cut<0?hN:hT_)+.2,GRY)}}
-  // the grey step between the low wing and the tall one, the set-back plant floor, the roofs
-  const x0=10.6,x1=28.4;wall(x1,SP,x0,SP,f0+23,f0+32.2,ST(8,2,'#4b4e51','#444',{ww:0,bw:1.2,fh:2.4}));F.part([[x1,f0+32.2,SP],[x0,f0+32.2,SP],[x0,f0+32.5,SP],[x1,f0+32.3,SP]],[0,0,1],9,GRY,GRY,18,.4);
-  for(const[a,b,c,d]of[[26.6,588,13.4,588],[13.4,588,13.4,SP],[26.6,SP,26.6,588]])wall(a,b,c,d,f0+23.3,f0+27.6,ST(8,2,'#54585b','#2b2f32',{bw:2.2,fh:3.1,ww:.5,wh:.6}));R.poly(pts([13.4,588,26.6,588,26.6,SP,13.4,SP]),[],f0+27.6,K('#77756f'));
-  R.poly(pts([9.9,607,28,607.8,28.4,SP,10.7,SP]),[],f0+23.4,K('#8d8a84'));R.poly(pts([10.7,SP,28.4,SP,28.5,560.2,11.4,542.4]),[],f0+31.6,K('#8d8a84'));
-  {const g=BAT(F,20,563,1,0,f0+31.6);g.box(-5,5,-4,4,0,2.6,K('#6d7275'));g.box(-3,-1,5,6.5,0,1.4,K('#9a9d9e'))}}
+  /* Novotel. The front to Olympic Way panel by panel from an elevation (Geograph 5856114, 2018), sizes from the solved photograph of 15 April 2024 and one from the south of March 2025:
+     32 columns of 1.985 m; nine storeys of 2.9 m in the north wing, seven under the notch, ten in the tall wing. Every column is boarded, and every second pair of storeys carries a wedge:
+     a flat terracotta face that leaves the wall at its north edge, and the windows in the return, looking south. So one sees panels coming from the station and windows coming from the stadium */
+  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=5.3,B0=3.76,NC=32,TAN=['#bd8361','#b47b5a','#c48b69'].map(K),BRD=['#5a3427','#6e4231','#87573f'].map(K),DK=K('#211d1c'),GRY=K('#4a4d50'),BAND=K('#44484c'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
+   UN=16*CW,UT=22*CW,nw=[9.8,607.1],ne=[28,607.9],se=[28.5,560.2],sw=[11.4,542.3],W=frame(...nw,...sw,f0),L=W.L,nN=607.1-UN,nT=607.1-UT,tall=u=>37.7-(u-UT)*.04,top=c=>c<16?33.2:c<22?26.9:tall((c+.5)*CW),
+   strip=(g,u0,u1,y0,h0,h1,r,o=.03)=>{const c=BRD[r*3|0];F.part([g.P(u0+.035,o,y0),g.P(u1-.035,o,y0),g.P(u1-.035,o,h1),g.P(u0+.035,o,h0)],g.dir(0,1,0),9,c,c,u1-u0-.07,Math.max(h0,h1)-y0,{wk:1,hl:h0-y0,hr:h1-y0})},
+   sheet=(g,u0,u1,y0,h0,h1,c,o=0)=>F.part([g.P(u0,o,y0),g.P(u1,o,y0),g.P(u1,o,h1),g.P(u0,o,h0)],g.dir(0,1,0),9,c,c,u1-u0,Math.max(h0,h1)-y0,{hl:h0-y0,hr:h1-y0}),
+   cope=(g,u0,u1,h0,h1,c=GRY)=>{F.part([g.P(u0,.12,h0-.12),g.P(u1,.12,h1-.12),g.P(u1,.12,h1+.12),g.P(u0,.12,h0+.12)],g.dir(0,1,0),9,c,c,u1-u0,.24);F.part([g.P(u0,.12,h0+.12),g.P(u1,.12,h1+.12),g.P(u1,-.45,h1+.12),g.P(u0,-.45,h0+.12)],[0,1,0],9,c,c,u1-u0,.57)};
+  // ground floor: one grid of glass, slats over it, the grey band; the same foot all round
+  const glass=ST(8,2,'#34383b','#262b2e',{bw:CW,fh:B0-.7,ww:.95,wh:.93,wk:0,fc:0}),plain=ST(8,3,'#6c3a2b','#403a37',{bw:3.05,fh:FH,ww:.36,wh:.66,wk:4,fc:3});
+  for(const[a,b]of[[nw,sw],[sw,se],[se,ne],[ne,nw]]){wall(...a,...b,f0-3,f0+.02,ST(8,1,'#6f6a62','#555',{ww:0}));{const k=WALLS.length;F.wall(...a,...b,f0,f0+B0-.7,glass,0,9);WALLS.length=k}const g=frame(...a,...b,f0);g.face(-.02,g.L+.02,.05,B0-.7,B0,12,GRY,GRY);g.box(-.1,g.L+.1,0,.26,B0,BT,BAND,1)}
+  for(let c=1;c<NC;c+=1)W.face(c*CW-.012,c*CW+.012,.27,B0+.03,BT-.03,9,DK);
+  // the front
+  sheet(W,0,UN,BT,33.2,33.2,DK);sheet(W,UN,UT,BT,26.9,26.9,DK);sheet(W,UT,L,BT,tall(UT),tall(L),DK);
+  for(let c=0;c<=NC;c++){const u0=c*CW,u1=c<NC?u0+CW:L,T0=c<22?top(c):tall(u0),T1=c<22?T0:tall(u1),kt=c<16?9:c<22?7:10;let y=BT,r=0;const seg=h=>{if(h-y>.15)strip(W,u0,u1,y,h,h,hash('nb'+c+'_'+(r++)))};
+   if(c<NC)for(let k=[1,-1,2,0][c&3];k<kt;k+=4){const k0=Math.max(k,0),k1=Math.min(k+2,kt),y0=BT+k0*FH,y1=BT+k1*FH;seg(y0);y=y1;
+    const m=u0+CW*.52,D=.98,b1=u1-.03,b0=u0+.03,t=TAN[hash('nt'+c+k)*3|0],ts=lum(t,.72);
+    W.side(b0,.05,m,D,y0,y1,9,t,t,{wk:2});W.side(m,D,b1,.05,y0,y1,9,ts,t);
+    {const dx=b1-m,dy=.05-D,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,q=(e,z)=>[m+dx*e+nx*z,D+dy*e+ny*z],A=q(.10,.02),B=q(.93,.02),A2=q(.14,.035),B2=q(.89,.035);W.side(...A,...B,y0+.14,y1-.14,9,GRY,GRY);for(let j=k0;j<k1;j++)W.side(...A2,...B2,BT+j*FH+.32,BT+j*FH+2.5,8,GRY,GRY,{ww:.97,wh:.985,wk:3,seed:hash('nv'+c+'_'+j),H:9,x:3})}
+    F.part([W.P(b0,.05,y0),W.P(b1,.05,y0),W.P(b1,.05,y0),W.P(m,D,y0)],[0,-1,0],9,lum(t,.45),t,1.9,.9);F.part([W.P(b0,.05,y1),W.P(m,D,y1),W.P(b1,.05,y1),W.P(b1,.05,y1)],[0,1,0],9,lum(t,.9),t,1.9,.9)}
+   if(T0-y>.15)strip(W,u0,u1,y,T0,T1,hash('nb'+c+'_'+r))}
+  cope(W,0,UN,33.2,33.2);cope(W,UN,UT,26.9,26.9);cope(W,UT,L,tall(UT),tall(L));
+  // the end towards the station: boards only, climbing away from the street under a white metal roof
+  {const g=frame(...ne,...nw,f0),n=9,h=u=>33.2+Math.min(3.9,(g.L-u)*.32);for(let k=0;k<n;k++){const a=k*g.L/n,b=(k+1)*g.L/n;sheet(g,a,b,BT,h(a),h(b),DK);strip(g,a,b,BT,h(a),h(b),hash('ne'+k));cope(g,a,b,h(a),h(b),WHR)}}
+  R.poly(pts([9.8,607.1,28,607.9,28.3,nN,10.6,nN]),[],x=>f0+33.1+Math.min(3.9,Math.max(0,x-10)*.32),WHR);
+  // the notch: a low roof in front, the grey plant wall set back, the grey flank of the tall wing
+  R.poly(pts([10.6,nN,28.3,nN,28.4,nT,10.9,nT]),[],f0+26.6,RF);
+  {const g=frame(17,nN,17.2,nT,f0);sheet(g,0,g.L,26.6,31.4,31.4,STL);for(const u of[1.2,2.9])for(const y of[27.4,29.3])g.face(u,u+1.2,.04,y,y+1.6,8,GRY,GRY,{ww:.96,wh:.97,wk:3,seed:.3+u*.1,H:9,x:3});cope(g,0,g.L,31.4,31.4);R.poly(pts([17,nN,28.3,nN,28.4,nT,17.2,nT]),[],f0+31.3,RF)}
+  {const g=frame(28.4,nT,10.9,nT,f0);sheet(g,0,g.L,26.6,33.4,tall(UT),STL);for(let k=1;k<9;k++)g.face(k*g.L/9-.015,k*g.L/9+.015,.03,26.6,33.2,9,GRY);cope(g,0,g.L,33.4,tall(UT));const e=frame(10.6,nN,28.3,nN,f0);sheet(e,0,e.L,26.6,33.2,37.1,BRD[1]);cope(e,0,12.2,33.2,37.1)}
+  R.poly(pts([10.9,nT,28.4,nT,28.5,560.2,11.4,542.3]),[],x=>f0+37.4-(x-10.9)*.24,RF);
+  // the slanting end over the lower wing: strips of boards with single windows, sloping down to the east
+  {const g=frame(...sw,...se,f0),n=12,h=u=>tall(L)-u*.15;for(let k=0;k<n;k++){const a=k*g.L/n,b=(k+1)*g.L/n;sheet(g,a,b,21,h(a),h(b),DK);strip(g,a,b,21,h(a),h(b),hash('ns'+k));cope(g,a,b,h(a),h(b));for(let j=6;j<11;j++)if((k+j*2)%4===1&&BT+j*FH+2.4<h(b)-1)g.face(a+.35,b-.35,.06,BT+j*FH+.4,BT+j*FH+2.4,8,GRY,GRY,{ww:.96,wh:.97,wk:3,seed:hash('nw'+k+j),H:9,x:3})}}
+  // the back
+  wall(...se,28.4,nT,f0+BT,f0+33.4,plain);wall(28.4,nT,28.3,nN,f0+BT,f0+31.4,plain);wall(28.3,nN,...ne,f0+BT,f0+37,plain);}
 
  const cc=D.B.find(b=>b.n==='Brent Civic Centre');if(cc){const g=cc.f0??cc.b,STL=K('#a9adac'),DST=K('#4a5053'),CON=K('#b9b5aa'),TIM=K('#9a6f48'),GRN=K('#7d9a8b'),
    tower=ST(2,2,'#363d41','#2c4a60',{bw:1.55,fh:4.1,ww:.95,wh:.84}),towerL=ST(2,2,'#41484c','#34505f',{bw:1.55,fh:4.1,ww:.95,wh:.86,wk:6}),lou=ST(2,2,'#5a5f60','#4c5a5c',{bw:2.1,fh:4.1,ww:.97,wh:.9,wk:6}),base=ST(2,2,'#50585a','#4d8074',{bw:2.6,fh:6.3,ww:.97,wh:.95}),clear=ST(2,2,'#8e9493','#8fb0ac',{bw:2.05,fh:3.55,ww:.98,wh:.965}),solid=ST(8,1,'#8d8c86','#777',{ww:0,bw:6,fh:3}),

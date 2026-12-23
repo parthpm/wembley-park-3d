@@ -1,4 +1,9 @@
 /* ---------- textures & ground ---------- */
+/* in the shader: Olympic Steps: solid granite, 1.86 m to a stone and the next step half a stone further; the front edge worn pale, dirt where tread meets riser, corduroy at both ends of every landing (p007, p003) */
+/* in the shader: the share of a point f wide that lies in a joint (half width w) d away. Exact: an estimate gave points wider than the joint a quarter of it, and a pale ring went along with the rider, 5 to 20 m off */
+/* in the shader: the square before the steps: long grey granite in a half bond; two rows of paler flags on the axis and in line with either edge of the street; corduroy at the foot of the steps; the road across it in dark block (p007, p089, p091) */
+/* in the shader: pavements. In Wembley Park itself: small pale blocks behind a wide flush granite edge (seen on Engineers Way and Fulton Road, October 2026; photographs p046, p050). In the older streets round it: council slabs. xz is the place, w the direction the courses run in */
+/* in the shader: Arena Square, strips of pale granite 0.35 m wide: one from every fin of the arena, 3.53 m apart, to a long one 7.4 m in front of them, and one beside Engineers Way, 2.3 m from its columns (p006 measured through its camera, p141, p142). The setts between them are the next layer */
 const canv=(w,h,cpu=false,solid=false)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',cpu||solid?{willReadFrequently:cpu,alpha:!solid}:undefined)]};// cpu: a sheet that is read back, kept off the graphics card
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 await tick('Painting streets and paving…');
@@ -89,7 +94,7 @@ void grime(vec2 w,float k,float vi,vec2 tr){vec2 f1=mat2(.94,.34,-.34,.94)*w;con
  m*=1.-edge*(.10+.34*smoothstep(.25,.65,vn(w*.9)*.6+a.r+b.r*.5));gC*=mix(vec3(1.),m,k);
  float du=k*(.10*b.b+.34*edge*smoothstep(.42,.75,vn(w*.55+31.)*.7+c.b*.8));gC=mix(gC,vec3(.205,.186,.150)*(.8+.4*c.r),du);
  gR=clamp(gR-k*(.10*st+.10*t)+.05*b.b,.38,1.);gP+=k*(.10*(b.r-.18)+.05*t);}
-/* the share of a point f wide that lies in a joint (half width w) d away. Exact: an estimate gave points wider than the joint a quarter of it, and a pale ring went along with the rider, 5 to 20 m off */
+
 float jc(float d,float w,float f){return clamp((min(w,d+.5*f)-max(-w,d-.5*f))/f,0.,1.);}
 float aj(float u,float p,float w,float f){return jc(.5*p-abs(fract(u/p)-.5)*p,w,f);}
 /* running-bond units: x joint cover, y unit number 0..1, zw slope of the worn arris. Seen at a slant the courses blur long before the upright joints do, so each direction is filtered on its own;
@@ -175,7 +180,7 @@ void lay(){vec2 w=lU,s=lS;if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}const float r=.70
   float x=l1.x,u=l1.y,j=aj(x,1.86,.003,max(gFw.x,1e-4)),e=1.-smoothstep(.025,.05+gFw.y,u);c=l0*(.94+.12*hi(vec2(floor(x/1.86)+40.,l1.z)))*mix(vec3(1.),a,.55)*(.86+.28*q)*(1.-.62*j);
   c*=lB>.5?(1.+.16*e)*(1.-.34*smoothstep(lM-.16,lM,u)*step(lA,0.)):1.-.38*smoothstep(.06,.0,u)*(.6+.8*q);gC=c;gN=vec3(n.xy*.5,0.);gR=.82;gP=p*.8;gJ=j;}
  if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}}
-/* pavements. In Wembley Park itself: small pale blocks behind a wide flush granite edge (seen on Engineers Way and Fulton Road, October 2026; photographs p046, p050). In the older streets round it: council slabs. xz is the place, w the direction the courses run in */
+
 bool inPark(vec2 xz){return xz.x>-212.&&xz.x<335.&&-xz.y>168.&&-xz.y<700.;}
 void parkStone(vec2 w){pavers(w,vec2(.24,.16),.5,vec3(.325,.312,.285),vec3(.283,.272,.249),vec3(.372,.356,.322),.095);}
 /* the carriageway of Engineers Way between Empire Way's end and Rutherford Way is dark blue-grey block, laid in courses across the road */
@@ -198,7 +203,7 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
   fore=!pz&&!way&&z<284.&&z>176.&&w.x<-62.&&(fa.x>-1.6&&fa.y<0.&&z>205.||w.x>-165.&&z>262.||fa.y>=0.&&fa.y<13.&&ft>-2.&&ft<66.||z<268.&&w.x>-160.&&dot(vec2(w.x+160.,z-240.),vec2(-.788,-.615))<0.&&dot(vec2(w.x+128.,z-199.),vec2(-.608,-.794))<0.&&dot(vec2(w.x+98.,z-176.),vec2(.627,-.779))<0.);
   /* Olympic Way, cream bands: each edge blends over the width of a pixel, so that a hundred metres of them do not crawl; herringbone is the layer after them */
   if(way&&!tb&&!ub&&(st||abs(ox)<=9.8||abs(ox)>=10.&&abs(ox)<14.6)){float a=abs(ox),f=max(gFw.y,1e-3);cv=st?0.:a>10.||z<300.7?1.:clamp((1.-abs(mod(z-292.95,13.5)-6.75))/f+.5,0.,1.)*min(1.,2./f);cv=cv<=.01?0.:cv>=.99?1.:cv;}
-  /* Arena Square, strips of pale granite 0.35 m wide: one from every fin of the arena, 3.53 m apart, to a long one 7.4 m in front of them, and one beside Engineers Way, 2.3 m from its columns (p006 measured through its camera, p141, p142). The setts between them are the next layer */
+  
   if(fore){float e=abs(z-274.4),f=max(abs(gX.y)+abs(gY.y),1e-3);if(w.x>-77.||w.x<-150.||e>2.)e=9.;
    if(fa.x<7.6&&z<274.4){e=abs(fa.x-7.37);f=max(abs(gX.x)+abs(gY.x),1e-3);float g=abs(mod(z-213.465-.107*fa.x,3.53)-1.765),h=max(abs(gX.y)+abs(gY.y),1e-3);if(z<266.4&&(fa.x<7.37&&g/h<e/f||fa.x<7.2&&g<.18)){e=g;f=h;}}
    cv=clamp((.175-e)/f+.5,0.,1.)*min(1.,.35/f);cv=cv<=.01?0.:cv>=.99?1.:cv;}
@@ -208,7 +213,7 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
   lX=false;lQ=false;lO=vec3(0.);vec2 sX=gX,sY=gY,sF=gFw;gT=vec2(0.);gJ=0.;
   if(i==0){if(settRoad(w)){lX=true;pavers(w.yx,vec2(.20,.10),.5,vec3(.092,.096,.105),vec3(.078,.082,.092),vec3(.108,.110,.116),.040);}else asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);}
   else if(i==1){
-   if(pz){/* the square before the steps: long grey granite in a half bond; two rows of paler flags on the axis and in line with either edge of the street; corduroy at the foot of the steps; the road across it in dark block (p007, p089, p091) */
+   if(pz){
     float t=abs(w.x+6.8),s0=min(t,abs(t-9.9)),ln_=abs(z-(283.1+(w.x+266.2)*.0303));
     if(ln_<4.)pavers(vec2(ox,z),vec2(.2,.1),.5,vec3(.112,.116,.126),vec3(.098,.102,.112),vec3(.128,.130,.136),.040);else if(ln_<4.3)granite(vec2(w.x,z-(w.x+266.2)*.0303),vec2(.9,.6),vec3(.40,.395,.375));else if(abs(z-266.35)<.4&&t<20.2&&s0>.45)cord(vec2(w.x+6.8,z-265.95),z);else if(s0>.45&&min(abs(z-279.9),abs(z-296.5))<.5)stone(vec2(ox,z),vec2(.1,.1),.5,.0035,.006,vec3(.215,.212,.208),vec3(.185,.183,.181),vec3(.25,.246,.24),.05,.5);/* the bollards stand in a band of small setts */else if(s0<.45)slabs(vec2(w.x+6.8,z),vec2(.45,1.2),0.,vec3(.43,.426,.41));else slabs(vec2(w.x+7.25,z-266.75),vec2(.9,.5),.5,vec3(.330,.336,.333));}
    else if(ub){/* flags 400 x 400 in a plain grid, square to the walls; along each wall a narrow row and a slotted drain (p013, p058: sized by the 100 mm tiles of the mural) */
@@ -231,7 +236,7 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
   else if(i==6){if(inPark(w))parkStone(w);else if(w.x>-76.&&w.x<-36.&&z>738.&&z<790.)osq(vec2(w.x,z));else slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232));}
   else if(i==7){
    if(uPv>.5&&uPv<1.5&&vW.z<-233.4&&vW.z>-265.7&&abs(vW.x+6.9)<20.02&&vW.y>5.1&&vW.y<13.8&&abs(N.x)<.5){
-    /* Olympic Steps: solid granite, 1.86 m to a stone and the next step half a stone further; the front edge worn pale, dirt where tread meets riser, corduroy at both ends of every landing (p007, p003) */
+    
     const float R_=${ST_R.toFixed(6)},T_=${((SN0-SN1-3*ST_L)/44).toFixed(6)};ostep=true;dk=.7;dv=.85;bool tr=abs(N.y)>.45;float y=(vW.y-${ST0})/R_,k=floor(tr?y+.5:y+.98),t=mod(${SN0}+vW.z,T_*11.+${ST_L.toFixed(2)}),l=t-T_*11.;
     if(tr&&l>0.&&abs(abs(l-${(ST_L/2).toFixed(2)})-${(ST_L/2-.45).toFixed(2)})<.2)cord(vec2(vW.x,l+.05),l);else{kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));l0=tr?vec3(.405,.40,.385):vec3(.335,.325,.305);l1=vec3(vW.x+6.8+.93*mod(k,2.),tr?l>0.?l:mod(t,T_):fract(y+.02)*R_,k);lB=tr?1.:0.;lA=l;lM=T_;}}
    else if(uPv<1.5&&uPv>.5&&abs(N.y)>.9&&tint.r>.1/* not the dark strips in the nosings; this mesh is tinted beige as a whole */&&abs(vW.x+136.)<23.&&abs(vW.z+228.)<28.&&vW.y<7.6&&abs((vW.x+156.4)*.7775+(vW.z+203.4)*.6289+.2)<6.3){/* the steps between the two levels of Arena Square: pale grey granite, a course to a tread; behind the top one setts */

@@ -37,7 +37,7 @@ const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz
  // two passes of the mower: across the pitch in bands of 5.5 m, along it in bands of 5.7 m. Grass laid away from you shines, grass laid towards you shows its dark side
  float px=max(fwidth(p.x),fwidth(p.y));vec2 wb=(vec2(vn(p*vec2(1.3,.35)),vn(p*vec2(.35,1.3)+9.))-.5)*.16;
  float b1=clamp(sin((p.x+wb.x+52.5)/5.5*3.14159)/(max(px*.35,.05)*.9),-1.,1.),b2=clamp(sin((p.y+wb.y+34.)/5.667*3.14159)/(max(px*.35,.05)*.9),-1.,1.);
- float inn=smoothstep(.4,-.4,max(a.x-54.6,a.y-35.6));
+ /* the turf ends in a cut edge, a hand wide at most, with a few tufts over it */float eg=max(a.x-54.6,a.y-35.6)+(vn(p*vec2(3.1,2.7))-.5)*.05+(vn(p*vec2(23.,21.))-.5)*.05,ew=.02+px*.6,inn=smoothstep(ew,-ew,eg);
  float lay=(b1*(.35+.65*abs(vd.y))*sign(vd.y+.001)*.72+b2*(.30+.70*abs(vd.x))*sign(vd.x+.001)*.40)*inn*mix(.55,1.,smoothstep(.1,.8,gz));
  vec3 g=mix(vec3(.050,.112,.017),vec3(.092,.158,.026),.5+.5*lay);
  float big=fbm(p*.055+3.),mid=fbm(p*.42+11.);g*=.90+.20*big;g*=.93+.14*mid;g=mix(g,g*vec3(1.13,1.02,.78),smoothstep(.52,.80,fbm(p*vec2(.21,.17)+40.))*.35);
@@ -50,7 +50,7 @@ const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz
  g*=mix(vec3(1.),surfA(7.,p*.81),nd*.42);g*=1.+(vn(p*vec2(41.,37.))-.5)*.42*nd;g*=1.+(vn(p*6.3)-.5)*.13*(1.-smoothstep(25.,110.,dl));
  {vec2 q=p*vec2(170.,170.);float bl=vn(q+vec2(vn(p*23.)*5.,p.x*60.))*vn(q.yx*vec2(.31,1.)+4.);g*=1.+(bl-.25)*1.3*nn;g+=vec3(.02,.03,.006)*smoothstep(.62,.9,vn(p*vec2(95.,240.)))*nn;}
  // the green all-weather carpet round the pitch: bluer, flatter, no stripes
- vec3 cpt=vec3(.058,.098,.052)*(.90+.18*fbm(p*.5))*(1.+(vn(p*60.)-.5)*.35*nd);cpt*=1.-.12*smoothstep(.45,.7,fbm(p*vec2(.9,.2)));g=mix(cpt,g,inn);
+ vec3 cpt=vec3(.042,.090,.029)*(.92+.14*fbm(p*.5))*(1.+(vn(p*60.)-.5)*.40*nd)*(1.+(vn(p*vec2(210.,190.))-.5)*.5*nn);cpt*=1.-.10*smoothstep(.45,.7,fbm(p*vec2(.9,.2)));/* it comes in rolls four metres wide: the seams show */{vec2 cq=a-vec2(54.6,35.6);float cs=cq.x>cq.y?p.y:p.x;cpt*=1.-.22*smoothstep(.02+px*.6,0.,abs(fract(cs/4.)-.5)*4.)*min(1.,.05/max(px,.05));}cpt*=1.-.45*smoothstep(.10+px,0.,eg)*step(0.,eg);g=mix(cpt,g,inn);
  // wear: the keepers' patch, a few scuffs down the middle, the assistants' line
  float w=smoothstep(3.6,.8,length((a-vec2(50.6,0.))*vec2(1.1,.62)))*.36+smoothstep(1.1,.15,length(a-vec2(41.5,0.)))*.45+smoothstep(1.5,.2,length(p))*.25+smoothstep(.55,.1,abs(a.y-35.3))*step(a.x,52.)*.16;w*=smoothstep(.34,.70,fbm(p*2.6)+.10*w);g=mix(g,vec3(.150,.128,.062)*(.8+.5*vn(p*22.)),clamp(w,0.,.50));
  {vec2 c=floor(p/1.7);float r=h21(c+3.);vec2 q=(fract(p/1.7)-.5)*1.7+vec2(h21(c+5.)-.5,h21(c+8.)-.5);float dv=smoothstep(.10,.03,length(q*vec2(1.,1.9)))*step(.90,r)*inn*(1.-smoothstep(14.,40.,dl));g=mix(g,vec3(.085,.070,.035),dv*.55);}

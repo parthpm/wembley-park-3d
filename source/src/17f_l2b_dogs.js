@@ -2,7 +2,7 @@
    The body modelled for the crowd's dogs (17a_crowd.js), smoothed, given a coat, loose ears, a webbing collar with a tag, wet eyes, and legs that bend: a four-beat walk that opens
    into a gallop. The coat is drawn as twelve thin layers of hair round the body when a dog is near. Three coats: long and golden, short and black, woolly and white.
    It takes the place of the old model in the same instanced mesh, so every dog in the park has it. */
-const LDOG=LPROP&&typeof DOGM!=='undefined'?await(async()=>{const raw=k=>bytes(DOGM[k]).buffer,P0=Float32Array.from(new Int16Array(raw('p')),v=>v/1e4),I0=Array.from(new Uint16Array(raw('i')));
+const LDOG=LPROP&&typeof DOGM!=='undefined'?await(async()=>{const P0=DOGM.p,I0=Array.from(DOGM.i);
  // one round of Loop's smoothing
  const loop=(P,I)=>{const n=P.length/3,E=new Map(),nb=Array.from({length:n},()=>new Set()),key=(a,b)=>a<b?a*1e5+b:b*1e5+a,out=[...P],bd=new Set();for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const a=I[t+k],b=I[t+(k+1)%3],c=I[t+(k+2)%3],q=key(a,b),e=E.get(q);nb[a].add(b);nb[b].add(a);if(e)e.o.push(c);else E.set(q,{a,b,o:[c],i:0})}
   for(const e of E.values()){e.i=out.length/3;for(let k=0;k<3;k++)out.push(e.o.length===2?(P[e.a*3+k]+P[e.b*3+k])*.375+(P[e.o[0]*3+k]+P[e.o[1]*3+k])*.125:(P[e.a*3+k]+P[e.b*3+k])/2);if(e.o.length!==2){bd.add(e.a);bd.add(e.b)}}

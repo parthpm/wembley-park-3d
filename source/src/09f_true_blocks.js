@@ -1,5 +1,5 @@
 /* ---------- buildings put right after the fact check of December 2026 ----------
-   Troubadour Wembley Park Theatre, Stadium Retail Park, the Greggs and Slim Chickens block, Punchdrunk Enrichment, the college behind its scaffold,
+   Troubadour Wembley Park Theatre, Stadium Retail Park, the Greggs and Slim Chickens block, Punchdrunk Enrichment, the college,
    the tyre garage in Fulton Road, Crown House, and the cleared plots in Watkin Road.
    Seen on photographs p038, p054, p060, p061, p089, p095, p101 and two street panoramas; everything is drawn here, nothing is copied. */
 {const lum=BLUM,fr=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(BNEAR((ax+bx)/2,(an+bn)/2),ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},far=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(F,ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},
@@ -25,8 +25,8 @@
  ag.lineWidth=17;ag.strokeStyle='#1f1c17';for(let i=0;i<3;i++){ag.beginPath();ag.moveTo(780+i*92,690);ag.lineTo(730+i*92,722);ag.lineTo(780+i*92,754);ag.stroke()}const ARR=rc(712,672,280,100);
  {const w=words(0,870,1400,56,[['COLLEGE OF NORTH WEST LONDON','500 44px Gill Sans,Optima,Helvetica,Arial','#eceae4']]);var CNW=rc(0,870,w,56)}
  // the three names on the retail park, drawn as flat panels
- const LIDL=rc(1800,0,130,130),JDS=rc(1800,136,240,110),CUR=rc(1540,740,420,100);{const c=(x,y,r,f)=>{ag.fillStyle=f;ag.beginPath();ag.arc(x,y,r,0,7);ag.fill()};ag.fillStyle='#0050aa';ag.fillRect(1800,0,130,130);c(1865,65,58,'#e60a14');c(1865,65,53,'#fff000');ag.textAlign='center';ag.font='900 46px Arial Black,Helvetica,Arial';ag.fillStyle='#0050aa';ag.fillText('L',1836,70);ag.fillText('dl',1885,70);ag.fillStyle='#e60a14';ag.fillText('i',1858,67);
-  ag.fillStyle='#0d0d0f';ag.fillRect(1800,136,240,110);ag.fillStyle='#f4f4f2';ag.font='italic 900 84px Arial Black,Helvetica,Arial';ag.fillText('JD',1918,194,190);ag.fillStyle='#4a1a8c';ag.fillRect(1540,740,420,100);ag.fillStyle='#f4f4f2';ag.font='800 72px Avenir Next,Montserrat,Helvetica,Arial';ag.fillText('Currys',1750,794)}
+ const LIDL=rc(1800,0,130,130),CUR=rc(1540,740,420,100);{const c=(x,y,r,f)=>{ag.fillStyle=f;ag.beginPath();ag.arc(x,y,r,0,7);ag.fill()};ag.fillStyle='#0050aa';ag.fillRect(1800,0,130,130);c(1865,65,58,'#e60a14');c(1865,65,53,'#fff000');ag.textAlign='center';ag.font='900 46px Arial Black,Helvetica,Arial';ag.fillStyle='#0050aa';ag.fillText('L',1836,70);ag.fillText('dl',1885,70);ag.fillStyle='#e60a14';ag.fillText('i',1858,67);
+  ag.fillStyle='#4a1a8c';ag.fillRect(1540,740,420,100);ag.fillStyle='#f4f4f2';ag.font='800 72px Avenir Next,Montserrat,Helvetica,Arial';ag.fillText('Currys',1750,794)}
  // the boards of the tyre garage, words as they stand there
  const TYRE=rc(0,930,900,44),TOTM=rc(1800,480,150,250);{ag.fillStyle='#a8201c';ag.textAlign='left';ag.font='900 34px Arial Black,Helvetica,Arial';ag.fillText('TYRES  EXHAUSTS  BATTERIES  BRAKES  MOT',6,953,888);ag.fillStyle='#b3231f';ag.fillRect(1800,480,150,250);ag.fillStyle='#f0eee6';ag.textAlign='center';ag.font='800 25px Helvetica,Arial';['TYRES','EXHAUSTS','BATTERIES','BRAKES','SUSPENSION','MOT'].forEach((t,i)=>ag.fillText(t,1875,510+i*38,140))}
  // black boards with pale diagonal battens
@@ -58,11 +58,24 @@
    for(const[u,s]of[[0,-1],[L,1]])F.part(s<0?[g.P(u,-7,4.1),g.P(u,O,4.1),g.P(u,O,h0),g.P(u,-7,bk)]:[g.P(u,O,4.1),g.P(u,-7,4.1),g.P(u,-7,bk),g.P(u,O,h0)],g.dir(s,0,0),9,PAN,PAN,O+7,h0,{wk:2});
    g.box(0,L,O,O+.05,4.15,4.42,K('#8f9294'));for(let k=0;k<=np;k++){const u=clamp(k*L/np,.3,L-.3);g.box(u-.24,u+.24,O-.5,O-.02,-.4,4.15,WHT);g.box(u-.27,u+.27,O-.53,O+.01,-.4,.35,K('#6f7374'));PLOB.push([g.X(u,O-.25),g.N(u,O-.25),.36])}
    for(let k=0;k<3;k++){const u=L*(.2+.3*k);g.box(u-.5,u+.5,O-1.4,O-.9,4.05,4.14,K('#fff3dc'),1)}return g};
-  const E=front(-42.6,599.4,-85.4,598.4,9.0,10.9,6),Wt=front(-93.7,598.4,-128.4,597.5,8.9,10.3,5);
-  {const u=g=>(x,n)=>(x-g.X(0,0))*(g.X(1,0)-g.X(0,0))+(n-g.N(0,0))*(g.N(1,0)-g.N(0,0)),c=u(Wt)(-110.9,597),j=u(E)(-72.5,598),q=u(E)(-52,599);on(Wt,c-1.4,c+1.4,2.14,5.3,8.1,LIDL,.35);on(E,j-2.2,j+2.2,2.14,5.6,7.62,JDS,.8);on(E,q-4,q+4,2.14,5.7,7.6,CUR,.12)}
+  /* Currys and JD Sports (Geograph 5856114, 2018; 8003225, March 2025): a barrel roof of white sheet from a low eave on the side of Olympic Way, a deep white edge over the north gable held by lattice struts,
+     cream panels with a grey band, blockwork at the foot. The doors and the big sign are in the north gable; the side to Olympic Way has been seen only from the corner, so it stays a plain wall */
+  const y=hT(-60,602),E=far(-42.6,599.4,-85.4,598.4,y),H0=6.7,H1=10.6,n=16,O=2.3,arc=u=>H0+(H1-H0)*(1-Math.pow(2*clamp(u/E.L,0,1)-1,2)),BLO=K('#b3a68c'),CRP=K('#dcd8c6'),BND=K('#686c6f'),RFW=K('#e4e5e2'),SOF=K('#a9a79c'),
+   v3=(g,u,o,yy)=>{const q=g.P(u,o,yy);return new V3(q[0],q[1],-q[2])},bk=55.6;
+  for(let k=0;k<n;k++){const a=k/n*E.L,c=(k+1)/n*E.L,ta=arc(a),tc=arc(c),N=E.dir(0,1,0),e0=k?a:-1.4,e1=k<n-1?c:c+.8,za=arc(a)-(k?0:.55),zc=arc(c)-(k<n-1?0:.3);
+   F.part([E.P(a,.06,3.5),E.P(c,.06,3.5),E.P(c,.06,tc),E.P(a,.06,ta)],N,9,CRP,CRP,c-a,Math.max(ta,tc)-3.5,{wk:2,hl:ta-3.5,hr:tc-3.5});
+   F.part([E.P(e0,O,za-.1),E.P(e1,O,zc-.1),E.P(e1,O,zc+.38),E.P(e0,O,za+.38)],N,9,RFW,RFW,e1-e0,.48);F.part([E.P(e0,0,za),E.P(e1,0,zc),E.P(e1,O,zc-.1),E.P(e0,O,za-.1)],[0,-1,0],9,SOF,SOF,1,1);
+   F.part([E.P(e0,O,za+.38),E.P(e1,O,zc+.38),E.P(e1,-bk,zc+.38),E.P(e0,-bk,za+.38)],[(k-n/2)/n*-.35,1,0],9,RFW,RFW,e1-e0,58);
+   F.part([E.P(c,.1-bk,H0-1),E.P(a,.1-bk,H0-1),E.P(a,.1-bk,ta+.3),E.P(c,.1-bk,tc+.3)],E.dir(0,-1,0),9,CRP,CRP,c-a,ta-H0+1,{wk:2,hl:tc-H0+1.3,hr:ta-H0+1.3})}
+  F.part([E.P(0,.07,-.6),E.P(E.L,.07,-.6),E.P(E.L,.07,3.5),E.P(0,.07,3.5)],E.dir(0,1,0),9,BLO,BLO,E.L,4.1,{wk:1});E.box(0,E.L,.07,.16,3.44,3.56,CRP);E.face(0,31,.10,4.95,6.9,9,BND,BND,{wk:2});
+  {const m=9,NO=k=>1.5+k*(E.L-3)/m,ny=u=>arc(u)-1.45;RC=K('#dfe0dd');for(let k=0;k<m;k++){const u=NO(k+.5),L0=NO(k),L1=NO(k+1),yy=ny(u);if(k<m-1)rod(v3(E,u,1.0,yy),v3(E,NO(k+1.5),1.0,ny(NO(k+1.5))),.05);for(const q of[L0,L1])for(const o of[.12,O-.15])rod(v3(E,u,1.0,yy),v3(E,q,o,arc(q)-.08),.04)}}
+  // the low side: blockwork, cream sheets on their posts, a gutter under the white roof
+  {const g=far(-41.1,543,-42.6,599.4,y),L=g.L;g.face(0,L,.05,-1,3.5,9,BLO,BLO,{wk:1});g.box(0,L,.05,.14,3.44,3.56,CRP);const m=9;for(let k=0;k<m;k++){g.face(k*L/m+.04,(k+1)*L/m-.04,.06,3.56,H0,9,CRP,CRP,{wk:2});g.box(k*L/m-.09,k*L/m+.09,.05,.17,3.56,H0,K('#b4b2a7'))}g.box(-.2,L+O,.9,1.42,H0-.55,H0-.17,RFW,1);F.part([g.P(0,0,H0),g.P(L,0,H0),g.P(L+O,1.4,H0-.5),g.P(0,1.4,H0-.5)],[0,-1,0],9,SOF,SOF,1,1)}
+  const Wt=front(-93.7,598.4,-128.4,597.5,8.9,10.3,5);
+  {const u=g=>(x,n)=>(x-g.X(0,0))*(g.X(1,0)-g.X(0,0))+(n-g.N(0,0))*(g.N(1,0)-g.N(0,0)),c=u(Wt)(-110.9,597),q=u(E)(-52,599);on(Wt,c-1.4,c+1.4,2.14,5.3,8.1,LIDL,.35);E.box(q-5.2,q+5.2,.06,.2,4.95,7.35,K('#4a1a8c'));on(E,q-4.4,q+4.4,.22,5.1,7.2,CUR,.35)}
   // entrance link between the two boxes, back walls with a dado, gutters and pipes
   const o=pts(b.p);if(THREE.ShapeUtils.isClockWise(o))o.reverse();for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],y=hT((p.x+q.x)/2,(p.y+q.y)/2),g=far(p.x,p.y,q.x,q.y,y),H=b.t-y;if(g.L<3)continue;g.box(0,g.L,0,.16,H-.45,H+.05,WHT);if((p.y+q.y)/2>595)continue;g.box(0,g.L,0,.09,-1,1.1,K('#77797a'));for(let u=4;u<g.L;u+=9.5){g.box(u-.07,u+.07,.02,.2,-.5,H-.4,K('#b9bab6'));if(g.L>30&&(u|0)%2)g.face(u+1.5,u+5.1,.1,0,3.4,12,K('#8d9396'))}}
-  const wr=K('#deded9'),ye=b.t+.06;R.poly(pts([-84.2,597,-42.8,598,-41.4,543.4,-64,542.4,-64.1,548.4,-83.7,548,-84,566.4]),[],ye,wr);R.poly(pts([-128,596,-93.8,597,-93,558.5,-127.2,557.7]),[],ye,wr);for(let n=552;n<596;n+=5.6)R.box(-66,n,ye,24,.7,.16,.02,K('#59605f'));for(let k=0;k<5;k++)R.box(-89.2,570+k*5.4,b.t,7.6,.8,.7,.02,K('#c9c9c4'));R.tri([-41.6,ye+.03,-586],[-41.4,ye+.03,-562],[-53,ye+.5,-573],K('#8d9290'))}}
+  const wr=K('#deded9'),ye=b.t+.06;R.poly(pts([-128,596,-93.8,597,-93,558.5,-127.2,557.7]),[],ye,wr);for(let k=0;k<5;k++)R.box(-89.2,570+k*5.4,b.t,7.6,.8,.7,.02,K('#c9c9c4'));}}
 
  /* Greggs and Slim Chickens: black metal and glass, a pink painted wall to the play park, a planted roof */
  {const b=by(12935235);if(b){const T_=b.t,y=8.25,g=far(-202.2,92.3,-210.5,81.2,y),H=T_-y,L=g.L,C1=K('#232426'),C2=K('#303235');g.box(-.3,L+.3,0,.42,H-1.7,H+.1,C1,1);for(let k=0;k<6;k++)g.box(k*L/5-.02,k*L/5+.02,.42,.435,H-1.7,H+.1,K('#101112'));g.face(0,L,.12,H-2.75,H-1.7,12,C2);for(let k=0;k<=5;k++)g.box(k*L/5-.14,k*L/5+.14,0,.36,-.6,H-1.7,C1);over(-202.2,92.3,-210.5,81.2,.07,y-.4,y+H-2.75,ST(2,2,'#1a1b1d','#232628',{bw:L/5,fh:4.5,gf:4.5,ww:.96,wh:.96,seed:.21}));
@@ -83,7 +96,7 @@
  /* Crown House: a shallow grey roof the length of the block */
  {const b=by(1229111264);if(b){const s=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);RIDGES(b,-31.7,99,1.7,K('#858987'),K('#8c7a6b'),0);const o=pts(b.p);if(THREE.ShapeUtils.isClockWise(o))o.reverse();for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],g=fr(p.x,p.y,q.x,q.y,b.f0??b.b),H=b.t-(b.f0??b.b);if(g.L<8)continue;g.box(-.3,g.L+.3,0,.42,H-.22,H+.02,K('#5c6062'),1);g.box(0,g.L,0,.10,3.25,3.42,K('#c2beb4'));if(g.L>30)for(const u of[g.L*.3,g.L*.72]){g.box(u-.95,u+.95,0,.14,0,2.6,K('#d6d3ca'));g.face(u-.8,u+.8,.15,0,2.4,11,K('#4a5a63'),K('#4a5a63'),{seed:.7});g.box(u-1.3,u+1.3,0,1.2,2.6,2.75,K('#d6d3ca'),1)}}}}
 
- /* the college on Wembley Park Drive, days before the demolition crews reached it: brown brick, white bands, scaffold and sheeting */
+ /* the college on Wembley Park Drive, days before the demolition crews reached it: brown brick, white bands, empty, behind a dark hoarding and without a scaffold (Wembley Matters, 12 April 2026; Geograph 8166043, October 2025) */
  {const b=by(1389637157);if(b){const y=.3,T_=b.t,H=T_-y,FH=3.36,G0=3.6,BR=K('#7e5f4b'),WB=K('#d9d7cf'),o=pts(b.p);if(THREE.ShapeUtils.isClockWise(o))o.reverse();const E=o.map((p,i)=>{const q=o[(i+1)%o.length];return{p,q,L:p.distanceTo(q),east:Math.abs(p.x-q.x)<1&&p.x>-50,west:p.distanceTo(q)>12&&Math.max(p.x,q.x)<-80&&Math.abs(p.y-q.y)>9}});
   for(const e of E){const g=far(e.p.x,e.p.y,e.q.x,e.q.y,y),L=e.L,north=!e.west&&!e.east&&(e.q.x<e.p.x);
    if(e.east){// the narrow end towards Olympic Way: a white grid with turquoise panels
@@ -95,12 +108,6 @@
    // set-back glazed top floor under a thin projecting roof
    const c=[-67,665],inw=(p,d)=>{const l=Math.hypot(c[0]-p.x,c[1]-p.y);return[p.x+(c[0]-p.x)/l*d,p.y+(c[1]-p.y)/l*d]},A=inw(e.p,2.1),B=inw(e.q,2.1);over(A[0],A[1],B[0],B[1],0,T_-1,T_+2.75,ST(8,3,'#d2d0c8','#8f9a9c',{bw:1.35,fh:2.7,gf:0,ww:.84,wh:.62,wk:3,fc:1,shop:0,seed:.7,H:9}));e.a=inw(e.p,.7);{const e0=far(...inw(e.p,.7),...inw(e.q,.7),T_+2.75);e0.box(-.05,e0.L+.05,-.5,0,0,.3,K('#c4c2ba'),1)}}
   R.poly(pts(E.flatMap(e=>e.a)),[],T_+3.0,K('#7c7d7a'));R.poly(o,[],T_-.05,K('#85837d'));{const g=far(-70,664,-52,666.5,T_+3);g.box(0,6,-3,2,0,2.2,K('#8f7462'));g.box(11,13,-1,1,0,1.2,GRY)}
-  // scaffold: standards, ledgers and boards on every lift; the west half is already sheeted, the end towards Olympic Way still shows the building
-  RC=K('#969b9c');const SH=[K('#c9cdca'),K('#bfc5c3'),K('#d2d4d0')],BD=K('#8c7350');for(const e of E){const g=fr(e.p.x,e.p.y,e.q.x,e.q.y,0),L=e.L,m=Math.max(1,Math.round(L/2.4)),t3=(u,o,yy)=>{const q=g.P(u,o,yy);return new V3(q[0],q[1],-q[2])},full=e.p.x<-68&&e.q.x<-60,LF=2.0,nl=Math.floor((T_+1.2-y)/LF);
-   for(let k=0;k<=m;k++){const u=k*L/m,gy=hT(g.X(u,1),g.N(u,1));for(const o of[.55,1.75])rod(t3(u,o,gy),t3(u,o,T_+1.4),.028)}
-   for(let f=1;f<=nl;f++){const yy=y+f*LF;for(const o of[.55,1.75])rod(t3(0,o,yy),t3(L,o,yy),.024);rod(t3(0,1.75,yy+1),t3(L,1.75,yy+1),.022);g.box(0,L,.62,1.7,yy+.03,yy+.08,BD,1);g.box(0,L,1.70,1.74,yy+.08,yy+.26,BD);for(let k=0;k<m;k+=1)rod(t3(k*L/m,.5,yy),t3(k*L/m,1.85,yy),.022);if(f%2&&m>2)rod(t3((f*1.7)%Math.max(1,m-1)*L/m,1.8,yy),t3(((f*1.7)%Math.max(1,m-1)+1)*L/m,1.8,yy+LF),.022);
-    for(let k=0;k<m;k++){const r=hash('sh'+(e.p.x|0)+f+'_'+k);if(full?r<.93:f>nl-2&&r<.8||f===2){const a=k*L/m,c=(k+1)*L/m,bow=.05+.12*hash('bw'+k+f);const c0=SH[(r*30|0)%3];g.side(a,1.80,(a+c)/2,1.80+bow,yy,yy+LF,9,c0,c0,{wk:2});g.side((a+c)/2,1.80+bow,c,1.80,yy,yy+LF,9,lum(c0,.95),c0,{wk:2})}}}
-   SOLQ.push([g.X(0,1.2),g.N(0,1.2),g.X(L,1.2),g.N(L,1.2),.8,-3,T_+2])}
   }}
 
  /* the tyre garage in Fulton Road: white walls, two gables with open workshops to the yard, red boards */

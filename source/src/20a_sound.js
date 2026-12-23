@@ -4,7 +4,9 @@ const sRnd=(a,b)=>a+Math.random()*(b-a),sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTarg
 /* Opening the sound device holds the page up for a tenth of a second or more, so 00b_stage.js opens it (silent) at the very start, while the files are still on their way.
    The first touch or key only starts it; the street is then put together beside the page. */
 let AB=0;const audioCtx=()=>{AC=AC||SLO.sound||SLO.device()};
-function audioOn(){if(muted||Q.has('shot'))return;audioCtx();if(!AC)return;if(AC.state==='suspended')AC.resume();if(!AB){AB=1;audioBuild(AC).then(()=>audioLoad(AC)).catch(e=>console.warn('sound',e.message))}}
+/* An iPhone plays a page's sound as if it were a ringtone: with the switch on its side (or in the Control Centre) set to silent there is none at all. Saying that this is playback, like a film, puts that right.
+   After a call, an alarm or a look at another app its state is 'interrupted', not 'suspended', so ask whenever it is not running. */
+function audioOn(){if(muted||Q.has('shot'))return;try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}audioCtx();if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});if(!AB){AB=1;audioBuild(AC).then(()=>audioLoad(AC)).catch(e=>console.warn('sound',e.message))}}
 // recordings arrive after the first click, so the world itself loads no slower
 async function audioLoad(ac){if(!window.WSND)await new Promise(r=>{const s=document.createElement('script');s.src='data/sound.js';s.onload=s.onerror=r;document.head.append(s)});if(!window.WSND)return;for(const k in WSND){const q=WSND[k];try{const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);if(SN.on[k])SN.on[k]()}catch(e){console.warn('sound',k,e.message)}q.b=''}}
 // every clip carries a little spare at both ends, so codec padding never reaches the ear

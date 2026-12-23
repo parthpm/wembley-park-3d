@@ -13,3 +13,7 @@
 ## Controls and feel
 - One scheme for both modes: W/S go and stop, A/D turn, mouse turns the same heading. Drone: Space up, C down, flies where you look, hovers on release. Bike cruises at 28 mph, 38 with Shift; hold C to glance round.
 - `18b_tiles.js` batches instanced objects into one draw call per kind. `21_loop.js` picks a resolution the machine can hold and paces frames at 60.
+
+## The entrance
+- `data/intro-*.mp4` have two whole pictures: the first, and one 3 s before the end. When the town is ready early the page jumps there (`land()` in `page.html`). After making the film anew, add it again: `pipeline/intro/tail.swift <film> <frame> <tail> <h264|hevc> <bits> sw`, then `keyframe.py <film> <tail> <frame> <out>` (frame = pictures - 180, moved on until keyframe.py accepts it).
+- Without a film the live camera flies the same 3 s (`LAND` in `20d_guide.js`). A reload in the same tab carries on where you were (`keepPlace`, `comeBack`).

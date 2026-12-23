@@ -35,7 +35,7 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
   vec3 o=textureGrad(t,(vec2(mod(c,cr.x),cr.y-1.-floor(c/cr.x))+clamp(uv,.004,.996))/cr,dx,dy).rgb;vec2 q=uv*px;float f=max(length(dFdx(q)),length(dFdy(q)));return o*mix(1.,smoothstep(.52,.20,length(fract(q)-.5))*2.1+.03,clamp(1.35-f*2.6,0.,1.));}`,{'color_fragment':`#include <color_fragment>
  vec3 N0=normalize(vNw),Vv=normalize(cameraPosition-vW);float bd=length(cameraPosition-vW);bool k0=vU.z<.5,k2=vU.z>1.5&&vU.z<2.5,k3=vU.z>2.5;
  vec2 pn=k3?vec2(2.45,4.45):vec2(2.4,k2?3.:3.45);vec2 pc=vec2(vU.x,vU.y-(k3?34.6:k2?44.:26.3))/pn,pi=floor(pc),pf=fract(pc),fw=fwidth(pc)+1e-4;
- vec2 md=min(pf,1.-pf)*pn,mw=fw*pn;float mu=max(smoothstep(.045+mw.x,.03,md.x)*min(1.,.075/mw.x+.12),smoothstep(.05+mw.y,.035,md.y)*min(1.,.085/mw.y+.12));
+ vec2 md=min(pf,1.-pf)*pn,mw=fw*pn;float mu=max(smoothstep(.045+mw.x,.03,md.x)*min(1.,.075/mw.x+.28),smoothstep(.05+mw.y,.035,md.y)*min(1.,.085/mw.y+.28));
  // no two panes hang quite alike, so the picture in them breaks from one to the next
  float ph=h21(pi+7.);vec3 Tn=vec3(N0.z,0.,-N0.x);vec3 Ng=normalize(N0+Tn*(ph-.5)*.022+vec3(0.,(h21(pi+3.)-.5)*.022,0.)+Tn*(vn(vec2(vU.x,vU.y)*.7)-.5)*.016);vec3 R=reflect(-Vv,Ng);float nv=max(dot(Vv,Ng),0.),Fr=.23+.77*pow(1.-nv,5.);
  // what the glass mirrors: sky, and from nearby the true blocks over the way (the city map); from afar a soft dark skyline does
@@ -45,20 +45,20 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
   rf=mix(mix(tw,skyCol(R),smoothstep(sk-.012,sk+.012,R.y))+uSunC*smoothstep(.9994,.9998,dot(R,uSunD))*18.,rf,wn);}
  // behind the glass: slab edges, columns, gallery lights
  vec3 td=vec3(dot(-Vv,Tn),-Vv.y,max(dot(Vv,N0),.08));vec2 q=vec2(vU.x,vU.y)+td.xy/td.z*3.2,fw2=fwidth(q)+1e-4;float fl=(q.y-20.8)/6.9,sl=smoothstep(.055+fw2.y/6.9,.045,abs(fract(fl)-.5)),co=smoothstep(.055+fw2.x/9.6,.045,abs(fract(q.x/9.6)-.5)),ln=smoothstep(.03+fw2.y/6.9,.0,abs(fract(fl+.07)-.5))*step(.35,fract(q.x/2.4+.2*floor(fl)));
- float upk=mix(.55,1.,smoothstep(0.,1.,fract(fl+.5)));vec3 inn=vec3(.014,.026,.029)*upk*(.7+.6*h21(vec2(floor(q.x/9.6),floor(fl))));inn=mix(inn,vec3(.060,.075,.075),sl*.8);inn=mix(inn,vec3(.075,.088,.085),co*.55*(1.-sl));vec3 bg=inn*(uAmb*1.5+uSunC*.04);bg+=vec3(1.,.93,.78)*ln*(.03*(1.-uNight)+uNight*1.1);bg+=vec3(1.,.80,.50)*uNight*(.20+.35*vn(vec2(q.x*.13,floor(fl)*3.)))*(.35+.65*fract(fl+.5))*(1.-.6*co);
+ float upk=mix(.55,1.,smoothstep(0.,1.,fract(fl+.5)));vec3 inn=vec3(.014,.026,.029)*upk*(.7+.6*h21(vec2(floor(q.x/9.6),floor(fl))));inn=mix(inn,vec3(.060,.075,.075),sl*.8);inn=mix(inn,vec3(.075,.088,.085),co*.55*(1.-sl));vec3 bg=inn*(uAmb*1.5+uSunC*.04);bg+=vec3(1.,.93,.78)*ln*(.03*(1.-uNight)+uNight*.75);bg+=vec3(1.,.80,.50)*uNight*(.11+.22*vn(vec2(q.x*.13,floor(fl)*3.)))*(.35+.65*fract(fl+.5))*(1.-.6*co);
  // the terrace floor: small lamps in its ceiling
  if(k2){vec2 d=(fract(vec2(vU.x/1.9,(vU.y-44.)/1.05)+.5*vec2(floor((vU.y-44.)/1.05),0.))-.5)*vec2(1.9,1.05);bg+=vec3(1.,.95,.86)*smoothstep(.10+mw.x,.05,length(d))*min(1.,.02/(mw.x*mw.x+.02))*(.35+uNight);}
  // the screens, a stride behind the panes
  {vec2 sp=vec2(vU.x,vU.y)+td.xy/td.z*.9;float sa=sp.x/144.-${BA.toFixed(5)},sd=(abs(sa)-.2526)*144.;vec2 lu=k3?vec2(sp.x/${(BM*2*140.4).toFixed(2)},(sp.y-34.9)/8.4):vec2(sa>0.?sd/16.6:1.-sd/16.6,(sp.y-34.9)/8.4);
-  if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)bg=bg*.45+(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8)*uLC;}
- vec3 gcol=bg*vec3(.80,.95,.96)*(1.-Fr)+rf*mix(vec3(.70,.89,.91),vec3(1.),Fr)*Fr;float gz=1.-mu;
+  if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.)bg=bg*mix(.45,.12,uNight)+(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8)*uLC*mix(uSK.w>.5?.44:.72,1.9,uNight);}
+ vec3 gcol=bg*vec3(.80,.95,.96)*(1.-Fr)+rf*mix(vec3(.39,.48,.49),vec3(1.),Fr)*Fr;float gz=1.-mu;
  // the coloured band under the outer wall tells the green from the yellow entrances (p007, p011, p026); beneath it the wall is set back in the shade
- if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.045,.053,.056),vec3(.02),gz);float gvis=1.;`,'roughnessmap_fragment':'float roughnessFactor=.45;','opaque_fragment':'outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'}));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
+ if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);float gvis=1.;`,'roughnessmap_fragment':'float roughnessFactor=.45;','opaque_fragment':'outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'}));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
 /* what is painted what: the steel of the roof's edge is mid grey, the raking legs and the columns of the entrance nearly white */const TINT=[],tint=(c,n0)=>{for(let i=n0;i<tubes.length;i++)TINT[i]=c};
 {const n0=tubes.length;for(let k=0;k<6;k++){const a=BA+(k-2.5)*.0705;tube(v(Math.cos(a)*139,POD,10+Math.sin(a)*139),v(Math.cos(a)*139,31.7,10+Math.sin(a)*139),.36)}tint('#dcdedb',n0)}
 // gutter ring, roof disc (centre offset 13 m south of ring – measured), trusses
 const RC=[0,-3],RR=126,rimY=a=>62+6*Math.sin(a)**2,rp=a=>[RC[0]+Math.cos(a)*RR,RC[1]+Math.sin(a)*(Math.sin(a)>0?RR*.965:RR*1.08)];
-const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),re=K('#5d6365'),lv=K('#84817c'),lw=K('#54514e'),cc=K('#a19e98'),dg=K('#26272b');
+const RS=new Soup(),rw=K('#e3e4e2'),rg=K('#cfd2d2'),rd=K('#6d7274'),re=K('#43484a'),lv=K('#393733'),lw=K('#1f1e1d'),cc=K('#62605b'),dg=K('#1b1c1f');
 /* the edge of the roof, triangulated from the far view (p000) and two near ones (p007, p026): from the cornice a ribbed skirt climbs inwards to a concrete band; over it stands a
    three-boomed ring truss - a top boom, one behind it at the roof's edge, one below. o metres out from the roof's edge, h metres below it, as they are in the north; elsewhere in proportion to the room there is */
 const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypot(c*145,13+n*145)-Math.hypot(p[0],p[1]+3))/36,.1,1);return[p[0]+c*o*f,p[1]+n*o*f,rimY(a)-h]};
@@ -66,8 +66,8 @@ const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypo
   RS.quad(P(137,47.5,a),P(145.4,47.5,a),P(145.4,47.5,b),P(137,47.5,b),K('#a9acac'));RS.quad(P(145.4,46.7,a),P(145.4,46.7,b),P(145.4,47.5,b),P(145.4,47.5,a),K('#c3c6c6'));RS.quad(P(145.4,46.7,b),P(145.4,46.7,a),P(138,46.7,a),P(138,46.7,b),rd);
   const p=rp(a),q=rp(b),ya=rimY(a),yb=rimY(b);
   // ribbed skirt, concrete band, dark glazing up to the roof's edge
-  const C0=EDG(a,6.8,8.7),C1=EDG(b,6.8,8.7),L=(t,T,k)=>[lerp(Math.cos(t)*143.6,T[0],k),lerp(47.5,T[2],k),-lerp(10+Math.sin(t)*143.6,T[1],k)];for(let k=0;k<7;k++){const c0=k/7,c1=(k+.72)/7,c2=(k+1)/7;RS.quad(L(a,C0,c0),L(b,C1,c0),L(b,C1,c1),L(a,C0,c1),lv);RS.quad(L(a,C0,c1),L(b,C1,c1),L(b,C1,c2),L(a,C0,c2),lw)}
-  {const E=(t,o,h)=>{const e=EDG(t,o,h);return[e[0],e[2],-e[1]]};RS.quad(E(a,6.8,8.7),E(b,6.8,8.7),E(b,6,5.3),E(a,6,5.3),cc);RS.quad(E(a,5.6,5.3),E(b,5.6,5.3),E(b,3.6,1.2),E(a,3.6,1.2),dg);RS.quad(E(a,3.6,1.2),E(b,3.6,1.2),E(b,0,-.5),E(a,0,-.5),re)}
+  const C0=EDG(a,7,10.2),C1=EDG(b,7,10.2),L=(t,T,k)=>[lerp(Math.cos(t)*143.6,T[0],k),lerp(47.5,T[2],k),-lerp(10+Math.sin(t)*143.6,T[1],k)];for(let k=0;k<7;k++){const c0=k/7,c1=(k+.72)/7,c2=(k+1)/7;RS.quad(L(a,C0,c0),L(b,C1,c0),L(b,C1,c1),L(a,C0,c1),lv);RS.quad(L(a,C0,c1),L(b,C1,c1),L(b,C1,c2),L(a,C0,c2),lw)}
+  {const E=(t,o,h)=>{const e=EDG(t,o,h);return[e[0],e[2],-e[1]]};RS.quad(E(a,7,10.2),E(b,7,10.2),E(b,6.2,6.9),E(a,6.2,6.9),cc);RS.quad(E(a,5.6,6.9),E(b,5.6,6.9),E(b,3.6,1.2),E(a,3.6,1.2),dg);RS.quad(E(a,3.6,1.2),E(b,3.6,1.2),E(b,0,-.5),E(a,0,-.5),re)}
   
   // roof surface: rim -> opening
   const OPN=42,OPS=-52,OPX=66;const oq=(t)=>{const c=Math.cos(t),s=Math.sin(t),k=Math.min(OPX/Math.max(1e-6,Math.abs(c)),(s>0?OPN+3:-(OPS+3))/Math.max(1e-6,Math.abs(s)));return[c*k,-3+s*k]};
@@ -76,8 +76,8 @@ const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypo
   }
  // the ring truss: a raking post at every bay, W legs up to the back boom, short ties forward to the top boom, and under it raking legs in pairs down to the cornice
  {const NB=96,T=(i,o,h)=>{const e=EDG(i/NB*6.28319+BA,o,h);return v(e[0],e[2],e[1])},B=i=>{const a=i/NB*6.28319+BA;return v(Math.cos(a)*143.9,47.6,10+Math.sin(a)*143.9)};let n0=tubes.length;
-  for(let i=0;i<NB;i++){const l=T(i,8,8.4),t=T(i,11.5,.7),l2=T(i+1,8,8.4),m=T(i+.5,5,1.1);tube(l,t,.27);tube(l,m,.19);tube(m,l2,.19);tube(t,m,.13);tube(m,T(i+1,11.5,.7),.13);tube(t,T(i+1,11.5,.7),.24);tube(l,l2,.27);tube(m,T(i+1.5,5,1.1),.18);tube(B(i),l,.16)}tint('#a9afb1',n0);n0=tubes.length;
-  for(let i=0;i<NB;i++)tube(T(i,8.2,8.6),B(i+(i&1?-.27:.27)),.32);tint('#d3d6d7',n0)}}
+  for(let i=0;i<NB;i++){const l=T(i,8.4,9.9),t=T(i,11.5,.7),l2=T(i+1,8.4,9.9),m=T(i+.5,5,1.1);tube(l,t,.33);tube(l,m,.24);tube(m,l2,.24);tube(t,m,.16);tube(m,T(i+1,11.5,.7),.16);tube(t,T(i+1,11.5,.7),.28);tube(l,l2,.30);tube(m,T(i+1.5,5,1.1),.22);tube(B(i),l,.16)}tint('#8d9395',n0);n0=tubes.length;
+  for(let i=0;i<NB;i++)tube(T(i,8.6,10.1),B(i+(i&1?-.27:.27)),.32);tint('#bcc0c1',n0)}}
 {const m=flushTubes(M(0xffffff,.5,.1)),c=new C(),d=K('#d3d6d7');for(let i=0;i<m.count;i++)m.setColorAt(i,TINT[i]?c.set(TINT[i]):d)}
 {const m=RS.mesh(finishM('bowlroof',0xffffff,.42,.25));m.userData.x='roof';scene.add(m)}
 // The north roof hangs from the arch: pyramid struts on its southern edge carry twin 120 mm catenary cables that run from rim to rim

@@ -10,7 +10,7 @@
  /* what you can ride, walk or fly into: heights given, so that the road above stays free */
  for(const x of NC[1])SOLQ.push([x,NC[0]-.32,x,NC[0]+.30,.62,-99,BB]);for(const x of SC[1])SOLQ.push([x,SC[0]-.14,x,SC[0]+.14,.36,-99,BB]);
  SOLQ.push([-236,3.2,A[0],A[1],.26,-99,SL-.2],[A[0]+lx*.1,A[1]+ln*.1,B[0]+lx*.1,B[1]+ln*.1,.22,-99,SL-.2],[B[0],-6.6,-284.2,-6.6,.24,-99,SL-.2],[-284.2,-6.75,-284.2,-6.45,.30,-99,BB],[-278.2,-6.8,-278.2,-8.4,.22,-99,SL-.2],[-278.2,-8.7,-278.2,-12,.22,-99,99],[-280.3,-12,-275.8,-12,.15,-99,99],[XW,-10.4,XW,6.2,.24,-99,SL-.2],[XW,3.7,XW,6.2,.2,-99,99],[XW,-10.4,XW,-9.1,.2,-99,99]);
- for(let x=ES[0]+.2;x<ES[1];x+=.7){PLOB.push([x,nEdge(x)-.14,.22]);if(x<GAP[0]||x>GAP[1])PLOB.push([x,sEdge(x)+.16,.22])}
+ for(let x=ES[0]+.2;x<ES[1];x+=.7){PLOB.push([x,nEdge(x)-.14,.22,undefined,0,TP]);if(x<GAP[0]||x>GAP[1])PLOB.push([x,sEdge(x)+.16,.22,undefined,0,TP])}
  PLP.push([-287,-2],[-292,8]);
  /* the sky is hardly seen from under there */
  {const R=U.uVis.rt,G=new THREE.BufferGeometry(),P=[],q=[[-311,4.6],[-264,5.2],[-264,3],[-277.6,-8.4],[-311,-9]].map(([x,n])=>[(x-TR.x0)/GW*2-1,(n-(TR.n0-GH))/GH*2-1,0]);for(let i=2;i<q.length;i++)P.push(...q[0],...q[i-1],...q[i]);G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));

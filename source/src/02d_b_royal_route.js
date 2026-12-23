@@ -14,6 +14,8 @@ const RRT=(()=>{const F=11.42,T=14.4,ID=1543187513,XW=-309.4,S_=TR.s,
  for(let x=-308;x<=-268;x+=4)for(let n=4;n>=-8;n-=4){const s=side(x,n,99);if(s!==null&&s>0)continue;th[K_(x,n)]=Math.round(100*(n===4&&x>-276?x===-272?11.47:11.58:n===-8?F+.04:F))}
  th[K_(-296,8)]=1162;th[K_(-228,4)]=1410;th[K_(-224,4)]=1430;/* the pavement's end at road level, the bank beside it falls away further out */
  for(let x=-276;x<=-228;x+=4)for(const n of[0,-4,-8]){const k=K_(x,n),s=side(x,n);if(x>-236||s===null||s>0)th[k]=Math.min(th[k],n===-8?1440:1420)}
+ // the south pavement lies level as far as the hotel's wall; the grid point behind that wall dragged it down
+ for(const x of[-328,-324,-320,-316,-312])th[K_(x,-12)]=Math.max(th[K_(x,-12)],1432);for(const x of[-332,-328,-324])th[K_(x,-8)]=Math.max(th[K_(x,-8)],1440);
  // either side of a wall the ground is read from its own level, carried on past the wall
  const LO=new Map(),HI=new Map(),nd=[];for(let x=-316;x<=-232;x+=4)for(let n=12;n>=-16;n-=4)nd.push([x,n,side(x,n)]);
  for(const[x,n,s]of nd){const v=th[K_(x,n)];if(s===null||s<0)LO.set(K_(x,n),v);if(s===null||s>=0)HI.set(K_(x,n),v)}
@@ -25,7 +27,10 @@ const RRT=(()=>{const F=11.42,T=14.4,ID=1543187513,XW=-309.4,S_=TR.s,
  const O=pts(D.decks.find(d=>d.i===ID).p),in_=(x,n)=>x>-311&&x<-225.4&&n>-9&&n<6.2&&(inPoly(O,x,n)||x<-310||x>-228),rib=r=>r.r.every((v,i)=>i%3||in_(v,r.r[i+1]));
  for(const r of D.ribs)if(rib(r)&&r.c!=='service')for(let i=2;i<r.r.length;i+=3)r.r[i]=T;
  // the fence mapped along the deck's edge is the parapet above, not a fence across the way below
- {const f=PLW.find(o=>o.i===972591530);if(f){f.p=[-184,7,-221.1,6,-227.6,5.9];const g={...f,p:[-310.6,3.5,-346.3,2.5]};PLW.push(g);const c=PLK('fence');if(!c.includes(g))c.push(g)}}
+ {const f=PLW.find(o=>o.i===972591530);if(f){f.p=[-184,7,-221.1,6,-227.6,5.9]}
+ /* west of the bridge the north pavement runs on at road level behind that fence, above the outlet's sunken strip (survey: 14.4 m on the road, 12.2 m beside the building). On the four-metre grid it slid down the slope:
+    it is carried as its own strip, with the edge wall and railing where the fence is mapped */
+ const P=[],Y=[];for(let x=-310.1;x>=-366;x-=4){const n=1.8+(x+310.6)*.0275;P.push(x,n);Y.push(x,n,Math.max(hT(x,-2.4),hT(x,-1.4),hT(x,-.6))-.03)}D.ribs.push({c:'footway',nm:'Royal Route',w:2.5,o:0,L:'',p:P,r:Y,solid:1})}
  // the boulevard's line passes between two pairs of columns
  for(const l of D.lines)if(l.c==='pedestrian'&&l.nm==='Wembley Park Boulevard')for(let i=0;i<l.p.length;i+=2)if(Math.hypot(l.p[i]+289.1,l.p[i+1]+4.1)<.5)l.p.splice(i,2,-287.7,-6.6,-285.1,2.5);
  return{F,T,ID,XW,W,O,rib,L,H,/* row n, columns x: spacing and offset scaled off the photographs */NC:[2.5,[-274.6,-281.6,-288.6,-295.6,-302.6]],SC:[-6.6,[-291.2,-298.2,-305.2]],/* nothing is set down in the way itself: the photographs show none */bare:(x,n)=>x>-309.6&&x<-265&&n>-11&&n<9||x>-284&&x<-276.6&&n>-13.5&&n<-7,in:(x,n)=>x>-309.6&&x<-264&&n>-9&&n<4.6&&inPoly(O,x,n)}})();

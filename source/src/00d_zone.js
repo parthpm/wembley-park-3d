@@ -6,10 +6,16 @@ const ZONE={q:[],R:mobile?250:1e9,done:0,busy:false,
  seen:(x,n,r=0)=>Math.hypot(x+13.2,n-596)<200+r||Math.abs(x+13)<60+r&&n>280-r&&n<620,
  at(x,n,fn,r=0){if(SLO.full||ZONE.seen(x,n,r))return fn();ZONE.q.push([x,n,fn,r])},
  rest:()=>SLO.on&&SLO.end<performance.now()?breathe(1):null,
- next(){let b=-1,bd=ZONE.R;const x=cam.position.x,n=-cam.position.z;ZONE.q.forEach((e,i)=>{const d=Math.hypot(e[0]-x,e[1]-n)-e[3];if(d<bd){bd=d;b=i}});return b<0?null:ZONE.q.splice(b,1)[0]},
- async run(){let e,t=performance.now();while(e=ZONE.next()){await ZONE.rest();if(PARK.on)ZONE.cur=[];try{await e[2]()}catch(x){console.error('place',e[0],e[1],x)}if(ZONE.cur)PARK.add(ZONE.cur,e);ZONE.cur=null;ZONE.done++;if(performance.now()-t>400){t=performance.now();SLO.show()}}SLO.show()},
+ // the nearest first, and what lies ahead before what lies behind
+ next(){let b=-1,bd=1e9;const E=SLO.eye(),x=E.x,n=-E.z,go=!SLO.win&&mode==='ride'&&bk.v>2,c=go?Math.cos(bk.a):0,s=go?Math.sin(bk.a):0;ZONE.q.forEach((e,i)=>{const dx=e[0]-x,dn=e[1]-n,h=Math.hypot(dx,dn),d=h-e[3];if(d>=ZONE.R)return;const w=d-60*(dx*c+dn*s)/(h+1);if(SLO.win?.at&&d>=SLO.win.r)return;if(w<bd){bd=w;b=i}});return b<0?null:ZONE.now=ZONE.q.splice(b,1)[0]},
+ // 0 while the place being made is still far off, 1 when you are nearly there
+ hurry(){const e=ZONE.now;return e?clamp((150-Math.hypot(e[0]-cam.position.x,e[1]+cam.position.z)+e[3])/110,0,1):0},
+ async run(){let e,t=performance.now();while(e=ZONE.next()){await ZONE.rest();if(PARK.on)ZONE.cur=[];try{await e[2]()}catch(x){console.error('place',e[0],e[1],x)}if(ZONE.cur)PARK.add(ZONE.cur,e);ZONE.cur=ZONE.now=null;ZONE.done++;if(performance.now()-t>400){t=performance.now();SLO.show()}}SLO.show()},
+ // is anything within r metres of p still to be made?
+ lack:(p,r)=>{const no=e=>e&&Math.hypot(e[0]-p.x,e[1]+p.z)-e[3]<Math.min(r,ZONE.R);return no(ZONE.now)||ZONE.q.some(no)},
+ async go(){ZONE.busy=true;try{await SLO.part(ZONE.run,scene)}finally{ZONE.busy=false}},
  // after everything else is in: look once a second whether you have come near a place that is still to be made
- watch(){if(!ZONE.q.length)return;setInterval(async()=>{if(ZONE.busy||SLO.on||!ZONE.q.some(e=>Math.hypot(e[0]-cam.position.x,e[1]+cam.position.z)-e[3]<ZONE.R))return;ZONE.busy=true;try{await SLO.part(ZONE.run,scene)}finally{ZONE.busy=false}leanAll()},1000)}};
+ watch(){if(!ZONE.q.length)return;setInterval(()=>{if(!ZONE.busy&&!SLO.on&&ZONE.lack(SLO.eye(),1e9))ZONE.go()},1000)}};
 /* Phones: a long ride must not fill the card. What a place put there is read back once you are well past the distance at which it was made, packed (about a third of the size) and taken off the card;
    it is unpacked and back before you come as near as that again. The same numbers go back, so nobody who builds a place has to know of this. */
 const PARK={on:LITE>0&&typeof CompressionStream!=='undefined'&&!LEAN.keep,L:[],own:new WeakMap(),buf:new WeakMap(),busy:false,mb:0,
@@ -18,11 +24,15 @@ const PARK={on:LITE>0&&typeof CompressionStream!=='undefined'&&!LEAN.keep,L:[],o
   for(const a of P)a.park=1;if(g.index)g.index.isIx=true;g.userData.park=1;PARK.L.push({m,g,x:X,n:N,r:R_,b,lim,st:0,mask:1})})},
  zip:async a=>new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()),
  unzip:async u=>new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(),
- async look(){if(PARK.busy||SLO.on||document.hidden)return;PARK.busy=true;try{for(let k=0,b=0;k<8&&b<3e6&&PARK.on;k++){const e=await PARK.one();if(!e)break;b+=e.b}}catch(x){console.warn('park',x);PARK.on=false}finally{PARK.busy=false}},
- async one(){const p=cam.position,back=15+Math.min(40,PIC.v)*4;let far=null,fd=back+35,near=null,nd=back;for(const e of PARK.L){const d=Math.hypot(e.x-p.x,e.n+p.z)-e.r-e.lim;if(!e.st){if(d>fd){fd=d;far=e}}else if(d<nd){nd=d;near=e}}
+ /* Reading straight from a buffer in use makes the page wait until the card has drawn everything it was given. So the card copies it aside, and it is read a few frames later */
+ async fetch(gl,b,T,ix){const s=new T(b.n),c=gl.createBuffer();/* what holds corner numbers must be such a buffer from its first use, or the card refuses the copy */if(ix){const v=gl.getParameter(gl.VERTEX_ARRAY_BINDING);gl.bindVertexArray(null);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);gl.bindVertexArray(v)}gl.bindBuffer(gl.COPY_WRITE_BUFFER,c);gl.bufferData(gl.COPY_WRITE_BUFFER,s.byteLength,gl.STREAM_READ);gl.bindBuffer(gl.COPY_READ_BUFFER,b.b);gl.copyBufferSubData(gl.COPY_READ_BUFFER,gl.COPY_WRITE_BUFFER,0,0,s.byteLength);gl.bindBuffer(gl.COPY_READ_BUFFER,null);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null);const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+  for(let i=0;i<200;i++){await new Promise(r=>setTimeout(r,20));if(gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED)break}gl.deleteSync(f);gl.bindBuffer(gl.COPY_READ_BUFFER,c);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,s);gl.bindBuffer(gl.COPY_READ_BUFFER,null);gl.deleteBuffer(c);return s},
+ async look(){if(PARK.busy||SLO.on||document.hidden)return;PARK.busy=true;try{for(let k=0,b=0;k<8&&b<(SLO.win?3e6:1e6)&&PARK.on;k++){const e=await PARK.one();if(!e)break;b+=e.b}}catch(x){console.warn('park',x);PARK.on=false}finally{PARK.busy=false}},
+ lack:(p,r)=>PARK.on&&PARK.L.some(e=>e.st&&Math.hypot(e.x-p.x,e.n+p.z)-e.r-e.lim<Math.min(0,r-e.lim)),
+ async one(){const p=SLO.eye(),back=15+Math.min(40,PIC.v)*4;let far=null,fd=back+35,near=null,nd=back;for(const e of PARK.L){const d=Math.hypot(e.x-p.x,e.n+p.z)-e.r-e.lim;if(!e.st){if(d>fd){fd=d;far=e}}else if(d<nd){nd=d;near=e}}
   if(near){const e=near;for(const a of PARK.parts(e.g))if(a.zip){const z=a.zip;a.array=new z.T(await PARK.unzip(z.u));a.zip=null}e.m.layers.mask=e.mask;e.st=0;PARK.mb-=e.b/1e6;return e}
   if(!far)return null;const e=far,gl=renderer.getContext(),P=PARK.parts(e.g),Z=[];if(!e.m.parent){PARK.L.splice(PARK.L.indexOf(e),1);return e}
   // made, but never sent: it has not been looked at yet. Its numbers are still here
-  for(const a of P){let s=a.array;if(!s.length){const b=PARK.buf.get(a);if(!b)throw Error('no buffer');s=new s.constructor(b.n);gl.bindBuffer(gl.COPY_READ_BUFFER,b.b);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,s);gl.bindBuffer(gl.COPY_READ_BUFFER,null)}Z.push({T:s.constructor,u:await PARK.zip(s)})}
+  for(const a of P){let s=a.array;if(!s.length){const b=PARK.buf.get(a);if(!b)throw Error('no buffer');s=await PARK.fetch(gl,b,s.constructor,a.isIx)}Z.push({T:s.constructor,u:await PARK.zip(s)})}
   e.mask=e.m.layers.mask;e.m.layers.mask=0;e.g.dispose();P.forEach((a,i)=>{a.zip=Z[i];a.array=new Z[i].T(0)});e.st=1;PARK.mb+=e.b/1e6;return e}};
 if(PARK.on){/* where a shape lies on the card: three.js keeps that to itself, but it is the buffer in hand while it reports the shape as sent */const f=THREE.BufferAttribute.prototype.onUploadCallback,g=function(){if(this.park){const gl=renderer.getContext();PARK.buf.set(this,{b:gl.getParameter(this.isIx?gl.ELEMENT_ARRAY_BUFFER_BINDING:gl.ARRAY_BUFFER_BINDING),n:this.array.length})}return f.call(this)};THREE.BufferAttribute.prototype.onUploadCallback=g;setInterval(()=>{if(PARK.on&&(window.PLAY||window.READY))PARK.look()},400)}

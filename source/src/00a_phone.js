@@ -16,7 +16,7 @@ const PHONE=LITE?{
  fine:[60,140,280],bump:[7,18,45],over:2.5, // metres and centimetres. The ground has every bump nearer than 60 m; then it may be 7 cm off, from 140 m 18 cm, from 280 m 45 cm: always less than a screen point.
                    // Above its true height it may only be a 2.5th of that, so that it does not come through a road or a kerb
  floor:[1024,3,10], // the ground as a store of pictures that travels with you (20y_floor.js): 1024 points a side, the finest 3 mm each,
-                   // 10 layers, each twice as wide, up to 1.5 km. 40 MB. 0: off
+                   // 10 layers, each twice as wide, up to 1.5 km. 13 MB. 0: off
  mirror:0, // on trial, [1024,192,6]: what windows, trains and water mirror: one round picture of the town from where you are, painted in 6 strips (20x_mirror.js). 1024 round is a third of a degree a point. 3 MB. 0: off
  idle:8,           // seconds without a touch, standing: from then on 30 pictures a second instead of 60, until the next touch
  /* what gives way when the phone cannot keep up (20z_governor.js), step by step; each is worth about a sixth of the frame. px: share of the points; far: coarser shapes begin this much nearer;

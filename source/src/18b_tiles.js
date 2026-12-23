@@ -14,15 +14,15 @@ function poolAll(){if(!Q.has('notile'))for(const m of scene.children.slice()){if
  if(m===railMesh)continue;const R=x==='tube'?[45,0]:x==='farL'?[260,0,900]:x==='far'?[200,900]:x==='tuft'?[14,85]:x==='shrub'?[28,380]:x==='leafN'?[20,42]:x==='leafF'?[20,0,42]:x==='carN'?[10,34]:x==='carF'?[10,420,34]:x==='bike'?[20,70]:x==='bal0'?[30,190]:x==='bal1'||x==='bal2'?[60,620]:x==='leaf'?[40,0]:x==='trunk'?[40,300]:x==='sleep'?[60,380]:x==='slab'?[80,800]:m.count>60?[60,900]:null;if(R)pool(m,...R)}
 scene.traverse(m=>{if(m.isMesh&&!m.userData.live&&!m.parent?.userData.live&&m.matrixAutoUpdate&&m.isInstancedMesh){m.updateMatrix();m.matrixAutoUpdate=false}})}
 poolAll();
-const camSees=(x,y,z,r)=>{CS.center.set(x,y,z);CS.radius=r;return CF.intersectsSphere(CS)};
+const camSees=(x,y,z,r)=>{CS.center.set(x,y,z);CS.radius=r;return CF.intersectsSphere(CS)&&!(OCC.n&&OCC.hid(x,y,z,r))};
 /* Every frame, for each pool: which cells are in reach and in view? The cells' numbers stand in flat arrays and the test is spelled out, so asking a few thousand cells makes no litter. */
 const _poolF=new Float64Array(24),poolFlat=P=>{const n=P.cells.length,a=P.f=new Float64Array(n*4);P.cells.forEach((c,i)=>{a[i*4]=c.x;a[i*4+1]=c.y;a[i*4+2]=c.z;a[i*4+3]=c.r});P.vis=new Int32Array(n*2);return a},
  poolFill=(P,q,t,nv)=>{const A=q.instanceMatrix.array,B=P.Cc&&q.instanceColor?.array,V=P.vis;let o=0;for(let i=0;i<nv;i+=2)if(V[i+1]===t){const c=P.cells[V[i]];let e=i+2,m=c.n;/* neighbours in the store go over as one block */while(e<nv&&V[e+1]===t&&P.cells[V[e]].st===c.st+m){m+=P.cells[V[e]].n;e+=2}A.set(P.M.subarray(c.st*16,(c.st+m)*16),o*16);if(B)B.set(P.Cc.subarray(c.st*3,(c.st+m)*3),o*3);o+=m;i=e-2}q.count=o;q.visible=o>0;if(o){q.instanceMatrix.clearUpdateRanges();q.instanceMatrix.addUpdateRange(0,o*16);q.instanceMatrix.needsUpdate=true;if(B){q.instanceColor.clearUpdateRanges();q.instanceColor.addUpdateRange(0,o*3);q.instanceColor.needsUpdate=true}}},
  poolSee=(P,SR,px,py,pz)=>{const a=P.f||poolFlat(P),n=a.length>>2,V=P.vis,F=_poolF,maxD=P.maxD,minD=P.minD,cast=P.near.castShadow,far=!!P.far;let h=17,nv=0;
   for(let i=0;i<n;i++){const j=i*4,x=a[j],y=a[j+1],z=a[j+2],r=a[j+3],dx=x-px,dy=y-py,dz=z-pz,d=Math.sqrt(dx*dx+dy*dy+dz*dz)-r;if(d>maxD||minD&&d<minD)continue;const near=d<SR&&cast&&(!far||shSees(x,y,z,r)),lim=-(r+(near?9:3));
    if(F[0]*x+F[1]*y+F[2]*z+F[3]<lim||F[4]*x+F[5]*y+F[6]*z+F[7]<lim||F[8]*x+F[9]*y+F[10]*z+F[11]<lim||F[12]*x+F[13]*y+F[14]*z+F[15]<lim||F[16]*x+F[17]*y+F[18]*z+F[19]<lim||F[20]*x+F[21]*y+F[22]*z+F[23]<lim)continue;
-   const t=near||!far?0:1;V[nv]=i;V[nv+1]=t;nv+=2;h=Math.imul(h,31)+i*2+t|0}
+   if(OCC.n&&OCC.hid(x,y,z,r))continue;const t=near||!far?0:1;V[nv]=i;V[nv+1]=t;nv+=2;h=Math.imul(h,31)+i*2+t|0}
   if(h===P.h)return;P.h=h;poolFill(P,P.near,0,nv);if(far)poolFill(P,P.far,1,nv)};
-let _tl=0;function cullTiles(){cam.updateMatrixWorld();CF.setFromProjectionMatrix(CM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const p=cam.position,SR=Math.max(125,(sun.shadow.camera.right||80)*1.65);_tl++;
+let _tl=0;function cullTiles(){cam.updateMatrixWorld();CF.setFromProjectionMatrix(CM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const p=cam.position;OCC.set(p,p.distanceToSquared(OCC.e)>400);const SR=Math.max(125,(sun.shadow.camera.right||80)*1.65);_tl++;
  for(let i=0;i<6;i++){const q=CF.planes[i];_poolF[i*4]=q.normal.x;_poolF[i*4+1]=q.normal.y;_poolF[i*4+2]=q.normal.z;_poolF[i*4+3]=q.constant}
  for(let pi=0;pi<POOLS.length;pi++)if((pi+_tl)%2===0||_tl<=4)poolSee(POOLS[pi],SR,p.x,p.y,p.z);stillSee()}

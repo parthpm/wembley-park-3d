@@ -12,15 +12,15 @@ const CUT={L:[],now:null,off:Q.has('nocut'),was:new WeakMap(),PAD:.6,far:1/* ove
    if(i>st){const D=Math.hypot(Math.max(d,u)-Math.min(a,p),Math.max(e,v)-Math.min(b,q),Math.max(f,w)-Math.min(c,r));if(i-st>=1536||D>36&&D>1.25*Math.max(Math.hypot(d-a,e-b,f-c),Math.hypot(u-p,v-q,w-r))){end(i);st=i;a=p;b=q;c=r;d=u;e=v;f=w;continue}}
    a=Math.min(a,p);b=Math.min(b,q);c=Math.min(c,r);d=Math.max(d,u);e=Math.max(e,v);f=Math.max(f,w)}
   end(n);const m=out.length/6,R={m,n,st:new Int32Array(m+1),s:new Float32Array(m*4)};for(let i=0;i<m;i++){R.st[i]=out[i*6];for(let k=0;k<4;k++)R.s[i*4+k]=out[i*6+2+k]}R.st[m]=n;return R},
- see=(o,cam_)=>{if(CUT.off)return;const R=o.userData.cut,E=M.multiplyMatrices(cam_.projectionMatrix,cam_.matrixWorldInverse).multiply(o.matrixWorld).elements,s=R.s,S=R.S,N=R.N,pad=CUT.PAD;
+ see=(o,cam_)=>{if(CUT.off)return;const R=o.userData.cut,E=M.multiplyMatrices(cam_.projectionMatrix,cam_.matrixWorldInverse).multiply(o.matrixWorld).elements,s=R.s,S=R.S,N=R.N,pad=CUT.PAD,G_=o.matrixWorld.elements,hd=cam_===cam&&OCC.n>0&&G_[0]===1&&G_[5]===1&&G_[10]===1/* what a building hides from the eye (18b_a_hidden.js) */,hx=G_[12],hy=G_[13],hz=G_[14];
   for(let k=0;k<6;k++){const a=k>>1,g=k&1?-1:1,x=E[3]+g*E[a],y=E[7]+g*E[4+a],z=E[11]+g*E[8+a],w=E[15]+g*E[12+a],l=1/Math.sqrt(x*x+y*y+z*z);F[k*4]=x*l;F[k*4+1]=y*l;F[k*4+2]=z*l;F[k*4+3]=w*l}
   if(R.lv){/* versions by distance (03_textures_ground.js, 01g_coarse.js): the near one, or a coarser list of the same corners */const L=R.lv,V=R.at,K=V.length+1,p=cam.position,X=p.x-o.matrixWorld.elements[12],Y=p.y-o.matrixWorld.elements[13],Z=p.z-o.matrixWorld.elements[14],kd=CUT.far;let n=0;
    for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
-    if(F[0]*x+F[1]*y+F[2]*z+F[3]<r||F[4]*x+F[5]*y+F[6]*z+F[7]<r||F[8]*x+F[9]*y+F[10]*z+F[11]<r||F[12]*x+F[13]*y+F[14]*z+F[15]<r||F[16]*x+F[17]*y+F[18]*z+F[19]<r||F[20]*x+F[21]*y+F[22]*z+F[23]<r)continue;
+    if(F[0]*x+F[1]*y+F[2]*z+F[3]<r||F[4]*x+F[5]*y+F[6]*z+F[7]<r||F[8]*x+F[9]*y+F[10]*z+F[11]<r||F[12]*x+F[13]*y+F[14]*z+F[15]<r||F[16]*x+F[17]*y+F[18]*z+F[19]<r||F[20]*x+F[21]*y+F[22]*z+F[23]<r||hd&&OCC.hid(x+hx,y+hy,z+hz,-r))continue;
     const d=(Math.sqrt((x-X)*(x-X)+(y-Y)*(y-Y)+(z-Z)*(z-Z))-s[j+3])*kd;let l=0;while(l<K-1&&d>V[l])l++;const q=(i*K+l)*2,a=L[q],c=L[q+1];if(!c)continue;if(n&&S[n-1]+N[n-1]===a)N[n-1]+=c;else{S[n]=a;N[n++]=c}}
    R.k=n;CUT.now=R;return}
   let n=0,to=-1e9;for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
-   if(F[0]*x+F[1]*y+F[2]*z+F[3]<r||F[4]*x+F[5]*y+F[6]*z+F[7]<r||F[8]*x+F[9]*y+F[10]*z+F[11]<r||F[12]*x+F[13]*y+F[14]*z+F[15]<r||F[16]*x+F[17]*y+F[18]*z+F[19]<r||F[20]*x+F[21]*y+F[22]*z+F[23]<r)continue;
+   if(F[0]*x+F[1]*y+F[2]*z+F[3]<r||F[4]*x+F[5]*y+F[6]*z+F[7]<r||F[8]*x+F[9]*y+F[10]*z+F[11]<r||F[12]*x+F[13]*y+F[14]*z+F[15]<r||F[16]*x+F[17]*y+F[18]*z+F[19]<r||F[20]*x+F[21]*y+F[22]*z+F[23]<r||hd&&OCC.hid(x+hx,y+hy,z+hz,-r))continue;
    const a=R.st[i],b=R.st[i+1];/* a short gap costs less than another order */if(a-to<=288)N[n-1]+=b-to;else{S[n]=a;N[n++]=b-a}to=b}
   R.k=n;CUT.now=R};
  CUT.take=o=>{if(!X||CUT.off||!o.isMesh||o.userData.cut!==undefined||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh)return;const g=o.geometry,P=g?.attributes.position,m=o.material;if(!P)return;const W=g.userData.lod,n=W?g.drawRange.count:g.index?g.index.count:P.count;

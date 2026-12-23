@@ -1,0 +1,39 @@
+{
+ "name": "Wembley Park Unlocked",
+ "short_name": "Wembley Park",
+ "description": "Ride a bike or fly a drone around Wembley Park, London, rebuilt true to scale.",
+ "id": "../",
+ "start_url": "../?app",
+ "scope": "../",
+ "display": "standalone",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#10161c",
+ "theme_color": "#10161c",
+ "categories": [
+  "games",
+  "travel"
+ ],
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

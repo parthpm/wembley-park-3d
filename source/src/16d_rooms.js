@@ -127,7 +127,7 @@ if(RO.L.length)(()=>{
   // the sun reaches a front only if nothing stands in its way; looked at again as the sun moves
   const S_=U.uSunD.value,sk=S_.x*3+S_.y*7+S_.z*5;if(Math.abs(sk-su)>.012){su=sk;for(const r of RO.L)r.su=0}
   let bn=null,bd=null,nb=1e9,nd=1e9,vis=0;const t0=performance.now();
-  for(const r of RO.L){const dx=cx-r.x,dn=-cz-r.n,f=dx*r.ox+dn*r.on,d=Math.hypot(dx,dn,(cy-r.y)*.6);r.d=d;const see=f>-.3;r.see=see;if(d<RO.FAR&&see){if(!r.sl[0]&&d<nb){nb=d;bn=r}if(d<RO.NEAR&&!r.sl[1]&&d<nd){nd=d;bd=r}
+  for(const r of RO.L){const dx=cx-r.x,dn=-cz-r.n,f=dx*r.ox+dn*r.on,d=hyp3(dx,dn,(cy-r.y)*.6);r.d=d;const see=f>-.3;r.see=see;if(d<RO.FAR&&see){if(!r.sl[0]&&d<nb){nb=d;bn=r}if(d<RO.NEAR&&!r.sl[1]&&d<nd){nd=d;bd=r}
     if(!r.su&&d<120){r.su=1;let k=0;const h=S_.y,l=Math.hypot(S_.x,S_.z),fc=S_.x*r.ox-S_.z*r.on;if(fc>.03&&h>.02){k=1;for(let t=1.5;t<140;t*=1.25){const X=r.x+r.ox*.4+S_.x/l*t,Y=r.n+r.on*.4-S_.z/l*t,Z=r.y+1.4+h/l*t;if(Z>r.y+75)break;if(bldTop(X,Y)>Z){k=0;break}}}DT[(r.i*TW+2)*4+2]=k;dT.needsUpdate=true}}
    if(r.sl[0]&&(d>RO.FAR+25))drop(r.sl[0]);if(r.sl[1]&&(d>RO.NEAR+6))drop(r.sl[1])}
   const big=cut||Q.has('shot');let k=0;while(k++<(big?400:1)){const r=bd||bn;if(!r)break;if(!build(r,bd?1:0))break;if(!big||performance.now()-t0>(Q.has('shot')?4000:22))break;bn=bd=null;nb=nd=1e9;for(const q of RO.L){if(!q.see||q.d>=RO.FAR)continue;if(!q.sl[0]&&q.d<nb){nb=q.d;bn=q}if(q.d<RO.NEAR&&!q.sl[1]&&q.d<nd){nd=q.d;bd=q}}}

@@ -101,13 +101,13 @@ float rustN(vec2 p){return fbm(p*3.1)*.65+vn(p*23.)*.35;}
  return m}
 /* everything of the kit that is on the map: what is drawn from how near to how far */
 const KSEE=[],KLP=new V3(1e9,0,0);
-NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(KLP)<.5)return;KLP.copy(p);for(let j=0;j<KSEE.length;j++){const t=KSEE[j],d=Math.hypot(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;t.B.setVisibleAt(t.i,w);const u=t.B.userData;if(u.on!==undefined)t.B.visible=(u.on+=w?1:-1)>0}}});
+NATF.push(()=>{const p=cam.position;if(p.distanceToSquared(KLP)<.5)return;KLP.copy(p);for(let j=0;j<KSEE.length;j++){const t=KSEE[j],d=hyp3(t.x-p.x,t.y-p.y,t.z-p.z)-t.r,w=d>=t.a&&d<t.b;if(w!==t.v){t.v=w;t.B.setVisibleAt(t.i,w);const u=t.B.userData;if(u.on!==undefined)t.B.visible=(u.on+=w?1:-1)>0}}});
 /* shapes that stand where they were drawn (tiles: [kit, fine]) and models (names: [model, 0 or 1]) with n places to put them, in one draw */
 function kitBatch(m,tiles,names=[],n=0,own){let nv=0;
  if(PARK.on&&!own){/* phones: detail drawn only within 60 m is a batch for each tile, off the card when nobody is near */const c=ZONE.cur;ZONE.cur=null;for(const t of tiles)if(t[1]){const B=kitBatch(m,[t],[],0,true),e=KSEE[KSEE.length-1];B.userData.on=1;PARK.add([B],[e.x,-e.z,,e.r],60)}ZONE.cur=c;tiles=tiles.filter(t=>!t[1]);if(!tiles.length&&!names.length)return}for(const[q]of tiles)nv+=q.n;for(const[k,l]of names)if(l||!LITE)nv+=bake(k,l).G_[l].n;
  // counted first, then handed over one at a time, so the corners are never all in memory twice
  const B=new THREE.BatchedMesh(tiles.length+n,nv+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);const mt=new THREE.Matrix4();
- for(const[q,fine]of tiles){const g=q.geo(true);g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:PHONE?PHONE.kit:2500,v:true});g.dispose()}
+ for(const[q,fine]of tiles){const g=q.ready||q.geo(true);q.ready=null;g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:PHONE?PHONE.kit:2500,v:true});g.dispose()}
  for(const[k,l]of names){const p=PROTO.get(k);if(LITE&&!l){/* only its outline now; the shape itself when somebody is near (kitNear) */const g=bake(k,0).G_[0],c=g.n,q=g.geo(true);if(!p.foot||c<=6000)p.foot=footOf(q);p.G_[0]=null;KN.set(k,{k,p,m,B:null,Q:[]});continue}const c=p.G_[l].n,g=p.G_[l].geo(true);/* what it takes up on the ground: from the close-up shape, unless that is very fine */if(!p.foot||l===0&&c<=6000)p.foot=footOf(g);p.id[l]=B.addGeometry(g);p.B[l]=B;p.G_[l]=null}
  if(!KDEP){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};KDEP=dm}B.customDepthMaterial=KDEP;KLP.set(1e9,0,0);scene.add(B);return B}
 const kitPut=(()=>{const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0),A=new V3(),S=new V3();return(it,l,b)=>{const[k,x,n,a,y,s]=it,p=PROTO.get(k),B=b||p.B[l];if(!B){KN.get(k).Q.push(it);return}const i=B.addInstance(b?0:p.id[l]);B.setMatrixAt(i,mt.compose(A.set(x,y,-n),q.setFromAxisAngle(Y,a),S.set(s,s,s)));B.setVisibleAt(i,false);const e={B,i,x,y,z:-n,r:0,a:l&&(!LITE||KN.get(k)?.B)?p.nr:-1e9,b:l?p.far:p.nr,v:false};KSEE.push(e);if(l&&LITE)(p.E||(p.E=[])).push(e)}})();
@@ -115,14 +115,17 @@ const kitPut=(()=>{const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V
    so there is never a gap. Its random numbers and its prints are those of the first time, so it is the same thing again. */
 const KN=new Map(),kitNear=(X,N,Y,all)=>{let best=null,bd=1e9;for(const e of KN.values()){let d=1e9;for(const q of e.Q)d=Math.min(d,Math.hypot(q[1]-X,q[2]-N,Y===undefined?0:q[4]-Y));d-=e.p.nr;
   if(e.B){if(d>120){/* far behind: off the card */for(const q of e.p.E||[])q.a=-1e9;let k=0;for(const q of KSEE)if(q.B!==e.B)KSEE[k++]=q;KSEE.length=k;scene.remove(e.B);e.B.dispose();e.B=null;KLP.set(1e9,0,0)}}
-  else if(d<50&&(all||d<bd)){bd=d;best=e;if(all)kitClose(e)}}if(best&&!all)kitClose(best)},
- kitClose=e=>{const{k,p,m,Q}=e;PRINT.held=m.userData.memo;p.G_[0]=null;const c=bake(k,0).G_[0];PRINT.held=null;const B=new THREE.BatchedMesh(Q.length,c.n+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);B.userData.on=0;B.userData.shown=1;B.visible=false;B.customDepthMaterial=KDEP;
-  B.addGeometry(c.geo(true));p.G_[0]=null;for(const q of Q)kitPut(q,0,B);for(const q of p.E||[])q.a=p.nr;e.B=B;KLP.set(1e9,0,0);scene.add(B)};
+  else if(d<50&&(all||d<bd)){bd=d;best=e;if(all)kitClose(e)}}if(best&&!all)kitSoon(best)},
+ kitShape=({k,p,m})=>{PRINT.held=m.userData.memo;p.G_[0]=null;const c=bake(k,0).G_[0];PRINT.held=null;return c},
+ // on the way: the drawing, its corners and the batch in three pictures, not in one
+ kitSoon=async e=>{if(e.soon)return;e.soon=true;const c=kitShape(e);await frames(2);const g=c.geo(true);await frames(2);e.soon=false;if(!e.B)kitClose(e,c,g)},
+ kitClose=(e,c=kitShape(e),g=c.geo(true))=>{const{k,p,m,Q}=e;const B=new THREE.BatchedMesh(Q.length,c.n+8,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);B.userData.on=0;B.userData.shown=1;B.visible=false;B.customDepthMaterial=KDEP;
+  B.addGeometry(g);p.G_[0]=null;for(const q of Q)kitPut(q,0,B);for(const q of p.E||[])q.a=p.nr;e.B=B;KLP.set(1e9,0,0);scene.add(B)};
 if(LITE)setInterval(()=>{if(KN.size&&(window.PLAY||window.READY)&&!document.hidden){const p=cam.position;kitNear(p.x,-p.z,p.y)}},250);
 /* a place further off: when its turn comes (00d_zone.js) */
 const later=(x,n,r,fn)=>ZONE.q.push([x,n,fn,r]);
 /* whatever fn draws with SP becomes a batch of its own */
-const kitLate=async fn=>{const Z=SP.Z;SP.Z=new Map();const mine=SP.Z;await fn();SP.Z=Z;const L=[...mine].filter(e=>e[1].n).map(([k,q])=>[q,+k.split(',')[2]]);if(L.length)kitBatch(KMAT,L)};
+const kitLate=async fn=>{const Z=SP.Z;SP.Z=new Map();const mine=SP.Z;await fn();SP.Z=Z;const L=[...mine].filter(e=>e[1].n).map(([k,q])=>[q,+k.split(',')[2]]);for(const[q]of L){q.ready=q.geo(true);await ZONE.rest()}if(L.length)kitBatch(KMAT,L)};
 let KMAT=null;
 async function kitMesh(){// what can be seen from the start now, the rest in blocks of 240 m
  const near=[],G=new Map();for(const[k,q]of SP.Z){if(!q.n)continue;const[i,j,f]=k.split(',').map(Number),x=i*80+40,n=-j*80-40;if(SLO.full||ZONE.seen(x,n,60)){near.push([q,f]);continue}const a=Math.floor(x/240),b=Math.floor(n/240),g=a+','+b;(G.get(g)||G.set(g,[]).get(g)).push([q,f])}
@@ -131,7 +134,7 @@ async function kitMesh(){// what can be seen from the start now, the rest in blo
  for(const[k,L]of by)for(const l of[0,1])if(SLO.full||L.some(q=>at0(q,l?210:PROTO.get(k).nr+25))){now.push([k,l]);if(l||!LITE)n+=L.length}else then.push([k,l]);
  for(const[k,l]of now)bake(k,l);
  KMAT=kitMat();kitBatch(KMAT,near,now,n);const wait=[];for(const[k,l]of now)for(const q of by.get(k))SLO.full||LITE&&!l||at0(q,420)?kitPut(q,l):wait.push([q,l]);if(LITE)kitNear(-13.2,596,undefined,true);
- for(const[g,L]of G){const[a,b]=g.split(',').map(Number);later(a*240+120,b*240+120,170,()=>{kitBatch(KMAT,L)})}
+ for(const[g,L]of G){const[a,b]=g.split(',').map(Number);later(a*240+120,b*240+120,170,async()=>{for(const[q]of L){q.ready=q.geo(true);await ZONE.rest()}kitBatch(KMAT,L)})}
  // the rest of the models, first thing after the start: their places, their prints, and what you can bump into
  if(!SLO.full)later(0,0,1e5,async()=>{for(let i=0;i<wait.length;i++){if(i%400===0)await ZONE.rest();kitPut(...wait[i])}KLP.set(1e9,0,0);let m=0;for(const[k,l]of then){if(l||!LITE)m+=by.get(k).length;bake(k,l);await ZONE.rest()}if(!then.length)return;kitBatch(kitMat(),[],then,m);let i=0;for(const[k,l]of then)for(const q of by.get(k)){if(i++%400===0)await ZONE.rest();kitPut(q,l);if(!l)solItem(q)}KLP.set(1e9,0,0)});
  console.info('kit',JSON.stringify({tiles:near.length,items:PITEMS.length,models:now.length,later:then.length}))}

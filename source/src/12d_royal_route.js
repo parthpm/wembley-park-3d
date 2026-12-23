@@ -19,7 +19,7 @@
  {const L=U.uLight.value,c=L.image.getContext('2d'),k=L.image.width/GW;c.save();c.globalCompositeOperation='lighter';const sp=(x,n,r,a)=>{const X=(x-TR.x0)*k,Y=(TR.n0-n)*k,R=r*k,G=c.createRadialGradient(X,Y,0,X,Y,R);G.addColorStop(0,`rgba(255,206,140,${a})`);G.addColorStop(1,'rgba(255,206,140,0)');c.fillStyle=G;c.fillRect(X-R,Y-R,2*R,2*R)};
   for(let x=-306;x<-268;x+=5)for(const n of[-4.4,.4])if(x<wx(n)-1)sp(x,n,5.2,.26);for(let t=1.5;t<WL;t+=2.6)sp(A[0]+ux*t+lx*1.2,A[1]+un*t+ln*1.2,3.4,.34);for(const[n,X]of[NC,SC])for(const x of X)for(const s of[-1,1])sp(x+s*1.1,n,1.9,.24);c.restore();L.needsUpdate=true}
  const FIG=[0,1,2,3].map(()=>new THREE.Vector4(0,1,0,0));
- ZONE.at(-288,-2,()=>{const{Kit,at}=STREETKIT,K_=new Kit(),f=at(K_,0,0,0,0),MT=[.82,0,0,0],MTL=[.34,.75,0,0],BLK=[.40,.40,0,0],CC=K('#b7b3a9'),CD=K('#a29e94'),CL=K('#c6c2b8'),INX=K('#a4a6a6'),GLV=K('#9da3a4'),BK=K('#27292d'),BK2=K('#131416'),
+ ZONE.at(-288,-2,async()=>{'in slices';const{Kit,at}=STREETKIT,K_=new Kit(),f=at(K_,0,0,0,0),MT=[.82,0,0,0],MTL=[.34,.75,0,0],BLK=[.40,.40,0,0],CC=K('#b7b3a9'),CD=K('#a29e94'),CL=K('#c6c2b8'),INX=K('#a4a6a6'),GLV=K('#9da3a4'),BK=K('#27292d'),BK2=K('#131416'),
    bx=(x0,x1,n0,n1,y0,y1,c,m=MT,b=0)=>f.box((x0+x1)/2,y0,-(n0+n1)/2,x1-x0,y1-y0,n1-n0,c,m,{b}),
    along=(a,b,t,y0,y1,c,m=MT,o=0,bv=0)=>{const dx=b[0]-a[0],dn=b[1]-a[1],L=Math.hypot(dx,dn);f.box((a[0]+b[0])/2-dn/L*o,y0,-((a[1]+b[1])/2+dx/L*o),L,y1-y0,t,c,m,{a:Math.atan2(dn,dx),b:bv})};
   let sd=9173;const r=()=>(sd=sd*48271%2147483647)/2147483647;

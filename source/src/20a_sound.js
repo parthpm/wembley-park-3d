@@ -1,6 +1,7 @@
 /* ---------- sound: a street you can hear. Recordings (data/sound.js, all CC0) and synthesis, placed in space around your ears ---------- */
 let AC=null,muted=false;const SN={b:{},veh:[],trn:[],wal:[],one:0,t:0,last:-1,ex:.45,exT:.45};
-const sRnd=(a,b)=>a+Math.random()*(b-a),sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTargetAtTime(v,t,k)};
+const sRnd=(a,b)=>a+Math.random()*(b-a);
+const sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTargetAtTime(v,t,k)};
 /* Opening the sound device holds the page up for a tenth of a second or more, so 00b_stage.js opens it (silent) at the very start, while the files are still on their way.
    The first touch or key only starts it; the street is then put together beside the page. */
 let AB=0;const audioCtx=()=>{AC=AC||SLO.sound||SLO.device()};
@@ -39,7 +40,7 @@ function audioSynth(R){const mk=(s,X,rms,f)=>{// synthesise a little extra and f
 const audioRaw=R=>new Promise(r=>{const here=()=>r(audioSynth(R));try{const u=URL.createObjectURL(new Blob([audioSynth+';onmessage=e=>{const B=audioSynth(e.data);postMessage(B,Object.values(B).map(a=>a.buffer))}'],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>{r(e.data);w.terminate();URL.revokeObjectURL(u)};w.onerror=e=>{e.preventDefault?.();here()};w.postMessage(R)}catch{here()}});
 const aNext=()=>new Promise(r=>setTimeout(r,20));
 async function audioBuild(ac){const R=ac.sampleRate,W=await audioRaw(R),B=SN.b;for(const k in W)if(k.slice(0,3)!=='rev'){const b=ac.createBuffer(1,W[k].length,R);b.copyToChannel(W[k],0);B[k]=b}await aNext();
- const gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to)g.connect(to);return g},filt=(t,f,q,to)=>{const w=ac.createBiquadFilter();w.type=t;w.frequency.value=f;w.Q.value=q;if(to)w.connect(to);return w};
+ const gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to){g.connect(to);g.to_=to}return g},filt=(t,f,q,to)=>{const w=ac.createBiquadFilter();w.type=t;w.frequency.value=f;w.Q.value=q;if(to)w.connect(to);return w};
  Object.assign(SN,{gain,filt,on:{}});
  // mixing desk: beds, things in space, your own bike or drone; then a gentle bus compressor and a safety limiter
  const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;const fin=gain(.80,ac.destination);lim.connect(fin);const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-15;cmp.knee.value=12;cmp.ratio.value=1.9;cmp.attack.value=.018;cmp.release.value=.35;const post=gain(1.15,lim);cmp.connect(post);
@@ -56,14 +57,14 @@ async function audioBuild(ac){const R=ac.sampleRate,W=await audioRaw(R),B=SN.b;f
  SN.stP=pan(SN.wrd,1,0,false);SN.stG=gain(0,SN.stP);SN.stF=filt('lowpass',900,.5,SN.stG);SN.stIn=gain(0,SN.bed);SN.stBus=gain(1,SN.stF);SN.stBus.connect(SN.stIn);SN.roarG=gain(.6,SN.stBus);two('roar',SN.roarG,1,.5);
  // talk around you: four listening sectors, each its own stretch of the recording
  for(let i=0;i<4;i++){const p=pan(SN.wrd,6,0),f=filt('lowpass',5200,.3,p),g=gain(0,f);SN.wal.push({p,g,v:0,b:1,bt:1,a:i*Math.PI/2+.4})}SN.on.walla=()=>SN.wal.forEach((w,i)=>loop(B.walla,w.g,[.98,1.03,.94,1.07][i]));
- SN.cafe={g:gain(0)};SN.cafe.p=pan(SN.wrd,5,1.0);SN.cafe.g.connect(SN.cafe.p);SN.on.cafe=()=>loop(B.cafe,SN.cafe.g);
+ SN.cafe={g:gain(0)};SN.cafe.p=pan(SN.wrd,5,1.0);SN.cafe.g.connect(SN.cafe.g.to_=SN.cafe.p);SN.on.cafe=()=>loop(B.cafe,SN.cafe.g);
  // moving vehicles: tyres, engine, and spray when the road is wet
  for(let i=0;i<(mobile?4:8);i++){const p=pan(SN.wrd,4.4,1.25),oc=filt('lowpass',15000,.3,p),g=gain(0,oc),bus=i<2,ty=gain(0,g),tf=filt('lowpass',1500,.3,ty),en=gain(0,g),ef=filt('lowpass',bus?1500:900,.4,en),wt=gain(0,g),wf=filt('highpass',1700,.4,wt),V={p,oc,g,ty,tf,en,ef,wt,bus,c:null,d:0,rp:900,sw:0,s1:loop(B.tyre,tf),s2:bus?loop(B.dsl,ef):loop(B.eng,ef),s3:loop(B.white,wf)};SN.veh.push(V)}
  SN.on.bus=()=>SN.veh.forEach(V=>{if(V.bus){V.s2.stop();V.s2=loop(B.bus,V.ef);V.rec=1}});
  for(let i=0;i<2;i++){const p=pan(SN.wrd,9,1.1),g=gain(0,p),f=filt('lowpass',2600,.4,g),mo=gain(0,g),o=ac.createOscillator(),o2=ac.createOscillator();o.type='triangle';o2.type='triangle';o.connect(mo);o2.connect(mo);o.start();o2.start();SN.trn.push({p,g,f,mo,o,o2,s:loop(B.rail,f),t:null,v:0})}
  {const p=pan(SN.wrd,200,1.0,false),g=gain(0,p),f=filt('lowpass',520,.4,g);loop(B.brown,f,1.2);loop(B.pink,f,.7);SN.pl={p,g,f}}
  // your own machine
- const own=(b,t,f,q,x=0)=>{const g=gain(0),w=filt(t,f,q,g),p=ac.createStereoPanner();p.pan.value=x;g.connect(p);p.connect(SN.self);return{g,w,s:loop(B[b],w)}};SN.setts=own('setts','lowpass',2600,.4);SN.slab=own('slab','lowpass',2400,.4);SN.free=own('freeS','highpass',900,.4);SN.chain=own('chain','bandpass',2100,.6);SN.pad=own('white','bandpass',2300,2.2);SN.spr=own('white','highpass',1900,.4);
+ const own=(b,t,f,q,x=0)=>{const g=gain(0),w=filt(t,f,q,g),p=ac.createStereoPanner();p.pan.value=x;g.connect(g.to_=p);p.connect(SN.self);return{g,w,s:loop(B[b],w)}};SN.setts=own('setts','lowpass',2600,.4);SN.slab=own('slab','lowpass',2400,.4);SN.free=own('freeS','highpass',900,.4);SN.chain=own('chain','bandpass',2100,.6);SN.pad=own('white','bandpass',2300,2.2);SN.spr=own('white','highpass',1900,.4);
 SN.on.free=()=>{SN.free.s.stop();SN.free.s=loop(B.free,SN.free.w);SN.freeR=53};SN.on.train=()=>SN.trn.forEach(V=>{V.s.stop();V.s=loop(B.train,V.f);V.rec=1});
  {const g=gain(0,SN.self),o=ac.createOscillator(),o2=ac.createOscillator();o2.type='triangle';o.connect(g);o2.connect(gain(.25,g));o.start();o2.start();SN.mot={g,o,o2}}
  {const g=gain(0,SN.self),f=filt('lowpass',5200,.4,g),lo=filt('highpass',120,.5,f);SN.dr={g,f,s:[]};SN.on.drone=()=>{for(const q of[.985,1.02])SN.dr.s.push([loop(B.drone,lo,q),q])}}
@@ -77,6 +78,10 @@ function foot(k){if(!SN.ac||muted)return;stepAt(.36*k,undefined,0,0,clsAt(me.x,m
 // tyres meeting a kerb or the ground: a low knock, the frame, and whatever is in the basket
 function knock(k){const ac=SN.ac;if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(52,t+.10);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34*k,t+.004);g.gain.exponentialRampToValueAtTime(.0006,t+.17);o.connect(g).connect(SN.self);o.start(t);o.stop(t+.19);sfx('pink',{g:.7*k,dur:.05,off:Math.random()*4,lp:950,in:.002,out:.04});for(let i=0;i<4;i++)if(Math.random()<.4+k*.6)sfx('chain',{g:.34*k*sRnd(.4,1),at:.015+i*.028+Math.random()*.02,dur:.03,off:Math.random()*2.8,rate:sRnd(.7,1.5),out:.02});if(k>.35)ting(.05*k,.03)}
 function ting(v,at=0){const ac=SN.ac,t=ac.currentTime+at,g=ac.createGain(),f=sRnd(1650,1900);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0002,t+.22);g.connect(SN.self);for(const[m,a]of[[1,.6],[2.32,.35],[3.9,.18]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*m;q.gain.value=a;o.connect(q).connect(g);o.start(t);o.stop(t+.25);if(m>3)o.onended=()=>g.disconnect()}}
+/* Forty loops run all the time, most of them turned down to nothing: rain on a dry day, the drone while you ride, cars that are not there. The sound thread works every one of them out as long as it is
+   plugged in, and that is heat. So a voice that has faded right away is unplugged, and plugged in again the moment it is to be heard, still at nought: no click, no difference. */
+const sLevel=(g,v,t,k)=>{sTo(g.gain,v,t,k);if(!g.to_)return;if(v>1e-5){SN.fade.delete(g);if(g.out_){g.out_=false;g.connect(g.to_)}}else if(!g.out_&&!SN.fade.has(g))SN.fade.set(g,t+k*10+.1)},
+ sUnplug=t=>{for(const[g,at]of SN.fade)if(t>at){SN.fade.delete(g);g.out_=true;g.disconnect(g.to_)}};SN.fade=new Map();
 const sPos=(p,x,y,z,t)=>{sTo(p.positionX,x,t,.03);sTo(p.positionY,y,t,.03);sTo(p.positionZ,z,t,.03)},sPut=(p,x,y,z,t)=>{for(const[q,v]of[[p.positionX,x],[p.positionY,y],[p.positionZ,z]]){q.cancelScheduledValues(t);q.setValueAtTime(v,t)}};
 // is a building in the way? then it reaches you dull
 const sBlock=(x,n,cx,cn,cy)=>{const d=Math.hypot(x-cx,n-cn),k=Math.min(14,d/3|0);for(let i=1;i<k;i++){const q=i/k,X=lerp(cx,x,q),N=lerp(cn,n,q);if(hit(X,N)&&hAt_(X,N)>lerp(cy,1,q))return true}return false};
@@ -86,7 +91,7 @@ function audio(){const ac=SN.ac;if(!ac)return;const t=ac.currentTime,p=cam.posit
  if(hush!==SN.hu){SN.hu=hush;sTo(SN.out.gain,hush?0:1,t,hush?.06:.7);clearTimeout(SN.st);if(AC&&hush)SN.st=setTimeout(()=>{if(SN.hu)AC.suspend()},600);else if(AC)AC.resume()}if(hush)return;
  const dt=clamp(t-SN.t,0,.2);SN.t=t;const slow=t-SN.last>.18;if(slow)SN.last=t;const ag=Math.max(0,y-hT(x,n)),hi=clamp(ag/90,0,1),ng=U.uNight.value,wet=U.uWet.value,L=ac.listener;
  cam.getWorldDirection(_sf);_su2.set(0,1,0).applyQuaternion(cam.quaternion);if(L.positionX){sPos(L,x,y,p.z,t);sTo(L.forwardX,_sf.x,t,.03);sTo(L.forwardY,_sf.y,t,.03);sTo(L.forwardZ,_sf.z,t,.03);sTo(L.upX,_su2.x,t,.03);sTo(L.upY,_su2.y,t,.03);sTo(L.upZ,_su2.z,t,.03)}else{L.setPosition(x,y,p.z);L.setOrientation(_sf.x,_sf.y,_sf.z,_su2.x,_su2.y,_su2.z)}
- const jump=SN.lx===undefined||Math.hypot(x-SN.lx,y-SN.ly,p.z-SN.lz)>12;SN.lx=x;SN.ly=y;SN.lz=p.z;const set=(g,v,k=.25)=>sTo(g.gain,v,t,k);
+ const jump=SN.lx===undefined||Math.hypot(x-SN.lx,y-SN.ly,p.z-SN.lz)>12;SN.lx=x;SN.ly=y;SN.lz=p.z;const set=(g,v,k=.25)=>sLevel(g,v,t,k);if(slow)sUnplug(t);
  if(slow){// the slow survey, five times a second: who is near, what covers you, how far the ground
   if(!SN.roads||jump||t-SN.roadT>1.5){SN.roadT=t;SN.roads=1/(1+Math.max(0,lineGap(x,n,true))*.03)}
   SN.tun=ag<4.5&&groundAt(x,n,y+14)>y+1.2?1:0;set(SN.city,(.095+.10*SN.roads*(1-hi))*(1-.45*ng)*(SN.tun?.6:1)*(1-.35*hi),.8);sTo(SN.cityF.frequency,lerp(5200,1500,hi),t,.6);set(SN.hum.g,.075+.05*hi,1);set(SN.send,SN.tun?.62:.16*(1-hi*.7),.25);set(SN.sendS,SN.tun?.45:.05,.25);

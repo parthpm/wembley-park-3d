@@ -19,6 +19,11 @@ function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'l
  // functions marked async in these files pause too, as long as their callers wait for them
  const fns=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(fns);if(/Function/.test(n.type||'')&&n.async&&n.body.type==='BlockStatement')list(n.body.body,0);for(const k in n)if(k!=='loc'&&n[k]&&typeof n[k]==='object')fns(n[k])};fns(ast.body);
  list(ast.body,0);ins.sort((a,b)=>a[0]-b[0]);let o='',at=0;for(const[i,t]of ins){o+=src.slice(at,i)+t;at=i}return o+src.slice(at)}
+// in the first part only functions that ask for it: async, and 'in slices' is the first thing they say
+function slices(src,no){if(!parse||!src.includes("'in slices'"))return src;const ast=parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true,locations:true}),ins=[],P=n=>`if(SLO.end<performance.now())await breathe(${no*1000+n.loc.start.line});`;
+ const list=(b,d)=>b.forEach(n=>{if(!/^(Function|Class|Empty)/.test(n.type)&&n.directive===undefined)ins.push([n.start,P(n)]);into(n,d)}),into=(n,d)=>{if(n.type==='BlockStatement')list(n.body,d);else if(/^(For|ForOf|ForIn|While)Statement$/.test(n.type)&&d<1){if(n.body.type==='BlockStatement')list(n.body.body,d+1);else{ins.push([n.body.start,'{'+P(n.body)],[n.body.end,'}'])}}};
+ const find=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(find);if(/Function/.test(n.type||'')&&n.async&&n.body.type==='BlockStatement'&&n.body.body[0]?.directive==='in slices')list(n.body.body,0);for(const k in n)if(k!=='loc'&&n[k]&&typeof n[k]==='object')find(n[k])};find(ast.body);
+ ins.sort((a,b)=>a[0]-b[0]);let o='',at=0;for(const[i,t]of ins){o+=src.slice(at,i)+t;at=i}return o+src.slice(at)}
 const T=process.env.FT?f=>`(window.FT??=[]).push(['${f}',performance.now()]);\n`:()=>'';
 /* The page is one module, so everything at the top level is one enormous function. As soon as a loop in it runs hot, the browser compiles that whole function in the background
    (0.3 to 2 s), and every garbage collection has to wait until the compiler reaches a stopping point. So each top-level block and loop becomes a small function of its own. */
@@ -28,5 +33,5 @@ function wrap(src){if(!parse)return src;const ast=parse(src,{ecmaVersion:'latest
 const SHOW=/^(04b_far|17d_a_bowl|18c_far)/,see=f=>SHOW.test(f)?'poolAll();SLO.show();\n':'';
 // what phones do without: the city beyond the site, relief, and the map that wet glass is mirrored from
 const FARF=/^(04a|04b|18a|18c_far|18d)/,out=f=>wrap(pauses(read(f),all.indexOf(f)))+see(f)+T(f),last=late.filter(f=>/^22/.test(f)),near=late.filter(f=>!FARF.test(f)&&!/^22/.test(f)&&!GAME.test(f)),far=late.filter(f=>FARF.test(f));
-process.stdout.write(early.map(f=>wrap(read(f))+(f>'01b'?`PRE.go('${f.slice(0,-3)}');\n`:'')+T(f)).join('')+'PRE.end();SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>GAME.test(f)).map(out).join('')+'};\n\nif(SLO.on)await ZONE.run();\n'+near.map(out).join('')+'if(!mobile){\n'+far.map(out).join('')+'}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
+process.stdout.write(early.map(f=>wrap(slices(read(f),all.indexOf(f)))+(f>'01b'?`PRE.go('${f.slice(0,-3)}');\n`:'')+T(f)).join('')+'PRE.end();SLO.begin();\n\n'+'SLO.game=async()=>{\n'+late.filter(f=>GAME.test(f)).map(out).join('')+'};\n\nif(SLO.on)await ZONE.run();\n'+near.map(out).join('')+'if(!mobile){\n'+far.map(out).join('')+'}\nif(SLO.full){await SLO.game();if(!mobile)TEAM_.out()}\n'+last.map(out).join(''));
 fs.writeFileSync(path.join(require('os').tmpdir(),'wembley-stage.json'),JSON.stringify(all));

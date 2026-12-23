@@ -50,7 +50,7 @@ if(screens.length){const rt=new THREE.WebGLRenderTarget(832,288,{type:THREE.Half
 STG.layer=inn=>{if(inn===STG.inside)return;STG.inside=inn;if(!inn){cam.layers.enable(5);return}
  const keep=o=>{if(o===BOWL||o===sky||o.isLight||o.userData.pitch||o.userData.keep||o.isCamera||!o.isMesh)return true;const x=o.userData.x||'';if(x==='roof'||x==='tube'||x==='bowlglass')return true;if(o.isInstancedMesh)return false;const g=o.geometry;if(!g.boundingSphere){if(!g.attributes.position?.array.length)return false;g.computeBoundingSphere()}const b=g.boundingSphere;const c=b.center.clone().applyMatrix4(o.matrixWorld);return b.radius<175&&b.radius>8&&Math.hypot(c.x,c.z)<75};
  for(const o of scene.children)if(o.isGroup&&o!==BOWL)o.traverse(q=>{if(q.isMesh&&q.layers.isEnabled(0)&&(q.userData.x!=='wallpart'))q.layers.set(5)});else if(!keep(o)&&o.layers.isEnabled(0)&&!o.isLine&&!o.isLineSegments)o.layers.set(5);cam.layers.disable(5)};
-cam.layers.enable(5);
+cam.layers.enable(5);OCC.bare=p=>STG.inside||bowlSeen(p)&&p.y<66;
 
 /* seats you can see the shape of: the nearest few hundred are moulded shells on brackets; further off they are the painted strips */
 {const g=[],col=(q,c)=>{q=q.index?q.toNonIndexed():q;q.deleteAttribute('uv');const n=q.attributes.position.count,k=new Float32Array(n*3);for(let i=0;i<n;i++)k.set(c,i*3);q.setAttribute('color',new THREE.BufferAttribute(k,3));g.push(q)},shell=(pts_,w,th)=>{// a curved strip along a side profile, dished across its width
@@ -67,11 +67,14 @@ function bowlSeen(p=cam.position){const x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<
 /* the teams come out when somebody heads for the ground: within 260 m of it, on the way to a height from which the pitch can be seen, or having chosen a seat, the match or the film.
    Until then nothing of it is in memory; the browser is only asked to have the file ready on disk, once everything else is in and the page has nothing to do */
 const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
- near(see){if(mobile)return match&&(see||cam.position.length()<600);if(match||see||SEAT.wait!=null||mode==='seat')return true;const p=cam.position;if(Math.hypot(p.x,p.z)<390)return true;if(mode==='drone'){_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play&&(cs.film||!!cs.path||SHOTS[cs.i]?.m===1)},
- async go(){this.st=1;await SLO.part(SLO.game,BOWL);mobile?this.st=9:this.out()},
+ /* on match day they come before anyone heads there, but not in the middle of a ride: the programs for ten thousand people under a roof make the card stop for a fifth of a second, twice */
+ near(see){if(mobile)return match&&(see||cam.position.length()<600&&(SLO.calm()||cam.position.length()<330));if(match&&SLO.calm()||see||SEAT.wait!=null||mode==='seat')return true;const p=cam.position;if(Math.hypot(p.x,p.z)<390)return true;if(mode==='drone'){_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play&&(cs.film||!!cs.path||SHOTS[cs.i]?.m===1)},
+ async go(){this.st=1;await SLO.part(async()=>{await SLO.game();await this.wait()},BOWL);mobile?this.st=9:this.out()},
  // the stands fill first, and gently if they are being looked at
- full(){if(!SLO.full&&bowlSeen())uFull.value=0;return SLO.show()},
- out(){this.st=2;if(!SLO.full)setTimeout(leanAll,3000);MX.step=MX.step_;MATCH.ready=SEAT.ok=true;/* if the pitch is being looked at, the players walk out of the tunnel and nobody appears out of the air */if(!SLO.full&&bowlSeen()&&SEAT.wait==null){MX.walk=true;this.in=0}if(SEAT.wait!=null){const i=SEAT.wait;SEAT.wait=null;goSeat(i)}},
+ async full(){await this.wait();if(!SLO.full&&bowlSeen())uFull.value=0;return SLO.show()},
+ // built, but its programs wait until the rider stands still, something else is on the screen, or the ground is close (computers: on phones the places ahead come first and must not wait behind this)
+ async wait(){if(mobile||SLO.full)return;for(const p=cam.position;!SLO.calm()&&SEAT.wait==null&&!bowlSeen()&&Math.hypot(p.x,p.z)>(mode==='drone'?330:210);)await frames(1)},
+ out(){this.st=2;if(!SLO.full){const t=performance.now();for(const q of BOWL.children)LEAN.q.push({q,t})}/* a little at a time, not the whole town in one frame */MX.step=MX.step_;MATCH.ready=SEAT.ok=true;/* if the pitch is being looked at, the players walk out of the tunnel and nobody appears out of the air */if(!SLO.full&&bowlSeen()&&SEAT.wait==null){MX.walk=true;this.in=0}if(SEAT.wait!=null){const i=SEAT.wait;SEAT.wait=null;goSeat(i)}},
  tick(dt,see){if(uFull.value<1)uFull.value=Math.min(1,uFull.value+dt/1.8);if(this.st===2){if(this.in<1){this.in=Math.min(1,this.in+dt/1.6);MX.uIn.value=this.in}return}if(this.st===9)return;
   if(SEAT.wait!=null&&(this.say-=dt)<0){this.say=.8;toast('Letting the teams out…')}SLO.rush=SEAT.wait!=null;
   if(SLO.on||!window.READY||(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});

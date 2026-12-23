@@ -6,6 +6,7 @@
 <meta property="og:title" content="Wembley Park Unlocked"><meta property="og:description" content="Ride a bike or fly a drone around Wembley Park, London, rebuilt true to scale in your browser."><meta property="og:image" content="https://parthpm.github.io/wembley-park-3d/hero.jpg"><meta property="og:url" content="https://parthpm.github.io/wembley-park-3d/"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Realistic playable 3D recreation of Wembley Park, London, with real building footprints and laser-measured heights: the stadium and arch, Olympic Way, the Olympic Steps, the arena and the station. Walk in first or third person, fly a drone, travel by map, change time and weather, and direct cinematic shots with film looks, camera paths and video recording. Like an open-world game or city flyover with a match-day crowd.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10161c">
+<link rel="manifest" href="data/app.webmanifest"><link rel="apple-touch-icon" href="data/icon-180.png"><link rel="icon" href="data/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wembley Park"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" as="image" href="data/intro-wide.jpg" media="not all and (max-aspect-ratio:7/10)" fetchpriority="high"><link rel="preload" as="image" href="data/intro-tall.jpg" media="(max-aspect-ratio:7/10)" fetchpriority="high">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preload" as="script" href="data/data.js" fetchpriority="high">
@@ -31,7 +32,8 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js">
 <script>/* the same tab loaded again: carry on where you were (saved by 20d_guide.js), with the last picture in front instead of the opening film. A new visit gets the grand entrance */
-window.BACK=null;try{const s=sessionStorage.getItem('wp-back'),n=performance.getEntriesByType('navigation')[0];if(s&&n&&/reload|back_forward/.test(n.type)&&!/[?&](shot|full)\b/.test(location.search)){BACK=JSON.parse(s);const i=sessionStorage.getItem('wp-pic');if(i)document.documentElement.style.setProperty('--pic',`url(${i})`)}}catch{}</script>
+/* opened from the home screen: no film in front, straight into the ride; and where you were, if that is less than an hour ago */
+window.HOME_APP=navigator.standalone===true||/[?&]app\b/.test(location.search);window.BACK=null;try{const a=HOME_APP&&!sessionStorage.getItem('wp-back')&&JSON.parse(localStorage.getItem('wp-app')||'null');if(a&&a.b&&Date.now()-a.t<36e5)BACK=JSON.parse(a.b)}catch{}try{const s=sessionStorage.getItem('wp-back'),n=performance.getEntriesByType('navigation')[0];if(s&&n&&/reload|back_forward/.test(n.type)&&!/[?&](shot|full)\b/.test(location.search)){BACK=JSON.parse(s);const i=sessionStorage.getItem('wp-pic');if(i)document.documentElement.style.setProperty('--pic',`url(${i})`)}}catch{}</script>
 <style>
 :root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(15,21,28,.66);--line:rgba(255,255,255,.13);--soft:rgba(255,255,255,.13);--hot:#ffce5c;--dark:#141a20;--e:cubic-bezier(.2,.7,.2,1);
  --l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--t:max(18px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom))}
@@ -42,7 +44,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 /* one kind of glass for everything that lies over the town */
 .panel,#toast,#tip,#scenes,#dhud,#hint{position:fixed}.panel,#toast,#tip,#chips button,#scenes,#dhud,#hint{background:var(--glass);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line),0 6px 24px rgba(6,10,16,.18)}
 @media(hover:hover){.panel,#toast,#tip,#chips button,#scenes,#dhud,#hint{-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}}
-@media(hover:none){:root{--glass:rgba(15,21,28,.78)}}
+@media(hover:none){:root{--glass:rgba(15,21,28,.78)}
+/* a game in the hand: two quick taps or two fingers do not enlarge the page, a long press selects no words and opens no menu */
+html,body,.panel,#map,#load{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 button{font:inherit;font-weight:500;color:var(--ink);background:none;border:0;border-radius:10px;padding:0 13px;min-height:38px;text-align:center;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(hover:hover){button:hover{background:var(--soft)}button[aria-pressed=true]:hover{background:#fff}}
 button:active{background:rgba(255,255,255,.22)}
@@ -142,7 +146,7 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
 /* phones and tablets: the one touch that starts the sound and the ride. The words pulse without the page's help, also while it is busy */
 #tap{position:absolute;left:0;right:0;bottom:calc(max(7vh,28px) + env(safe-area-inset-bottom));text-align:center;font-size:18px;font-weight:600;line-height:24px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(6,12,20,.6);transition:opacity .25s;display:none}
 #tap span{display:inline-block;animation:tapin .6s .8s ease-out both,tapp 2.2s 1.4s ease-in-out infinite}
-@keyframes tapin{from{opacity:0}}@keyframes tapp{50%{opacity:.5}}
+@keyframes tapin{from{opacity:0}}@keyframes tapp{50%{opacity:.72}}
 #load.ask #tap{display:block}#load.ask #mark{bottom:calc(max(7vh,28px) + 42px + env(safe-area-inset-bottom))}
 #load.tapped #tap,#load.go #tap{opacity:0}#load.stop #tap{display:none}
 @media(prefers-reduced-motion:reduce){#tap span{animation:none}}
@@ -167,8 +171,9 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
    Phones and tablets ask for one tap (ask()), because only a finger that is lifted again lets sound begin. Before the town is ready it is remembered and the ride begins by itself; without one the film runs
    to its end and its last picture stays, breathing, until the tap comes. Nobody is asked while sound runs already (window.EAR). */
 {const L=document.getElementById('load'),pic=L.firstChild,cut=L.querySelector('.cut'),inn=L.querySelector('.in'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,net=navigator.connection||{},
- tall=matchMedia('(max-aspect-ratio:7/10)').matches,back=!!window.BACK,noFilm=back||calm||net.saveData||/2g|3g/.test(net.effectiveType||'')||/[?&](shot|nofilm)\b/.test(location.search),t0=performance.now();
-const hand=matchMedia('(pointer:coarse)').matches&&!/[?&](shot|full|nofilm)\b/.test(location.search);let still=0;
+ tall=matchMedia('(max-aspect-ratio:7/10)').matches,back=!!window.BACK,noFilm=back||calm||!!window.HOME_APP||net.saveData||/2g|3g/.test(net.effectiveType||'')||/[?&](shot|nofilm)\b/.test(location.search),t0=performance.now();
+/* the card was taken away in the middle of a ride (20y_in_the_hand.js): straight back, no tap asked for */let lost=0;try{lost=back&&Date.now()-JSON.parse(sessionStorage.getItem('wpu-lost')||'{}').t<3e4}catch{}
+const hand=!lost&&matchMedia('(pointer:coarse)').matches&&!/[?&](shot|full|nofilm)\b/.test(location.search);let still=0;
 let v=null,jump=0,wish=0,live=0,gone=0,part=0,n=0,seen=0,seenAt=0,drift=null,dEnd=0,ran=0,cb=null;
 const now=()=>performance.now(),TAIL=3,left=()=>v&&seen>0&&!v.error?(v.duration||9)-v.currentTime:0,
  scale=()=>{const m=/matrix\(([\d.]+)/.exec(getComputedStyle(pic).transform);return m?+m[1]:1},

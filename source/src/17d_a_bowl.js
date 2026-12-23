@@ -50,7 +50,7 @@ if(screens.length){const rt=new THREE.WebGLRenderTarget(832,288,{type:THREE.Half
 STG.layer=inn=>{if(inn===STG.inside)return;STG.inside=inn;if(!inn){cam.layers.enable(5);return}
  const keep=o=>{if(o===BOWL||o===sky||o.isLight||o.userData.pitch||o.userData.keep||o.isCamera||!o.isMesh)return true;const x=o.userData.x||'';if(x==='roof'||x==='tube'||x==='bowlglass')return true;if(o.isInstancedMesh)return false;const g=o.geometry;if(!g.boundingSphere){if(!g.attributes.position?.array.length)return false;g.computeBoundingSphere()}const b=g.boundingSphere;const c=b.center.clone().applyMatrix4(o.matrixWorld);return b.radius<175&&b.radius>8&&Math.hypot(c.x,c.z)<75};
  for(const o of scene.children)if(o.isGroup&&o!==BOWL)o.traverse(q=>{if(q.isMesh&&q.layers.isEnabled(0)&&(q.userData.x!=='wallpart'))q.layers.set(5)});else if(!keep(o)&&o.layers.isEnabled(0)&&!o.isLine&&!o.isLineSegments)o.layers.set(5);cam.layers.disable(5)};
-cam.layers.enable(5);OCC.bare=p=>STG.inside||bowlSeen(p)&&p.y<66;
+cam.layers.enable(5);OCC.bare=p=>STG.inside||roofIn.under(p);
 
 /* seats you can see the shape of: the nearest few hundred are moulded shells on brackets; further off they are the painted strips */
 {const g=[],col=(q,c)=>{q=q.index?q.toNonIndexed():q;q.deleteAttribute('uv');const n=q.attributes.position.count,k=new Float32Array(n*3);for(let i=0;i<n;i++)k.set(c,i*3);q.setAttribute('color',new THREE.BufferAttribute(k,3));g.push(q)},shell=(pts_,w,th)=>{// a curved strip along a side profile, dished across its width
@@ -63,13 +63,12 @@ cam.layers.enable(5);OCC.bare=p=>STG.inside||bowlSeen(p)&&p.y<66;
  // the WEMBLEY letters are left to the strips: no shells there on an empty day
  STG.seats=c=>{if(at.distanceToSquared(c)<.8)return;at.copy(c);const R=12.5,R2=R*R;H.fill(0);for(let o=0;o<B_.length;o+=4){const x=B_[o]-c.x;if(x>R||x<-R)continue;const z=B_[o+2]-c.z;if(z>R||z<-R)continue;const y=B_[o+1]+.6-c.y,d=x*x+y*y+z*z;if(d<R2)H[d/R2*64|0]++}let s=0,r=0;for(let j=0;j<64;j++){s+=H[j];if(s>N)break;r=j+1}r=r/64*R2;let n=0;if(r>0)for(let o=0;o<B_.length&&n<N;o+=4){const x=B_[o]-c.x;if(x>R||x<-R)continue;const z=B_[o+2]-c.z;if(z>R||z<-R)continue;const y=B_[o+1]+.6-c.y,d=x*x+y*y+z*z;if(d>=r)continue;const a=B_[o+3],cs=Math.cos(a),sn=Math.sin(a),k=n*16;A[k]=cs;A[k+1]=0;A[k+2]=-sn;A[k+4]=0;A[k+5]=1;A[k+6]=0;A[k+8]=sn;A[k+9]=0;A[k+10]=cs;A[k+12]=B_[o]-cs*.02;A[k+13]=B_[o+1];A[k+14]=B_[o+2]+sn*.02;A[k+15]=1;n++}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;u.set(c.x,c.y-.6+.62,c.z,n?Math.sqrt(r):0)}}
 /* ---- running it: only while someone can see it ---- */
-function bowlSeen(p=cam.position){const x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(r<138&&p.y<71)return p.y>PIT-1;if(p.y<71)return false;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}
 /* the teams come out when somebody heads for the ground: within 260 m of it, on the way to a height from which the pitch can be seen, or having chosen a seat, the match or the film.
    Until then nothing of it is in memory; the browser is only asked to have the file ready on disk, once everything else is in and the page has nothing to do */
 const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
  /* on match day they come before anyone heads there, but not in the middle of a ride: the programs for ten thousand people under a roof make the card stop for a fifth of a second, twice */
  near(see){if(mobile)return match&&(see||cam.position.length()<600&&(SLO.calm()||cam.position.length()<330));if(match&&SLO.calm()||see||SEAT.wait!=null||mode==='seat')return true;const p=cam.position;if(Math.hypot(p.x,p.z)<390)return true;if(mode==='drone'){_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play},
- async go(){this.st=1;await SLO.part(async()=>{await SLO.game();await this.wait()},BOWL);mobile?this.st=9:this.out()},
+ async go(){this.st=1;/* phones need only the stands, computers need the teams too */if(!SLO.full){const ok=await Promise.all((mobile?['crowd']:['crowd','match']).map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.st=0;this.t=-20;return}}await SLO.part(async()=>{await SLO.game();await this.wait()},BOWL);mobile?this.st=9:this.out()},
  // the stands fill first, and gently if they are being looked at
  async full(){await this.wait();if(!SLO.full&&bowlSeen())uFull.value=0;return SLO.show()},
  // built, but its programs wait until the rider stands still, something else is on the screen, or the ground is close (computers: on phones the places ahead come first and must not wait behind this)
@@ -78,10 +77,10 @@ const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
  tick(dt,see){if(uFull.value<1)uFull.value=Math.min(1,uFull.value+dt/1.8);if(this.st===2){if(this.in<1){this.in=Math.min(1,this.in+dt/1.6);MX.uIn.value=this.in}return}if(this.st===9)return;
   if(SEAT.wait!=null&&(this.say-=dt)<0){this.say=.8;toast('Letting the teams out…')}SLO.rush=SEAT.wait!=null;
   if(SLO.on||!window.READY||(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>{console.error('teams',e)});
-  else if(!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href='data/match.js';document.head.append(l)})}}};
+  else if(!mobile&&!this.got&&performance.now()-SLO.t2>5000){this.got=1;(window.requestIdleCallback||setTimeout)(()=>{const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=KEEP.url('data/match.js');document.head.append(l)})}}};
 /* runs always, teams or not */
 function bowlStep(dt,T){const day=match,see=bowlSeen();BOWLT.near?.(cam.position,see);MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
- const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(cam.position);STG.rib(!!day);STG.layer(see&&cam.position.y<66);if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
+ const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(mode==='match'?STG.none:cam.position);/* from the camera over the pitch no seat is near */STG.rib(!!day);STG.layer(roofIn.under(cam.position));if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
  TEAM_.tick(dt,see);MX.step?.(dt,T,!!day,see)}
 {const f=movePeople;movePeople=(dt,T)=>{f(dt,T);bowlStep(dt,T)};if(!SLO.full){const g=SLO.mv.people;SLO.mv.people=(dt,T)=>{g(dt,T);bowlStep(dt,T)}}}
-APP.teams=TEAM_;
+STG.none=new V3(1e5,0,0);APP.teams=TEAM_;

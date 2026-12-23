@@ -1,0 +1,5 @@
+// node wheels_outline.mjs: opens the built page with every shape there (?shot), takes the outlines that differ from those on file and writes them into data/wheels.js. PW: a folder with playwright in it
+import {createRequire} from 'module';import fs from 'fs';import {fileURLToPath} from 'url';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
+const R=fileURLToPath(new URL('../../',import.meta.url)),F=R+'data/wheels.js',b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});
+await p.goto('file://'+R+'index.html?shot');await p.waitForFunction(()=>window.READY,null,{timeout:120000});const n=await p.evaluate(()=>window.FOOT||{});await b.close();
+const s=fs.readFileSync(F,'utf8'),k='window.WWHEEL=',i=s.indexOf(k)+k.length,e=s.lastIndexOf('}')+1,D=JSON.parse(s.slice(i,e));D.foot={...D.foot,...n};fs.writeFileSync(F,s.slice(0,i)+JSON.stringify(D)+';\n');console.log(Object.keys(n).length,'outlines written');process.exit(0)

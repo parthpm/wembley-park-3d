@@ -1,7 +1,7 @@
 /* ---------- scale: carriageway widths from lane counts (3.3 m lanes) or UK standard widths ---------- */
 {const two={primary:9.9,secondary:8.6,tertiary:7.3,unclassified:7.0,residential:6.0,service:4.2,primary_link:6.6,tertiary_link:5.5},one={primary:6.6,secondary:6.0,tertiary:4.6,unclassified:4.6,residential:4.2,service:3.4,primary_link:4.6,tertiary_link:4.2};for(const l of[...D.lines,...D.ribs]){if(!two[l.c])continue;const n=parseInt(l.L);l.w=n?Math.max(3.6,n*3.3*(l.c==='residential'?.9:1)):(l.o?one:two)[l.c]}}
 /* ---------- terrain sampling ---------- */
-const th=new Int16Array(Uint8Array.from(atob(TR.b64),c=>c.charCodeAt(0)).buffer);
+const th=TR.th||new Int16Array(Uint8Array.from(atob(TR.b64),c=>c.charCodeAt(0)).buffer);// centimetres, from 00a_town.js
 var yardH=null;// set in 02c_m_yard.js: exact heights either side of the yard's retaining wall
 function hT(x,n){if(yardH!==null){const h=yardH(x,n);if(h!==undefined)return h}const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
  /* the same two triangles the ground is drawn with, so nothing floats or sinks where it bends */const b=th[k+TR.nx],d=th[k+1];return(u+v<=1?th[k]+(d-th[k])*u+(b-th[k])*v:th[k+TR.nx+1]+(b-th[k+TR.nx+1])*(1-u)+(d-th[k+TR.nx+1])*(1-v))/100}

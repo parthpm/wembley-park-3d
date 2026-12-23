@@ -29,8 +29,9 @@ function paintGround(x0,n0,x1,n1,s,cls=false){
  band(-19,19,268,722,k('#a39c91','#000'));band(-15,14,716,766,k('#989186','#00f'));band(-10.4,10.4,300,722,k('#6f6a65','#00f'));
  for(let n=300;n<722;n+=13.5)band(-10.4,10.4,n,n+.9,k('#c6c0b5','#000'));band(-10.9,-10,300,722,k('#c6c0b5','#000'));band(10,10.9,300,722,k('#c6c0b5','#000'));
  band(-60,48,281,296,k('#63615f','#00f'));band(-60,48,280.2,281,k('#cfc9be','#000'));band(-60,48,296,296.8,k('#cfc9be','#000'));
- // Arena Square: dark setts with a pale diagonal strip
- g.fillStyle=k('#6d6966','#00f');g.beginPath();path([-160,268,-62,266,-62,205,-98,176,-128,199,-160,240],1);g.fill();g.strokeStyle=k('#c6c0b5','#000');g.lineWidth=1*s;g.beginPath();path([-152,262,-100,190]);g.stroke();g.beginPath();path([-66,262,-150,262]);g.stroke();
+ // Arena Square: dark setts with two pale strips (p006, p142), as the little map and the far view show it. The class sheet keeps its old outline, a diagonal included: what stands on the square was placed by it
+ if(!cls){g.fillStyle='#6d6966';g.beginPath();path([-162.5,205,-163.8,268,-150,278,-78,278,-62,266,-62,205,-98,176,-128,199,-156,203],1);g.fill();g.strokeStyle='#c6c0b5';g.lineWidth=.8*s;for(const q of[[-155.2,205,-156.6,274.4],[-150,274.4,-77,274.4]]){g.beginPath();path(q);g.stroke()}}else{
+ g.fillStyle=k('#6d6966','#00f');g.beginPath();path([-160,268,-62,266,-62,205,-98,176,-128,199,-160,240],1);g.fill();g.strokeStyle=k('#c6c0b5','#000');g.lineWidth=1*s;g.beginPath();path([-152,262,-100,190]);g.stroke();g.beginPath();path([-66,262,-150,262]);g.stroke();}
  const t=tex(c,!cls);if(cls)t.flipY=false;/* only softMask reads it, and turns it over there: the picture then goes up as it lies in memory */return[t,c]}
 const maxT=renderer.capabilities.maxTextureSize,CR=[-330,140,240,860],gs=Math.min(mobile?2:3,maxT/1000,maxT/720),X1=TR.x0+GW,NB=TR.n0-GH;
 const[tBig,cBig]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.4),[tCore,cCore]=paintGround(CR[0],CR[1],CR[2],CR[3],gs),[tCls,cCls]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.6,true),[tCls2,cCls2]=paintGround(CR[0],CR[1],CR[2],CR[3],mobile?2:4,true);
@@ -86,14 +87,16 @@ void grime(vec2 w,float k,float vi,vec2 tr){vec2 f1=mat2(.94,.34,-.34,.94)*w;con
  m*=1.-edge*(.10+.34*smoothstep(.25,.65,vn(w*.9)*.6+a.r+b.r*.5));gC*=mix(vec3(1.),m,k);
  float du=k*(.10*b.b+.34*edge*smoothstep(.42,.75,vn(w*.55+31.)*.7+c.b*.8));gC=mix(gC,vec3(.205,.186,.150)*(.8+.4*c.r),du);
  gR=clamp(gR-k*(.10*st+.10*t)+.05*b.b,.38,1.);gP+=k*(.10*(b.r-.18)+.05*t);}
-float aj(float u,float p,float w,float f){float d=.5*p-abs(fract(u/p)-.5)*p;return clamp((w+.5*f-d)/f,0.,1.)*min(1.,2.*w/f);}
+/* the share of a point f wide that lies in a joint (half width w) d away. Exact: an estimate gave points wider than the joint a quarter of it, and a pale ring went along with the rider, 5 to 20 m off */
+float jc(float d,float w,float f){return clamp((min(w,d+.5*f)-max(-w,d-.5*f))/f,0.,1.);}
+float aj(float u,float p,float w,float f){return jc(.5*p-abs(fract(u/p)-.5)*p,w,f);}
 /* running-bond units: x joint cover, y unit number 0..1, zw slope of the worn arris. Seen at a slant the courses blur long before the upright joints do, so each direction is filtered on its own;
    once the courses have run together a half bond shows its upright joints twice as close and half as strong (Olympic Way, p000) */
 vec4 blk(vec2 u,vec2 s,float bond,float w,float ch,vec2 f){float r=floor(u.y/s.y);u.x+=r*bond*s.x;float sm=smoothstep(.35,.18,s.x),v;f=max(f*mix(1.,1.25,sm),1e-4);vec2 k=smoothstep(vec2(.32),vec2(.95),f/s),g=2.*w/s;v=1.-.92*max(k.x,k.y);
  float jx=aj(u.x,s.x,w,f.x);if(bond>.4&&k.y>.0)jx=mix(jx,mix(aj(u.x,s.x*.5,w,f.x)*.5,g.x,smoothstep(.16,.48,f.x/s.x)),k.y);float j=max(mix(jx,g.x,k.x),mix(aj(u.y,s.y,w,f.y),g.y,k.y));vec2 q=(fract(u/s)-.5)*s,h=.5*s;return vec4(j,mix(.5,hi(vec2(floor(u.x/s.x),r)),v),sign(q)*smoothstep(h-w-ch,h-w,abs(q))*min(vec2(1.),ch/f)*(1.-k)*(1.-j));}
-/* 90 degree herringbone of 2:1 blocks, a the short side; same answers as blk */
-vec4 hbn(vec2 u,float a,float w,float ch,vec2 f){vec2 p=u/a,c=floor(p);float m=mod(c.x-c.y,4.);bool h=m<1.5;vec2 o=m<.5?c:m<1.5?c-vec2(1.,0.):m<2.5?c-vec2(0.,1.):c;vec2 s=h?vec2(2.,1.):vec2(1.,2.),q=(p-o-s*.5)*a,hs=.5*s*a;f=max(f*1.12,1e-4);float far=max(f.x,f.y)/a,k=smoothstep(.33,.86,far),v=1.-smoothstep(.30,.95,far);/* far off every block has the mean tone: chance values smaller than a pixel only sparkle */vec2 e=hs-abs(q);
- float j=mix(max(clamp((w+.5*f.x-e.x)/f.x,0.,1.)*min(1.,2.*w/f.x),clamp((w+.5*f.y-e.y)/f.y,0.,1.)*min(1.,2.*w/f.y)),3.*w/a,k);return vec4(j,mix(.5,hi(o+vec2(900.,1700.)),v),sign(q)*smoothstep(hs-w-ch,hs-w,abs(q))*min(vec2(1.),ch/f)*(1.-k)*(1.-j));}
+/* 90 degree herringbone of 2:1 blocks, a the short side; same answers as blk. Far off every block has the mean tone and the joints their mean share */
+vec4 hbn(vec2 u,float a,float w,float ch,vec2 f){vec2 p=u/a,c=floor(p);float m=mod(c.x-c.y,4.);bool h=m<1.5;vec2 o=m<.5?c:m<1.5?c-vec2(1.,0.):m<2.5?c-vec2(0.,1.):c;vec2 s=h?vec2(2.,1.):vec2(1.,2.),q=(p-o-s*.5)*a,hs=.5*s*a,e=hs-abs(q);f=max(f,1e-4);float k=smoothstep(.5,1.,max(f.x,f.y)/a),x=jc(e.x,w,f.x),y=jc(e.y,w,f.y),j=mix(x+y-x*y,2.9*w/a,k);
+ return vec4(j,mix(hi(o+vec2(900.,1700.)),.5,k),sign(q)*smoothstep(hs-w-ch,hs-w,abs(q))*min(vec2(1.),ch/f)*(1.-k)*(1.-j));}
 /* The bodies: eleven kinds of ground, each written out once. The card's compiler copies a function in wherever it is called, and laid out as calls this file had over thirty of them,
    one and a half seconds of a first visit. So the layers first say what lies here (lK which kind, lU where, and its numbers), and one loop lays them. */
 int lK;vec2 lU,lS;vec3 l0,l1,l2;float lB,lW,lH,lA,lM;bool lX;vec4 lT,lN;/* lT scan and scale, second scan and scale; lN broad mottling, and a second one */
@@ -111,8 +114,29 @@ void cord(vec2 w,float v){slabs(w,vec2(.4,.4),.5,vec3(.118,.122,.127));lA=1.;lM=
 /* Olympic Way: 200 x 100 clay blocks in herringbone at 45 degrees, so that the zigzags run across the street (p000, p009, p015). Blue-grey with little difference from block to block and narrow black joints.
    The two arms of the zigzag stand in upright columns, 141 mm each: far away they are what is left of the pattern, as long pale and dark threads down the street */
 void herring(vec2 o){kind(9,o,vec4(0.,0.,4.,.62),vec4(.45,3.,0.,0.));}
-void lay(){vec2 w=lU,s=lS;if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}const float r=.70710678;vec2 f=vec2(0.);vec4 b=vec4(0.);
- if(lK==9){vec2 u=vec2(w.x+w.y,w.y-w.x)*r,fx=vec2(gX.x-gX.y,-gX.y-gX.x)*r,fy=vec2(gY.x-gY.y,-gY.y-gY.x)*r;f=vec2(length(vec2(fx.x,fy.x)),length(vec2(fx.y,fy.y)));b=hbn(u,.10,.0034,.007,f);}else if(lK<3)b=blk(w,s,lB,lW,lH,gFw);
+/* paving that lies askew: p is the place as (x, n), t the way its courses run. How large a point is has to be turned with it, or it is blurred the wrong way; pave() turns it back */
+bool lQ;vec2 rot(vec2 p,vec2 t){lQ=true;vec2 a=vec2(gX.x,-gX.y),b=vec2(gY.x,-gY.y),m=vec2(-t.y,t.x);gX=vec2(dot(a,t),dot(a,m));gY=vec2(dot(b,t),dot(b,m));gFw=vec2(length(vec2(gX.x,gY.x)),length(vec2(gX.y,gY.y)));return vec2(dot(p,t),dot(p,m));}
+/* Arena Square: long narrow setts, 300 x 100, charcoal (p006, p141, p142) */
+void sett(vec2 p,vec2 t){pavers(rot(p-vec2(-156.4,203.4),t),vec2(.30,.10),.5,vec3(.132,.134,.139),vec3(.114,.116,.121),vec3(.156,.156,.157),.055);}
+/* Olympic Square and the floor under Bobby Moore Bridge, in the station steps' own axes: s along their foot, o out from it (p046, taken apart by its 100 mm setts; colours by day from p045).
+   Grey flags 400 x 400. Thin lines 2.86 m apart run along the steps, a pale inlay between two rows of narrow setts; a broader one crosses them at the steps' west end, and beyond it a panel of small pale setts leans on every line.
+   Sand-coloured ribbed flags warn before the lowest step. lO says that lines lie here (how far off either): they are drawn over the flags after these are laid */
+vec3 lO;
+void osq(vec2 p){vec2 g=rot(p-vec2(-34.,764.5),vec2(.9751,.2219));float s=g.x,o=-g.y,l=mod(o-1.57,2.86)-1.43;
+ if(abs(s)<11.4&&o>0.&&o<1.1){if(o>.3){slabs(vec2(s,o-.3),vec2(.4,.4),0.,vec3(.385,.300,.205));lA=1.;lM=o;}else stone(vec2(s,o),vec2(.1,.1),.5,.004,.006,vec3(.190,.170,.135),vec3(.165,.148,.118),vec3(.215,.195,.160),.05,.5);}
+ else if(o<-.15&&s<-11.7)stone(g,vec2(.12,.12),.5,.006,.008,vec3(.158,.130,.098),vec3(.135,.112,.086),vec3(.185,.155,.120),.05,.8);
+ else if(s<-11.9&&s>-14.4&&l<-.065&&l>-1.365&&o>1.5&&o<9.)stone(vec2(s+11.9,l+.065),vec2(.1,.1),0.,.0045,.006,vec3(.246,.237,.212),vec3(.222,.214,.192),vec3(.272,.262,.236),.06,.5);
+ else{slabs(g,vec2(.4,.4),0.,vec3(.176,.174,.163));if(dot(p-vec2(-40.6,751.1),vec2(-.664,.748))>0.&&o>-.15&&s>-24.)lO=vec3(o>1.5&&o<13.?l:9.,s+11.7,1.);}}
+void osqLines(){float fx=max(gFw.x,1e-3),fy=max(gFw.y,1e-3),x=abs(lO.x),y=abs(lO.y),a=jc(x,.065,fy),b=jc(y,.2,fx);
+ gC*=mix(vec3(1.),vec3(1.10,1.02,.88),max(a,b));/* the rows of setts */gC*=1.-.55*max(max(jc(abs(x-.065),.004,fy),a*aj(lU.x,.2,.004,fx)),max(max(jc(abs(y-.2),.005,fx),jc(y,.004,fx)),b*aj(lU.y,.2,.004,fy)));gC=mix(gC,vec3(.40,.39,.36),jc(x,.014,fy)*(1.-b));}
+void lay(){vec2 w=lU,s=lS;if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}const float r=.70710678;vec3 tn=vec3(0.);vec4 b=vec4(0.);
+ /* Seen from the saddle a point of the screen covers a long thin piece of the street: 1 by 4 cm at 8 m, 1 by 10 at 12 m. Blurred evenly the zigzags broke up into crawling crumbs there. So a long point is looked at in several places
+    along its length, each with a narrow blur: the pattern stays whole up to 18 m and lies still (against the true mean: error at 8 m 8.0 -> 1.0 of 255). One look for every 4 cm: one up to 8 m, two to four up to 20 m;
+    from there a point covers whole blocks, nothing can be told apart, and it gets the mean of them without any looking */
+ if(lK==9){vec2 u=vec2(w.x+w.y,w.y-w.x)*r,mj=vec2(gX.x-gX.y,-gX.y-gX.x)*r,mn=vec2(gY.x-gY.y,-gY.y-gY.x)*r;if(dot(mj,mj)<dot(mn,mn)){vec2 t=mj;mj=mn;mn=t;}float l=length(mj),far=smoothstep(.12,.24,l),n=far<1.?clamp(ceil(l*25.-.15),1.,4.):0.,h=.5;vec2 f=sqrt(mn*mn+mj*mj/max(n*n,1.));
+  for(float i=0.;i<n;i++){vec4 d=hbn(u+mj*((i+.5)/n-.5),.10,.0034,.007,f);float y=d.y,vv=1.-smoothstep(.5,1.,max(f.x,f.y)*10.);if(i==floor(n*.5))h=y;
+   vec3 t=mix(vec3(.176,.177,.182),vec3(.206,.206,.209),smoothstep(.2,.8,y));t=mix(t,vec3(.150,.146,.148),step(.86,fract(y*17.))*.8*vv);t=mix(t,vec3(.235,.225,.216),step(.95,fract(y*43.))*.7*vv);t*=1.+(.20*fract(y*29.)-.10)*vv;tn+=t*(1.-.30*max(abs(d.z),abs(d.w)))*(1.-.95*d.x);b+=d;}
+  if(n>0.){tn/=n;b/=n;b.y=h;}tn=mix(tn,vec3(.1705,.1702,.1732),far);b=mix(b,vec4(.0986,.5,0.,0.),far);}else if(lK<3)b=blk(w,s,lB,lW,lH,gFw);
  vec3 a=vec3(0.),n=vec3(0.),a2=vec3(1.),c;if(lT.y>0.)scn(lT.x,w,lT.y,a,n);if(lT.w>0.)a2=scA(lT.z,w+(lK==0||lK==9?b.y*3.:lK==6?41.:0.),lT.w);
  float q=fbm(w*lN.x+lN.y),p=.4,h=b.y;if(lN.z>0.){if(lK>3||uWet>.01)p=fbm(w*lN.z+lN.w);}else if(uWet>.01)p=pf(w);
  if(lK==0||lK==9){float vv,nr=1.-smoothstep(4.,22.,gD);vec2 e;
@@ -120,9 +144,8 @@ void lay(){vec2 w=lU,s=lS;if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}const float r=.70
    c=mix(l0,l1,smoothstep(.25,.75,h));c=mix(c,l2,step(.86,fract(h*17.))*.8*vv);c=mix(c,vec3(.31,.30,.275),step(.986,fract(h*43.))*step(.2,l0.g)*.8*vv);c*=1.+(.26*fract(h*29.)-.13)*vv;c*=mix(vec3(1.),a2,.45)*mix(1.,.80+.40*q,lM);c=mix(c,vec3(lA)*(.7+.6*q),b.x*.9);
    {float ry=floor(w.y/s.y),cx=floor(w.x/s.x+ry*lB);vec2 cl=floor(vec2(cx,ry)/vec2(9.,11.));float z=hi(cl+900.);vec2 lc=floor(vec2(cx,ry)-cl*vec2(9.,11.));float in_=step(lc.x,3.+floor(z*71.)-floor(z*71./6.)*6.)*step(lc.y,4.+floor(fract(z*37.)*6.));if(z<.022)c*=mix(1.,1.13,in_);else if(z>.975)c*=mix(1.,.84,in_);}
    gT=(vec2(h,fract(h*13.7))-.5)*vv;e=b.zw*mix(.16,.34,smoothstep(.15,.3,min(s.x,s.y)))+gT*.016;}
-  else{vv=1.-smoothstep(.3,1.,max(f.x,f.y)*10.);
-   c=mix(vec3(.176,.177,.182),vec3(.206,.206,.209),smoothstep(.2,.8,h));c=mix(c,vec3(.150,.146,.148),step(.86,fract(h*17.))*.8*vv);c=mix(c,vec3(.235,.225,.216),step(.95,fract(h*43.))*.7*vv);c*=1.+(.20*fract(h*29.)-.10)*vv;c*=mix(vec3(1.),a2,.45)*(.88+.24*q);
-   c*=1.+.055*cos(22.2144*w.x-.7854)*(1.-smoothstep(.04,.13,gFw.x))+.13*(vn(vec2(w.x*2.3,w.y*.07))-.5);c*=1.-.30*max(abs(b.z),abs(b.w));c=mix(c,vec3(.018)*(.7+.6*q),b.x*.95);
+  else{vv=1.-smoothstep(.3,1.,max(gFw.x,gFw.y)*10.);c=tn*mix(vec3(1.),a2,.45)*(.88+.24*q);
+   c*=1.+.055*cos(22.2144*w.x-.7854)*(1.-smoothstep(.04,.13,gFw.x))+.13*(vn(vec2(w.x*2.3,w.y*.07))-.5);c+=vec3(.018)*(.7+.6*q)*b.x*.95;
    gT=(vec2(h,fract(h*13.7))-.5)*vv;e=b.zw*.17+gT*.016;e=vec2(e.x-e.y,e.x+e.y)*r;}
   gC=c;gN=vec3(e+(a2.xy-1.)*.06*nr,0.);gR=clamp(.84+.10*(h-.5)+.14*(q-.5),.7,1.);gJ=b.x;gP=p*.86-.045+.12*(vn(w*.11)-.5)+b.x*.05;}
  else if(lK==1){float q2=vn(w*.09+2.);a=mix(a,vec3(a.g),.6);c=l0*(1.+(h-.5)*.22);c*=mix(vec3(.985,1.,1.02),vec3(1.05,1.,.94),fract(h*7.3));c*=mix(1.,.80,step(.965,h));c*=mix(vec3(1.),a,.62)*(.86+.28*q)*(.90+.2*q2);
@@ -157,46 +180,64 @@ void parkStone(vec2 w){pavers(w,vec2(.24,.16),.5,vec3(.325,.312,.285),vec3(.283,
 bool settRoad(vec2 w){float z=-w.y;return w.x>-205.&&w.x<48.&&abs(z-(283.1+(w.x+266.2)*.0303))<7.;}
 vec2 gX2,gY2;void gSetup(vec2 w,vec3 p){gX2=dFdx(p.xz);gY2=dFdy(p.xz);gT=vec2(0.);gJ=0.;gX=dFdx(w);gY=dFdy(w);gFw=vec2(length(vec2(gX.x,gY.x)),length(vec2(gX.y,gY.y)));gD=length(cameraPosition-p);${PHONE?'{float a=length(gX),b=length(gY),j=max(a,b);gL=log2(512.*max(sqrt(a*b),j*.5)+1e-6);}':''}}
 /* everything that is walked and ridden on. md 0 the ground, 1 decks and steps (w is the place on the slab, N how it faces), 2 kerbs (vK: along, out from the road, room to the next crossing, strip) */
-void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float rd=1.,lf=0.,so=0.,wy=0.,wg=0.,wa=0.,wv=0.,wp=0.,px=max(gFw.x,gFw.y),rag=0.,ed=0.,pvk=0.,z=-w.y,ox=0.,bk=0.,cv=-1.,dk=.85,dv=.8;vec3 b0=vec3(0.);bool ow=false,tb=false,st=false,pz=false,way=false,fore=false,ostep=false;
+void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float rd=1.,lf=0.,so=0.,wy=0.,wg=0.,wa=0.,wv=0.,wp=0.,px=max(gFw.x,gFw.y),rag=0.,ed=0.,pvk=0.,z=-w.y,ox=0.,bk=0.,cv=-1.,dk=.85,dv=.8;vec3 b0=vec3(0.);bool ow=false,tb=false,st=false,pz=false,way=false,fore=false,ub=false,ostep=false;vec2 fa=vec2(0.),wd_=vec2(9.);
  if(md==0){vec2 uv=vec2((w.x-(${TR.x0}.))/${GW}.,1.-(w.y+${TR.n0}.)/${GH}.),cu=vec2((w.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-w.y-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>.002&&cu.x<.998&&cu.y>.002&&cu.y<.998;
   float aa=clamp(px*.9,.03,.5);const vec2 s1=vec2(${(1/GW).toFixed(9)},${(-1/GH).toFixed(9)}),s2=vec2(${(1/(CR[2]-CR[0])).toFixed(9)},${(-1/(CR[3]-CR[1])).toFixed(9)});vec3 k=co?textureGrad(uCls2,cu,gX*s2,gY*s2).rgb:textureGrad(uCls,uv,gX*s1,gY*s1).rgb;if(!co&&k.g>.08&&k.g<.92&&px<.25){rag=1.;k.g+=(fbm(w*1.9)*.62+vn(w*9.)*.30+vn(w*31.)*.22-.55)*.62*(1.-px*4.);}rf=texture2D(uRF,vec2((w.x-(${TR.x0}.)+.5)/${RFW}.,(w.y+${TR.n0}.+.5)/${RFH}.)).rg;
   b0=co?textureGrad(uCore,cu,gX*s2,gY*s2).rgb:textureGrad(uBig,uv,gX*s1,gY*s1).rgb;
   rd=1.-smoothstep(-max(px*.55,.004),max(px*.55,.004),rf.x);so=smoothstep(.25-aa*.4,.25+aa*.4,min(k.r,k.g));wy=smoothstep(.25-aa*.4,.25+aa*.4,min(k.r,k.b))*(1.-so);wy*=max(smoothstep(7.4,7.4+max(px,.02),rf.y),smoothstep(1.7,2.,b0.g/max(b0.r,.01))/* a green play floor stays one beside a road */);float n0=(1.-so)*(1.-wy);wg=smoothstep(.5-aa,.5+aa,k.g)*n0;wa=smoothstep(.5-aa,.5+aa,k.r)*n0*(1.-wg);wv=smoothstep(.5-aa,.5+aa,k.b)*n0*(1.-wg)*(1.-wa);
   ed=(k.g-.5)*.62;lf=1.-rd;wp=clamp(1.-wg*step(.02,wg)-so-wa-wy-wv,0.,1.);
   ox=w.x-owA(z);ow=z>268.&&z<722.&&abs(ox)<19.;tb=!ow&&z>280.2&&z<296.8&&ox>-60.&&ox<48.;st=z>716.&&z<766.&&ox>-15.&&ox<14.;pz=z>264.9&&z<298.7&&(abs(ox)<19.||z<284.3&&w.x>-52.&&w.x<38.&&k.g<.3);
-  way=!pz&&(ow||tb||st);fore=!pz&&!way&&z<268.&&z>176.&&w.x>-160.&&w.x<-62.&&dot(vec2(w.x+160.,z-240.),vec2(-.788,-.615))<0.&&dot(vec2(w.x+128.,z-199.),vec2(-.608,-.794))<0.&&dot(vec2(w.x+98.,z-176.),vec2(.627,-.779))<0.;
+  /* under Bobby Moore Bridge, north of the edge of its deck and between its two walls: wd_ how far off either wall */
+  if(z>722.&&z<772.&&w.x>-56.&&w.x<-8.&&dot(vec2(w.x+32.3,z-722.5),vec2(-.6765,.7365))>0.){wd_=vec2(dot(vec2(w.x+32.3,z-722.5),vec2(.960,.279)),dot(vec2(w.x+15.1,z-738.3),vec2(-.991,-.135)));ub=st||min(wd_.x,wd_.y)>-.4;}
+  way=!pz&&(ow||tb||st||ub);
+  /* Arena Square, both levels: from the feet of the arena's fins (x -162.3 at n 194, leaning 2 cm a metre) and the edge of Engineers Way to the trees */
+  fa=vec2(w.x+162.3+.0205*(z-194.),(w.x+156.4)*.7775-(z-203.4)*.6289);
+  float ft=(w.x+156.4)*.6289+(z-203.4)*.7775;/* along the steps between the two levels */
+  fore=!pz&&!way&&z<284.&&z>176.&&w.x<-62.&&(fa.x>-1.6&&fa.y<0.&&z>205.||w.x>-165.&&z>262.||fa.y>=0.&&fa.y<13.&&ft>-2.&&ft<66.||z<268.&&w.x>-160.&&dot(vec2(w.x+160.,z-240.),vec2(-.788,-.615))<0.&&dot(vec2(w.x+128.,z-199.),vec2(-.608,-.794))<0.&&dot(vec2(w.x+98.,z-176.),vec2(.627,-.779))<0.);
   /* Olympic Way, cream bands: each edge blends over the width of a pixel, so that a hundred metres of them do not crawl; herringbone is the layer after them */
-  if(way&&!tb&&(st||abs(ox)<=9.8||abs(ox)>=10.&&abs(ox)<14.6)){float a=abs(ox),f=max(gFw.y,1e-3);cv=st?0.:a>10.||z<300.7?1.:clamp((1.-abs(mod(z-292.95,13.5)-6.75))/f+.5,0.,1.)*min(1.,2./f);cv=cv<=.01?0.:cv>=.99?1.:cv;}
+  if(way&&!tb&&!ub&&(st||abs(ox)<=9.8||abs(ox)>=10.&&abs(ox)<14.6)){float a=abs(ox),f=max(gFw.y,1e-3);cv=st?0.:a>10.||z<300.7?1.:clamp((1.-abs(mod(z-292.95,13.5)-6.75))/f+.5,0.,1.)*min(1.,2./f);cv=cv<=.01?0.:cv>=.99?1.:cv;}
+  /* Arena Square, strips of pale granite 0.35 m wide: one from every fin of the arena, 3.53 m apart, to a long one 7.4 m in front of them, and one beside Engineers Way, 2.3 m from its columns (p006 measured through its camera, p141, p142). The setts between them are the next layer */
+  if(fore){float e=abs(z-274.4),f=max(abs(gX.y)+abs(gY.y),1e-3);if(w.x>-77.||w.x<-150.||e>2.)e=9.;
+   if(fa.x<7.6&&z<274.4){e=abs(fa.x-7.37);f=max(abs(gX.x)+abs(gY.x),1e-3);float g=abs(mod(z-213.465-.107*fa.x,3.53)-1.765),h=max(abs(gX.y)+abs(gY.y),1e-3);if(z<266.4&&(fa.x<7.37&&g/h<e/f||fa.x<7.2&&g<.18)){e=g;f=h;}}
+   cv=clamp((.175-e)/f+.5,0.,1.)*min(1.,.35/f);cv=cv<=.01?0.:cv>=.99?1.:cv;}
   if(lf>.004){if(pz||way){pvk=pz?.6:ow||st?.55:.85;trk=vec2(ox,z);}else pvk=fore?1.:max(wp,wy)+wv*.25;}}
  vec2 mT=vec2(0.);vec3 mC=vec3(0.),mN=vec3(0.);float mR=0.,mP=0.,mW=0.,mJ=0.;
  for(int i=md==0?0:6+md,e=md==0?7:7+md;i<e;i++){float k=1.;if(i<7){if(i>1&&(pz||way||fore)&&(cv<0.||i>2))break;k=i==0?rd:cv>=0.?(i==1?cv:1.-cv):i>1||!(pz||way||fore)?(i==1?wg:i==2?so:i==3?wa:i==4?wy:i==5?wv:wp):1.;if(k<=.004||i>0&&lf<=.004)continue;if(i>0)k*=lf;}
-  lX=false;gT=vec2(0.);gJ=0.;
+  lX=false;lQ=false;lO=vec3(0.);vec2 sX=gX,sY=gY,sF=gFw;gT=vec2(0.);gJ=0.;
   if(i==0){if(settRoad(w)){lX=true;pavers(w.yx,vec2(.20,.10),.5,vec3(.092,.096,.105),vec3(.078,.082,.092),vec3(.108,.110,.116),.040);}else asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);}
   else if(i==1){
    if(pz){/* the square before the steps: long grey granite in a half bond; two rows of paler flags on the axis and in line with either edge of the street; corduroy at the foot of the steps; the road across it in dark block (p007, p089, p091) */
     float t=abs(w.x+6.8),s0=min(t,abs(t-9.9)),ln_=abs(z-(283.1+(w.x+266.2)*.0303));
     if(ln_<4.)pavers(vec2(ox,z),vec2(.2,.1),.5,vec3(.112,.116,.126),vec3(.098,.102,.112),vec3(.128,.130,.136),.040);else if(ln_<4.3)granite(vec2(w.x,z-(w.x+266.2)*.0303),vec2(.9,.6),vec3(.40,.395,.375));else if(abs(z-266.35)<.4&&t<20.2&&s0>.45)cord(vec2(w.x+6.8,z-265.95),z);else if(s0>.45&&min(abs(z-279.9),abs(z-296.5))<.5)stone(vec2(ox,z),vec2(.1,.1),.5,.0035,.006,vec3(.215,.212,.208),vec3(.185,.183,.181),vec3(.25,.246,.24),.05,.5);/* the bollards stand in a band of small setts */else if(s0<.45)slabs(vec2(w.x+6.8,z),vec2(.45,1.2),0.,vec3(.43,.426,.41));else slabs(vec2(w.x+7.25,z-266.75),vec2(.9,.5),.5,vec3(.330,.336,.333));}
+   else if(ub){/* flags 400 x 400 in a plain grid, square to the walls; along each wall a narrow row and a slotted drain (p013, p058: sized by the 100 mm tiles of the mural) */
+    float d=min(wd_.x,wd_.y);bool e=wd_.x<wd_.y;vec2 t=e?vec2(-.279,.960):vec2(-.135,.991),v=vec2(w.x+24.,z-740.);bool wl=z<(e?751.1:769.9);
+    if(wl&&d<.42&&d>.31)stone(vec2(dot(v,t),d-.31),vec2(.03,.11),0.,.0085,.002,vec3(.105,.105,.107),vec3(.09,.09,.092),vec3(.12,.12,.12),.012,.4);
+    else if(wl&&d<=.31)slabs(vec2(dot(v,t),d+.09),vec2(.4,.4),0.,vec3(.186,.183,.170));else osq(vec2(w.x,z));}
    else if(way){float a=abs(ox);vec2 o=vec2(ox,z);if(tb){float e=min(z-280.2,296.8-z);float ln_=abs(z-(283.1+(w.x+266.2)*.0303));if(abs(ox)>19.&&ln_>4.){if(ln_<4.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else parkStone(w);}else if(e<.6)granite(w,vec2(.9,.6),vec3(.36,.35,.325));else pavers(w,vec2(.2,.1),.5,vec3(.100,.098,.102),vec3(.086,.085,.090),vec3(.118,.108,.101),.045);}
     else if(!st&&a<10.&&a>9.8)stone(o,vec2(.10,.20),0.,.0026,.0035,vec3(.105,.088,.082),vec3(.090,.076,.072),vec3(.12,.098,.090),.03,.35);
     else if(cv>=0.)stone(o,vec2(.20,.10),.5,.0026,.0035,vec3(.415,.398,.355),vec3(.385,.369,.329),vec3(.450,.434,.392),.07,.35);
     else{lX=true;pavers(o.yx,vec2(.2,.1),.5,vec3(.285,.257,.228),vec3(.255,.230,.203),vec3(.315,.285,.253),.07);}}
-   else if(fore){float dg=abs(dot(vec2(w.x+152.,z-262.),vec2(.811,.585)));if(dg<.5||abs(z-262.)<.5)granite(dg<.5?vec2(dot(w,vec2(.585,.811)),dot(vec2(w.x+152.,z-262.),vec2(.811,.585))+.5):w+vec2(0.,.5),vec2(.8,.5),vec3(.36,.35,.325));else slabs(w,vec2(.6,.3),.5,vec3(.120,.114,.108));}
+   else if(fore){bool y=fa.x<7.2&&z<266.4;vec2 g=vec2(fa.x-7.37,z);granite(y?vec2(fa.x,mod(z-213.465-.107*fa.x,3.53)-1.765+.3):fa.x<7.6&&z<274.2?g.yx+vec2(0.,.3):vec2(w.x,z-274.4+.3),vec2(1.,.6),vec3(.328,.316,.296));}
    else lawn(w,b0,ed);}
+  else if(cv>=0.&&fore){/* long narrow setts, 300 x 100, charcoal: at the arena's doors in line with the strips, everywhere else in line with the steps between the two levels */
+   bool y=fa.x<7.37&&z<266.4;sett(vec2(w.x,z),y?vec2(.9943,.1064):vec2(.6289,.7775));}
   else if(cv>=0.)herring(vec2(ox,z));
   else if(i==2){kind(5,w,vec4(7.,.8,4.,.31),vec4(.8,0.,.5,0.));l0=b0;}
   else if(i==3)asphalt(w,9.,9.,.35);
   else if(i==4){if(inPark(w)&&w.x>-150.&&b0.g<b0.r*1.8)slabs(w,vec2(.90,.60),.5,vec3(.205,.198,.185));else{kind(6,w,vec4(10.,.27,10.,.19),vec4(.24,13.,.7,0.));l0=b0*.92;}}
   else if(i==5)kind(7,w,vec4(4.,.95,0.,0.),vec4(.5,5.,0.,0.));
-  else if(i==6){if(inPark(w))parkStone(w);else slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232));}
+  else if(i==6){if(inPark(w))parkStone(w);else if(w.x>-76.&&w.x<-36.&&z>738.&&z<790.)osq(vec2(w.x,z));else slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232));}
   else if(i==7){
    if(uPv>.5&&uPv<1.5&&vW.z<-233.4&&vW.z>-265.7&&abs(vW.x+6.9)<20.02&&vW.y>5.1&&vW.y<13.8&&abs(N.x)<.5){
     /* Olympic Steps: solid granite, 1.86 m to a stone and the next step half a stone further; the front edge worn pale, dirt where tread meets riser, corduroy at both ends of every landing (p007, p003) */
     const float R_=${ST_R.toFixed(6)},T_=${((SN0-SN1-3*ST_L)/44).toFixed(6)};ostep=true;dk=.7;dv=.85;bool tr=abs(N.y)>.45;float y=(vW.y-${ST0})/R_,k=floor(tr?y+.5:y+.98),t=mod(${SN0}+vW.z,T_*11.+${ST_L.toFixed(2)}),l=t-T_*11.;
     if(tr&&l>0.&&abs(abs(l-${(ST_L/2).toFixed(2)})-${(ST_L/2-.45).toFixed(2)})<.2)cord(vec2(vW.x,l+.05),l);else{kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));l0=tr?vec3(.405,.40,.385):vec3(.335,.325,.305);l1=vec3(vW.x+6.8+.93*mod(k,2.),tr?l>0.?l:mod(t,T_):fract(y+.02)*R_,k);lB=tr?1.:0.;lA=l;lM=T_;}}
+   else if(uPv<1.5&&uPv>.5&&abs(N.y)>.9&&tint.r>.1/* not the dark strips in the nosings; this mesh is tinted beige as a whole */&&abs(vW.x+136.)<23.&&abs(vW.z+228.)<28.&&vW.y<7.6&&abs((vW.x+156.4)*.7775+(vW.z+203.4)*.6289+.2)<6.3){/* the steps between the two levels of Arena Square: pale grey granite, a course to a tread; behind the top one setts */
+    fa=vec2(vW.x+156.4,-vW.z-203.4);if(fa.x*.7775-fa.y*.6289>.8)sett(vec2(vW.x,-vW.z),vec2(.6289,.7775));else granite(rot(fa,vec2(.6289,.7775)),vec2(1.5,.52727),vec3(.222,.220,.214));}
    else if(uPv>1.5){dk=0.;lawn(w,tint,9.);}else if(uPv>.5&&tint.r<=.09){dk=0.;asphalt(w,9.,9.,.1);}else{kind(8,w,vec4(6.,.4167,0.,0.),vec4(.55,31.,.27,8.));l0=tint;}}
   else if(vK.w>2.5)granite(vec2(w.x,w.y+.25),vec2(.914,.9),vec3(.315,.305,.285));
-  else{bk=(vK.z<1.25&&vK.w>.5)?smoothstep(.96,.95,w.y):0.;if(bk>.5)slabs(w-vec2(0.,.15),vec2(.4,.4),0.,vK.w>1.5?vec3(.40,.33,.20):vec3(.30,.105,.075));else if(!inPark(xz))slabs(w-vec2(0.,.15),vec2(.75,.60),.5,vec3(.262,.252,.232));else if(w.y<.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else parkStone(w);}
-  lay();
+  else{bk=(vK.z<1.25&&vK.w>.5)?smoothstep(.96,.95,w.y):0.;if(bk>.5)slabs(w-vec2(0.,.15),vec2(.4,.4),0.,vK.w>1.5?vec3(.40,.33,.20):vec3(.30,.105,.075));else if(!inPark(xz))slabs(w-vec2(0.,.15),vec2(.75,.60),.5,vec3(.262,.252,.232));else if(w.y<.46)granite(w,vec2(.9,.31),vec3(.40,.385,.35));else if(xz.x>-165.&&xz.x<-66.&&xz.y<-262.&&xz.y>-284.){gX=gX2;gY=gY2;sett(vec2(xz.x,-xz.y),vec2(.6289,.7775));}/* Arena Square runs up to the kerb of Engineers Way (p142) */else parkStone(w);}
+  lay();if(lO.z>.5)osqLines();if(lQ){gX=sX;gY=sY;gFw=sF;}
   if(i==0&&lX){float e_=-rf.y,tk=exp(-pow((e_-.95)/.34,2.))+exp(-pow((e_-2.5)/.38,2.));gC*=1.+.16*tk;gR=max(gR-.10*tk,.5);}
   else if(ostep){if(tint.r<.08)gC=vec3(abs(N.y)>.45?.13:.022);/* the dark strips let into every nosing */}
   else if(i==8){if(vK.w>2.5){gC*=.86+.28*hi(vec2(floor(w.x/.914),3.));if(vK.w>3.5)gC*=mix(.62,.92,smoothstep(.0,.03,w.y))*(.8+.3*vn(vec2(w.x*1.3,2.)));gN*=.3;}else if(bk>.5){vec2 q=fract((w-vec2(0.,.15))/.0667)-.5;float d=length(q),v=1.-smoothstep(.015,.045,max(gFw.x,gFw.y));gC*=1.+v*(smoothstep(.40,.30,d)*.22-.12);gN+=vec3(q*smoothstep(.40,.30,d)*(1.-smoothstep(.22,.12,d))*1.6*v,0.);}}

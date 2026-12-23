@@ -1,7 +1,7 @@
 // After a merge that git found nothing wrong with: does the script still use a name, or ask for an element of the page, that somebody else took out? Called by check.sh:
 // node --expose-internals source/names.cjs <src dir>   -> says which, and ends with 1. Without node's own parser it says nothing.
 const fs=require('fs'),path=require('path'),R=process.argv[2];let parse;try{parse=require('internal/deps/acorn/acorn/dist/acorn').parse}catch{process.exit(0)}
-const files=fs.readdirSync(R).filter(f=>/^\d.*\.js$/.test(f)).sort(),text=files.map(f=>fs.readFileSync(path.join(R,f),'utf8')),all=text.join('\n'),page=fs.readFileSync(path.join(R,'page.html'),'utf8'),html=page.replace(/<style>[\s\S]*?<\/style>/g,''),lost=new Map(),say=(k,w)=>(lost.get(k)||lost.set(k,new Set()).get(k)).add(w);
+const files=fs.readdirSync(R).filter(f=>/^\d.*\.js$/.test(f)).sort(),text=files.map(f=>fs.readFileSync(path.join(R,f),'utf8')),all=text.join('\n'),page=fs.readFileSync(path.join(R,'page.html'),'utf8')+fs.readFileSync(path.join(R,'keep.js'),'utf8'),html=page.replace(/<style>[\s\S]*?<\/style>/g,''),lost=new Map(),say=(k,w)=>(lost.get(k)||lost.set(k,new Set()).get(k)).add(w);
 // what the browser brings along
 const WEB=new Set(('window document navigator location localStorage sessionStorage matchMedia innerWidth innerHeight devicePixelRatio addEventListener removeEventListener requestAnimationFrame cancelAnimationFrame '+
  'createImageBitmap Image ImageData ImageBitmap HTMLElement HTMLImageElement HTMLCanvasElement HTMLVideoElement FileReader MediaRecorder getComputedStyle screen history requestIdleCallback cancelIdleCallback OffscreenCanvas Path2D '+

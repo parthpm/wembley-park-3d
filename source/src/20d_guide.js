@@ -20,7 +20,7 @@ function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'
  // wedged against something with the pedals turning: offer a way out; rescue() takes it in the end
  if(mode==='ride'&&G.stuck>5&&!touch){tip('stuck',['R'],'Back to the road');return}
  if(REST.here()&&Math.abs(bk.v)<2.5){tip('rest',['E'],'Sit down on the steps');return}
- if(match&&nearGate()){tip('seat',['E'],'Take a seat for the match');return}
+ if(match&&nearGate()){/* the choice between watching and playing is on the screen: 20d_match_play.js */if(G.cur)tip('',[],'');return}
  if(G.gap>0){G.gap-=dt;return}const q=L[G.i[id]];
  if(!q){// everything learned: stay quiet unless they stop and seem lost
   if(G.idle>8&&(mode==='ride'?Math.abs(bk.v)<.3:vel.length()<.6))tip('idle'+id,L[0].k,L[0].t);else if(G.cur)tip('',[],'');return}

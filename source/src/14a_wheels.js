@@ -1,15 +1,18 @@
 /* ---------- things on wheels that stand at the kerb: delivery scooters, hire bikes, bins, skips, diggers ----------
-   Openly licensed models (data/wheels.js names each author), turned into kit parts, so they are drawn, faded and made solid like every other prop and add no draw call. */
+   Openly licensed models (data/wheels.js names each author), turned into kit parts, so they are drawn, faded and made solid like every other prop.
+   data/wheels.js holds each model as it looks from further off, the pictures, and the outlines of the close-up shapes (what you bump into); the close-up shape is a file of its own,
+   data/wheels-<model>.js, fetched when the first thing of its kind is near (kitNear in 14a_kit.js). Until it is there the other shape stands. source/pipeline/wheels_split.py makes the files. */
 await SLO.file('data/wheels.js');
 {const un=async d=>un_(d,await inflate(d.z)),un_=(d,b)=>{const n=d.v,m=d.i,p=new Float32Array(n*3),N=new Float32Array(n*3),k=new Uint8Array(n),uv=d.t?new Float32Array(n*2):null,ix=new Uint16Array(m);let o=0;
   const s16=f=>{let v=0;for(let i=0;i<n;i++){v=(v+(b[o+i]|b[o+n+i]<<8))&65535;f(i,v)}o+=n*2};for(let a=0;a<3;a++)s16((i,v)=>p[i*3+a]=(v>32767?v-65536:v)/3000);
   let x=0,y=0,q=0;for(let i=0;i<n;i++){x=(x+b[o+i])<<24>>24;y=(y+b[o+n+i])<<24>>24;q=(q+b[o+n*2+i])&255;let u=x/127,w=y/127,z=1-Math.abs(u)-Math.abs(w);if(z<0){const t=u;u=(1-Math.abs(w))*(t>=0?1:-1);w=(1-Math.abs(t))*(w>=0?1:-1)}const L=Math.hypot(u,w,z)||1;N[i*3]=u/L;N[i*3+1]=w/L;N[i*3+2]=z/L;k[i]=q}o+=n*3;
   if(uv)for(let a=0;a<2;a++)s16((i,v)=>uv[i*2+a]=v/4095);let hi=-1;for(let i=0;i<m;i++){const v=hi+1-(b[o+i]|b[o+m+i]<<8);ix[i]=v;if(v>hi)hi=v}
   const pal=[];for(let i=0;i<d.c.length;i+=4){const c=new C().setRGB(d.c[i]/255,d.c[i+1]/255,d.c[i+2]/255,THREE.SRGBColorSpace);c._m=d.c[i+3];pal.push(c)}return{p,N,k,uv,ix,pal}};
- const MD={};await Promise.all(Object.entries(WWHEEL.m).map(async([k,d])=>{const[a,b]=await Promise.all([un(d.near),un(d.far)]);MD[k]=[b,a];d.near=d.far=null}));
+ const MD={},ASK={},near=k=>ASK[k]||(ASK[k]=(async()=>{const d=WWHEEL.m[k];await SLO.file('data/wheels-'+k+'.js');if(!d.near){ASK[k]=null;return false}MD[k][1]=await un(d.near);d.near=null;return true})());
+ await Promise.all(Object.entries(WWHEEL.m).map(async([k,d])=>{MD[k]=[await un(d.far)];d.far=null;if(SLO.full)await near(k)}));
  const pic=await loadImg(WWHEEL.atlas),WA_=()=>PRINT.add('wheels',1024,1024,(g,w,h)=>g.drawImage(pic,0,0,w,h));WWHEEL.atlas=null;
  // copy a model into the kit being built; A and B are the two colours it can be asked for in, tint recolours a photographed skin
- const put=(k,hi,o={})=>{const d=MD[k][hi?1:0],K_=SP.tgt,{p,N,ix,uv}=d,R_=uv?WA_():null,T_=o.tint?KM(o.tint,'pic'):null,pal=d.pal.map(c=>c._m===100?o.A:c._m===101?o.B||o.A:c._m===17&&T_?T_:c);for(let i=0;i<ix.length;i++){const j=ix[i],x=p[j*3],y=p[j*3+1],z=p[j*3+2],c=pal[d.k[j]],P=[x+(o.u||0),y+(o.h||0),z],n=[N[j*3],N[j*3+1],N[j*3+2]];uv?K_.vt(P,n,c,R_[0]+uv[j*2]*R_[2],R_[1]+uv[j*2+1]*R_[3]):K_.vt(P,n,c,x+z*.7,y+z*.3)}},
+ const put=(k,hi,o={})=>{const d=MD[k][hi?1:0];if(!d){/* not here yet: only the place of its picture on the sheet */if(MD[k][0].uv)WA_();return}const K_=SP.tgt,{p,N,ix,uv}=d,R_=uv?WA_():null,T_=o.tint?KM(o.tint,'pic'):null,pal=d.pal.map(c=>c._m===100?o.A:c._m===101?o.B||o.A:c._m===17&&T_?T_:c);for(let i=0;i<ix.length;i++){const j=ix[i],x=p[j*3],y=p[j*3+1],z=p[j*3+2],c=pal[d.k[j]],P=[x+(o.u||0),y+(o.h||0),z],n=[N[j*3],N[j*3+1],N[j*3+2]];uv?K_.vt(P,n,c,R_[0]+uv[j*2]*R_[2],R_[1]+uv[j*2+1]*R_[3]):K_.vt(P,n,c,x+z*.7,y+z*.3)}},
  // lean the finished kit over on its stand, to the left
  lean=a=>{const K_=SP.tgt,c=Math.cos(a),s=Math.sin(a);for(const[A,f]of[[K_.P,1],[K_.N,1]])for(let i=0;i<K_.n*3;i+=3){const y=A[i+1],z=A[i+2];A[i+1]=y*c+z*s;A[i+2]=z*c-y*s}};
  const G=h=>KM(h,'gloss'),PL=h=>KM(h,'plastic'),STL=KM('#8d9193','steel'),NYL=KM('#17191b','cloth'),STR=KM('#0f1011','cloth'),REF_=KM('#b9bdba','plastic'),PR=KM('#ffffff','print');
@@ -40,6 +43,7 @@ await SLO.file('data/wheels.js');
  PROPS.skipg=(f,hi)=>{put('skip',hi,{tint:'#3f6e4c'});load(f,hi,[KM('#a5825a','ply'),KM('#5b5a57','conc'),SOFT,KM('#8f8b82','conc'),KM('#7a3a2a','brick')])};
  PROPS.digger=(f,hi)=>put('digger',hi);
  for(const k of['skip','skipg'])if(SZ_[k])SZ_[k]=[215,40];
+ for(const[k,L]of Object.entries({moped:[0,1,2,3,4,5].map(i=>'moped'+i),derbi:['moped6','moped7'],ebike:[0,1,2].map(i=>'hire'+i),wheelie:[0,1,2,3,4].map(i=>'wheelie'+i),euro:[0,1,2,3].map(i=>'euro'+i),skip:['skip','skipg'],digger:['digger']}))for(const n of L)KFILE.set(PROPS[n],{n,ask:()=>near(k)});
 }
 // callers ask for one of three scooters; the street gets one of eight, picked by where it stands
 const MOPK=(k,x,n)=>/^moped\d$/.test(k)?'moped'+(LITE?[0,6,7][hash('mk'+x.toFixed(1)+','+n.toFixed(1))*3|0]:hash('mk'+x.toFixed(1)+','+n.toFixed(1))*8|0):k;

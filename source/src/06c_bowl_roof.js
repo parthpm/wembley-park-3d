@@ -30,4 +30,6 @@ const roofIn=(()=>{const RIM=a=>{const p=rp(a);return[p[0],p[1],rimY(a)]},oq=t=>
    float zx=abs(fract(vB.x/9.8)-.5)*2.,zg=abs(zx-vB.y)*4.9;float zz=smoothstep(.36+f.x*.8,.20,zg)*min(1.,.5/f.x);float mu=max(smoothstep(.07+f.x*.7,.03,abs(fract(vB.x/3.1)-.5)*3.1)*min(1.,.08/f.x),smoothstep(.018+f.y*.7,.008,abs(fract(vB.y*2.+.5)-.5))*min(1.,.02/f.y));float ch=max(smoothstep(.93-f.y,.95,vB.y),smoothstep(.05+f.y,.03,vB.y));
    c=mix(c,vec3(.10)*lt+uAmb*.05,mu*.7);c=mix(c,vec3(.62)*(uAmb*.42+uFlood*.10),max(zz,ch));}
   diffuseColor.rgb=c;`});m.userData.u={uFlood};m.userData.k='cl';BOWL.add(new THREE.Mesh(g,m))}
- return{at}})();
+ /* A reload may put the drone here before the teams or even the floodlights are built. */
+ return{at,under:p=>bowlSeen(p)&&p.y<at(p.x,-p.z)+.4}})();
+function bowlSeen(p=cam.position){const x=p.x,n=-p.z+0,r=Math.hypot(x,n-6);if(p.y<72)return r<138&&p.y>PIT-1;const e=Math.max(0,Math.abs(x)-66,Math.abs(n+4)-46);return p.y-72>e*.10&&r<520}

@@ -9,11 +9,28 @@
 - `src/15b_bus.js`: hand-built double-decker. `src/16_traffic.js`: car following, steering, sprung bodies, drivers, plates.
 - `data/cars.js`: six CC BY 4.0 models (authors listed in the file and in `credits.html`, which `node source/credits.mjs` writes from the data), packed by `pipeline/cars/packc.py`.
 - `data/people.js`: run `pipeline/stillpack.py` after `pack.py` to add the standing and talking clips.
-- After any change to `data/people.js`, run `node pipeline/people_runs.mjs ../data/people.js` last: it cuts the coarse bodies into the strips and fans all of them share, and makes the coarsest one for phones.
+- `data/people1-<body>.js` (computers) and `people1-<body>-p.js` (phones): what is seen of a person from less than 17 m, cut out by `pipeline/people_split.py split`. `data/people2-<body>.js`: the finest body, computers only (`people_split.py fine`). `people_split.py join` puts `people.js` together again for the scripts that write it.
+- `data/<name>-p.js` (tex, rider, nature, rooms, faces, crowd): the same file with its pictures at the size a phone shows, written by `pipeline/phone_pictures.py`. Run it after any change to the file without `-p`; `SLO.file` in `src/00b_stage.js` picks the right one.
+- `data/data.js` travels packed. `pipeline/town_pack.py open` makes it readable again for `bake2.py`, `fix_buildings.py` and `blender_scene.py`; `town_pack.py pack` packs it and proves that every number comes back the same. `src/00a_town.js` unpacks it.
+- `data/sound.js` holds what is heard first, `sound2.js` the rest: `pipeline/sound_split.py` after `kit/packsound.py`.
+- `data/wheels-<model>.js`: the close-up shape of a kerbside thing (bins, skips, scooters, hire bikes, diggers), fetched when the first of its kind is 45 to 70 m away; `data/wheels.js` has the shapes for further off and the outlines of the close-up ones, which is what you bump into. After `pipeline/wheels/packw.py`: `pipeline/wheels_split.py`, build, `node pipeline/wheels_outline.mjs`.
+- `data/far.js` and `data/life.js` travel with their number lists packed: `pipeline/numbers_pack.py open` before a script reads them, `pack` after it wrote them.
+- To change the people: `pipeline/people_split.py join` first, then the change, then run `node pipeline/people_runs.mjs ../data/people.js` last: it cuts the coarse bodies into the strips and fans all of them share, and makes the coarsest one for phones. Then `pipeline/people_split.py split`.
+
+## What is published
+- The page in the repository is one file and opens from disk. What is published is laid out from the same parts by `site.py` (called by `deploy.sh`): a small shell, the town's code as `app.<print>.js`, and every file of `data/` with a print of its content in the name. `python3 source/site.py <empty folder>` makes the same folder for a look or a test (`SITE=<folder>`).
+- `src/keep.js` keeps those files in the browser's store (Cache Storage) and asks the line only for what is not there. The shell always comes fresh and names the files that belong together. No store, no trouble: then everything loads as it always did. Tests: `tests/keep.mjs` (faults, releases, a full store), `tests/strip.mjs`.
+- `SLO.file('data/x.js')` answers true when the file has run, false when it could not be had. `SLO.with(file, fn)` builds a part whenever its file comes, `SLO.must` is for work in `LATER`.
 
 ## Controls and feel
 - One scheme for both modes: W/S go and stop, A/D turn, mouse turns the same heading. Drone: Space up, C down, flies where you look, hovers on release. Bike cruises at 28 mph, 38 with Shift; hold C to glance round.
 - `18b_tiles.js` batches instanced objects into one draw call per kind. `21_loop.js` picks a resolution the machine can hold and paces frames at 60.
+
+## Playing the match
+- `src/17d_match_sim.js` is the match everybody can watch. `S.me` is null there, and it runs exactly as before; `tests/match_numbers.mjs` gives the same figures to the last digit.
+- `src/17d_match_sim_play.js` (`FBP`) lets somebody lead one side: dribbling, assisted passes, shots, tackles, which man is yours, quick restarts, the keeper coming out, and the skill of the other side (`LEVEL`). A key only plans a touch; the ball still moves when the boot is there.
+- `src/20d_match_play.js` holds all that is seen and pressed: "Watch or Play", keys, gamepad, camera, ring, score, cards.
+- Tests: `match_play.mjs <level> <seeds>` (scripted player, no drawing), `match_monkey.mjs idle|mash|leave <seeds>`, `match_feel.mjs [seconds]` (real keys in a browser: delays and frames), `PLAY=1 match_contact.mjs` (is the drawn boot on the ball?).
 
 ## The entrance
 - `data/intro-*.mp4` have two whole pictures: the first, and one 3 s before the end. When the town is ready early the page jumps there (`land()` in `page.html`). After making the film anew, add it again: `pipeline/intro/tail.swift <film> <frame> <tail> <h264|hevc> <bits> sw`, then `keyframe.py <film> <tail> <frame> <out>` (frame = pictures - 180, moved on until keyframe.py accepts it).

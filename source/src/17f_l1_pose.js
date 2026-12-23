@@ -18,7 +18,7 @@ const LPOSE=LDATA?await(async()=>{
  const LIVE=new Uint16Array(TW*ROWS*4),used=new Int32Array(COL);
  // every clip by name, for either skeleton
  const CL={m:{},f:{}};for(const g of'mf')PD.an[g].c.forEach(([k,f0,n,dur,st],i)=>{CL[g][k]={k,s:PD.an[g],f0,n,dur,st,fi:i*120,hip:PD.an[g].hip,loop:true}});
- const X={Q:new Int16Array(b64(LDATA.q)),H:new Int16Array(b64(LDATA.h)),F:new Int16Array(b64(LDATA.f))},LOOP=new Set(['d1','d2','te','tf','lk','rm','rf']);
+ const lz=await NUMS(LDATA.z),byPose=(a,w)=>{/* one number after another through all poses -> pose by pose */const n=a.length/w,o=new Int16Array(a.length);let v=0;for(let j=0,i=0;j<w;j++){v=0;for(let f=0;f<n;f++)o[f*w+j]=v+=a[i++]}return o},X={Q:byPose(lz(),88),H:byPose(lz(),3),F:new Int16Array(b64(LDATA.f))},LOOP=new Set(['d1','d2','te','tf','lk','rm','rf']);
  LDATA.c.forEach(([k,g,f0,n,dur,st],i)=>{const c={k,s:X,f0,n,dur,st,fi:i*120,hip:PD.an[g].hip,loop:LOOP.has(k)};CL.m[k]=CL.f[k]=c});
  /* bodies: rest joints, inverse rest turns, soles, limb lengths */
  for(const[ai,A]of AV.entries()){const B=new Float32Array(b64(WPPL[ai].b)),Bi=new Float32Array(BN*4),h=A.hd,V=(i,j)=>Math.hypot(h[i*3]-h[j*3],h[i*3+1]-h[j*3+1],h[i*3+2]-h[j*3+2]);

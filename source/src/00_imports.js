@@ -11,7 +11,7 @@ const D=window.WEMBLEY,$=s=>document.querySelector(s),V3=THREE.Vector3,C=THREE.C
 const Q=new URLSearchParams(location.search);
 /* how much to ask of this device. 0: everything. 1: phones and tablets, and any browser whose last try did not live to the end: lighter pictures, no city beyond the site.
    2: two tries failed: fewer people and trees, plain windows. A page that dies leaves its mark behind, so it never dies the same way over and over. */
-const touch=matchMedia('(pointer:coarse)').matches,FAILS=(()=>{try{const k='wpu-try',a=JSON.parse(localStorage.getItem(k)||'null'),n=a&&Date.now()-a.t<9e5?a.n:0;if(!Q.has('shot'))localStorage.setItem(k,JSON.stringify({n:n+1,t:Date.now()}));return n}catch{return 0}})(),
+const touch=matchMedia('(pointer:coarse)').matches,FAILS=(()=>{const n=KEEP.fails;try{if(!Q.has('shot'))localStorage.setItem('wpu-try',JSON.stringify({n:n+1,t:Date.now()}))}catch{return 0}return n})(),
  LITE=Q.has('lite')?+Q.get('lite')||1:Math.min(2,(touch?1:0)+FAILS),mobile=LITE>0,lived=()=>{try{localStorage.removeItem('wpu-try')}catch{}};
 addEventListener('pagehide',()=>{if(performance.now()<6e4)lived()});// closed or reloaded by hand: not a failure
 /* died twice even in the lightest form: stop here and say so, instead of dying again until the browser gives up on the page */

@@ -2,7 +2,7 @@
 // node source/tests/feel_rules.mjs      needs playwright; PW=/path/that/has/node_modules/
 import {createRequire} from 'module';import {fileURLToPath} from 'url';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},100000);
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
-await p.goto('file://'+fileURLToPath(new URL('../../index.html',import.meta.url))+'?shot');await p.waitForFunction(()=>window.READY,null,{timeout:80000});
+await p.goto((process.env.SITE?'file://'+process.env.SITE+'/index.html':'file://'+fileURLToPath(new URL('../../index.html',import.meta.url)))+'?shot');await p.waitForFunction(()=>window.READY,null,{timeout:80000});
 const r=await p.evaluate(async()=>{const K=APP.keys,B=APP.bk,out=[],ok=(n,g,v)=>out.push((g?'ok   ':'BAD  ')+n+'  '+v),clr=()=>{for(const k in K)K[k]=0},go=(n,...k)=>{for(const q of k)K[q]=1;for(let i=0;i<n;i++)APP.step(1/60);for(const q of k)K[q]=0},wait=()=>new Promise(r=>setTimeout(r,30));
  APP.set({match:false,wx:'clear',tod:15});
  {let low=9;for(const[x,n,a]of[[224,320,Math.PI/2],[200,349,0],[224,378,-Math.PI/2]]){APP.ride(x,n,a,12);for(let i=0;i<240;i++){K.KeyW=1;APP.step(1/60);low=Math.min(low,B.y-APP.waterY(B.x,B.n))}clr()}ok('pond keeps the bike out',low>-.32,'lowest wheel against the water '+low.toFixed(2)+' m')}

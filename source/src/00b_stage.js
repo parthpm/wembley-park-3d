@@ -4,7 +4,12 @@
    stops if this frame has used its share. What it makes stays out of sight until its shaders and pictures are on the graphics card.
    ?full (or ?shot) builds everything in one go, as before. */
 const SLO={on:false,full:Q.has('shot')||Q.has('full'),end:1e18,go:[],q:[],swap:new Map(),slow:[],t0:0,k:0,need:{},mats:new Set(),
- file(f){return this.need[f]||(this.need[f]=new Promise(r=>{const s=document.createElement('script');s.src=f;s.onload=s.onerror=r;document.head.append(s)}))},
+ /* Whichever comes first releases the other as well. */
+ retry(ms){return new Promise(r=>{const done=()=>{clearTimeout(t);removeEventListener('online',done);r()},t=setTimeout(done,ms);addEventListener('online',done)})},
+ /* a file of data/, run once: true when it is there (its window.W... is set), false when it could not be had after three tries: then the ride goes on without that part, and whoever asks again gets a new try.
+    Before the ride a required file is tried for half a minute more */
+ file(f,required=true){f=KEEP.pick(f);return this.need[f]||(this.need[f]=(async()=>{let ok=await KEEP.run(f);for(let i=0;!ok&&required&&!window.PLAY&&i<7;i++){await SLO.retry(4000);ok=await KEEP.run(f)}if(!ok)delete this.need[f];return ok})())},
+ /* a file somebody cannot do without */async must(f){if(!await this.file(f))throw Error(f+' is not to be had now')},
  // called at the end of every frame: carry on building until this frame's share is used up
  pump(ms){const g=this.go;if(!g.length)return;this.go=[];this.t0=performance.now();this.end=this.t0+ms;for(const f of g)f()}};
 /* how long a frame may build on: what is left of it once the page has done its own work, and little when the last one came late. A place you are about to reach may ask for more */
@@ -20,7 +25,13 @@ let match=true,sigHead=null,SEATS=null;const _a=new V3(),_b=new V3(),WST=window.
 SLO.begin=()=>{if(SLO.full)return;SLO.on=true;SLO.t1=performance.now();SLO.end=0;SLO.hook(scene,BOWL)};
 SLO.hook=(...R)=>{const was=R.map(r=>{const add=r.add;r.add=function(...o){for(const q of o){add.call(r,q);if(SLO.on&&!q.userData.shown&&!q.isLight)SLO.hide(q)}return r};return()=>{r.add=add}});SLO.add=()=>was.forEach(f=>f())};
 // a part of the world that is made only when it is wanted, after all the rest is done: the same slices, the same hiding until it is ready
-SLO.part=async(fn,...R)=>{SLO.on=true;SLO.end=0;SLO.hook(...R);await breathe(0);await fn();await SLO.show();SLO.add();SLO.on=false;SLO.end=1e18};
+/* A file can arrive while a transition is building a place. Only one part at a time owns the hooks, hidden objects and frame budget. */
+SLO.parts=Promise.resolve();
+SLO.part=(fn,...R)=>{const run=async()=>{SLO.on=true;SLO.end=0;SLO.hook(...R);
+ try{await breathe(0);await fn();await SLO.show()}finally{SLO.add();SLO.on=false;SLO.end=1e18}};
+ return SLO.parts=SLO.parts.then(run,run)};
+/* a part that hangs on one file. Is it not to be had, the rest is built without waiting for it, and the part follows, in slices like everything late, once the file has come after all */
+SLO.with=async(f,fn,...R)=>{if(await SLO.file(f,false))return fn();(async()=>{for(;;){await SLO.retry(20000);if(await SLO.file(f))break}while(SLO.on||ZONE.busy||!window.READY)await new Promise(r=>setTimeout(r,500));if(SLO.full)await fn();else await SLO.part(fn,...R)})().catch(e=>console.error('late',f,e))};
 // built but not ready to be drawn: reads as invisible whatever its owner sets, and gets its own setting back later
 SLO.hide=q=>{if(Object.getOwnPropertyDescriptor(q,'visible')?.get)return;let v=q.visible;SLO.q.push(q);ZONE.cur?.push(q);Object.defineProperty(q,'visible',{configurable:true,enumerable:true,get:()=>false,set:x=>{v=x}});q.userData.show=()=>{delete q.userData.show;Object.defineProperty(q,'visible',{configurable:true,enumerable:true,writable:true,value:v})}};
 /* The library makes the programs for shadows and for the picture effects at the first draw, one after another, and waits for each. Here they are asked for ahead of time.
@@ -31,7 +42,7 @@ SLO.depth=o=>{if(!o.castShadow&&!o.userData.kept||!o.isMesh||!o.geometry)return;
   const d=c||new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.side=side;d.map=m.map||null;d.alphaMap=m.alphaMap||null;d.alphaTest=m.alphaTest;const w=o.material,q=o.children,fog=PRE.s.fog;o.material=d;o.children=[];PRE.s.fog=null;/* the shadow pass knows no fog, and it draws into a target: asked for without one, the program would get the screen's colours built in */const rt=renderer.getRenderTarget();renderer.setRenderTarget(PRE.shadow);try{renderer.compile(o,cam,PRE.s);const p=renderer.properties.get(d).currentProgram;SLO.dk.set(k,p);PRE.want(o,d,p,1)}catch{}renderer.setRenderTarget(rt);PRE.s.fog=fog;o.material=w;o.children=q}};
 SLO.effects=()=>{const r=renderer.render,e=new THREE.Scene();renderer.render=(s,c)=>{if(!s.isScene)renderer.compile(s,c,e)};try{comp.render()}finally{renderer.render=r;renderer.setRenderTarget(null)}};
 // every picture that is wanted and not on the card yet
-SLO.pictures=()=>{PIC.first();PNEAR.first();const S=new Set(),at=t=>{if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&!S.has(t)){S.add(t);if(renderer.properties.get(t).__version!==t.version)renderer.initTexture(t);/* on the card: the drawing it came from goes at once, not when all is built */if(LITE&&!LEAN.keep&&!SLO.full)leanTex(t)}};scene.traverse(o=>{for(const m of[].concat(o.material||[])){for(const k in m)at(m[k]);const u=renderer.properties.get(m).uniforms;if(u)for(const k in u)at(u[k]?.value)}})};
+SLO.pictures=()=>{PIC.first();const S=new Set(),at=t=>{if(t?.isTexture&&!t.isRenderTargetTexture&&t.version>0&&!S.has(t)){S.add(t);if(renderer.properties.get(t).__version!==t.version)renderer.initTexture(t);/* on the card: the drawing it came from goes at once, not when all is built */if(LITE&&!LEAN.keep&&!SLO.full)leanTex(t)}};scene.traverse(o=>{for(const m of[].concat(o.material||[])){for(const k in m)at(m[k]);const u=renderer.properties.get(m).uniforms;if(u)for(const k in u)at(u[k]?.value)}})};
 SLO.ready=()=>renderer.info.programs.every(p=>p.isReady());
 // compile, send pictures to the card, then show: nearest things first. Runs beside the build, one after another
 SLO.show=()=>{if(!SLO.on)return;const L=SLO.q.splice(0).filter(q=>q.parent),W=new Map(SLO.swap);SLO.swap.clear();return SLO.last=(SLO.last||Promise.resolve()).then(()=>SLO.show_(L,W)).catch(e=>{console.error('show',e);L.forEach(q=>q.userData.show?.())})};
@@ -91,7 +102,7 @@ SLO.hall=async()=>{const q=window.WSND?.roar,a=window.EAR||SLO.device();if(!q||!
  /* swells once the device runs, not before: the touch is answered by the crowd */const up=()=>{if(a.state==='running'&&!SLO.crowd.gone)g.gain.setTargetAtTime(.34,a.currentTime,.45)};SLO.crowd={gone:0,end(){if(this.gone)return;this.gone=1;const t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.55);setTimeout(()=>{try{s.stop();g.disconnect()}catch{}},4000)}};up();a.addEventListener('statechange',up)}catch(e){console.warn('sound of the hall',e.message)}};
 SLO.device=()=>{if(!SLO.full)try{return SLO.sound=window.EAR||(window.EAR=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'}))}catch{}return null};
 // needed before the ride: keep them coming while the ground and the walls are made
-Promise.all(['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'].map(f=>SLO.file('data/'+f+'.js'))).then(()=>{window.ENT?.start('files are here');if(!SLO.full)SLO.file('data/sound.js').then(SLO.hall)/* last in the row, so it holds nothing up */});/* on a slow line the opening film waits for them */
+Promise.all(KEEP.first.map(f=>SLO.file('data/'+f+'.js'))).then(()=>{window.ENT?.start('files are here');if(!SLO.full)SLO.file('data/sound.js').then(SLO.hall)/* last in the row, so it holds nothing up */});/* on a slow line the opening film waits for them */
 /* opening the sound device blocks the page for 0.1 s, unless the browser's sound service is awake already: asking for the list of devices wakes it without waiting */
 if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>SLO.sound||SLO.device(),()=>{})}catch{}
 /* ---------- a list of numbers that grows without litter ----------

@@ -1,0 +1,22 @@
+/* The other cyclists ride like people. The eye goes from one to the next for three minutes of game time, and every one of them within 140 m of it is watched in every picture. Reported, in seconds:
+     legs   standing while the legs turn                side   moving more than 25 degrees off the way the bicycle points
+     jump   more than 30 cm in one picture              turn   a circle tighter than 2.2 m
+     person closer than 60 cm to somebody on foot       bike   closer than 60 cm to another cyclist
+     car    inside a vehicle                            solid  inside something solid
+   node source/tests/cyclists.mjs [folder] [seconds] [match]       needs playwright; PW=/path/that/has/node_modules/ */
+import{createRequire}from'module';import{fileURLToPath}from'url';import path from'path';const{chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
+const A=process.argv.slice(2),dir=path.resolve(A[0]||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')),secs=+(A[1]||180),match=A.includes('match');
+const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:320,height:180}});let bad=0;p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);bad++});setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},170e3);
+await p.goto('file://'+dir+'/index.html?shot');await p.waitForFunction(()=>window.READY,null,{timeout:60000});
+await p.evaluate(m=>{APP.set({match:m,wx:'clear',tod:14});APP.step(.01);const L=PPL.LIFE.cy,G=APP.lab(),q=window.CY={f:0,S:{},ev:[],still:0,ms:0,seen:0,lo:9};const at=c=>({x:c.x??c.px,n:c.n??c.pn,a:c.a??c.yw,k:c.k});let prev=null;
+ q.run=(k,hop)=>{const dt=1/30;for(let s=0;s<k;s++,q.f++){const w=(q.f/hop|0)%L.length,h=at(L[w]);if(q.f%hop===0){APP.ride(-815,1150,0,0);APP.setMode('orbit')}if(q.f%15===0){const y=APP.hP(h.x,h.n);APP.cam([h.x+7,y+3,h.n-7],[h.x,y+1,h.n])}
+   const t0=performance.now();APP.step(dt);q.ms+=performance.now()-t0;const C=APP.x.cam.position,now=L.map(at),fresh=q.f%hop<90;const E=(k,i,c,w)=>{q.S[k]=(q.S[k]||0)+dt;if(q.ev.filter(e=>e[0]===k).length<6||q.ev.at(-1)[0]!==k&&q.ev.length<200)q.ev.push([k,i,+(q.f*dt).toFixed(1),+c.x.toFixed(1),+c.n.toFixed(1),w])};
+   if(prev)now.forEach((c,i)=>{const o=prev[i],dx=c.x-o.x,dn=c.n-o.n,d=Math.hypot(dx,dn),v=d/dt,e=Math.hypot(c.x-C.x,c.n+C.z);if(!Number.isFinite(c.x+c.n+c.a)){E('jump',i,{x:0,n:0},'not a number');return}if(e>140||Math.hypot(o.x-C.x,o.n+C.z)>140)return;q.seen+=dt;if(v<.05)q.still+=dt;if(d>.3){E('jump',i,c,+d.toFixed(2));return}
+     const dk=(((c.k-o.k)%1)+1)%1;if(v<.1&&dk>.001&&dk<.999)E('legs',i,c,+dk.toFixed(3));if(v>.4){const g=Math.atan2(dn,dx)-c.a,s=Math.abs(Math.atan2(Math.sin(g),Math.cos(g)));if(s>.436)E('side',i,c,Math.round(s*57.3))}const da=Math.abs(Math.atan2(Math.sin(c.a-o.a),Math.cos(c.a-o.a)));if(da>.004){const r=d/da;if(v>.3)q.lo=Math.min(q.lo,r);if(r<2.2)E('turn',i,c,+r.toFixed(2))}
+     if(fresh)return;const y=APP.hP(c.x,c.n);if(v>.3)for(const P of[APP.people,APP.STILL])for(const m of P){if(m.gx===undefined||m.vis===0||m.act||m.bad||Math.abs(m.gx-c.x)>.6||Math.abs(m.gn-c.n)>.6)continue;const z=Math.hypot(m.gx-c.x,m.gn-c.n);if(z<.6&&Math.abs((m.gy??y)-y)<1.5)E('person',i,c,+z.toFixed(2)+(P===APP.people?' walks':' stands')+' v'+v.toFixed(1))}
+     now.forEach((m,j)=>{if(j!==i&&Math.hypot(m.x-c.x,m.n-c.n)<.6)E('bike',i,c,j)});for(const m of G.VT){const X=c.x-m.x,Z=c.n+m.z,s=Math.sin(m.a),u=Math.cos(m.a);if(Math.abs(X*u+Z*s)<m.len/2+.2&&Math.abs(-X*s+Z*u)<(m.mod.w||.95)+.1&&Math.abs(m.y-y)<3)E('car',i,c,m.mod.k+' v'+m.v.toFixed(1))}
+     if(G.solidPush(c.x,c.n,.2,y+.3)||G.wallPush(c.x,c.n,.2,y))E('solid',i,c,'')});prev=now}}},match);
+const all=secs*30,hop=Math.max(120,Math.floor(all/16));for(let i=0;i<all;i+=300)await p.evaluate(([k,h])=>CY.run(k,h),[Math.min(300,all-i),hop]);
+const r=await p.evaluate(()=>({S:CY.S,ev:CY.ev,still:CY.still,seen:CY.seen,ms:CY.ms/CY.f,lo:CY.lo}));await b.close();
+const lim={legs:.2,side:.2,jump:0,turn:0,person:1.5,bike:.2,car:1,solid:0};for(const k in lim){const v=r.S[k]||0;if(v>lim[k])bad++;console.log((v>lim[k]?'BAD ':'ok  ')+k.padEnd(7),v.toFixed(1).padStart(6)+' s',r.ev.filter(e=>e[0]===k).slice(0,5).map(e=>'#'+e.slice(1).join(' ')).join(' | '))}
+console.log(`riders watched for ${r.seen.toFixed(0)} s together, ${r.still.toFixed(0)} s of it standing; tightest circle ${r.lo.toFixed(1)} m; ${r.ms.toFixed(2)} ms a step`);process.exit(bad?1:0);

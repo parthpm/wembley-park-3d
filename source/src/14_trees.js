@@ -49,7 +49,7 @@ vec3 windy(vec3 p,float flex,float ph,float fl,vec3 o,float H){float g=.55+.45*s
 LEAFP=`varying vec4 vLt;varying vec3 vLp;uniform sampler2D uVis,uLight;uniform float uNight;
 `,
 LEAFV=`{vec2 g=vec2((vT.x-(${TR.x0}.))/${GW}.,1.-(vT.z+${TR.n0}.)/${GH}.);vLt=vec4(0.,fract(float(gl_VertexID/4)*.618034+iV.y),textureLod(uVis,g,0.).r,0.);
-vLp=vec3(0.);if(uNight>0.){vec3 l=textureLod(uLight,g,0.).rgb;vLp=l*(.70+.95*l)*vec3(1.17,.93,.62)*uNight*.16*mix(.25,1.,vSh)*smoothstep(12.,1.,vT.y-iV.w);}
+vLp=vec3(0.);if(uNight>0.){${/* the map of lamps is read four metres further out from the trunk: the side towards a lamp is lit, the far side stays dark. Most light falls low in the crown, none above the lamps */''}vec2 o=vT.xz-instanceMatrix[3].xz;o*=4./max(length(o),1.);vec3 l=textureLod(uLight,g+o*vec2(${1/GW},${-1/GH}),0.).rgb;float y=vT.y-iV.w;vLp=l*1.5/(1.+l*2.6)*vec3(1.34,.80,.46)*uNight*.90*mix(.12,1.,vSh)*(1.15-.55*smoothstep(2.,9.,y))*smoothstep(15.,9.,y);}
 }`,
 /* sun or shade on a leaf: two looks (phones) or four, a leaf's width apart, in place of up to sixteen; in a crown nobody sees a soft edge. Read here and not at the corners: there the card would have to wait for the shadow picture
    before it could begin with the frame. What hangs less than 80 cm before it does not count: small sprays shaded each other far more than large ones, and the crown grew darker as one came near */
@@ -70,7 +70,7 @@ leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2
    reflectedLight.directDiffuse+=tc*directLight.color*back*thr*.85*mix(uLf>.98?.5:.22,1.,vSh);
    #endif
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.95,1.05,.7)*uAmb*.42*(uLf>.98?.4+.6*vSh:vSh);${/* leaves are thin: deep in the shade they are a dark green with light coming through, most of it where the sun stands behind the crown, never black. What is lit already gets none of this */''}float dk=1.-smoothstep(.0,.13,dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.3,.6,.1))/(dot(uAmb,vec3(.3,.6,.1))+1e-4));reflectedLight.indirectDiffuse+=pow(diffuseColor.rgb,vec3(.82))*vec3(.86,1.12,.44)*dk*mix(.5,1.,gvis)*(1.-uNight)*(uAmb*mix(.17,.065,uSK.w)+uSunC*.022*pow(max(dot(-VV,uSunD)*.5+.5,0.),3.));}`,
-  'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.7)*vLp;'},'vMapUv=a2.xy;',LEAFV,LEAFP);return m},
+  'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.35)*vLp;'},'vMapUv=a2.xy;',LEAFV,LEAFP);return m},
 leafDepth=vt=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:natT.leaf,alphaTest:.42,side:2});return vtPatch(m,vt,'',{},'vMapUv=a2.xy;')},
 barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;uniform highp sampler2DArray tBk;'+LMG,{'color_fragment':`#include <color_fragment>
  float ly=floor(vB.w+.5);vec3 bk=pow(texture(tBk,vec3(vB.xy,min(ly,3.))).rgb,vec3(2.2));float bl=dot(bk,vec3(.33));

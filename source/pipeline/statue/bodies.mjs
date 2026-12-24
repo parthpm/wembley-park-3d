@@ -1,0 +1,3 @@
+// node bodies.mjs <work folder> : the first body of data/match.js (Microsoft Rocketbox, MIT) as plain numbers, for its head, hands and boots
+import fs from 'fs';const window={};new Function('window',fs.readFileSync(new URL('../../../data/match.js',import.meta.url),'utf8'))(window);const b=s=>Buffer.from(s,'base64'),ab=x=>x.buffer.slice(x.byteOffset,x.byteOffset+x.length);
+const A=window.WMATCH.av[0],L=A.l[0];fs.writeFileSync(process.argv[2]+'/bodies.json',JSON.stringify({H:A.h,P:[...new Int16Array(ab(b(L.p)))].slice(0,L.n*3).map(x=>x/8000),I:[...new Uint16Array(ab(b(L.i)))],B:[...b(L.b)].slice(0,L.n*4),W:[...b(L.w)].slice(0,L.n*4),pt:[...b(L.pt)].slice(0,L.n)}));

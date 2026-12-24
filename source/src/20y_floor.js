@@ -7,8 +7,8 @@
    The eye sees brightness finely and colour coarsely. So brightness is kept at full size, one byte a point, and colour, roughness and holes in a second store of a quarter of the points each way:
    13 MB together instead of 40, and nobody can tell.
    In the rain the ground mirrors the town and needs its full program: then, and until the store is painted for the first time, everything is as before. */
-const FLOOR={on:!!(PHONE&&PHONE.floor),st:{px:0,rects:0,full:0},ok:false,min:0};
-if(FLOOR.on){const[N,MM,L]=PHONE.floor,T0=MM/1000,G=64,K=.46,LEAD=.32,
+/* Computers have it as well, with finer and more points: on a fine screen the ground alone took 4 of 27 ms */const FLOOR={on:PHONE?!!PHONE.floor:!Q.has('nofloor'),st:{px:0,rects:0,full:0},ok:false,min:0};
+if(FLOOR.on){const[N,MM,L]=PHONE?PHONE.floor:[2048,2,11],T0=MM/1000,G=64,K=.46,LEAD=.32,
  Q4=4,rl=new THREE.WebGLArrayRenderTarget(N,N,L,{depthBuffer:false}),rc=new THREE.WebGLArrayRenderTarget(N/Q4,N/Q4,L,{depthBuffer:false}),
  F={uFl:{value:rl.texture},uFr:{value:rc.texture},uFc:{value:new THREE.Vector4()},uFn:{value:0}},
  R={uR:{value:new THREE.Vector4()},uTx:{value:T0},uFar:{value:6},uHole:{value:0},uDeck:{value:0},uPart:{value:0},uCore:{value:tCore},uBig:{value:tBig}},
@@ -28,7 +28,7 @@ if(FLOOR.on){const[N,MM,L]=PHONE.floor,T0=MM/1000,G=64,K=.46,LEAD=.32,
   ${/* four reads along the longer side of the point, their layers a quarter apart: from layer to layer there is no line */''} for(int i=0;i<4;i++){float k=float(i)*.25+.125,y=min(floor(l+k),${L-1}.);float b=texture(uFl,vec3((p+mj*(k-.5))*exp2(-y)*${(1/(N*T0)).toFixed(8)},y)).r;m+=b*b;}
   for(int i=0;i<2;i++){float k=float(i)*.5+.25,y=min(floor(l+k),${L-1}.);fs+=texture(uFr,vec3((p+mj*(k-.5))*exp2(-y)*${(1/(N*T0)).toFixed(8)},y));}fs*=.5;fs.rgb*=m*.75;}
  if(fs.a<.42)discard;diffuseColor.rgb=fs.rgb;float gvis=skyAt(vW,0.);`,
-  roughnessmap_fragment:'float roughnessFactor=(fs.a-.4)/.6;',aomap_fragment:VIS+GREYSHINE('reflectedLight.indirectSpecular'),emissivemap_fragment:'if(uNight>0.)totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*1.05;'});
+  roughnessmap_fragment:'float roughnessFactor=(fs.a-.4)/.6;',aomap_fragment:VIS+(PHONE?GREYSHINE('reflectedLight.indirectSpecular'):''),emissivemap_fragment:'if(uNight>0.)totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*1.05;'});
  mat.userData.k='floor';mat.userData.u=F;
  let own=null,sig=-1,prog=0,fast=0;const was=new THREE.Vector3(1e9,0,0);const fw=new THREE.Vector3(),lead=new THREE.Vector2(),hole=()=>own&&own.find(o=>!o.m.userData.yard).old.userData.u.uHole.value;
  // one box of a layer, in its own points; where it runs over the rim of the loop it goes on at the other side
@@ -47,14 +47,14 @@ if(FLOOR.on){const[N,MM,L]=PHONE.floor,T0=MM/1000,G=64,K=.46,LEAD=.32,
   if(!prog){if(FLOOR.busy||!there())return;prog=1}
   // painted anew when what it is painted from has changed
   const v=U.uCls.value.version+U.uCls2.value.version+tCore.version+tBig.version+hole()*1e6;if(v!==sig){sig=v;R.uHole.value=hole();at.fill(null)}
-  const wet=U.uWet.value>0;if(!wet){
+  const wet=U.uWet.value>0||!PHONE&&U.uSK.value.w>.5&&U.uNight.value<.5/* computers: worn stone mirrors a grey sky too, and only the full program does that */;if(!wet){
    cam.getWorldDirection(fw);const q=Math.hypot(fw.x,fw.z)||1,k=1-Math.exp(-dt*3);lead.x+=(fw.x/q*LEAD-lead.x)*k;lead.y+=(fw.z/q*LEAD-lead.y)*k;
    // from high up the finest layers would not be read: they are left out
    const h=Math.max(1,cam.position.y-groundAt(cam.position.x,-cam.position.z,cam.position.y)),far=clamp(Math.floor(Math.log2(h*.0007/T0)),0,L-3),v=dt>0?Math.hypot(cam.position.x-was.x,cam.position.z-was.z)/dt:0;was.copy(cam.position);
-   /* nor faster than any bike goes (the drone, a film): the finest layer would be painted all the time. It goes and comes gradually */fast=clamp(fast+(v>16?1:v<14?-1:0)*dt*1.5,0,1);const low=Math.max(far,fast===1?1:0);let room=N*N/2;
+   /* nor faster than any bike goes (the drone, a film): the finest layer would be painted all the time. It goes and comes gradually */fast=clamp(fast+(v>16?1:v<14?-1:0)*dt*1.5,0,1);const low=Math.max(far,fast===1?1:0);let room=PHONE?N*N/2:N*N/8/* the store of a computer has four times the points: painted in small pieces, or the first seconds stop */;
    for(let l=L-1;l>=low;l--){const[x,y]=want(l);let a=at[l];
     // empty, or far away from where it was: painted whole, a piece a frame, the coarse ones first
-    if(!a||Math.abs(x-a.x)>N*.4||Math.abs(y-a.y)>N*.4)a=at[l]={x,y,todo:N};while(a.todo&&room>0){const r=Math.min(a.todo,N/4);put(l,a.x,a.y+N-a.todo,N,r);a.todo-=r;room-=r*N;if(!a.todo)FLOOR.st.full++}if(a.todo)break;
+    if(!a||Math.abs(x-a.x)>N*.4||Math.abs(y-a.y)>N*.4)a=at[l]={x,y,todo:N};while(a.todo&&room>0){const r=Math.min(a.todo,PHONE?N/4:N/16);put(l,a.x,a.y+N-a.todo,N,r);a.todo-=r;room-=r*N;if(!a.todo)FLOOR.st.full++}if(a.todo)break;
     {const dx=x-a.x,dy=y-a.y;if(!dx&&!dy)continue;if(dx)put(l,dx>0?a.x+N:x,y,Math.abs(dx),N);if(dy)put(l,dx>0?x:x+(-dx),dy>0?a.y+N:y,N-Math.abs(dx),Math.abs(dy));a.x=x;a.y=y;room-=(Math.abs(dx)+Math.abs(dy))*N}}
    for(let l=0;l<low;l++)at[l]=null;let m=L;while(m>0&&at[m-1]&&!at[m-1].todo)m--;FLOOR.min=m;const f=Math.max(m,m<2?fast:0);
    /* it takes over only when the finest layer is there; one that comes later melts in */F.uFn.value=FLOOR.ok?Math.max(F.uFn.value-dt*4,f):f;FLOOR.ok=m<=low||FLOOR.ok&&m<=low+2;F.uFc.value.set(cam.position.x,cam.position.z,lead.x,lead.y)}

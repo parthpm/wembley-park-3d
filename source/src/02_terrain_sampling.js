@@ -10,15 +10,16 @@ function inPoly(p,x,n){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){co
 // Olympic Way centreline (OSM way 287131757)
 const OW=[[-6,150],[-6,172],[-6,234],[-6.6,266],[-7,285],[-8,296],[-11,409],[-15,529],[-16,542],[-18,640],[-20,706],[-23,731],[-34,764.5],[-37.8,781],[-38,790]];
 const owX=n=>{for(let i=1;i<OW.length;i++)if(n<=OW[i][1]){const a=OW[i-1],b=OW[i];return lerp(a[0],b[0],clamp((n-a[1])/(b[1]-a[1]),0,1))}return -38};
-const ST0=5.05,ST1=13.7,SN0=265.6,SN1=233.8,NR=48,ST_L=4;          // Olympic Steps: 48 risers, 4 flights
+const ST0=5.05,ST1=13.7,SN0=265.6,SN1=233.8,NR=48,ST_L=4,          // Olympic Steps: 48 risers, 4 flights
+ STW=-24.9,STE=13.2,STRIP=-23.93; // their west and east edge (laser survey: 38 m, middle -5.8) and the first of the nine light strips, 4.52 m apart; everything on them hangs on this one number
 /* treads of 45 cm and landings 4 m deep: a flight measures 5 m in p007, and p003 and p091 look down on the wide landings with their two ribbed strips */
 const stair=[];{const land=ST_L,tr=((SN0-SN1)-3*land)/44;let n=SN0,y=ST0;for(let f=0;f<4;f++){for(let i=0;i<12;i++){y+=(ST1-ST0)/NR;stair.push([n,y]);if(i<11)n-=tr}n-=f<3?land:0}}
 const ST_R=(ST1-ST0)/NR;function stepY(n){let y=ST0;for(const s of stair){if(n<=s[0])y=s[1];else break}return y}
 const HALL_Y=9.2;
-/* the station steps: t metres up them from the foot, s across them (east +). Three flights of 14 with two landings, read off photographs p045, p055 and p056; foot, head and width are the mapped ones */
-const STN=(()=>{const a=[-34,764.5],b=[-37.8,781.2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,un=(b[1]-a[1])/L,LAND=1.6,run=(L-2*LAND)/3,Y0=2.15,RI=(HALL_Y-Y0)/42,T=[0,run,run+LAND,2*run+LAND,2*run+2*LAND,L],
+/* the station steps: t metres up them from the foot, s across them (east +). Three flights of 14 with two landings, read off photographs p045, p055 and p056; their place, turn and width from the open laser survey: they climb almost due north, and the front edge of the roof runs due west to east */
+const STN=(()=>{const a=[-33.4,764],b=[-34.5,780.1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,un=(b[1]-a[1])/L,LAND=1.6,run=(L-2*LAND)/3,Y0=2.15,RI=(HALL_Y-Y0)/42,T=[0,run,run+LAND,2*run+LAND,2*run+2*LAND,L],
  h=t=>{if(t<=0)return Y0;if(t>=L)return HALL_Y;const k=Math.min(2,Math.floor(t/(run+LAND))),u=Math.min(1,(t-k*(run+LAND))/run);return Y0+RI*14*(k+u)};
- return{a,L,ux,un,run,LAND,RI,T,h,t:(x,n)=>(x-a[0])*ux+(n-a[1])*un,s:(x,n)=>(x-a[0])*un-(n-a[1])*ux,y:(x,n)=>{const t=(x-a[0])*ux+(n-a[1])*un;return t<=0?Math.max(Y0,hT(x,n)+.01):Math.min(HALL_Y,h(t)+RI*.5)}}})();
+ return{a,b,L,roof:[[-52.5,780.6],[-7.5,779.4],[-5.5,784],[-29.5,800.5],[-40.5,801]]/* the high roof, seen from above in the survey */,ux,un,run,LAND,RI,T,h,t:(x,n)=>(x-a[0])*ux+(n-a[1])*un,s:(x,n)=>(x-a[0])*un-(n-a[1])*ux,y:(x,n)=>{const t=(x-a[0])*ux+(n-a[1])*un;return t<=0?Math.max(Y0,hT(x,n)+.01):Math.min(HALL_Y,h(t)+RI*.5)}}})();
 function owY(n){if(n<SN1)return ST1;if(n<SN0)return stepY(n);if(n>764.5)return STN.y(owX(n),n);return hT(owX(n),n)+.06}
 
 // facade style lookup (data/styles.js, read off photographs)

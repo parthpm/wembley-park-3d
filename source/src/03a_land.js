@@ -10,6 +10,8 @@
  L([-219,31.8,-209.4,31.8,-209.4,24.4,-219,24.4],'#4f7a35','#0f0');L([-187.6,56,-184.4,56,-184.2,9,-190,9,-190,21,-187.2,22],'#4d5a30','#0f0');
  // Union Park play park: one teal soft floor under and behind the sail, planting round it (aerial)
  L([67,276,70,281,76,284,83,285,90,283.6,95,280.4,97.6,275,99.2,269.6,95.4,261.4,80,268.2,74,271.8],'#5a7f74','#707');
+ // before the Canopy nursery: warm sand-coloured bound gravel, no joints, from the wall out to the grass 7.5 m off (the photograph shows this stretch and no further)
+ L([113.4,233.7,118.9,239.5,134.3,224.6,128.8,218.8],'#b7926f','#00f');
  // 5. Samovar Space, south to north: cabin deck, painted rubber floor, artificial lawn (aerial)
  L([-47.6,296.6,-24.6,297,-25,306.6,-47.7,306.2],'#77746c','#707');L([-47.7,306.2,-25,306.6,-25.2,320.6,-48,320.2],'#33405e','#707');L([-48,320.2,-25.2,320.6,-25.8,351.8,-48.6,351.2],'#4f8a3c','#0f0');
  // 4. stone apron round the pool's west and south sides, and the paved lobe between its arms (aerial, p048)
@@ -18,7 +20,7 @@
  {const c=(r,q=[])=>{for(let i=0;i<44;i++){const a=i/44*6.283;q.push(179+Math.cos(a)*r,185.2+Math.sin(a)*r)}return q};L(c(9.6),'#c9c1ae','#000');}
  // 20. plot NW04: worn concrete and tarmac. 21. the yard west of the Pixar venue (both aerial)
  for(const o of HARDSITE)L(o.p,o.i===163591337?'#8f8b80':'#a1937c','#707');
- L([126,514,150,527,187,524,200,517,170,497,166,470,150,455,132,478],'#a89a82','#707');L([146,452,166,452,196,402,224,372,230,378,226,448,205,500,186,514,170,494,168,462],'#7f7c75','#f00');L([196,394,213,379,245,348,251,346,256,352,236,372,222,392,205,402],'#a3917a','#770');
+ L([126,514,150,527,187,524,200,517,170,497,166,470,150,455,132,478],'#a89a82','#707');L([146,452,152,441,170,423.5,196,398.5,226,369.5,231,372,227,449,205,500,186,514,170,494,168,462],'#64625e','#f00');L([196,394,213,379,245,348,251,346,256,352,236,372,222,392,205,402],'#64625e','#f00');/* and on it pale strips of concrete (photographs, October 2026) */L([180,430.2,181.4,431.7,184.7,432.2,182.8,430.1],'#aaa598','#770');L([222.2,380,215.6,395.2,209,398.6,202.4,403.6,203.5,405.2,210,400.4,217.1,397.3,224.1,380.8],'#a6a195','#770');
  // the concrete plant off South Way: pale cement-dusted hardstanding, sand-coloured aggregate bays (aerial)
  L([130,-146,150,-126,176,-106,190,-86,208,-80,212,-96,212,-146],'#a7a39a','#707');L([160,-140,164,-128,178,-117,186,-122,184,-136,172,-143],'#c4c1b8','#707');L([190,-92,205,-82,211,-92,209,-112,199,-116,188,-104],'#b99a6c','#770');
  // yard aprons on First Way, the gravel court off Elmside Road, brick paths through the old gardens

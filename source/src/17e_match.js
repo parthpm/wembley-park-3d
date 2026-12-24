@@ -227,7 +227,7 @@ if(Q.has('shot'))window.MXD={MX,BT,BODY,NB,actors,LV,HP,FKp};MX.fr=0;MX.ready=tr
 let mStart=false;window.MCOST=dt=>bowlStep(dt,0);const a_off=o=>{if(ACT_.g)for(const g of ACT_.g)g.visible=!o};
 MX.step_=(dt,T,day,see)=>{MATCH.on=day;MX.fr=(MX.fr||0)+1;const S=FB.S;a_off(!day);if(!day||!see)STG.clear();if(!day){mStart=false;MATCH.hour=null;STG.off(true,dt);if(see)MX.draw(dt);return}
  STG.off(false,dt);
- /* the watched match is the final of 16 May 2026 at the hour it is outside; match day chosen again begins the day again */const R_=FB.real;if(!mStart){mStart=true;const h=tod>12&&tod<17.4?tod:14.2;mode==='seat'&&h<15?R_.seek(0)/* the seat was asked for before the teams were ready: the day begins with the kick-off */:R_.seek((h-15)*3600,see&&MX.walk)}
+ /* the watched match is the final of 16 May 2026 at the hour it is outside; match day chosen again begins the day again */const R_=FB.real;if(!mStart){mStart=true;const h=tod>12&&tod<17.4?tod:14.2;MATCH.sat=mode==='seat';R_.quick=MATCH.sat?1:8;MATCH.sat?R_.seek(0)/* the seat was asked for before the teams were ready: the day begins with the kick-off */:R_.seek((h-15)*3600,see&&MX.walk)}
  R_.tick(dt,see);STG.subs?.(dt,see);STG.cones?.();uCrw.value.w=R_.empty();MATCH.hour=R_.hour();inside();
  // the game runs whether or not anyone looks: it costs a tenth of a millisecond, so nobody ever comes back to a frozen pitch
  const n=dt>.034?2:1;for(let i=0;i<n;i++)FB.step(dt/n,i>0);if(!see){const m=MATCH;m.minute=Math.floor(S.clk/60);m.second=Math.floor(S.clk%60);m.score[0]=S.score[0];m.score[1]=S.score[1];m.intensity=.2;m.phase=S.phase;m.lastEvent=S.ev;m.whistle=S.wh;m.post=S.post||0;m.time=S.T;MX.ahead();return}

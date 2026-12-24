@@ -86,6 +86,7 @@
   // steel handrail along the ramp under the painted wall
   for(let u=5;u<S-1;u+=1.5){const x=s.X(u,1.35),n=s.N(u,1.35),x2=s.X(u+1.5,1.35),n2=s.N(u+1.5,1.35);if(!free(x,n,.2))break;rod(v(x,hT(x,n),n),v(x,hT(x,n)+1.1,n),.028);rod(v(x,hT(x,n)+1.1,n),v(x2,hT(x2,n2)+1.1,n2),.024);rod(v(x,hT(x,n)+.2,n),v(x2,hT(x2,n2)+.2,n2),.018);for(let q=1;q<8;q++){const f=q/8,X=lerp(x,x2,f),N=lerp(n,n2,f),h=lerp(hT(x,n),hT(x2,n2),f);rod(v(X,h+.2,N),v(X,h+1.1,N),.009)}SOLQ.push([x,n,x2,n2,.06,hT(x,n)-1,hT(x,n)+1.2])}
   const e=far(-185.4,63,-177.3,74.1,y);e.box(-.2,e.L+.2,0,.3,H-1.7,H+.1,C1,1);for(let u=1.5;u<e.L-1;u+=3)e.face(u,u+2.6,.05,Math.max(0,hT(e.X(u,1),e.N(u,1))-y),H-2.2,12,C2);
+  /* the Outlet's lower part: one ceiling from wall to wall; the upper part's floor stops 1.3 m short of the walls */for(const b of D.B)if(b.i===12934769&&b.t<27)R.poly(pts(b.p),[],24.6,K('#8a8782'));
   R.poly(pts([-178.2,74.1,-185.6,64,-209.6,81.3,-202,91.4]),[],T_+.02,K('#6d7550'));R.poly(pts([-190,71,-194,65.8,-184.5,65.6,-179.3,73.4,-187.6,79.2]),[],T_+.04,K('#77756f'));{const q=[[-210.3,81.2],[-202.2,92]];for(let k=0;k<=7;k++){const x=lerp(q[0][0],q[1][0],k/7),n=lerp(q[0][1],q[1][1],k/7);rod(v(x,T_,n),v(x,T_+1.1,n),.02)}rod(v(-210.3,T_+1.1,81.2),v(-202.2,T_+1.1,92),.025);rod(v(-210.3,T_+1.1,81.2),v(-185.4,T_+1.1,63.2),.025);for(let k=1;k<22;k++){const x=lerp(-210.3,-185.4,k/22),n=lerp(81.2,63.2,k/22);rod(v(x,T_,n),v(x,T_+1.1,n),.018)}}}}
 
  /* Punchdrunk Enrichment: yellow ribbed metal over a low brick base that follows the hill */

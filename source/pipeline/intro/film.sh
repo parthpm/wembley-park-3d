@@ -6,7 +6,7 @@
 # HOLD=file: no browser begins while that file is there. RUN="command" is put in front of every browser. About 40 minutes and 5 GB for both; the pictures may go when the film is in. The new files are left in <work folder>/data: look at them (check_wide.jpg, check_tall.jpg, and handover.mjs on a build that has them), then copy them to data/.
 set -u; I=$(cd "$(dirname "$0")" && pwd); R=$(cd "$I/../../.." && pwd); [ $# -ge 1 ] || { sed -n 2,4p "$0"; exit 1; }; mkdir -p "$1/data" "$1/bin"; O=$(cd "$1" && pwd); export SRC=$R LIMIT=${LIMIT:-115}
 FIRST=0; END=672; LAND=493; PIECE=${PIECE:-45}; SUB=${SUB:-16} # last picture; the one the page jumps to when the town is ready early (page.html, TAIL); pictures a piece; draws a picture
-rev=$(git -C "$R" rev-parse HEAD:index.html HEAD:data HEAD:source/pipeline/intro/shots.mjs | tr "\n" " "); [ -e "$O/rev" ] && [ "$(cat "$O/rev")" != "$rev" ] && { echo "$O holds pictures of another state of the town: take a new folder"; exit 1; }; echo $rev > "$O/rev"
+rev=$(echo $(git -C "$R" rev-parse HEAD:index.html HEAD:data HEAD:source/pipeline/intro/shots.mjs)); [ -e "$O/rev" ] && [ "$(cat "$O/rev")" != "$rev" ] && { echo "$O holds pictures of another state of the town: take a new folder"; exit 1; }; echo $rev > "$O/rev"
 for t in encode; do [ "$O/bin/$t" -nt "$I/$t.swift" ] || swiftc -O "$I/$t.swift" -o "$O/bin/$t" 2>/dev/null || exit 1; done
 open_(){ ps -axo command= | grep -E "ms-playwright/.*(chrome-headless-shell|Google Chrome for Testing) --" | grep -vE -- "--type=|grep" | grep -c .; }
 room(){ while [ $(open_) -ge ${ROOM:-3} ] || [ $(memory_pressure -Q | grep -o "[0-9]*%" | tr -d %) -lt ${FREE:-60} ] || [ -n "${HOLD:-}" -a -e "${HOLD:-/none}" ]; do sleep 7; done; }

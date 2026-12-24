@@ -18,10 +18,10 @@ const LF='"Avenir Next","Gill Sans",Arial',LOGO={
   wp(g,x,y,h,c='#fff'){g.fillStyle=c;LOGO.txt(g,'Wembley',x,y-h*.26,h*.46,500,'left',h*.035);LOGO.txt(g,'Park',x,y+h*.26,h*.46,500,'left',h*.035);return h*2.1},
   ws(g,x,y,h,c='#fff'){g.strokeStyle=c;g.lineWidth=h*.055;g.beginPath();g.ellipse(x+h*.7,y+h*.28,h*.66,h*.76,0,Math.PI,0);g.stroke();g.lineWidth=h*.10;g.beginPath();g.ellipse(x+h*.7,y+h*.30,h*.48,h*.20,0,Math.PI,0);g.stroke();g.lineWidth=h*.03;for(let i=0;i<5;i++){const a=.55+i*.51;g.beginPath();g.moveTo(x+h*.7-Math.cos(a)*h*.64,y+h*.28-Math.sin(a)*h*.74);g.lineTo(x+h*.7-Math.cos(a)*h*.40,y+h*.12);g.stroke()}g.fillStyle=c;const w=LOGO.txt(g,'WEMBLEY',x+h*1.6,y-h*.12,h*.56,700,'left',h*.02);LOGO.txt(g,'STADIUM',x+h*1.6,y+h*.33,h*.25,500,'left',h*.13);return h*1.6+w}};
 /* one screen shader for every LED surface: a sheet of slides (first half ordinary days, second half match day), wipes between them, and the lamps themselves when you are close */
-const LEDS=[];function ledMat(map,cols,rows,px,py,per){const n=cols*rows/2,m=new THREE.MeshBasicMaterial({map,side:2});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uLn:{value:n},uLc:{value:new THREE.Vector2(cols,rows)},uLp:{value:new THREE.Vector2(px,py)},uLt:{value:new THREE.Vector2(per,0)}});s.fragmentShader=`uniform float uTime,uMatch,uLn;uniform vec2 uLc,uLp,uLt;float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec2 cel(float a,vec2 u){return (vec2(mod(a,uLc.x),uLc.y-1.-floor(a/uLc.x))+clamp(u,.004,.996))/uLc;}\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec2 lu=vMapUv;float T=uTime/uLt.x+.35,s0=floor(T),f0=fract(T),o0=step(.5,uMatch)*uLn;float w0=step(lu.x+sin(lu.y*9.)*.012,smoothstep(.93,1.,f0)*1.05-.02);
+const LEDS=[];function ledMat(map,cols,rows,px,py,per,plain=0/* no joints between the modules */){const n=cols*rows/2,m=new THREE.MeshBasicMaterial({map,side:2});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uLn:{value:n},uLc:{value:new THREE.Vector2(cols,rows)},uLp:{value:new THREE.Vector2(px,py)},uLt:{value:new THREE.Vector2(per,plain)}});s.fragmentShader=`uniform float uTime,uMatch,uLn;uniform vec2 uLc,uLp,uLt;float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec2 cel(float a,vec2 u){return (vec2(mod(a,uLc.x),uLc.y-1.-floor(a/uLc.x))+clamp(u,.004,.996))/uLc;}\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec2 lu=vMapUv;float T=uTime/uLt.x+.35,s0=floor(T),f0=fract(T),o0=step(.5,uMatch)*uLn;float w0=step(lu.x+sin(lu.y*9.)*.012,smoothstep(.93,1.,f0)*1.05-.02);
  vec3 c=mix(texture2D(map,cel(mod(s0,uLn)+o0,lu)).rgb,texture2D(map,cel(mod(s0+1.,uLn)+o0,lu)).rgb,w0);
  vec2 px=lu*uLp;float fw=max(length(dFdx(px)),length(dFdy(px))),nk=clamp(1.35-fw*2.6,0.,1.);float dd=length(fract(px)-.5);c*=mix(1.,smoothstep(.52,.20,dd)*2.1+.03,nk);
- vec2 md=floor(px/16.);c*=.965+.07*hs(md);vec2 me=abs(fract(px/16.)-.5);c*=1.-.35*max(smoothstep(.485-fwidth(px.x)*.06,.5,me.x),smoothstep(.485-fwidth(px.y)*.06,.5,me.y))*clamp(1.6-fw*.12,0.,1.);c+=.012;
+ vec2 md=floor(px/16.);c*=.965+.07*hs(md);vec2 me=abs(fract(px/16.)-.5);c*=1.-.35*(1.-uLt.y)*max(smoothstep(.485-fwidth(px.x)*.06,.5,me.x),smoothstep(.485-fwidth(px.y)*.06,.5,me.y))*clamp(1.6-fw*.12,0.,1.);c+=.012;
  diffuseColor.rgb*=c;}`)};m.customProgramCacheKey=()=>'led';LEDS.push(m);return m}
 const sheet_=(cw,ch,cols,rows,F_)=>{const[c,g]=canv(cw*cols,ch*rows);F_.forEach((f,i)=>{g.save();g.translate((i%cols)*cw,(i/cols|0)*ch);g.beginPath();g.rect(0,0,cw,ch);g.clip();f(g,cw,ch);g.restore()});return tex(c)};
 const LG_=(g,x0,y0,x1,y1,cs)=>{const G=g.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>G.addColorStop(i/(cs.length-1),c));return G},
@@ -38,7 +38,7 @@ const pour=(g,x,y,w,h,sd=1,wht=.5)=>{const q=Math.min(1,420/Math.max(w,h)),W=Mat
 const tRib=sheet_(1024,64,1,1,[(g,w,h)=>{fillG(g,w,h,EEBLUE);g.fillStyle='#fff';LOGO.txt(g,'WEMBLEY CONNECTED BY EE',40,h*.54,34,500,'left',2);LOGO.ee(g,620,h/2,36)}]);tRib.wrapS=tRib.wrapT=THREE.RepeatWrapping;ledRib.forEach(m=>m.material.map=tRib);
 {const t=sheet_(1024,360,1,1,[eeWall]);screens.forEach(m=>m.material.map=t)}
 const tFacade=sheet_(1760,256,1,8,[eeWall,intimate,eeWall,eeWall,cupWall,eeWall,cupNames,eeWall]);tFacade.wrapS=THREE.RepeatWrapping;/* the panels under the station bridge let it slide past */
-const ledExtra=[];
+const ledExtra=[];let RIBBON;
 // the main screen and the two at its sides hang behind the glass and are drawn with it (06: LEDG); here are their pictures, and what goes round them
 const ledFac=(()=>{LEDG.uLF.value=tFacade;
  // the dark service band that carries the screen, and the terrace edge above it
@@ -53,7 +53,10 @@ const ledFac=(()=>{LEDG.uLF.value=tFacade;
  LEDG.uLA.value=art;
  // the ribbon screen on the podium edge over the entrance
  const wel=(g,w,h)=>{fillG(g,w,h,['#19cdc8','#14b7b6','#19cdc8']);g.fillStyle='#0f989c';g.beginPath();g.moveTo(0,h);g.lineTo(w*.14,h*.1);g.lineTo(w*.30,h);g.moveTo(w*.36,0);g.lineTo(w*.66,h);g.lineTo(w*.84,0);g.fill();g.fillStyle='#7ff4f0';LOGO.txt(g,'WELCOME TO WEMBLEY',w/2,h/2+2,52,900,'center',-1,'"Arial Black",Arial')},cp=sd=>(g,w,h)=>{pour(g,0,0,w,h,sd,.3);for(let i=0;i<4;i++)LOGO.facup(g,58+i*256,h/2,h*.80)};
- const rb=sheet_(1024,72,1,8,[wel,wel,wel,wel,wel,cp(4),wel,cp(9)]);
- const[a,b,n]=GATE,P=[b,19.1,-n,a,19.1,-n,a,21.1,-n,b,19.1,-n,a,21.1,-n,b,21.1,-n],U_=[0,0,1,0,1,1,0,0,1,1,0,1]/* one straight face, 32 by 2 m */;
- const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));const r=new THREE.Mesh(rg,ledMat(rb,1,8,980,60,9));ledExtra.push(r);scene.add(r);
+ const rb=sheet_(1024,72,1,8,[wel,wel,wel,wel,wel,cp(4),wel,cp(9)]);rb.userData.live=1;/* drawn on again at dusk (RIBBON): phones may not put it away */
+ const[a,b,n]=GATE,P=[b,19.6,-n,a,19.6,-n,a,21.6,-n,b,19.6,-n,a,21.6,-n,b,21.6,-n],U_=[0,0,1,0,1,1,0,0,1,1,0,1]/* one straight face, 32 by 2 m */;
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));const r=new THREE.Mesh(rg,ledMat(rb,1,8,980,60,9,1));r.night=1;/* after dark it stands out by itself */ledExtra.push(r);scene.add(r);
+ /* in the evening it is a strong blue with white words; after a match it says goodbye (4c, March 2025) */
+ {const blue=(g,w,h,bye)=>{fillG(g,w,h,['#0080c0','#0086c8','#0080c0']);g.fillStyle='#fff';g.save();g.translate(w/2,h*.53);g.scale(bye?.45:.60,1);LOGO.txt(g,bye?'THANKS FOR VISITING WEMBLEY. HAVE A SAFE JOURNEY HOME':'WELCOME TO WEMBLEY',0,0,bye?54:58,900,'center',-1,'"Arial Black",Arial');g.restore()},
+  day=[wel,wel,wel,wel,wel,cp(4),wel,cp(9)];let was=0;RIBBON=N=>{const k=N>.45?match?2:1:0;if(k===was)return;was=k;const g=rb.image.getContext('2d');for(let i=0;i<8;i++){g.save();g.translate(0,i*72);g.beginPath();g.rect(0,0,1024,72);g.clip();k?blue(g,1024,72,k===2):day[i](g,1024,72);g.restore()}rb.needsUpdate=true}}
  return{material:{color:LEDG.uLC.value}}})();

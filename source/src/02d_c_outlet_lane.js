@@ -2,7 +2,7 @@
    Between York House and Quadrant Court the map has nothing: the photograph shows level paving, a low building with a mural (two walls at a right angle, 22 m along the lane and 11 m along the street,
    roof 5.7 m above the paving), a plain white block between it and York House, and a white wall under the flats of Quadrant Court. The survey has their backs only as a slope. No trees stand in the lane. */
 const LANE=(()=>{const lv=x=>{const A=[[-380,13.18],[-372,13.06],[-364,12.84],[-356,12.6]];for(let i=1;i<A.length;i++)if(x<=A[i][0]||i===3)return lerp(A[i-1][1],A[i][1],clamp((x-A[i-1][0])/(A[i][0]-A[i-1][0]),0,1))},
- o={C:[-374,89.55],S:[-373.33,78.57],E:[-352,90.2],roof:18.8,lv,wall:[[-384.4,98.1],[-358.1,98.5]],T:D.T,gone:[[-346.5,87.5],[-366.5,81.5],[-374.5,76.5],[-336.5,96.5]]};
+ o={C:[-374,89.55],S:[-373.33,78.57],E:[-352,90.2],roof:18.8,lv,wall:[[-384.4,98.1],[-358.1,98.5]],T:D.T,gone:[[-346.5,87.5],[-366.5,81.5],[-374.5,76.5],[-336.5,96.5],/* and three beside the Spanish Steps, where the survey runs wall and house front together: the wall there carries paintings */[-116.5,188.5],[-112.5,185.5],[-104.5,179.5]]};
  o.lost=(x,n)=>o.gone.some(t=>Math.hypot(t[0]-x,t[1]-n)<.6);
  const set=(x,n,y)=>{const i=Math.round((x-TR.x0)/TR.s),j=Math.round((TR.n0-n)/TR.s);th[j*TR.nx+i]=Math.round(y*100)};
  for(let x=-380;x<=-356;x+=4)for(const n of[92,96,100,104])if(n<104||x<=-360)set(x,n,lv(x));for(const[n,y]of[[96,13.05],[100,12.8],[104,12.4]])set(-384,n,y);

@@ -67,7 +67,7 @@ const bowlM=(k,c,r,mt=0,map=WHITE1)=>{const m=M(c,r,mt,{vertexColors:true,map});
  {vec3 V=-vd3/dc;float s_=0.;for(int i=0;i<2;i++){vec3 L=normalize(vec3(clamp(vPw.x-vd.x*20.,-58.,58.),64.,i==0?-44.:54.)-vPw);s_+=pow(max(normalize(V+L).y,0.),14.)*.5+pow(max(normalize(V+L).y,0.),60.)*.8;}
  totalEmissiveRadiance+=vec3(.62,.80,.60)*uFlood*nF*s_*gz*gz*.030*(1.-gv)*mix(.3,1.,inn)*(.35+1.3*vn(p*vec2(9.,9.))*mix(1.,vn(p*vec2(61.,47.))*2.,nd))*(1.+.7*lay);}`});
  pm.onBeforeCompile=(f=>s=>{f(s);s.uniforms.uFlood=uFlood})(pm.onBeforeCompile);
- const pg=new THREE.PlaneGeometry(126,90);pg.rotateX(-Math.PI/2);const m=new THREE.Mesh(pg,pm);m.position.set(0,PY,5);m.receiveShadow=true;m.userData.pitch=1;scene.add(m)}
+ const pg=new THREE.PlaneGeometry(126,90);pg.rotateX(-Math.PI/2);const m=new THREE.Mesh(pg,pm);m.position.set(0,PY,5);m.receiveShadow=true;m.userData.pitch=1;m.userData.inside=1;scene.add(m)}
 const pv=(X,y,Z)=>v(X,PY+y,Z-5);
 /* goals: 7.32 x 2.44, round white frame, box net that takes the shot */
 {const add=(g,mat,sh)=>{const m=new THREE.Mesh(g,mat);m.castShadow=!!sh;m.receiveShadow=true;BOWL.add(m);return m},cyl=(a,b,r,s=10)=>{const d=b.clone().sub(a),g=new THREE.CylinderGeometry(r,r,d.length(),s,1);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.clone().normalize()));const c=a.clone().add(b).multiplyScalar(.5);g.translate(c.x,c.y,c.z);return g},G=[],T=[],N=[];

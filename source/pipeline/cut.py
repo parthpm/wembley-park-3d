@@ -1,7 +1,7 @@
 import os;ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/';WORK=os.environ.get('WORK','work')+'/'  # ROOT: this repository, WORK: folder for downloads and results
 import glob,numpy as np,cv2,imageio_ffmpeg,subprocess,wave,film,os
 from concurrent.futures import ThreadPoolExecutor
-S=film.S;O=ROOT+'docs/film.mp4'
+S=film.S;O=WORK+'film.mp4'
 # run film.py first
 shots=[sorted(glob.glob(S+f'bl/film/{k}_*.png')) for k in 'cea'];shots=[s for s in shots if s]
 def mid(a,b):

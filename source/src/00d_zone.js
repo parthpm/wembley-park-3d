@@ -6,8 +6,8 @@ const ZONE={q:[],R:mobile?250:1e9,done:0,busy:false,
  seen:(x,n,r=0)=>Math.hypot(x+13.2,n-596)<200+r||Math.abs(x+13)<60+r&&n>280-r&&n<620,
  at(x,n,fn,r=0){if(SLO.full||ZONE.seen(x,n,r))return fn();ZONE.q.push([x,n,fn,r])},
  rest:()=>SLO.on&&SLO.end<performance.now()?breathe(1):null,
- // the nearest first, and what lies ahead before what lies behind
- next(){let b=-1,bd=1e9;const E=SLO.eye(),x=E.x,n=-E.z,go=!SLO.win&&mode==='ride'&&bk.v>2,c=go?Math.cos(bk.a):0,s=go?Math.sin(bk.a):0;ZONE.q.forEach((e,i)=>{const dx=e[0]-x,dn=e[1]-n,h=Math.hypot(dx,dn),d=h-e[3];if(d>=ZONE.R)return;const w=d-60*(dx*c+dn*s)/(h+1);if(SLO.win?.at&&d>=SLO.win.r)return;if(w<bd){bd=w;b=i}});return b<0?null:ZONE.now=ZONE.q.splice(b,1)[0]},
+ // the nearest first, and what lies ahead before what lies behind. A fifth number holds a place back by so many metres: long grass, a quarter of a second for one park, let stairs and shop fronts wait
+ next(){let b=-1,bd=1e9;const E=SLO.eye(),x=E.x,n=-E.z,go=!SLO.win&&mode==='ride'&&bk.v>2,c=go?Math.cos(bk.a):0,s=go?Math.sin(bk.a):0;ZONE.q.forEach((e,i)=>{const dx=e[0]-x,dn=e[1]-n,h=Math.hypot(dx,dn),d=h-e[3];if(d>=ZONE.R)return;const w=d+(e[4]||0)-60*(dx*c+dn*s)/(h+1);if(SLO.win?.at&&d>=SLO.win.r)return;if(w<bd){bd=w;b=i}});return b<0?null:ZONE.now=ZONE.q.splice(b,1)[0]},
  // 0 while the place being made is still far off, 1 when you are nearly there
  hurry(){const e=ZONE.now;return e?clamp((150-Math.hypot(e[0]-cam.position.x,e[1]+cam.position.z)+e[3])/110,0,1):0},
  async run(){let e,t=performance.now();while(e=ZONE.next()){await ZONE.rest();if(PARK.on)ZONE.cur=[];try{await e[2]()}catch(x){console.error('place',e[0],e[1],x)}if(ZONE.cur)PARK.add(ZONE.cur,e);ZONE.cur=ZONE.now=null;ZONE.done++;if(performance.now()-t>400){t=performance.now();SLO.show()}}SLO.show()},

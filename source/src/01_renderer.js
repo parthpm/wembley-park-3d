@@ -81,7 +81,7 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
  bmp=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
-await tick('Loading scanned brick, stone and paving…');
+await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));
 // pictures of the shop rooms: decoded beside the build, from the moment the file is here

@@ -1,7 +1,7 @@
 /* ---------- trees: grown branch by branch, dressed with sprays of scanned leaves ----------
    Every species and variant lives in one float texture, and one instanced draw per level of detail reads its vertices from there:
    sixteen different trees cost the same number of draw calls as one. */
-tick('Planting trees where the laser found them…');
+tick('Planting the trees…');
 await SLO.file('data/nature.js');
 // packed data: base64 to bytes, then inflated. Many at once, and the loops that unpack them are plain functions, so the engine compiles them once
 const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),

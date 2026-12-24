@@ -1,5 +1,5 @@
 /* ---------- facades ---------- */
-await tick('Raising every building from laser heights…');
+await tick('Raising the buildings…');
 const palTex=(()=>{const L=[...new Set([...Object.values(WS.N),...WS.RES].map(s=>s.pal).filter(Boolean))],d=new Uint8Array(6*32*4).fill(255);L.forEach((p,i)=>{for(let k=0;k<6;k++){const c=new C(p[k%p.length]).convertLinearToSRGB();d.set([c.r*255,c.g*255,c.b*255,255],(i*6+k)*4)}});const t=new THREE.DataTexture(d,6,32);t.needsUpdate=true;return{t,id:p=>p?L.indexOf(p):0}})();
 // real numbers and building names (OpenStreetMap, or read off photographs) for doors and canopies, one small atlas
 const FTC=canv(2048,1024),FTN=new Map(),FTX=(()=>{const[c,g]=FTC;g.fillStyle='#000';g.fillRect(0,0,2048,1024);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='600 96px Helvetica,Arial,sans-serif';for(let i=0;i<10;i++)g.fillText(String(i),i*100+50,54);const t=tex(c);t.colorSpace=THREE.NoColorSpace;t.format=THREE.RedFormat;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t})();

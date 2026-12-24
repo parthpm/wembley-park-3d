@@ -53,9 +53,9 @@ Ride a hire bike through the crowd. Take off as a drone. Sit down for the cup fi
 
 **The bike has weight.** It leans into bends, dips when you brake and ticks when you coast. Come up fast and people turn and step aside. The tyres sound of what is under them: a joint every eleven centimetres on the setts, every sixty on the slabs.
 
-**There are twelve places to find.** Each one answers in its own way and adds a note to a tune. Find them all and the whole tune plays, and on a clear day the evening begins to fall by itself.
+**There are twelve places to find, eleven on a phone.** Each one answers in its own way and adds a note to a tune. Find them all and the whole tune plays, and on a clear day the evening begins to fall by itself.
 
-**There is a place to do nothing.** On any day without a match, ride to the top of the Olympic Steps and press <kbd>E</kbd>. The bike waits behind you, the screen clears, and the sun goes down.
+**There are places to do nothing.** Ride to the bench by the pond in Union Park and press <kbd>E</kbd>: the screen clears and the park goes on without you. On any day without a match, do the same at the top of the Olympic Steps, and the sun goes down.
 
 ## Controls
 
@@ -72,7 +72,7 @@ Press a key and go. The game teaches the rest as you ride.
 
 **Light and weather** &nbsp; <kbd>1</kbd> match day &nbsp;·&nbsp; <kbd>2</kbd> day &nbsp;·&nbsp; <kbd>3</kbd> golden hour &nbsp;·&nbsp; <kbd>4</kbd> night &nbsp;·&nbsp; <kbd>5</kbd> rain
 
-**On the bike** &nbsp; <kbd>F</kbd> bell &nbsp;·&nbsp; <kbd>V</kbd> change view &nbsp;·&nbsp; <kbd>X</kbd> wheelie &nbsp;·&nbsp; <kbd>E</kbd> get off and walk &nbsp;·&nbsp; <kbd>R</kbd> back to the road
+**On the bike** &nbsp; <kbd>F</kbd> bell &nbsp;·&nbsp; <kbd>V</kbd> change view &nbsp;·&nbsp; <kbd>X</kbd> wheelie &nbsp;·&nbsp; <kbd>E</kbd> take a seat when prompted &nbsp;·&nbsp; <kbd>R</kbd> back to the road
 
 **Anywhere** &nbsp; <kbd>M</kbd> map &nbsp;·&nbsp; <kbd>N</kbd> sound on or off &nbsp;·&nbsp; <kbd>H</kbd> hide the buttons &nbsp;·&nbsp; <kbd>6</kbd> film &nbsp;·&nbsp; <kbd>Esc</kbd> menu
 

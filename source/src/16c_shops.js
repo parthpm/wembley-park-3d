@@ -257,7 +257,7 @@ const AT_={"Ecco'la":[-286,657],'Tesco Express@-414.6':[-414,101],'Lidl':[-111,5
    Each place has its own two meshes and its own sheet of signs, just as large as it needs. */
 let DRY=false,RE=false,BUF=null;const PLACES=new Map(),PSZ=120,ZR=60,AW=2048,sc0=mobile?.42:1,
  newBuf=()=>({fp:new Grow(4096),fn:new Grow(4096),fc:new Grow(4096),fe:new Grow(),dp:new Grow(),dn:new Grow(),du:new Grow(),dc:new Grow(),de:new Grow(),m:new Map(),cells:[],ax:2,ay:2,ah:0}),
- unit=(x,n,fn)=>{const i=Math.floor(x/PSZ),j=Math.floor(n/PSZ),k=i+','+j;let p=PLACES.get(k);if(!p)PLACES.set(k,p={x:(i+.5)*PSZ,n:(j+.5)*PSZ,f:[]}),p.now=SLO.full||ZONE.seen(p.x,p.n,ZR);if(p.now){BUF=p.b||(p.b=newBuf());fn();BUF=null}else{DRY=true;fn();DRY=false;p.f.push(fn)}},
+ /* own: a small piece one would miss at once, a stair: on computers it stands by itself and from the first picture, wherever it is. Phones make it with its place, when somebody comes near */unit=(x,n,fn,own)=>{const i=Math.floor(x/PSZ),j=Math.floor(n/PSZ),o=own&&!LITE,k=o?own:i+','+j;let p=PLACES.get(k);if(!p)PLACES.set(k,p={x:(i+.5)*PSZ,n:(j+.5)*PSZ,f:[]}),p.now=SLO.full||o||ZONE.seen(p.x,p.n,ZR);if(p.now){BUF=p.b||(p.b=newBuf());fn();BUF=null}else{DRY=true;fn();DRY=false;p.f.push(fn)}},
  lists=[PLOB,SOLQ,PLP,ribs,SHOPL],
  again=(p,fn)=>{const L=lists.map(a=>a.length),s=_s;RE=true;BUF=p.b;try{fn()}finally{RE=false;BUF=null;lists.forEach((a,i)=>{a.length=L[i]});_s=s}},
  // something drawn once for each sheet that uses it
@@ -452,7 +452,8 @@ unit(-285,95,()=>{const con=K('#a9a69f'),edge=K('#2a2d30'),pst=K('#8f9496'),GLS=
   for(let i=0;i<(n-1)*go;i+=.7){const u=u0+i;if(-rs*(i/go)-g<2.3)PLOB.push([s.x+s.rx*u+s.ox*3.65,s.n+s.rn*u+s.on*3.65,.95])}}
  // Level 2: terraces in front of the restaurants
  for(const nm of["Frankie & Benny's","Nando's",'Zizzi','PizzaExpress','Wagamama','JRC Global Buffet',"Big Moe's Diner"]){const q=placed.find(s=>s.nm===nm&&s.lv===2);if(!q)continue;const h=q.W/2+.35,P=u=>[q.x+q.rx*u,q.n+q.rn*u];strip(P(-h),P(h),Y2,1.9)}
- for(const s of placed)if(s.lv)s.y=OUT_Y[s.lv];
+ for(const s of placed)if(s.lv)s.y=OUT_Y[s.lv]},'stair');
+unit(-285,95,()=>{const edge=K('#2a2d30');
  // Churros Buenos, unit 3: a kiosk on the west walkway
  for(const[nm,kn]of[['Churros Buenos',33.6],['Phone Outlet',55.5]]){const s={x:-343.2,n:kn,ox:1,on:0,rx:0,rn:1,y:hP(-342,kn)},A=art(nm),c=K(A.b.bg),dk=K('#3a2218');bx(s,-1.5,1.5,-.4,1.02,-2.2,0,dk);bx(s,-1.62,1.62,1.02,1.08,-2.3,.22,K('#c9b591'));for(const u of[-1.46,1.40])for(const d of[-2.16,-.06])bx(s,u,u+.06,1.08,2.35,d,d+.06,edge);bx(s,-1.6,1.6,2.35,2.95,-2.3,.1,c,0,.9);bx(s,-1.4,1.4,1.08,2.35,-2.14,-2.08,K('#7a5a3c'),.12);dfront(s,0,2.65,Math.min(2.8,.40*A.w[4]),Math.min(.40,2.8/A.w[4]),.115,A.w,[1,1,1],.8);PLOB.push([-344.2,kn,1.7],[-344.2,kn-1,1.4],[-344.2,kn+1,1.4]);if(nm==='Phone Outlet')for(const k of[-.75,.75])dfront(s,k,1.62,1.3,.6,.03,DRESS.phone(),[.8,.8,.8],.6)}
  // the centre's store directory: names, unit numbers and headings as printed in its November 2026 guide

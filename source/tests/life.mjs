@@ -5,6 +5,8 @@ import {createRequire} from 'module';import {fileURLToPath} from 'url';import {w
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:320,height:200}});let bad=0,up=0;p.on('pageerror',e=>{console.log('PAGE ERROR',e.message);bad++;if(!up)process.exit(1)});
 await p.goto('file://'+(process.env.DIR?process.env.DIR+'/index.html':fileURLToPath(new URL('../../index.html',import.meta.url)))+'?shot');await p.waitForFunction(()=>window.READY,null,{timeout:60000});up=1;await p.evaluate(()=>APP.step(.01));
 const all=await p.evaluate(()=>APP.life.scenes.map(s=>s.id)),args=process.argv.slice(2),claim=args.includes('--claim'),want=args.filter(a=>a[0]!=='-'),t0=Date.now();
+// a name nobody knows (a folder, say) would play nothing and still report no problems
+const odd=want.filter(w=>!all.includes(w)&&w!=='match'&&!/^\d+\/\d+$/.test(w));if(odd.length){console.log('BAD no such scene: '+odd.join(', ')+'. A copy elsewhere is given as DIR=folder. Scenes: '+all.join(' '));await b.close();process.exit(2)}
 // the conditions a scene is made for: on ordinary days, on match day, in rain
 const set=id=>p.evaluate(id=>{const s=APP.life.scenes.find(s=>s.id===id);APP.set({match:!!s.match,wx:s.rain?'rain':'clear',tod:s.hour||15})},id);
 if(claim){const o={};let n=0;for(const id of all){await set(id);o[id]=await p.evaluate(id=>{APP.life.bare=1;APP.life.bareMap();const r=APP.life.test(id);APP.life.bare=0;APP.life.bareMap();return r.ground},id);n+=o[id].length}

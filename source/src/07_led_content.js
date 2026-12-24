@@ -54,6 +54,6 @@ const ledFac=(()=>{LEDG.uLF.value=tFacade;
  // the ribbon screen on the podium edge over the entrance
  const wel=(g,w,h)=>{fillG(g,w,h,['#19cdc8','#14b7b6','#19cdc8']);g.fillStyle='#0f989c';g.beginPath();g.moveTo(0,h);g.lineTo(w*.14,h*.1);g.lineTo(w*.30,h);g.moveTo(w*.36,0);g.lineTo(w*.66,h);g.lineTo(w*.84,0);g.fill();g.fillStyle='#7ff4f0';LOGO.txt(g,'WELCOME TO WEMBLEY',w/2,h/2+2,52,900,'center',-1,'"Arial Black",Arial')},cp=sd=>(g,w,h)=>{pour(g,0,0,w,h,sd,.3);for(let i=0;i<4;i++)LOGO.facup(g,58+i*256,h/2,h*.80)};
  const rb=sheet_(1024,72,1,8,[wel,wel,wel,wel,wel,cp(4),wel,cp(9)]);
- const E=GATE.slice().sort((a,b)=>a[0]-b[0]),P=[],U_=[];let L=0;const len=E.reduce((s,e)=>s+Math.hypot(e[2]-e[0],e[3]-e[1]),0);for(const[ax,an,bx,bn]of E){const l=Math.hypot(bx-ax,bn-an),u0=1-L/len,u1=1-(L+l)/len,A=[ax,17.75,-an-.34],B=[bx,17.75,-bn-.34],C_=[bx,20.75,-bn-.34],D_=[ax,20.75,-an-.34];L+=l;P.push(...B,...A,...D_,...B,...D_,...C_);U_.push(u1,0,u0,0,u0,1,u1,0,u0,1,u1,1)}
+ const[a,b,n]=GATE,P=[b,19.1,-n,a,19.1,-n,a,21.1,-n,b,19.1,-n,a,21.1,-n,b,21.1,-n],U_=[0,0,1,0,1,1,0,0,1,1,0,1]/* one straight face, 32 by 2 m */;
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));const r=new THREE.Mesh(rg,ledMat(rb,1,8,980,60,9));ledExtra.push(r);scene.add(r);
  return{material:{color:LEDG.uLC.value}}})();

@@ -2,11 +2,13 @@
    Each frame is the average (in linear light) of several draws with the camera at slightly different moments (motion blur) and a fraction of a pixel apart (smooth edges). */
 import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
 export const SHAPE={wide:{css:[1440,810]},tall:{css:[390,844]}};
-export async function open(dir,{css,out,q='full',ready,teams=true}){
+export async function open(dir,{css,out,q='full',ready,teams=true,few=false,looks=process.env.LOOKS}){
  const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});ready?.(b);const p=await b.newPage({viewport:{width:css[0],height:css[1]},deviceScaleFactor:out[0]/css[0]});
  p.on('pageerror',e=>console.log('PAGE ERROR',e.message));p.on('console',m=>{if(m.type()==='error'||/^teams|^people/.test(m.text()))console.log('CONSOLE',m.text().slice(0,300))});
  await p.addInitScript(()=>{let s=4711;Math.random=()=>(s=(s*48271)%2147483647)/2147483647});// the same town every time, so that a film can be made in pieces
  await p.addInitScript(()=>{const r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.HALT?0:r(f);let P;Object.defineProperty(window,'PLAY',{get:()=>P,set(v){P=v;window.HALT=true}})});// the ride has begun: its picture stands still from here
+ if(few)await p.addInitScript(()=>{window.FEW=true});// the crowd of a phone
+ await p.addInitScript(()=>{window.STAY=(x,n)=>Math.hypot(x+13,n-575)<90});// whoever stands where the ride begins does not make room for a street scene behind the camera's back: a visitor sees them there
  await p.goto('file://'+dir+'/index.html?'+q);await p.waitForFunction(()=>window.READY,null,{timeout:70000});
  await p.evaluate(([w,h])=>{
   const X=APP.x,R=X.renderer,cv=R.domElement,cam=X.cam;document.querySelectorAll('body>*').forEach(e=>{if(e!==cv)e.style.visibility='hidden'});
@@ -41,6 +43,13 @@ export async function open(dir,{css,out,q='full',ready,teams=true}){
   /* the camera where the ride begins, as the page itself left it */
   window.LIVE={p:cam.position.toArray(),q:cam.quaternion.toArray(),f:cam.fov,T:APP.dbg().T};
  },out);
+ /* the people near the start as they are when the ride begins (looks.mjs): who stands there is taken over whole, who walks wears the same. The game gives new clothes to whoever comes into view beside somebody dressed
+    alike, and seen from the air they come in another order: so these keep theirs, whatever is written to them */
+ if(looks){console.log('people as in the ride:',await p.evaluate(K=>{const get=v=>v===null||typeof v!=='object'?v:v.n?Number(v.n):v.f?Float32Array.from(v.f):v,near=q=>q.gx!==undefined&&Math.hypot(q.gx+13,q.gn-575)<170,L=APP.STILL,
+   lock=(p,w,wm)=>{for(const[k,q]of[['w',w],['wm',wm]]){if(!q)continue;const v=Float32Array.from(q);Object.defineProperty(p,k,{configurable:true,enumerable:true,get(){for(const i of[5,6,14])v[i]=q[i];return v},set(){}})}p.lv=-1};
+   let o=0,n=0;for(const q of L)if(!near(q)||q.inside)L[o++]=q;const was=L.length-o;L.length=o;const S=K.still.map(q=>{const p={...L[0]};for(const k in p)if(!(k in q))p[k]=undefined;for(const k in q)p[k]=get(q[k]);p.sg=p.sf=null;return p});
+   S.forEach((p,i)=>{const q=K.still[i];for(const k in q){const v=q[k];if(v?.g)p[k]=v.g.map(j=>S[j]);else if(v&&v.s!==undefined)p[k]=S[v.s]}lock(p,q.w?.f,q.wm?.f);L.push(p)});APP.life?.bareMap?.();
+   for(const q of K.walk){const p=APP.people[q.i];if(p&&p.a===q.a){lock(p,q.w,q.wm);n++}}return S.length+' standing in place of '+was+', '+n+' of '+K.walk.length+' walking'},JSON.parse(fs.readFileSync(looks,'utf8'))))}
  await p.addScriptTag({path:new URL('path.js',import.meta.url).pathname});
  await p.addScriptTag({path:new URL('people.js',import.meta.url).pathname});
  /* the teams and their crowd are made only when somebody comes near the ground: do so now, all of it */

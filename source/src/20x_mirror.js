@@ -15,7 +15,7 @@ vec4 walk(vec3 p,vec3 d,vec3 sk){${STREET};float t=2.,st=1.,k=1.,tp=0.;bool unde
    vec3 l=c*(uSunC*max(dot(n,uSunD),0.)*.31831+uAmb*.8);float fl=smoothstep(.16,.30,abs(fract(q.y/3.1)-.5));l*=1.-.34*wl*(1.-fl)*smoothstep(160.,40.,b);l+=wl*(1.-fl)*uNight*vec3(1.,.68,.38)*.035;return vec4(mix(mix(S,mix(l,uFog,1.-exp(-b*.0012)),smoothstep(40.,110.,b)),S,smoothstep(.16,.0,k)),b);}
   k=min(k,cl/t+cl*.02);tp=t;t+=st;st*=1.1;}
  return vec4(mix(sk,S,.93*smoothstep(.16,.0,k)),900.);}
-void main(){vec4 z=vec4(0.);for(int i=0;i<4;i++){vec2 o=(v-.5+(vec2(i&1,i>>1)-.5)*.5/${W_}.)/.498;float y=1.-abs(o.x)-abs(o.y);if(y<0.)o=(1.-abs(o.yx))*vec2(o.x<0.?-1.:1.,o.y<0.?-1.:1.);vec3 d=normalize(vec3(o.x,y,o.y)),sk=skyCol(d);vec4 c=uRefl>.5?walk(uO,d,sk):vec4(mix(sk,uAmb*.35+uSunC*.03,smoothstep(.22,.0,d.y)*.7),900.);z+=vec4(min(c.rgb,vec3(60.)),c.w);}gl_FragColor=z*.25;}`}),
+void main(){vec4 z=vec4(0.);for(int i=0;i<4;i++){vec2 o=(v-.5+(vec2(i&1,i>>1)-.5)*.5/${W_}.)/.498;float y=1.-abs(o.x)-abs(o.y);if(y<0.)o=(1.-abs(o.yx))*vec2(o.x<0.?-1.:1.,o.y<0.?-1.:1.);vec3 d=normalize(vec3(o.x,y,o.y)),sk=skyWhite(skyCol(d));vec4 c=uRefl>.5?walk(uO,d,sk):vec4(mix(sk,uAmb*.35+uSunC*.03,smoothstep(.22,.0,d.y)*.7),900.);z+=vec4(min(c.rgb,vec3(60.)),c.w);}gl_FragColor=z*.25;}`}),
  q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),sc=new THREE.Scene(),cm=new THREE.Camera();q.frustumCulled=false;sc.add(q);sc.matrixWorldAutoUpdate=false;
  let now=0,k=1,strip=-1,asked=false,sig='',t=0;const sees=p=>bldTop(p.x,-p.z)<p.y-.5;
  MIRR.look=dt=>{const r=renderer,p=cam.position;if(!asked){asked=true;const o=r.getRenderTarget();r.setRenderTarget(rt);r.compile(sc,cm);r.setRenderTarget(o)}

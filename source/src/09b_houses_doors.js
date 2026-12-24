@@ -25,9 +25,9 @@ let BAT,BNEAR,BLUM,BTL,RIDGES,HPART;const DOORS=[],DSTORE=[],PLNT=[],HOMEU=[];//
  const DF={part(P,N,ty,c,c2,w,h,o={}){if(ty>9.5&&ty<12.5)DOORP.push([(P[0][0]+P[1][0])/2,(P[0][2]+P[1][2])/2,w]);if(ty===11)LENT.push({x:(P[0][0]+P[1][0])/2,y:(P[0][1]+P[1][1])/2,n:(P[0][2]+P[1][2])/2,a:Math.atan2(N[2],N[0]),w,h,seed:o.seed||0})}},no=()=>{},
   dry=(x,n,ux,un,y)=>{const nx=un,nn=-ux,g={P:(u,o,h)=>[x+ux*u+nx*o,y+h,n+un*u+nn*o],dir:(a,b,c)=>[ux*a+nx*b,c,un*a+nn*b],y,X:(u,o)=>x+ux*u+nx*o,N:(u,o)=>n+un*u+nn*o,side:(...a)=>noteS(x,n,ux,un,y,...a),slope:no,tri:no,brk:(...a)=>note(x,n,ux,un,y,...a),box:(...a)=>note(x,n,ux,un,y,...a),face(u0,u1,o,y0,y1,ty,c,c2,opt){if(o<=.47)note(x,n,ux,un,y,u0,u1,0,o,y0,y1);if(ty>9.5&&ty<12.5)DF.part([g.P(u0,o,y0),g.P(u1,o,y0)],[nx,0,nn],ty,c,c2,u1-u0,y1-y0,opt)}};return g},
   at=(f,...a)=>f===DF?dry(...a):at1(f,...a),HP=new Map(),HL=[PLOB,PLNT,HOMEU,DOORP,LENT,SOLQ,DOORS,DSTORE,FRONTS];
- HPART=(x,n,fn,pure)=>{const i=Math.floor(x/160),j=Math.floor(n/160),k=i+','+j;let p=HP.get(k);if(!p){HP.set(k,p={x:(i+.5)*160,n:(j+.5)*160,q:[]});p.now=SLO.full||ZONE.seen(p.x,p.n,110);
+ HPART=(x,n,fn,pure)=>{const i=Math.floor(x/160),j=Math.floor(n/160),k=i+','+j;let p=HP.get(k);if(!p){HP.set(k,p={x:(i+.5)*160,n:(j+.5)*160,q:[]});p.see=ZONE.seen(p.x,p.n,110);p.now=SLO.full||p.see;
    if(!p.now)ZONE.at(p.x,p.n,async()=>{const f=new Fac();for(const[g,m]of p.q){const L=HL.map(a=>a.length);try{g(f,m)}finally{HL.forEach((a,i)=>{a.length=L[i]})}await ZONE.rest()}p.q=null;if(f.p.length)tileOut(f,p.x,p.n)},110)}
-  const m={};if(p.now)return fn(near(x,n),m);if(!pure)fn(DF,m);p.q.push([fn,m])};
+  const m={},go=()=>{const L=HL.map(a=>a.length);try{fn(near(x,n),m)}finally{HL.forEach((a,i)=>{a.length=L[i]})}};if(p.now)return pure&&!p.see?go()/* built in one go (?full: the opening film): what it notes while it draws is taken back, as it is when a place is made later. 228 doors too many moved the things by the walls, and then everybody who stands about: the film showed other people than the ride */:fn(near(x,n),m);if(!pure)fn(DF,m);p.q.push([fn,m])};
  BAT=at;BNEAR=near;BLUM=lum;BTL=TL;
  const wallOpt=st=>({x:st.x,H:99}),HNU=WS.HN.map(h=>[...h]);
  // a window: glass set in the wall, white frame, sill

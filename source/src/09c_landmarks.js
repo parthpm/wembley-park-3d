@@ -104,7 +104,10 @@
  const un_=D.B.find(b=>b.i===542239027&&b.t>40);if(un_){const T=un_.t,Y=un_.b,WHI=K('#dad6ce'),LIN=K('#e6e5e1'),BZ=K('#6f5b2e'),FIN=K('#a0946f'),DRK=K('#24282b'),h=(51.6-Y)/15,gl=ST(2,2,'#30373b','#7f97a6',{bw:.95,fh:h/2,ww:.94,wh:.93,wk:0,shop:0}),bk=ST(8,3,'#cfcac0','#4a5053',{bw:2.3,fh:h,ww:.42,wh:.66,wk:3,shop:0}),wh=ST(8,1,'#d2cec6','#888',{ww:0}),
    xw=n=>27.9-(n-384.7)*.0264,q=(g,a,e,O,y,z,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,z,s);
   {const b=D.B.find(b=>b.i===542239027&&b.t<12),o=pts(b.p);if(THREE.ShapeUtils.isClockWise(o))o.reverse();o.forEach((p,i)=>{const e=o[(i+1)%o.length],g=frame(p.x,p.y,e.x,e.y,b.t);g.box(-.8,g.L+.8,-.2,.8,-.75,.15,WHI,1)})}
-  wall(30.4,384.8,48.5,385.1,Y,T,wh);wall(48.5,385.1,47.4,437.7,Y,T,bk);wall(47.4,437.7,29,437.7,Y,T,{...wh,c:K('#a3a19d')});
+  wall(30.4,384.8,48.5,385.1,Y,T,wh);wall(48.5,385.1,47.4,437.7,Y,T,bk);wall(47.4,437.7,29,437.7,Y,T,{...wh,c:K('#2b3033')});
+  /* the end towards the station (At London 2025 820 and 824): two plain grey slabs, between them a dark recess with one row of windows, at the east corner a lower brown bay */
+  {const g=frame(47.4,437.7,29,437.7,0),SL=K('#a3a19d'),BRN_=K('#4c4038'),pane=ST(8,2,'#2b3033','#39444a',{bw:2.05,fh:h,ww:.74,wh:.72,wk:3,shop:0});q(g,7.9,12.1,.03,Y,T-1.6,pane);for(const[a,e]of[[0,7.9],[12.1,18.35]])g.box(a,e,0,.75,Y-.3,T+.05,SL,1);
+   const e=frame(50,437.6,47.4,437.6,0);e.box(0,e.L+.02,-4,0,Y,T-6.8,BRN_,1);q(e,.15,e.L-.15,.03,Y+.2,T-7.2,{...pane,bw:e.L,ww:.62,c:BRN_})}
   {const g=frame(29,437.7,30.4,384.8,0),L=g.L;q(g,0,L,-1.3,51.4,T,gl);g.box(0,L,-1.4,.05,T-1.1,T+.1,WHI,1);for(const u of[0,L-1])g.box(u,u+1,-1.4,.05,Y,T-1,WHI)}
   for(let s=0;s<3;s++){const n0=384.75+s*17.65,n1=n0+17.65,x0=xw(n0),x1=xw(n1)+(s<2?2.5:.1),g=frame(x1,n1,x0,n0,0),L=g.L,r=frame(x0,n0,s?xw(n0)+2.5:30.4,n0,0);
    R.poly(pts([x0,n0,xw(n0)+2.6,n0,x1+.1,n1,x1,n1]),[],51.6,K('#b9b7b0'));q(g,2,L-3,0,Y,51.6,gl);for(let u=2.6;u<L-3;u+=1.45){g.side(u,0,u,.24,Y,51.6,9,DRK);g.side(u+.06,.24,u+.06,0,Y,51.6,9,FIN)}

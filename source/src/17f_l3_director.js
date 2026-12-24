@@ -9,7 +9,7 @@ const LSC=LPROP?(()=>{
  // whoever stands still all day, by 2 m squares: nobody walks through a conversation
  let SH=null;const shk=(x,n)=>(Math.floor(x/2)+4096)*8192+Math.floor(n/2)+4096,standMap=()=>{SH=new Map();for(const q of STILL){if(SCN.bare&&!(q.hv&&!q.hvx))continue;const k=shk(q.x,q.n),b=SH.get(k);b?b.push(q):SH.set(k,[q])}},
   stood=(x,n,r)=>{if(!SH)standMap();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const b=SH.get(shk(x+i*2,n+j*2));if(b)for(const q of b)if((q.x-x)**2+(q.n-n)**2<r*r)return true}return false};
- const okAt=(x,n,r,y)=>!stood(x,n,r+.24)&&!solidPush(x,n,r,y+.3)&&(n>145.2&&n<161&&x>-22.6&&x<12.2/* under the edge of the upper podium, between its columns */||!wallPush(x,n,r,y))&&!inWater(x,n,.3);
+ const okAt=(x,n,r,y)=>!stood(x,n,r+.24)&&!solidPush(x,n,r,y+.3)&&!wallPush(x,n,r,y)&&!inWater(x,n,.3);
  /* the ground a scene uses, from its first arrival to its last departure, in half-metre squares. source/tests/life.mjs --claim plays every scene and writes 17f_l0_ground.js */
  const GA='ABCDEFGHI',ground=function*(t){for(const g of t.split(';')){const[h,m='']=g.split(':');let[x,n]=h.split(',').map(Number);yield[x/2,n/2];for(const c of m){const k=GA.indexOf(c);x+=(k/3|0)-1;n+=k%3-1;yield[x/2,n/2]}}};
  // nobody of the standing crowd, of any day, is left on it; a knot of friends goes as a whole
@@ -156,7 +156,7 @@ const LSC=LPROP?(()=>{
  const SLD=[];const solid=(s,when,...Q)=>{for(const q of Q)SLD.push({s,when,q,w:null,on:null})};
  function solids(){for(const e of SLD){if(!e.w){sol(...e.q);const g=SOLB.get(solK(Math.floor(e.q[0]/4),Math.floor(e.q[1]/4)));e.w=g[g.length-1];e.y0=e.w[6]}const v=!!e.when()&&(e.s.on||SLO.full);if(v!==e.on){e.on=v;e.w[6]=v?e.y0:9999;memo.clear()}}}
  // someone may appear or vanish here without being seen to
- const unseen=(x,n)=>{const d=(x-cam.position.x)**2+(n+cam.position.z)**2;if(SCN.dbg||free&&(J.p>0||d>400))return true;return d>8100||d>60&&!camSees(x,HG(x,n)+1,-n,4)};
+ const unseen=(x,n)=>{if(window.STAY?.(x,n))return false;/* the opening film (source/pipeline/intro): whoever stands where the ride begins is still there when it lands */const d=(x-cam.position.x)**2+(n+cam.position.z)**2;if(SCN.dbg||free&&(J.p>0||d>400))return true;return d>8100||d>60&&!camSees(x,HG(x,n)+1,-n,4)};
  // the same for a thing that stays once it has been let in. o keeps the answer
  const letIn=(o,x,n,r=4)=>{if(o.in_)return true;const d=Math.hypot(x-cam.position.x,n+cam.position.z);return o.in_=SCN.dbg||SCN.all||SCN.only||free&&(J.p>0||d>18+r)||d>90+r||d>r+8&&!camSees(x,HG(x,n)+1,-n,r+3)};SCN.letIn=letIn;
  /* right after a jump (to another place, another hour, a match day) and in a world built in one go, everything is new anyway: then a scene may start where you look */

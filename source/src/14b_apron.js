@@ -24,7 +24,7 @@
  // stepped terraces beyond the north-east edge
  for(let k=0;k<4;k++){const r=196+k*4.2;for(let d=8+k*.6;d<27-k*.4;d+=1.1){const[x,n]=pol(d,r),[x2,n2]=pol(d+1.1,r);if(!ok(x,n,1)||!ok(x2,n2,1))continue;const y=Math.min(hT(x,n),hT(x2,n2)),L=Math.hypot(x2-x,n2-n),f=kFrame((x+x2)/2,(n+n2)/2,Math.atan2(n2-n,x2-x),y);f.box(0,0,-.3,L+.02,.55,.75,KERB);SOLQ.push([x,n,x2,n2,.27,y-1,y+.5])}}
  // what stands there: [model, x, n, heading in degrees]; moved to the corrected aerial fit, 22 December
- const deg=Math.PI/180,put=(k,x,n,h)=>{/* the aerial leans a few metres here: nothing stands in or above the wall */{let d=Math.atan2(n-10,x)*57.29578;if(d<-120.1)d+=360;const e=YARD.edge(d),r=Math.hypot(x,n-10);if(e&&r>e-3.4&&r<e+12){[x,n]=pol(d,e-(k==='coach'?6.5:3.5))}}if(free(x,n,1.2)&&!inPoly(podO,x,n))stand(k,x,n,h*deg,hT(x,n))};
+ const deg=Math.PI/180,put=(k,x,n,h)=>{/* the aerial leans a few metres here: nothing stands in or above the wall */{let d=Math.atan2(n-10,x)*57.29578;if(d>96)d-=360;const e=YARD.edge(d),r=Math.hypot(x,n-10);if(e&&r>e-3.4&&r<e+12){[x,n]=pol(d,e-(k==='coach'?6.5:3.5))}}if(free(x,n,1.2)&&!inPoly(podO,x,n))stand(k,x,n,h*deg,hT(x,n))};
  for(const[k,x,n,h]of[['cont2',182.6,41.9,18],['cont2',186,37.3,14],['cont2',187.9,32.7,10],['cont3',189.7,25.7,85],['cont3',190.2,18.7,87],['cont1',190.8,10.8,89],['cont0',191.2,1.1,91],['cont1',191,-7.3,94],['cont2',183.8,-18.2,28],['boxlorry',190.4,-20.5,98],['cont0',185.3,-30.2,68],['cont0',183.5,-36.7,70],['cont0',181.2,-43,68],['boxlorry',208.6,-2.1,0],
   ['boxlorry',160.5,-81.6,37],['boxlorry',153.1,-87.4,36],['boxlorry',145,-93.7,35],['cont2',137.6,-98.5,33],['boxlorry',129.5,-103.7,31],['cont0',121.3,-108.7,30],
   ['boxlorry',-166.5,-11.2,90],['boxlorry',-160,-52.1,100],['boxlorry',-157.2,-61.5,104],['boxlorry',-157,-72.1,108],['boxlorry',-153.1,-70.8,108],['cont2',-150.7,-79.1,110],['coach',-143.2,-86.9,117],['cont0',-145.1,-100.1,122],['cont2',-140.8,-106,124]])put(k,x,n,h);
@@ -42,10 +42,10 @@
  // tall lighting columns round the outer edge
  for(const d of[-112,-96,-80,-64,-48,-32,-16,0,16,30,140,156,172,188,204,220]){const[x,n]=pol(d,d>90?174.5:193);if(!ok(x,n,1))continue;const f=kFrame(x,n,d*deg,hT(x,n)),M_=KM('#7d8386','galv');f.rod(0,0,0,0,0,11.8,.12,M_,10,.07);f.box(0,0,0,.42,.42,.05,M_);f.box(-.55,0,11.75,1.5,.10,.10,M_);for(const u of[-1.15,.05])f.box(u,0,11.62,.5,.34,.12,KM('#c9cccb','paint'));f.ob(0,0,.16)}
  /* Arena roof: broad sheeted bays between raised ribs, a ridge walkway and nine smoke vents on each slope */
- {const x0=-276,x1=-176.6,n0=193.5,nr=229.8,ev=21.6,rg=31.4,Y=n=>lerp(ev,rg,1-Math.abs(n-nr)/(nr-n0)),RB=KM('#d3d6d4','paint'),D1=KM('#7c8182','paint'),DK_=KM('#4a4f51','steel');
+ {const x0=-276,x1=-176.6,n0=194.3,nr=230.2,ev=20.65,rg=29.75,Y=n=>Math.min(rg,lerp(ev,rg,(nr-n0-Math.abs(n-nr))/(nr-n0-3.3))),RB=KM('#d3d6d4','paint'),D1=KM('#7c8182','paint'),DK_=KM('#4a4f51','steel');
   const slab=(x,na,nb,w,h,c)=>{const q=(X,n,z)=>[X,Y(n)+z,-n];SP.quad(q(x-w/2,na,h),q(x+w/2,na,h),q(x+w/2,nb,h),q(x-w/2,nb,h),c);for(const e of[-1,1])SP.quad(q(x+e*w/2,na,0),q(x+e*w/2,nb,0),q(x+e*w/2,nb,h),q(x+e*w/2,na,h),c)};
-  for(let i=0;i<=18;i++){const x=lerp(x0+.4,x1-.5,i/18);slab(x,n0,nr,.5,.34,RB);slab(x,nr,2*nr-n0,.5,.34,RB)}
-  for(let i=0;i<18;i+=1){const x=lerp(x0,x1,(i+.5)/18);if(i%2)for(const[a,b]of[[n0+.4,nr-1],[nr+1,2*nr-n0-.4]])slab(x,a,b,5.0,.05,D1.clone?KM('#a9adac','paint'):D1)}
-  SP.box((x0+x1)/2,nr,rg-.05,x1-x0-2,1.5,.45,0,KM('#8f9493','steel'));
+  for(let i=0;i<=18;i++){const x=lerp(x0+.4,x1-.5,i/18);slab(x,n0,nr-3.3,.5,.34,RB);slab(x,nr+3.3,2*nr-n0,.5,.34,RB)}
+  for(let i=0;i<18;i+=1){const x=lerp(x0,x1,(i+.5)/18);if(i%2)for(const[a,b]of[[n0+.4,nr-3.3],[nr+3.3,2*nr-n0-.4]])slab(x,a,b,5.0,.05,D1.clone?KM('#a9adac','paint'):D1)}
+  SP.box((x0+x1)/2,nr-.6,rg-.05,x1-x0-3,2,1.75,0,KM('#8f9493','steel'));
   for(const s of[-1,1])for(let i=0;i<9;i++){const x=lerp(x0+9,x1-10,[0,.13,.26,.37,.45,.58,.76,.86,.95][i]),n=nr+s*14.5,y=Y(n);SP.box(x,n,y,2.3,2.9,1.25,0,DK_);SP.box(x,n,y+1.25,2.7,3.3,.12,0,KM('#2f3335','steel'));SP.box(x,n-s*2.6,y+.2,1.1,1.6,.8,0,KM('#9da1a0','galv'))}
   for(let i=0;i<12;i++){const n=lerp(n0+5,2*nr-n0-5,i/11);SP.box(x0-6.5,n,14.6,9.5,1.0,1.0,0,KM('#a3a7a6','galv'))}}}

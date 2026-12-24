@@ -3,16 +3,35 @@ await tick('Building the stadium and its arch…');
 const POD=20.8,PIT=14.4,rad=a=>a*Math.PI/180;
 const podO=pts(D.podium[0].p),circ=(cx,cn,r,N=120)=>Array.from({length:N},(_,i)=>new THREE.Vector2(cx+Math.cos(i/N*6.28319)*r,cn+Math.sin(i/N*6.28319)*r));
 const decks=[]; // walkable: {o, y(x,n)}
-const APR=8;let E0X,E1X;const GATE=[];/* edges of the podium over the north entrance */const DK=new Soup(),wc=K('#ffffff');
+const DK=new Soup(),wc=K('#ffffff');
 if(THREE.ShapeUtils.isClockWise(podO))podO.reverse();
-DK.poly(podO,[circ(0,10,137)],POD,wc);decks.push({o:podO,y:()=>POD});
-for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];const north=p.y>150&&q.y>150&&Math.abs(p.x)<60;const gate=p.y>146&&q.y>146&&Math.max(Math.abs(p.x),Math.abs(q.x))<28;F.wall(p.x,p.y,q.x,q.y,Math.min(hT(p.x,p.y),hT(q.x,q.y))-1,gate?ST1-.02:POD,{...S(6,'#b5b1a8',7,5.2,0,.9),x:1,seed:.2});if(gate){GATE.push(p.x<q.x?[p.x,p.y,q.x,q.y]:[q.x,q.y,p.x,p.y]);continue}tube(v(p.x,POD+1.1,p.y),v(q.x,POD+1.1,q.y),.05);tube(v(p.x,POD+.6,p.y),v(q.x,POD+.6,q.y),.025)}
-// the podium steps forward ten metres over the entrance: stone flanks, open middle
-{const E=GATE.sort((a,b)=>a[0]-b[0]),o=[];for(const e of E)o.push([e[0],e[1]]);o.push([E.at(-1)[2],E.at(-1)[3]]);const O2=o.map(([x,n],i)=>[x,n+APR+2.2*Math.cos(clamp((x+5)/26,-1,1)*1.4)]),pl=[...o,...O2.slice().reverse()].map(p=>new THREE.Vector2(...p));DK.poly(pl,[],POD,wc);decks.push({o:pl,y:()=>POD,s:1});
- const st={...S(6,'#b5b1a8',7,5.2,0,.9),x:1,seed:.2},wl=(a,b)=>F.wall(a[0],a[1],b[0],b[1],6,POD,st);wl(O2[0],o[0]);wl(o.at(-1),O2.at(-1));
- GATE.length=0;for(let i=1;i<O2.length;i++)GATE.push([...O2[i-1],...O2[i]]);
- const cut=(x)=>{for(const e of GATE)if(x>=e[0]&&x<=e[2])return[x,lerp(e[1],e[3],(x-e[0])/(e[2]-e[0]))]};for(const[a,b]of[[E0X=O2[0][0]+.01,-23.3],[13.05,E1X=O2.at(-1)[0]-.01]]){const p=cut(a),q=cut(b);F.wall(q[0],q[1],p[0],p[1],6,POD,st)}
- const R_=[o[0],...O2,o.at(-1)];for(let i=1;i<R_.length;i++){const[a,b]=[R_[i-1],R_[i]];tube(v(a[0],POD+1.1,a[1]),v(b[0],POD+1.1,b[1]),.05);tube(v(a[0],POD+.6,a[1]),v(b[0],POD+.6,b[1]),.025)}}
+const wa=K('#8d8d8c')/* up here it is asphalt */;DK.poly(podO,[circ(0,10,137)],POD,wa);decks.push({o:podO,y:()=>POD});
+/* The terrace over the north entrance: a deck at the height of the podium, from the bowl out to the inner edges of the two ramps, 26 m in front of the bowl on the axis (laser survey of the Environment Agency, OGL v3;
+   the same line in OpenStreetMap). The ramps climb along it from the plaza and come out on it at their upper ends. Two openings against the bowl let daylight down to the street below.
+   Not measured on: it goes on round the east and west sides of the bowl; here it ends with the ramps */
+const rampY=x=>lerp(ST1,POD,clamp((Math.abs(x+5)-18)/112,0,1)),GATE=[-22.7,9.3,186]/* the ribbon: its two ends, and the line of its face */,HALL=[-22.3,9.2,178,185.7]/* west, east, doors, edge of the terrace over it */,MOORE=[-4,171]/* the statue, on the terrace */,
+ SIDES=[],/* walls that stand on one level only, [ax,an,bx,bn,foot,top], solid to the right of a to b: 20_navigation.js */
+ alongX=(L,x)=>{for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];if((a.x-x)*(b.x-x)<=0&&a.x!==b.x)return lerp(a.y,b.y,(x-a.x)/(b.x-a.x))}},
+ [TER,TERS,TERN]=(()=>{const V=(x,n)=>new THREE.Vector2(x,n),R=i=>pts(D.decks.find(d=>d.i===i).p),S=podO.filter(p=>p.y>80.9&&p.x>-124.5&&p.x<121.5).sort((a,b)=>a.x-b.x),e=R(12942438).slice(12),w=R(12942437).slice(0,13),o=[],
+   /* where a ramp has come up to within a hand's breadth of the deck, the way on to it begins */cut=(L,x)=>{const i=L.findIndex((p,i)=>i&&(L[i-1].x-x)*(p.x-x)<0);L.splice(i,0,V(x,alongX(L,x)))},N=[[-33,-13],[7,28]];cut(e,123.1);cut(w,-133.1);
+   for(const p of S){while(N.length&&p.x>N[0][0]){const[a,b]=N.shift();o.push(V(a,alongX(S,a)),V(a,167),V(b,167),V(b,alongX(S,b)))}const q=o.at(-1);if(!q||p.x>q.x)o.push(p)}
+   return[[...o,...e,V(9.6,HALL[3]),V(HALL[1],HALL[3]),V(HALL[0],HALL[3]),V(-22.7,HALL[3]),...w],S,[...w].reverse().concat([...e].reverse())]})(),
+ onTer=(x,n)=>TER.some((p,i)=>{const q=TER[(i+1)%TER.length],a=q.x-p.x,b=q.y-p.y,t=clamp(((x-p.x)*a+(n-p.y)*b)/(a*a+b*b),0,1);return Math.hypot(x-p.x-a*t,n-p.y-b*t)<.3});
+{const st={...S(6,'#b5b1a8',7,5.2,0,.9),x:1,seed:.2},W=(p,q,y0,y1)=>F.wall(p.x,p.y,q.x,q.y,y0,y1,st),rail=(p,q)=>{const L=p.distanceTo(q),T=t=>[lerp(p.x,q.x,t/L),lerp(p.y,q.y,t/L)];for(const[h,r]of[[.80,.018],[.98,.018],[1.18,.04]])tube(v(p.x,POD+h,p.y),v(q.x,POD+h,q.y),r);for(let t=0;t<L;t+=2.4)tube(v(T(t)[0],POD+.5,T(t)[1]),v(T(t)[0],POD+1.18,T(t)[1]),.025)},
+  ter=p=>TERS.includes(p);
+ for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];W(p,q,Math.min(hT(p.x,p.y),hT(q.x,q.y))-1,POD);if(ter(p)&&ter(q))continue;tube(v(p.x,POD+1.1,p.y),v(q.x,POD+1.1,q.y),.05);tube(v(p.x,POD+.6,p.y),v(q.x,POD+.6,q.y),.025)}
+ DK.poly(TER,[],POD,wa);DK.poly(TER,[],POD-1.2,K('#8a867e'),false);decks.push({o:TER,y:()=>POD/* no s: the street runs on underneath, and the hall stands under it */});
+ /* the inner line of the parapet, 32 cm in, corners and all */const cp=K('#ffffff'),IN=TER.map((p,i)=>{const N=TER.length,u=(a,b)=>{const l=a.distanceTo(b);return[(a.y-b.y)/l,(b.x-a.x)/l]},a=u(TER[(i+N-1)%N],p),b=u(p,TER[(i+1)%N]),k=.32/(1+a[0]*b[0]+a[1]*b[1]);return[p.x+(a[0]+b[0])*k,0,-p.y-(a[1]+b[1])*k]}),Q=(i,y)=>{const[x,,z]=IN[i%TER.length];return[x,y,z]};
+ for(let i=0;i<TER.length;i++){const p=TER[i],q=TER[(i+1)%TER.length],ps=p.y<alongX(TERS,p.x)+.05,qs=q.y<alongX(TERS,q.x)+.05,L=p.distanceTo(q);if(ps&&qs)continue;const ux=(q.x-p.x)/L,un=(q.y-p.y)/L,P=(p,d,y)=>[p.x-un*d,y,-(p.y+ux*d)],ry=Math.min(rampY(p.x),rampY(q.x)),well=ps||qs||p.y===167&&q.y===167,end=ps!==qs&&Math.abs(p.x)>100;
+  if(!well&&ry>POD-.13){DK.quad(P(p,0,ry-.4),P(q,0,ry-.4),P(q,0,POD),P(p,0,POD),cp);continue}
+  const hall=p.x===HALL[1]&&q.x===HALL[0],foot=hall?POD-1.2:end?POD-1.2:well?ST1-1.4:ry-.4;W(p,q,foot,POD+.5);
+  DK.quad(Q(i,POD),Q(i,POD+.5),Q(i+1,POD+.5),Q(i+1,POD),cp);DK.quad(P(p,0,POD+.5),P(q,0,POD+.5),Q(i+1,POD+.5),Q(i,POD+.5),cp);rail(p,q);
+  for(let t=0;t<=L;t+=.7)PLOB.push([p.x+ux*t-un*.16,p.y+un*t+ux*.16,.3,undefined,0,POD]);if(!hall)SIDES.push([p.x,p.y,q.x,q.y,well?foot:ry-1,POD-.15])}
+ // against the bowl the openings have a rail as well
+ for(const[a,b]of[[-33,-13],[7,28]]){const L=[a,...TERS.map(p=>p.x).filter(x=>x>a&&x<b),b].map(x=>new THREE.Vector2(x,alongX(TERS,x)));for(let i=1;i<L.length;i++)rail(L[i-1],L[i])}
+ // the hall under it: side walls; its glass front is made with the other glass below
+ const[x0,x1,nb,nf]=HALL,V=(x,n)=>new THREE.Vector2(x,n);for(const[a,b]of[[V(x0,nb),V(x0,nf)],[V(x1,nf),V(x1,nb)]]){W(a,b,ST1-.02,POD-1.2);SIDES.push([a.x,a.y,b.x,b.y,ST1-.6,POD-1.4])}SIDES.push([x1,nb,x0,nb,ST1-.6,POD-1.4]);
+ /* and from outside, seen from the street under the terrace */for(const[a,b]of[[V(-23.45,184),V(-23.45,167)],[V(13.1,167),V(13.1,187.6)]]){W(a,b,ST1-1.4,POD-1.2);SIDES.push([a.x,a.y,b.x,b.y,ST1-1.4,POD-1.2])}}
 // outer glazing. The entrance bay is set back between glass ends: 64 m wide and centred on the axis of the Olympic Steps (measured in p007 and p026)
 const BA=Math.PI/2+6/144,BAY=.224,BM=.2185;
 /* the bowl's curtain wall, all in one: dark blue-green panes in a thin grid, floors and galleries dimly behind them, the town mirrored in front - and the big screens, which hang
@@ -26,6 +45,8 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  for(let i=0;i<14;i++){const f=(h,r,y0,y1,k,o)=>{const a=lerp(BA-h,BA+h,i/14),b=lerp(BA-h,BA+h,(i+1)/14);GZ.wall(...at(r,a),...at(r,b),y0,y1,(a-o)*r,(b-o)*r,k)};f(BAY,130.5,POD,31.7,1,0);f(BAY,139,44,47,2,0);f(BM,140.4,34.6,43.5,3,BA-BM)}
  // the glass ends of the bay, and the sides of the deep part under the main wall
  for(const s of[-1,1]){const a=BA-s*BAY;for(const[r0,r1,y0,y1]of[[144.1,138.8,POD-6,47],[139,130.4,POD,31.7]]){const p=at(r0,a),q=at(r1,a),L=r0-r1;s>0?GZ.wall(...p,...q,y0,y1,0,L,1.4):GZ.wall(...q,...p,y0,y1,0,L,1.4)}}
+ // the glass front of the entrance hall, under the terrace
+ GZ.wall(HALL[1],HALL[2],HALL[0],HALL[2],ST1,POD-1.2,0,HALL[1]-HALL[0],1);
  // the glazed frontage at street level under the podium
  {let u=0;for(let i=0;i<podO.length;i++){const p=podO[i],q=podO[(i+1)%podO.length];if(p.y<118||q.y<118||Math.abs(p.x)>76||Math.abs(q.x)>76)continue;const L=Math.hypot(q.x-p.x,q.y-p.y),nx=(q.y-p.y)/L*.22,nn=-(q.x-p.x)/L*.22;GZ.wall(p.x+nx,p.y+nn,q.x+nx,q.y+nn,Math.min(hT(p.x,p.y),hT(q.x,q.y))+.1,13.0,u,u+L,1);u+=L}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(GZ.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(GZ.n,3));g.setAttribute('aU',new THREE.Float32BufferAttribute(GZ.u,3));
@@ -66,17 +87,17 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  vec2 pn=k3?vec2(2.556,4.1):vec2(2.4,k2?3.:3.45);vec2 pc=vec2(vU.x,vU.y-(k3?35.1:k2?44.:26.3))/pn,pi=floor(pc),pf=fract(pc),fw=fwidth(pc)+1e-4;
  vec2 md=min(pf,1.-pf)*pn,mw=fw*pn;float mu=max(smoothstep(.045+mw.x,.03,md.x)*min(1.,.075/mw.x+.28),smoothstep(.05+mw.y,.035,md.y)*min(1.,.085/mw.y+.28));
  float ph=h21(pi+7.);vec3 Tn=vec3(N0.z,0.,-N0.x);vec3 Ng=normalize(N0+Tn*(ph-.5)*.04+vec3(0.,(h21(pi+3.)-.5)*.04,0.)+Tn*(vn(vec2(vU.x,vU.y)*.7)-.5)*.016);vec3 R=reflect(-Vv,Ng);float nv=max(dot(Vv,Ng),0.),dy=1.-uNight,Fr=.12+(k3?0.:.17)*dy+.7*pow(1.-nv,5.);
- vec3 rf=vec3(0.);float wn=${PHONE&&PHONE.mirror?'0.;/* phones: their picture of the town is taken at the height of a bike; from up here one looks over all that */':'uRefl>.5?smoothstep(380.,320.,bd):0.;'}
+ vec3 rf=vec3(0.);float wn=${PHONE&&PHONE.mirror?'0.;/* phones: their picture of the town is taken at the height of a bike; from up here one looks over all that */':'uRefl>.5?smoothstep(110.,80.,bd):0.;'}
  if(wn>0.)rf=envRay(vW+N0*1.2,R,.5)*vec3(.92,1.,1.03);
- if(wn<1.){float az=atan(R.x,-R.z);float sk=mix(.11,.34,smoothstep(.08,.3,abs(az)))*(.55+.6*h21(vec2(floor(az*13.),5.)))+.02*vn(vec2(az*60.,1.));vec3 tw=mix(uAmb*.15+uSunC*.006,uAmb*.07,step(.5,fract(R.y*38.))*step(.4,fract(az*50.)))+uNight*vec3(1.,.72,.42)*.10*step(.72,h21(floor(vec2(az*50.,R.y*38.))));
- rf=mix(mix(tw,skyCol(R),smoothstep(sk-.012,sk+.012,R.y))+uSunC*smoothstep(.9994,.9998,dot(R,uSunD))*18.,rf,wn);}
- rf*=mix(1.,mix(.35,1.1,smoothstep(24.,44.,vU.y))*(.65+.7*h21(pi+11.)),dy);
+ if(wn<1.){vec3 Rs=reflect(-Vv,normalize(mix(N0,Ng,.12)));float az=atan(Rs.x,-Rs.z);float sk=(mix(16.,44.,smoothstep(.05,.24,abs(az)))+24.*h21(vec2(floor(az*12.),5.))+7.*h21(vec2(floor(az*41.),9.)))/(bd+150.);vec3 tw=mix(uAmb*.15+uSunC*.006,uAmb*.07,step(.5,fract(R.y*38.))*step(.4,fract(az*50.)))+uNight*vec3(1.,.72,.42)*.10*step(.72,h21(floor(vec2(az*50.,R.y*38.))));
+ rf=mix(mix(tw,skyWhite(skyCol(R)),smoothstep(sk-.005,sk+.005,Rs.y))+uSunC*smoothstep(.9994,.9998,dot(R,uSunD))*18.,rf,wn);}
+ rf*=mix(1.,mix(.35,1.1,smoothstep(20.,34.,vU.y))*(.82+.36*h21(pi+11.)),dy);
  vec3 td=vec3(dot(-Vv,Tn),-Vv.y,max(dot(Vv,N0),.08));vec2 q=vec2(vU.x,vU.y)+td.xy/td.z*3.2,fw2=fwidth(q)+1e-4;float fl=(q.y-20.8)/6.9,sl=smoothstep(.055+fw2.y/6.9,.045,abs(fract(fl)-.5)),co=smoothstep(.055+fw2.x/9.6,.045,abs(fract(q.x/9.6)-.5)),ln=smoothstep(.03+fw2.y/6.9,.0,abs(fract(fl+.07)-.5))*step(.35,fract(q.x/2.4+.2*floor(fl)));
  float upk=mix(.55,1.,smoothstep(0.,1.,fract(fl+.5)));vec3 inn=vec3(.012,.018,.022)*upk*(.7+.6*h21(vec2(floor(q.x/9.6),floor(fl))));inn=mix(inn,vec3(.085,.092,.092),sl*.8);inn=mix(inn,vec3(.11,.115,.11),co*.6*(1.-sl));vec3 bg=inn*(uAmb*1.5+uSunC*.04);bg+=vec3(1.,.93,.78)*ln*(.03*(1.-uNight)+uNight*.75);bg+=vec3(1.,.80,.50)*uNight*(.11+.22*vn(vec2(q.x*.13,floor(fl)*3.)))*(.35+.65*fract(fl+.5))*(1.-.6*co);if(!k3)bg=bg*mix(1.,.25+.5*ph,dy)+uAmb*.07*dy*step(.86,h21(pi+17.));
  if(k2){vec2 d=(fract(vec2(vU.x/1.9,(vU.y-44.)/1.05)+.5*vec2(floor((vU.y-44.)/1.05),0.))-.5)*vec2(1.9,1.05);bg+=vec3(1.,.95,.86)*smoothstep(.10+mw.x,.05,length(d))*min(1.,.02/(mw.x*mw.x+.02))*(.35+uNight);}
  {vec2 sp=vec2(vU.x,vU.y)+td.xy/td.z*.9;float sa=sp.x/144.-${BA.toFixed(5)},sd=(abs(sa)-.2526)*144.;vec2 lu=k3?vec2(sp.x/${(BM*2*140.4).toFixed(2)},(sp.y-35.1)/8.2):vec2(sa>0.?sd/21.:1.-sd/21.,(sp.y-32.4)/11.);
  if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float fa=dy*smoothstep(210.,330.,bd),fd=max(fa,dy*smoothstep(.35,.7,-Vv.y));vec3 c=pow(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8,vec3(1.+.7*fd));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(.8,1.,1.05),fa*.75)*mix(1.,.45,fd);rf*=.6;bg=bg*mix(mix(.45,.9,fd),.12,uNight)+c*uLC*mix(uSK.w>.5?1.:mix(1.25,.95,smoothstep(.10,.45,uSunD.y)),1.9,uNight);}}
- gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(vec3(.86,.94,.92),vec3(1.),Fr)*Fr)*(k0||k2||k3?1.:mix(mix(1.1,.26,smoothstep(50.,130.,bd)),1.,uNight));gz=1.-mu;
+ gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(vec3(.86,.94,.92),vec3(1.),Fr)*Fr)*(k0||k2||k3?1.:mix(mix(1.9,.26,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
  if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);}`,'roughnessmap_fragment':'float roughnessFactor=uRk<.5?.45:roughness;if(uRk>2.5)roughnessFactor*=.85+.3*vn(vec2(vW.x*7.,vW.z*55.));','aomap_fragment':'if(uRk>1.5){gvis=texture2D(uVis,gUV(vW.xz)).r;'+VIS+'reflectedLight.indirectSpecular*=uRk>2.5?.5:.85;}','emissivemap_fragment':'if(uRk>2.5)totalEmissiveRadiance+=below_(vW)*vU.x*mix(.16,.42,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.4;else if(uRk>1.5)totalEmissiveRadiance+=vec3(1.,.70,.36)*lit*mix(1.5,2.3,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.5;else if(uRk>.5)totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);','opaque_fragment':'if(uRk<.5)outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'})};
  const m=new THREE.Mesh(g,GLASSY(gm,0));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
 /* what is painted what: the steel of the roof's edge is mid grey, the raking legs and the columns of the entrance nearly white */const TINT=[],tint=(c,n0)=>{for(let i=n0;i<tubes.length;i++)TINT[i]=c};
@@ -144,8 +165,8 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));{const u=new Float32Array(UVs.length/2*3);for(let i=0;i<UVs.length/2;i++){u[i*3]=UVs[i*2];u[i*3+1]=UVs[i*2+1]}g.setAttribute('aU',new THREE.BufferAttribute(u,3))}g.setIndex(I);g.computeVertexNormals();
  g.userData.oldBowl=1;GLASSY(seat,1);
  const m=new THREE.Mesh(g,seat);m.receiveShadow=true;scene.add(m);
- // tier fascias: LED ribbon + hospitality glass
- for(const[t,ya,yb,led]of[[.0,14.4,15.6,1],[.33,25.2,29.6,0],[.42,28.4,29.6,1],[.55,34.2,38.4,0],[.6,37.2,38.4,1]]){for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319);if(!led)F.wall(q[0],q[1],p[0],p[1],ya,yb,{...S(2,'#777',2.2,4.3,.95,.8),seed:.4},0,9.6)}
+ // tier fascias: LED ribbon. The glass between the tiers is only noted as a wall (F.skip), not drawn: 06b_bowl_detail draws the real thing, and the town's walls are switched off under the roof, so this one sprang up in front of it when the camera left through the opening
+ for(const[t,ya,yb,led]of[[.0,14.4,15.6,1],[.33,25.2,29.6,0],[.42,28.4,29.6,1],[.55,34.2,38.4,0],[.6,37.2,38.4,1]]){for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319);if(!led){F.skip=true;F.wall(q[0],q[1],p[0],p[1],ya,yb,{...S(2,'#777',2.2,4.3,.95,.8),seed:.4},0,9.6);F.skip=false}}
   if(led){const pos=[],uv=[];for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319),a=[p[0],ya,-p[1]],b=[q[0],ya,-q[1]],c=[q[0],yb,-q[1]],d=[p[0],yb,-p[1]];pos.push(...b,...a,...d,...b,...d,...c);const u0=i/NN*24,u1=(i+1)/NN*24;uv.push(-u1,0,-u0,0,-u0,1,-u1,0,-u0,1,-u1,1)}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const mm=new THREE.Mesh(g2,new THREE.MeshBasicMaterial({side:2}));ledRib.push(mm);scene.add(mm)}}
  // pitch
  const[c,x]=canv(2048,1400),s=2048/126,X=a=>(a+63)*s,Y=b=>(b+43)*s;x.fillStyle='#4a8a35';x.fillRect(0,0,2048,1400);for(let i=-60;i<63;i+=5.25){x.fillStyle=(Math.round(i/5.25)&1)?'#458433':'#55983e';x.fillRect(X(i),0,5.3*s,1400)}for(let j=-42;j<43;j+=5){x.fillStyle=(Math.round(j/5)&1)?'rgba(255,255,220,.05)':'rgba(0,20,0,.06)';x.fillRect(0,Y(j),2048,5*s)}

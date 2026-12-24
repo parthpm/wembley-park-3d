@@ -7,7 +7,7 @@
 const bytes=s=>{const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
 const SCN={on:false,acts:[],scenes:[],ms:0,dbg:null};
 // the ground under someone's feet. The podium in front of the turnstiles is a deck: the land runs on underneath it
-const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
+const HG=(x,n)=>n<SN1&&n>167&&x>-23.3&&x<13?ST1+.012:hP(x,n);
 if(!mobile)await SLO.file('data/life.js');const LDATA=mobile?null:window.WLIFE||null;
 const GY=(a,x,n)=>a.yf?a.yf(x,n):HG(x,n);
 const LPOSE=LDATA?await(async()=>{

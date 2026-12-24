@@ -9,7 +9,7 @@ const FAC=`varying float vGr;varying vec2 vF;varying vec4 vA,vB,vS;varying vec3 
 /* What glass by daylight gives back (Black Sheep Coffee, October 2025; Novotel, April 2024; a glass tower, August 2023): the dark room behind it; seen flat the shade of trees and houses, nearly black and a little green, below the horizon the bright paving, above the roofs pale sky; never the outline of a tree or of people.
    Only the height of the pane and the angle of view decide, nothing is looked up */
 const STREET='vec3 S=mix(vec3(.8,1.,.72)*(uAmb*.06+uSunC*.010),uAmb*.14+uSunC*.035,smoothstep(.0,-.16,d.y))';
-const GREF=PHONE&&PHONE.mirror?'vec3 glassRef(vec3 p,vec3 d,float dist){return envRay(p,d,.5);}':`vec3 glassRef(vec3 p,vec3 d,float dist){vec3 sk=skyCol(d);float k=smoothstep(-.15,.25,d.y-clamp(.5-p.y*.03,0.,.4));${STREET};return mix(S,sk,k)+k*uSunC*smoothstep(.9994,.9999,dot(d,uSunD))*16.;}`;// shop windows use it too (16d_rooms.js)
+const GREF=PHONE&&PHONE.mirror?'vec3 glassRef(vec3 p,vec3 d,float dist){return envRay(p,d,.5);}':`vec3 glassRef(vec3 p,vec3 d,float dist){vec3 sk=skyWhite(skyCol(d));float k=smoothstep(-.15,.25,d.y-clamp(.5-p.y*.03,0.,.4));${STREET};return mix(S,sk,k)+k*uSunC*smoothstep(.9994,.9999,dot(d,uSunD))*16.;}`;// shop windows use it too (16d_rooms.js)
 const FACF=`
 float aal(float d,float w,float px){return smoothstep(w+px,w-px*.5,d)*min(1.,w*2.2/px);} ${/* a line that thins out instead of shimmering */''}
 float numb(vec2 p,float h,float n){vec2 q=vec2(p.x/(h*.54),p.y/h+.5);float k=n>99.5?3.:n>9.5?2.:1.;q.x+=k*.5;if(n<.5||q.x<0.||q.x>=k||q.y<0.||q.y>1.)return 0.;float i=floor(q.x),d=mod(floor(n/pow(10.,k-1.-i)+.001),10.);return textureLod(uFtx,vec2((d+.12+fract(q.x)*.76)*.048828,1.-(1.-q.y)*.0977),clamp(log2(fwidth(p.y)/h*100.),0.,4.)).r;}
@@ -216,7 +216,7 @@ for(const b of D.B){const o=pts(b.dp||b.p),x=o.reduce((s,p)=>s+p.x,0)/o.length,n
  const Z=styleOf(b),resi=/apart|resid|dorm|hotel/.test(b.k)||!!Z.bal,area=Math.abs(THREE.ShapeUtils.area(o)),pod=b.b-hT(x,n)>3.5;
  const st={...Z,c:KC(Z.c),c2:KC(Z.c2),seed:sd,gf:pod||H<(NEARBY(x,n)?4.5:9)||b.rf?0:H<Z.gf+Z.fh+1?Math.min(H-.9,8.2):Math.min(Z.gf,H*.8)};
  if(THREE.ShapeUtils.isClockWise(o))o.reverse();const hs=b.h.map(pts);hs.forEach(h=>{if(!THREE.ShapeUtils.isClockWise(h))h.reverse()});
- const f0=b.f0??b.b,Hf=b.t-f0,base=pod?b.b:Math.min(b.b,f0)-2.5,near=NEARBY(x,n);let front=-1,house=null;
+ const f0=b.f0??b.b,Hf=b.t-f0,base=b.foot=pod?b.b:Math.min(b.b-2.5,f0-2.5,(b.gmin??1e9)-.6)/* solid as far down as it is drawn: 20_navigation.js */,W0=WALLS.length,near=NEARBY(x,n);let front=-1,house=null;
  if(Z.t===5){const two=H>4.3;st.fh=two?Math.max(2.3,(H-.15)/2):Math.max(2.35,H-.1);st.wh=two?.46:.5;st.c2=KC(['#d8d0bf','#e4e0d6','#c9bfac'][sd*61%3|0]);st.wk=5;st.gf=0;st.hh=H+1.1;
   if(b.rf&&area>26&&!inThin(o)){house=houseFront(b,o,H,area);if(house){front=house.i;house.b=b;house.st=st;house.sd=sd;house.tile=tile[sd*41%5|0];HOUSES.push(house)}}}
  F.skip=LMK.has(b.n);for(const r of[o,...hs])for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];if(b.i===CG.id&&CG.front(p,q)||b.hid?.(p,q))continue;if(b.skin)b.skin(p,q,base,st,f0,Hf);else if(Z.tp){/* the top storeys in another brick */const ym=f0+st.gf+(Math.floor((Hf-st.gf-.9)/st.fh)-Z.tp[1])*st.fh;F.wall(p.x,p.y,q.x,q.y,base,ym,st,base-f0,Hf);F.wall(p.x,p.y,q.x,q.y,ym,b.t,{...st,...Z.tp[2],c:KC(Z.tp[0])},ym-f0,Hf);WALLS.pop();WALLS.at(-1)[5]=b.t}else F.wall(p.x,p.y,q.x,q.y,base,b.t,r===o&&i===front?{...st,solid:1}:st,base-f0,st.hh||Hf);
@@ -227,6 +227,7 @@ for(const b of D.B){const o=pts(b.dp||b.p),x=o.reduce((s,p)=>s+p.x,0)/o.length,n
   if(near&&H>12&&nb>=2)for(let k=0;k<nb;k++){const put=(B,w,d,s)=>{for(let j=pod?0:1;j<fl;j++)bal.push([lerp(p.x,q.x,(k+(s||1)/2)/nb),f0+st.gf+j*st.fh,lerp(p.y,q.y,(k+(s||1)/2)/nb),an,w,B[0],B[2],d,B[5]])};if(Z.lg&&k%Z.lg===0){if(Z.lb)put(Z.lb,L/nb*.95,.10)}else if(Z.bal){const s=Z.bal[4]||1,pat=Z.bal[1]||1;if(k%pat===0&&k+s<=nb)put(Z.bal,L/nb*(s-.08),st.t===1?.55:Z.bal[3]||1.5,s)}}}
  if(b.rf&&b.n!=='Black Sheep Coffee'){const V=b.rf.v,T=b.rf.t,tc=tile[sd*41%5|0];for(let i=0;i<T.length;i+=3)R.tri(...[0,1,2].map(k=>{const q=T[i+k]*3;return[V[q],V[q+2],-V[q+1]]}),tc);if(area>45&&sd>.15){let q=0;for(let i=0;i<V.length;i+=3)if(V[i+2]>V[q+2])q=i;R.box(V[q],V[q+1],V[q+2]-1.2,1.1,.62,2.2,b.a,K('#8e6350'));R.box(V[q],V[q+1],V[q+2]+1,.7,.25,.35,b.a,K('#a8623f'))}}
  else if(!F.skip)R.poly(o,hs,b.t-(H>9?.9:.1),roofCols[sd*31%5|0]);F.skip=0;
+ /* what stands in front of a wall is thrown with one row of dice: its list keeps the foot it had before it was drawn down to the lowest ground, so that a deeper wall moves nobody */if(b.gmin!==undefined&&!pod){const y=Math.min(b.b,f0)-2.5;for(let k=W0;k<WALLS.length;k++){const w=WALLS[k];if(w[4]===base){w[4]=y;w[7]+=y-base}}}
  if(area>140&&H>9&&!b.rf&&!LMK.has(b.n))tops.push([b.dp?(q=>THREE.ShapeUtils.isClockWise(q)?q.reverse():q)(pts(b.p)):o,b,sd,x,n]);
 }
 // warehouse and shed roofs: rows of rooflights, ducts, extract units

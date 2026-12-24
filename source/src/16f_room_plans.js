@@ -36,7 +36,7 @@ if(RO.L.length)(()=>{
   r.big=r.W>9;
   // average tone, thrown about the room and shown when it is far away
   const cw=K(wall),cf=K(ft),ca=K(ac),m=k==='groc'||k==='pharm'?.42:k==='clothes'||k==='shoes'?.40:.34;RO.tx(r.i,5,(cw.r*.5+cf.r*.25+ca.r*.25)*m+.06,(cw.g*.5+cf.g*.25+ca.g*.25)*m+.055,(cw.b*.5+cf.b*.25+ca.b*.25)*m+.05,s.b?.aw?1.3:0)};
- const GAIN={groc:1.75,pharm:1.6,tech:1.6,clothes:1.4,shoes:1.4,gift:1.35,hair:1.35,fast:1.35,bet:1.25,office:1.25,gym:1.4,wash:1.5,carpet:1.5,beauty:1.2,cafe:1.15,rest:1.25,pub:1.2,hotel:1.2,hall:1.2};
+ const GAIN={groc:1.75,pharm:1.6,tech:1.6,clothes:1.4,shoes:1.4,gift:1.35,hair:1.35,fast:1.35,bet:1.25,office:1.25,gym:1.4,wash:1.5,carpet:1.5,beauty:1.2,cafe:1.15,rest:1.25,pub:1.2,hotel:1.2,hall:.2};
  const lampCol={cone:[1,.80,.55],globe:[1,.79,.54],bulb:[1,.72,.44],ind:[1,.83,.6],paper:[1,.76,.48],panel:[.96,1,1.0],tube:[.94,1,1.02],track:[1,.93,.82]};
  /* ---- the shell ---- */
  const shell=(r,pl)=>{const w=r.W/2-.04,H=r.H,D=r.D,z0=-r.dg+.02;

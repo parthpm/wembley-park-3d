@@ -12,6 +12,16 @@ const KEPT={on:KEPT_ON,K:9,T:8,S:0,D:1e9,st:{rects:0,full:0,frames:0}};
  // the copy: one triangle that writes the kept picture and its depth
  const cm=new THREE.ShaderMaterial({uniforms:{t:{value:null},o:{value:new THREE.Vector2()},n:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'#include <packing>\nuniform highp sampler2D t;uniform vec2 o;uniform float n;void main(){vec2 p=floor(gl_FragCoord.xy)+o;p-=n*step(n,p);vec4 c=texelFetch(t,ivec2(p),0);gl_FragDepth=unpackRGBAToDepth(c);gl_FragColor=c;}'}),
   copy=new THREE.Mesh(tri,new THREE.MeshBasicMaterial({side:2}))/* two-sided: for shadows the library turns the sides round */;copy.customDepthMaterial=cm;copy.castShadow=true;copy.frustumCulled=false;
+ /* Only what the eye can see reads this picture, and a phone held upright sees a narrow wedge of the box round you. So the kept picture is copied, and what moves drawn over it, only there: the view (its near
+    corners and its far ones) as the sun sees it, with a metre and a half to spare, as a shape of a few corners. The rest stays empty and nobody asks for it */
+ const wa=new THREE.BufferAttribute(new Float32Array(14*9),3).setUsage(THREE.DynamicDrawUsage),wg=new THREE.BufferGeometry(),wr=new THREE.Vector4(),we=new V3(),wn=new V3();wg.setAttribute('position',wa);
+ const wedge=(camera,S)=>{if(!camera.isPerspectiveCamera||KEPT.whole)return false;we.setFromMatrixPosition(camera.matrixWorld);const P=[],add=(x,y,z)=>{const a=((x*sr.x+y*sr.y+z*sr.z)/tx-X0)/S*2-1,b=((x*su.x+y*su.y+z*su.z)/tx-Y0)/S*2-1,m=3/(tx*S);P.push([a-m,b-m],[a+m,b-m],[a-m,b+m],[a+m,b+m])},k=camera.far/camera.near;add(we.x,we.y,we.z);
+  for(let i=0;i<4;i++){wn.set(i&1?1:-1,i&2?1:-1,-1).applyMatrix4(camera.projectionMatrixInverse).applyMatrix4(camera.matrixWorld);add(we.x+(wn.x-we.x)*k,we.y+(wn.y-we.y)*k,we.z+(wn.z-we.z)*k)}
+  // the outline round all of them, corner by corner
+  P.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const H=[];for(let d=0;d<2;d++){const n=H.length;for(const p of d?P.reverse():P){while(H.length>n+1){const a=H[H.length-2],b=H[H.length-1];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;H.pop()}H.push(p)}H.pop()}
+  if(!(H.length>2&&H.length<16))return false;/* cut off at the edge of the picture: far corners lie kilometres outside */let Q=H;for(let e=0;e<4;e++){const c=e>>1,g=e&1?1:-1,O=[];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],u=1-a[c]*g,v=1-b[c]*g;if(u>=0)O.push(a);if(u>=0!==v>=0){const t=u/(u-v),z=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];z[c]=g;O.push(z)}}Q=O}
+  if(Q.length>15)return false;const A=wa.array;let n=0,x0=1,y0=1,x1=-1,y1=-1;for(const p of Q){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}for(let i=2;i<Q.length;i++)for(const p of[Q[0],Q[i-1],Q[i]]){A[n++]=p[0];A[n++]=p[1];A[n++]=0}
+  wg.setDrawRange(0,n/3);if(n)sendNew(wa,n);const f=v=>Math.max(0,Math.floor((v+1)*S/2)-1),c=v=>Math.min(S,Math.ceil((v+1)*S/2)+1);wr.set(f(x0),f(y0),0,0);wr.z=Math.max(0,c(x1)-wr.x);wr.w=Math.max(0,c(y1)-wr.y);KEPT.st.share=wr.z*wr.w/S/S;return true};
  /* shadows() asks here for the middle of the box: whole points across, and along the light the plane that stays */
  const prep=[];/* programs are asked for between two frames: asked for in the middle of one, the library forgets the frame it was in */
  KEPT.place=(s,p,R_,U_,out)=>{while(prep.length)SLO.depth(prep.pop());const S=sun.shadow.mapSize.x,t=s.right*2/S,cx=Math.round(p.dot(R_)/t),cy=Math.round(p.dot(U_)/t),d=p.dot(sunDir);
@@ -118,5 +128,7 @@ const KEPT={on:KEPT_ON,K:9,T:8,S:0,D:1e9,st:{rects:0,full:0,frames:0}};
    else blocks((i,j)=>i<=i0+a1&&j<=j0+b1&&val[slot(i,j)]===2,K);
    if(rects.length){U0=V0=1e9;U1=V1=-1e9;for(const e of rects){U0=Math.min(U0,e.a);U1=Math.max(U1,e.b);V0=Math.min(V0,e.c);V1=Math.max(V1,e.d)}draw(camera);KEPT.st.rects++;for(const e of rects)for(let j=e.j;j<e.j+e.h;j++)for(let i=e.i;i<e.i+e.w;i++){const k=slot(i,j);val[k]=1;own[k*2]=i;own[k*2+1]=j}}
    else if(wait.length){/* all is in: from now on the kept picture speaks for them */let all=true;for(let j=0;j<=b1&&all;j++)for(let i=0;i<=a1;i++)if(val[slot(i0+i,j0+j)]!==1){all=false;break}if(all){for(const o of wait)if(o.userData.kept===2)o.castShadow=false;wait=[]}}
-   cm.uniforms.o.value.set(mod(X0-ox*T_,K*T_),mod(Y0-oy*T_,K*T_));folk();live.children=goes(cq.visible?[copy,cq]:[copy],camera);R0.call(M,lights,live,camera)}}
+   cm.uniforms.o.value.set(mod(X0-ox*T_,K*T_),mod(Y0-oy*T_,K*T_));folk();live.children=goes(cq.visible?[copy,cq]:[copy],camera);
+   if(!wedge(camera,KEPT.S)){copy.geometry=tri;R0.call(M,lights,live,camera);return}
+   copy.geometry=wg;const clear=renderer.clear,st=renderer.state;renderer.clear=function(){clear.call(renderer);/* emptied as a whole, which costs a phone's card nothing */st.setScissorTest(true);st.scissor(wr)};try{R0.call(M,lights,live,camera)}finally{renderer.clear=clear}}}
 }

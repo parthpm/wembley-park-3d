@@ -12,29 +12,29 @@ const unpackCar=async d=>carGeo(d,await inflate(d.z)),carGeo=(d,b)=>{const nv=d.
 /* bodies and wheels seen from less than 40 m come in a file per model. Until then the middle version stands in for the body, with the true bounds; carIn puts the real shape into the same geometry */
 carBox=(g,b,s)=>{g.boundingBox=new THREE.Box3(new V3(b[0],b[1],b[2]),new V3(b[3],b[4],b[5]));g.boundingSphere=new THREE.Sphere(new V3(s[0],s[1],s[2]),s[3]);g.computeBoundingBox=g.computeBoundingSphere=()=>{};return g},
 carIn=(to,from)=>{for(const a in from.attributes)to.setAttribute(a,from.attributes[a]);to.setIndex(from.index)},
-CARF={},carFile=k=>CARF[k]??=(async()=>{if(!await SLO.file('data/car-'+k+'.js')){CARF[k]=undefined;throw Error('car '+k+' is not to be had now')}const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();WCARN[k]=null;return[B,carGeo(d.wheel,w)]})(),
+CARF={},carFile=k=>CARF[k]??=(async()=>{if(!await SLO.file('data/car-'+k+'.js',undefined,false)){CARF[k]=undefined;throw Error('car '+k+' is not to be had now')}const d=WCARN[k],[b,w]=await Promise.all([inflate(d.body.z),inflate(d.wheel.z)]);if(SLO.t1)await calm();const B=carGeo(d.body,b);if(SLO.t1)await calm();const W=carGeo(d.wheel,w);WCARN[k]=null;return[B,W]})().catch(e=>{delete CARF[k];throw e}),
 uSeat={value:null},uSl={value:1};
 const seatOf=async s=>{const t=new THREE.Texture(await loadImg(s));t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t};uSeat.value=await seatOf(WSEAT);
-if(!LITE)LATER.push(async()=>{await SLO.must('data/seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});
+if(!LITE&&(!KEEP.lean||SLO.full))AFTER.push(async()=>{await SLO.must('data/seats.js');const t=await seatOf(WSEAT2);await t.image.decode();await calm();renderer.initTexture(t);const o=uSeat.value;uSeat.value=t;uSl.value=0;o.dispose();window.WSEAT2=null});
 /* hand-built parts, indexed so they merge with the packed ones */
 const part=(q,k)=>{if(!q.index){const n=q.attributes.position.count,i=new Uint32Array(n);for(let a=0;a<n;a++)i[a]=a;q.setIndex(new THREE.BufferAttribute(i,1))}for(const a of Object.keys(q.attributes))if(a!=='position'&&a!=='normal')q.deleteAttribute(a);const n=q.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(k,i*4);q.setAttribute('aK',new THREE.BufferAttribute(a,4));return q};
 const pbox=(w,h,d,x,y,z,k,r=.02,f)=>{const g=r>0?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)):new THREE.BoxGeometry(w,h,d);if(f)f(g);return part(g.translate(x,y,z),k)};
 const pcyl=(r0,r1,h,x,y,z,ax,k,s=20)=>{const g=new THREE.CylinderGeometry(r0,r1,h,s);if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);return part(g.translate(x,y,z),k)};
 const ptube=(P,r,k,s=14,c=8)=>part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new V3(...p))),s,r,c),k);
-/* the shader. uD: cabin height, driver's hip line, half width, distance back to the last seats. BUS marches rows of seats on two decks instead */
-function vehMat(o={}){const cm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:1,clearcoatRoughness:.03,side:2}),df={};if(o.bus)df.BUS=1;cm.defines={...cm.defines,...df};cm.customProgramCacheKey=()=>'veh2'+JSON.stringify(df);
- cm.onBeforeCompile=q=>{Object.assign(q.uniforms,U,{uD:{value:new THREE.Vector4(...(o.dim||[1.4,.2,.8,1.75]))},uSeat,uSl,uNr:o.nr||(o.nr={value:0}),uSkn:{value:o.skin?1:0},uHc:{value:o.cab?1:0},uSk:{value:o.skin?.t||null},uSm:{value:o.skin?.m||null},uArch:{value:new THREE.Vector4(...(o.arch||[0,0,0,0]))},uAx:{value:o.ax||0}});
+/* the shader. uD: cabin height, driver's hip line, half width, distance back to the last seats. uBus marches rows of seats on two decks instead */
+function vehMat(o={}){const cm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:1,clearcoatRoughness:.03,side:2});/* bus and car are one program: a second one was the longest stop of a first ride, .15 s when the first bus came */cm.customProgramCacheKey=()=>'veh2';
+ cm.onBeforeCompile=q=>{Object.assign(q.uniforms,U,{uD:{value:new THREE.Vector4(...(o.dim||[1.4,.2,.8,1.75]))},uSeat,uSl,uNr:o.nr||(o.nr={value:0}),uSkn:{value:o.skin?1:0},uHc:{value:o.cab?1:0},uSk:{value:o.skin?.t||null},uSm:{value:o.skin?.m||null},uArch:{value:new THREE.Vector4(...(o.arch||[0,0,0,0]))},uAx:{value:o.ax||0},uBus:{value:o.bus?1:0}});
   q.vertexShader=`attribute vec4 aK;attribute vec3 aB;uniform float uNr;varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;
 attribute vec2 aS;varying vec2 vS;
 `+q.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 vK=aK;vP=position;
 vS=aS;
 {mat4 im=modelMatrix*instanceMatrix;vec3 c=cameraPosition-im[3].xyz;vL=transpose(mat3(im))*c;vW=(im*vec4(transformed,1.)).xyz;float b=floor(aB.x/4.+.01);vB=vec3(aB.x-b*4.,aB.yz);float f=max(uNr,smoothstep(35.,40.5,length(c)));vFd=b<.5?0.:b<1.5?1.+f:-1.-f;}`);
-  q.fragmentShader=`varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;uniform vec4 uD,uArch;uniform float uAx,uSkn,uHc;uniform sampler2D uSeat;uniform float uSl;
+  q.fragmentShader=`varying vec4 vK;varying vec3 vW,vB,vP,vL;varying float vFd;uniform vec4 uD,uArch;uniform float uAx,uSkn,uHc,uBus;uniform sampler2D uSeat;uniform float uSl;
 varying vec2 vS;uniform sampler2D uSk,uSm;
 `+LMG+`
 float bx(vec3 o,vec3 d,vec3 c,vec3 h){vec3 m=1./(d+vec3(1e-5)),n=m*(o-c),k=abs(m)*h,a=-n-k,b=-n+k;float t0=max(max(a.x,a.y),a.z),t1=min(min(b.x,b.y),b.z);return t0>t1||t1<0.?-1.:t0;}
-/* a seated person as a card that turns to face you, drawn from eight sides */
+${/* a seated person as a card that turns to face you, drawn from eight sides */''}
 vec4 sitter(vec3 at,vec3 o,vec3 d,float id,out float t){vec2 h=normalize(d.xz+vec2(1e-5));vec3 c=at+vec3(.12,0.,0.);t=dot(c.xz-o.xz,h)/max(length(d.xz),1e-3);vec3 p=o+d*t;float s=dot(p.xz-c.xz,vec2(-h.y,h.x))/.99+.5,y=(p.y-at.y)/1.44;if(t<.02||s<.01||s>.99||y<.005||y>.995)return vec4(0.);
  float a=mod(floor(atan(-h.y,-h.x)/.785398+.5)+8.,8.);return textureLod(uSeat,vec2((a+s)/8.,(id+1.-y)/8.),max(clamp(log2(length(vL)*.16),0.,3.)-uSl,0.));}
 vec3 outside(vec3 d){return mix(uAmb*.30+uSunC*.014,skyCol(d),smoothstep(.06,.34,d.y))+uNight*vec3(.012,.010,.008);}
@@ -45,9 +45,9 @@ if(uSkn>.5&&vS.x>=0.){if(uArch.w>0.&&vP.y<uArch.y+uArch.z&&abs(vP.z)>uArch.w&&mi
 vec3 body=mix(own,pc,kp);
 if(uSkn>.5&&vS.x>=0.)body=mix(own,pc*own,kp);
 if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
-#ifdef BUS
+if(uBus>.5){
  bool up=vP.y>2.55;float fl=up?2.36:.36,ce=up?4.16:2.26;
- // the far side: ceiling with its light strips, floor, windows opposite
+ ${/* the far side: ceiling with its light strips, floor, windows opposite */''}
  float tz=((d.z>0.?1.19:-1.19)-vP.z)/(abs(d.z)<1e-3?1e-3:d.z),tx=((d.x>0.?5.1:-5.2)-vP.x)/(abs(d.x)<1e-3?1e-3:d.x),ty=((d.y>0.?ce:fl)-vP.y)/(abs(d.y)<1e-3?1e-3:d.y);tz=tz>.03?tz:1e8;tx=tx>.03?tx:1e8;ty=ty>.03?ty:1e8;T0=min(tz,min(tx,ty));vec3 e=vP+d*T0;
  if(T0==ty){c=d.y>0.?vec3(.62,.62,.60):vec3(.045,.05,.075)*(.8+.4*step(.5,h21(floor(e.xz*60.))));if(d.y>0.)em=vec3(1.,.95,.86)*smoothstep(.10,.07,abs(abs(e.z)-.42))*step(.06,abs(fract(e.x/1.36)-.5)*2.);}
  else if(T0==tz){bool win=up?(e.y>2.86&&e.y<3.72):(e.y>1.12&&e.y<2.2);bool pil=abs(fract(e.x/1.32+.30)-.5)>.465;if(win&&!pil&&(up||e.x>-3.1))inL=outside(wdir)*.72;else c=e.y<fl+.78?vec3(.20,.21,.24):vec3(.46,.46,.45);}
@@ -62,7 +62,7 @@ if(kg>.01){vec3 d=normalize(vP-vL),c=vec3(0.),em=vec3(0.);float T0=1e9;
  for(int i=0;i<2;i++){float t=((float(i)-.5)*.62*sign(d.z)-vP.z)/(abs(d.z)<1e-3?1e-3:d.z);vec3 h=vP+d*t;if(t>.05&&t<T0&&abs(fract(h.x/1.6+.3)-.5)*1.6<.018&&h.y<ce&&h.x<3.9){T0=t;c=vec3(.62,.42,.02);em=vec3(0.);inL=vec3(0.);}}
  if(!up){float tp;vec4 q=sitter(vec3(4.02,.55,.70),vP,d,6.,tp);if(q.a>.5&&tp<T0){T0=tp;c=q.rgb*vec3(.55,.6,.8);em=vec3(0.);inL=vec3(0.);}float ts=bx(vP,d,vec3(4.86,1.10,.45),vec3(.16,.16,.72));if(ts>0.&&ts<T0){c=vec3(.018);em=vec3(0.);inL=vec3(0.);T0=ts;}}
  inL*=.62;inL+=c*(uAmb*.27+uSunC*.012+vec3(1.,.90,.74)*uNight*(up?.17:.20))+em*(uNight*.75+.03);
-#else
+}else{
  float H=uD.x,X=uD.y,hw=uD.z,fy=H-1.40;
 if(uHc>.5)fy=H-1.62;
  float tz=(sign(d.z)*hw-vP.z)/(abs(d.z)<1e-3?1e-3:d.z),tx=((d.x>0.?X+1.05:X-uD.w)-vP.x)/(abs(d.x)<1e-3?1e-3:d.x),ty=((d.y>0.?H-.05:fy+.05)-vP.y)/(abs(d.y)<1e-3?1e-3:d.y);tz=tz>.03?tz:1e8;tx=tx>.03?tx:1e8;ty=ty>.03?ty:1e8;T0=min(tz,min(tx,ty));vec3 e=vP+d*T0;
@@ -74,7 +74,7 @@ if(uHc>.5)fy=H-1.62;
   if(driven&&(i==0||(i==1&&pas<.34)||(i==3&&pas<.12))){float tp;vec4 q=sitter(s,vP,d,i==0?(who<.5?6.:7.):mod(floor(pas*17.),6.),tp);if(q.a>.5&&tp<T0){T0=tp;c=q.rgb;inL=vec3(0.);}}
   if(tb>0.&&tb<T0){T0=tb;c=vec3(.026,.025,.026);inL=vec3(0.);}}
  inL*=.72;inL+=c*(uAmb*.34+uSunC*.022+uNight*vec3(.024,.021,.017));
-#endif
+}
  inL*=kg;}
 if(kp>.5||kd<.5||kt>.5){float dirt=smoothstep(.60,.12,vP.y)*(.22+.55*vn(vP.xz*5.+vP.y*9.));body=mix(body,vec3(.085,.078,.068),dirt*mix(.50,.25,uWet));}
 diffuseColor.rgb=body*(1.-kg);
@@ -82,11 +82,11 @@ if(kh>.5)diffuseColor.rgb=mix(own,vec3(.55),.35);
 `).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.72,.34,kp);roughnessFactor=mix(roughnessFactor,.16,max(km,kh));roughnessFactor=mix(roughnessFactor,.30,max(kt,max(kr,ka)));')
  .replace('#include <metalnessmap_fragment>','float metalnessFactor=max(km*.92,kh*.75);')
  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=clamp(kp+kg+kr+kh+ka+kt+km*.4,0.,1.);')
- .replace('#include <lights_fragment_begin>','float gv0=texture2D(uVis,gUV(vW.xz)).r;\n#include <lights_fragment_begin>')
+ .replace('#include <lights_fragment_begin>','float gv0=skyAt(vW,0.);\n#include <lights_fragment_begin>')
  .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
 {vec3 Nw=normalize((vec4(normal,0.)*viewMatrix).xyz),R=reflect(wdir,Nw);if(kp+kg+kr+kh+km+kt>.1){vec3 e;if(cdist<62.){vec4 ct=uRefl>.5?cityRay(vW+Nw*.25,R,.3):vec4(-1.);e=ct.w>0.?mix(ct.rgb,uFog,1.-exp(-ct.w*.0006)):skyCol(R);}else e=mix(uAmb*.24,skyCol(R),smoothstep(-.02,.22,R.y));
  e=mix(e,min(e,vec3(.055)),uNight);if(R.y<0.)e*=mix(.30,1.,smoothstep(.05,.75,vP.y));clearcoatRadiance=e;if(km+kh>.5)radiance=e;else radiance*=mix(.55,1.,gv0);}}`)
- .replace('#include <aomap_fragment>','float gvis=gv0*mix(.45,1.,smoothstep(.0,.55,vP.y+max(0.,normal.y)*.2));'+VIS.replace('reflectedLight.indirectSpecular*=mix(.35,1.,gvis);',''))
+ .replace('#include <aomap_fragment>','float gvis=gv0*mix(.45,1.,smoothstep(.0,.55,vP.y+max(0.,normal.y)*.2));'+VIS.replace(/reflectedLight.indirectSpecular[^;]*;/,''))
  .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.5+inL;
 {float si=vP.z<0.?vB.y:vB.z,ou=step(.62*uD.z+.12,abs(vP.z)),live=step(1.5,vB.x);vec3 rl=vec3(1.,.030,.016);
  float cells=.62+.38*smoothstep(.30,.22,length(fract(vP.zy*vec2(26.))-.5));totalEmissiveRadiance+=kr*cells*rl*(brk*1.5+uNight*.40*live)*(1.-si*ou*.6)+ka*vec3(1.,.30,.01)*(si*3.2+.02);

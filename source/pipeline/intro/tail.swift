@@ -3,7 +3,10 @@
 import AVFoundation
 import VideoToolbox
 let a=CommandLine.arguments,from=Int(a[2])!,out=URL(fileURLWithPath:a[3]),hevc=a[4]=="hevc",rate=Int(a[5])!
-let asset=AVURLAsset(url:URL(fileURLWithPath:a[1])),tr=asset.tracks(withMediaType:.video)[0],r=try AVAssetReader(asset:asset),o=AVAssetReaderTrackOutput(track:tr,outputSettings:[kCVPixelBufferPixelFormatTypeKey as String:hevc ? kCVPixelFormatType_420YpCbCr8BiPlanarFullRange:kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,kCVPixelBufferIOSurfacePropertiesKey as String:[:] as [String:Any]])
+let asset=AVURLAsset(url:URL(fileURLWithPath:a[1])),tr=asset.tracks(withMediaType:.video)[0]
+/* the same range of brightness numbers as the first part: one bit in the settings of the decoder, which must be the same for both */
+let full=(CMFormatDescriptionGetExtension(tr.formatDescriptions[0] as! CMFormatDescription,extensionKey:kCMFormatDescriptionExtension_FullRangeVideo) as? Bool) ?? false
+let r=try AVAssetReader(asset:asset),o=AVAssetReaderTrackOutput(track:tr,outputSettings:[kCVPixelBufferPixelFormatTypeKey as String:full ? kCVPixelFormatType_420YpCbCr8BiPlanarFullRange:kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,kCVPixelBufferIOSurfacePropertiesKey as String:[:] as [String:Any]])
 r.add(o);r.startReading();var F:[CVPixelBuffer]=[],n=0
 while let s=o.copyNextSampleBuffer(){if let b=CMSampleBufferGetImageBuffer(s){if n>=from{/* the first film did not write where the colour samples sit: the settings must be the same to the bit */for k in[kCVImageBufferChromaLocationTopFieldKey,kCVImageBufferChromaLocationBottomFieldKey]{CVBufferRemoveAttachment(b,k)};F.append(b)};n+=1}}
 let W=CVPixelBufferGetWidth(F[0]),H=CVPixelBufferGetHeight(F[0]),fps:Int32=60

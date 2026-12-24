@@ -1,4 +1,4 @@
-import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');const O=process.env.OUT;
+import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');const O=process.env.OUT||(await import('os')).tmpdir()/* pictures: never into the project */;
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1440,height:810}});const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.addInitScript(()=>{let L=null;Object.defineProperty(document,'pointerLockElement',{get:()=>L,configurable:true});const ev=()=>document.dispatchEvent(new Event('pointerlockchange'));Element.prototype.requestPointerLock=function(){L=this;setTimeout(ev,5);return Promise.resolve()};document.exitPointerLock=()=>{L=null;setTimeout(ev,5)};window.ESC=()=>{L=null;ev()}});
 await p.goto((process.env.SITE?'file://'+process.env.SITE+'/':new URL('../../',import.meta.url).href)+'index.html');await p.waitForFunction(()=>window.READY,null,{timeout:90000});await p.waitForTimeout(600);

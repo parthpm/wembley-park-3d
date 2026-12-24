@@ -11,10 +11,10 @@ const HG=(x,n)=>n<SN1&&n>140&&x>-23.3&&x<13?ST1+.012:hP(x,n);
 if(!mobile)await SLO.file('data/life.js');const LDATA=mobile?null:window.WLIFE||null;
 const GY=(a,x,n)=>a.yf?a.yf(x,n):HG(x,n);
 const LPOSE=LDATA?await(async()=>{
- const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,b64=s=>bytes(s).buffer,hf=THREE.DataUtils.toHalfFloat;
+ const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,/* still poses worked out once for each body (bake), below the live rows */FIX=150,b64=s=>bytes(s).buffer,hf=THREE.DataUtils.toHalfFloat;
  /* the shared bone texture, with room for live rows underneath */
  const sh={uniforms:{},vertexShader:'',fragmentShader:''};AV[0].M[0].material.onBeforeCompile(sh);const uB=sh.uniforms.tB,old=uB.value,TW=old.image.width,H0=old.image.height;
- const big=new Uint16Array(TW*(H0+ROWS)*4);big.set(old.image.data);const tex=new THREE.DataTexture(big,TW,H0+ROWS,THREE.RGBAFormat,THREE.HalfFloatType);tex.needsUpdate=true;if(SLO.on)await breathe(12);renderer.initTexture(tex);uB.value=tex;old.dispose();old.source.data={width:TW,height:H0,data:null};
+ const big=new Uint16Array(TW*(H0+ROWS+FIX)*4);big.set(old.image.data);const tex=new THREE.DataTexture(big,TW,H0+ROWS+FIX,THREE.RGBAFormat,THREE.HalfFloatType);tex.needsUpdate=true;if(SLO.on)await breathe(12);renderer.initTexture(tex);uB.value=tex;old.dispose();old.source.data={width:TW,height:H0,data:null};
  const LIVE=new Uint16Array(TW*ROWS*4),used=new Int32Array(COL);
  // every clip by name, for either skeleton
  const CL={m:{},f:{}};for(const g of'mf')PD.an[g].c.forEach(([k,f0,n,dur,st],i)=>{CL[g][k]={k,s:PD.an[g],f0,n,dur,st,fi:i*120,hip:PD.an[g].hip,loop:true}});
@@ -23,7 +23,7 @@ const LPOSE=LDATA?await(async()=>{
  /* bodies: rest joints, inverse rest turns, soles, limb lengths */
  for(const[ai,A]of AV.entries()){const B=new Float32Array(b64(WPPL[ai].b)),Bi=new Float32Array(BN*4),h=A.hd,V=(i,j)=>Math.hypot(h[i*3]-h[j*3],h[i*3+1]-h[j*3+1],h[i*3+2]-h[j*3+2]);
   for(let b=0;b<BN;b++){Bi[b*4]=-B[b*4+1];Bi[b*4+1]=-B[b*4+2];Bi[b*4+2]=-B[b*4+3];Bi[b*4+3]=B[b*4]}
-  const k=h[1]/.92,off=(ai/COL|0)*(F+1),top=H0+ROWS-off,bp=new Float32Array(top*49),bs=A.bs?new Float32Array(top*4):null;bp.set(A.bp);A.bp=bp;if(bs){bs.set(A.bs);A.bs=bs}
+  const k=h[1]/.92,off=(ai/COL|0)*PB.ROW,top=H0+ROWS+FIX-off,bp=new Float32Array(top*49),bs=A.bs?new Float32Array(top*4):null;bp.set(A.bp);A.bp=bp;if(bs){bs.set(A.bs);A.bs=bs}
   // sole points in the rest pose: heel and ball turn with the foot, the tip with the toes
   A.lv={Bi,k,col:ai%COL,off,leg:V(14,15)+V(15,16),arm:V(7,8)+V(8,9),run:{},sole:[16,20].map(f=>[[h[f*3]-.055*k,0,h[f*3+2]],[h[f*3+3],0,h[f*3+5]],[h[f*3+3]+.075*k,0,h[f*3+5]]])}}
  const W=new Float32Array(BN*4),W2=new Float32Array(BN*4),S=new Float32Array(BN*4),P=new Float32Array(BN*3),h1=[0,0,0],h2=[0,0,0],FL=new Float32Array(120),FL2=new Float32Array(120),t3=[0,0,0],u3=[0,0,0],q4=[0,0,0,1],qa=[0,0,0,1];
@@ -138,8 +138,14 @@ const LPOSE=LDATA?await(async()=>{
   const r=used[L.col]++;if(r>=ROWS){used[L.col]=ROWS;return false}const X0=L.col*BN*2,row=r*TW;for(let b=0;b<BN;b++){const t=(row+X0+b*2)*4,o=b*4,j=b*3;LIVE[t]=hf(S[o]);LIVE[t+1]=hf(S[o+1]);LIVE[t+2]=hf(S[o+2]);LIVE[t+3]=hf(S[o+3]);LIVE[t+4]=hf(P[j]);LIVE[t+5]=hf(P[j+1]-.9);LIVE[t+6]=hf(P[j+2])}
   const fa=H0+r-L.off,bp=A.bp,K=PB.KB;for(let j=0;j<7;j++){const o=(fa*7+j)*7,b=K[j];for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]}if(A.bs){A.bs[fa*4]=P[21];A.bs[fa*4+1]=P[22];A.bs[fa*4+2]=P[33];A.bs[fa*4+3]=P[34]}
   a.fa=fa;return true}
+ /* a pose nobody recorded (arms folded, hands on the head...), kept for good: o says which clip it stands on, how the trunk bends and where the hands go. Gives the row it lies in, or -1 */
+ const fu=new Int32Array(COL);let f0_=1e9,f1_=-1;
+ function bake(ai,o){const L=AV[ai].lv,u=used[L.col],q=fu[L.col];if(u>=ROWS||q>=FIX)return-1;const hd=[0,1].map(s=>{const h=newHand(),v=o.hd&&o.hd[s];if(v)Object.assign(h,{w:1,tw:1,fr:2,or:1,ew:1,hard:1,ga:v.g||0,gq:v.g?1:0},v);return h});
+  const a={a:ai,sc:1,x:0,n:0,y:0,gy:0,yaw:0,c:CL[AV[ai].g][o.c],cp:o.p,c2:null,c2w:0,c2p:0,u:null,uw:0,bt:0,lW:new Float32Array(88),lF:new Float32Array(120),lH:[0,0,0,0],lf_:null,free:true,flat:1,fix:1,spd:0,busy:0,stT:.36,ft:[newFoot(),newFoot()],fT:[0,1].map(()=>({w:0})),hx_:0,hy_:0,hip:[0,0,0],hipW:0,pp:0,pr_:0,ln:o.ln||0,sd_:o.sd||0,tw:o.tw||0,nod:o.nod||0,hd,lp:new Float32Array(9)};
+  if(!solve(a,.001))return-1;used[L.col]=u;fu[L.col]++;const X=L.col*BN*8,w=BN*8,R=H0+ROWS+q,s=u*TW*4+X;big.set(LIVE.subarray(s,s+w),R*TW*4+X);const A=AV[ai],fa=R-L.off;A.bp.copyWithin(fa*49,a.fa*49,a.fa*49+49);if(A.bs)A.bs.copyWithin(fa*4,a.fa*4,a.fa*4+4);f0_=Math.min(f0_,R);f1_=Math.max(f1_,R);return fa}
+ function sendFix(){if(f1_<0)return;const t=renderer.properties.get(tex).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,8);gl.texSubImage2D(gl.TEXTURE_2D,0,0,f0_,TW,f1_-f0_+1,gl.RGBA,gl.HALF_FLOAT,big,f0_*TW*4);f0_=1e9;f1_=-1}
  // which way fingers and thumb close
  for(const A of AV)for(const H of A.hb){H.fx=new V3().crossVectors(H.d,H.n0).normalize();H.tx=new V3().copy(H.fx).multiplyScalar(.5).addScaledVector(H.d,A.hb.indexOf(H)?-.5:.5).normalize()}
  const clr_=[0,0],fk_=new Float32Array(16);const gl=renderer.getContext();
- return{CL,solve,newFoot,newHand,ROWS,used,P,S,begin(){used.fill(0)},
+ return{CL,solve,bake,sendFix,newFoot,newHand,ROWS,used,P,S,begin(){used.fill(0)},
   flush(){let n=0;for(let i=0;i<COL;i++)n=Math.max(n,used[i]);if(!n)return;const t=renderer.properties.get(tex).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,8);gl.texSubImage2D(gl.TEXTURE_2D,0,0,H0,TW,Math.min(ROWS,n),gl.RGBA,gl.HALF_FLOAT,LIVE,0)}}})():null;

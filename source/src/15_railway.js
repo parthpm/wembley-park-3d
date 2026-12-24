@@ -73,6 +73,6 @@ function moveTrains(T){for(const k of TK)k.nm=k.nc=k.nf[0]=k.nf[1]=0;for(const t
    if(c<t1){const r=t1-c;const dd=r<10?t.v*r*r/20:t.v*(r-5);s=sHead-dd}else if(c<t1+dw)s=sHead;else{const r=c-t1-dw;s=sHead+(r<10?t.v*r*r/20:t.v*(r-5))}}
   else s=c*t.v;
   t.cars.forEach((m,i)=>{let sc=s-(i+.5)*t.L,L=t.S[t.S.length-1];if(sc<2||sc>L-2){m.visible=false;return}m.visible=true;const f=x=>t.dir>0?x:L-x;trainPos(t,f(sc+t.L*.42),_a);trainPos(t,f(sc-t.L*.42),_b);m.position.addVectors(_a,_b).multiplyScalar(.5);const d=_a.sub(_b);m.rotation.set(0,Math.atan2(-d.z,d.x),Math.atan2(d.y,Math.hypot(d.x,d.z)),'YXZ');m.updateMatrix();const K_=t.k,cab=i===0||i===t.cars.length-1;let set=cab?K_.cab:K_.mid,n=cab?K_.nc++:K_.nm++;if(i===t.cars.length-1){_tm.makeRotationY(Math.PI);_tm.premultiply(m.matrix)}else _tm.copy(m.matrix);if(n<set[0].instanceMatrix.count){for(const q of set)q.setMatrixAt(n,_tm);if(cab)set.fr[t.ib].setMatrixAt(K_.nf[t.ib]++,_tm)}})}
- for(const k of TK)for(const[a,n]of[[k.mid,k.nm],[k.cab,k.nc]])for(const q of a){q.count=Math.min(n,q.instanceMatrix.count);q.instanceMatrix.needsUpdate=true}for(const k of TK)k.cab.fr.forEach((q,i)=>{q.count=k.nf[i];q.instanceMatrix.needsUpdate=true})}
+ for(const k of TK)for(const[a,n]of[[k.mid,k.nm],[k.cab,k.nc]])for(const q of a){q.count=Math.min(n,q.instanceMatrix.count);sendNew(q.instanceMatrix,q.count*16)}for(const k of TK)k.cab.fr.forEach((q,i)=>{q.count=k.nf[i];sendNew(q.instanceMatrix,q.count*16)})}
 const _tm=new THREE.Matrix4();
 

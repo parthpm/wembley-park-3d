@@ -115,7 +115,7 @@
 
 /* ---------- the Outlet's front on Wembley Park Boulevard: brick piers and tall glazing under the ribbed metal ----------
    Brick below the metal: Commons, "Wembley Park, London Designer Outlet 2026-10-18". Framed glazing and louvres at the corner: "London Designer Outlet eastern entrance", 2019. Looked at only. */
-{const A=[-276.9,36.2],B=[-239,87.1],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,un=(B[1]-A[1])/L,nx=un,nn=-ux,BR=K('#7b4a3a'),FR=K('#3d4144'),GLS=K('#86a9b8'),LV=K('#6b6f71'),lum=BLUM,y1=24.9,
+{const A=[-276.9,36.2],B=[-239,87.1],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,un=(B[1]-A[1])/L,nx=un,nn=-ux,BR=K('#7b4a3a'),FR=K('#3d4144'),GLS=K('#40525b'),LV=K('#6b6f71'),lum=BLUM,y1=24.9,
  // where a shop front already stands, at which height
  busy=OUTLET.map(q=>{const d=(q[1]-A[0])*nx+(q[2]-A[1])*nn,u=(q[1]-A[0])*ux+(q[2]-A[1])*un;return Math.abs(d)<6&&u>-2&&u<L+2?[u-q[4]/2-.25,u+q[4]/2+.25,q[5]?OUT_Y[q[5]]-.4:0,q[5]?OUT_Y[q[5]]+4.6:hT(A[0]+ux*u+nx,A[1]+un*u+nn)+5.4]:null}).filter(Boolean);
  const n=Math.round(L/6.3),w=L/n;for(let i=0;i<n;i++){const u0=i*w,u1=u0+w,mx=A[0]+ux*(u0+w/2),mn=A[1]+un*(u0+w/2),gy=hT(mx+nx*.8,mn+nn*.8),f_=BNEAR(mx,mn),f={part:(P,N,ty,a,b,w,h,o={})=>f_.part(P,N,ty,a,b,w,h,ty===2?o:{...o,v0:(o.v0||0)+Math.max(0,P[0][1]-gy)})},g=BAT(f,A[0]+nx*.13,A[1]+nn*.13,ux,un,0),hit=(a,b,y0,y)=>busy.some(q=>b>q[0]&&a<q[1]&&y>q[2]&&y0<q[3]),corner=u0>L-13;
@@ -127,4 +127,9 @@
   // louvres between the storeys, then the pier
   if(!hit(u0+.4,u1-.4,mid-.9,mid+.3))for(let q=0;q<8;q++)g.box(u0+.45,u1-.45,.05,.16,mid-.86+q*.145,mid-.77+q*.145,LV);
   if(!hit(u0-.4,u0+.4,gy,y1)){if(corner)g.box(u0-.16,u0+.16,.05,.34,gy-.4,y1,FR);else g.brk(u0-.42,u0+.42,.05,.42,gy-.4,y1,BR)}
-  g.box(u0,u1,.05,.5,y1-.12,y1+.16,FR,1)}}
+  g.box(u0,u1,.05,.5,y1-.12,y1+.16,FR,1)}
+ /* the box above (1 March 2020 from the east, 18 October 2026 from the west): ribbed sheets in stripes of uneven width, near white to almost black, from edge to edge without a joint; plain silver behind the boards; to the Boulevard's end a corner of
+    glass with coloured panels behind it. Boards and roof letters: 16c */
+ const Y0=25.05,Y1=37.35,TON=['#e0e3e5','#b4babf','#868e95','#596169','#2c3135'].map(K),SLV=K('#c3c8cb'),face=(a,b,dark)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),X=(b[0]-a[0])/L,N=(b[1]-a[1])/L,f_={part:(P,...r)=>BNEAR((P[0][0]+P[1][0])/2,(P[0][2]+P[1][2])/2).part(P,...r)},g=BAT(f_,a[0]+N*.07,a[1]-X*.07,X,N,0);return{L,g,run:(u,e)=>{let q=2;for(let i=0;u<e-.05;i++){const h=t=>hash('ldo'+a[0]+t+i),w=Math.min([.32,.45,.62,.9,1.35][h('w')*5|0],e-u);let k=[0,0,1,1,1,2,2,3,3,4][h('c')*10|0];if(k===q)k=(k+2)%5;q=k;g.face(u,u+w,0,Y0,Y1,9,TON[k],TON[k],{wk:3,seed:h('s')});u+=w}},plain:(u,e)=>{for(;u<e-.01;u+=1.5)g.face(u,Math.min(e,u+1.5),0,Y0,Y1,9,SLV,SLV,{wk:3,seed:.5})}}};
+ {const e=face(A,B);e.run(0,34.9);e.plain(34.9,48.3);e.g.box(48.3,49,0,.3,Y0-.2,Y1+.1,K('#23272a'));const G=['#3d5663','#5d7f90','#33505c','#8fa9b3','#b5532f','#2f7fa0','#d5dbdc','#456472'].map(K),n=9,m=6,w=(e.L-49)/n,h=(Y1-Y0)/m;for(let i=0;i<=n;i++){if(i<n)for(let j=0;j<m;j++)e.g.face(49+i*w+.03,49+(i+1)*w-.03,.02,Y0+j*h+.03,Y0+(j+1)*h-.03,2,FR,G[hash('gl'+i+'x'+j)*8|0],{ww:.98,wh:.98,H:99,seed:.3});e.g.box(49+i*w-.03,49+i*w+.03,0,.1,Y0,Y1,FR)}for(let j=0;j<=m;j++)e.g.box(49,e.L,0,.1,Y0+j*h-.03,Y0+j*h+.03,FR);
+  const w_=face([-336.9,87.7],[-336.1,35.4]);w_.plain(0,16);w_.run(16,w_.L);const n_=face([-239.1,91.3],[-334.7,89.7]);n_.run(0,n_.L);for(const q of[e,w_,n_])q.g.box(0,q.L,-.1,.14,Y1-.08,Y1+.1,K('#2a2e31'),1)}}

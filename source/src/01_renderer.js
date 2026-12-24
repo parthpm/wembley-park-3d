@@ -17,7 +17,7 @@ const NEAR_S=new THREE.Sphere(new V3(),1);{const P=THREE.InstancedMesh.prototype
 renderer.setOpaqueSort(PHONE?(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||(LATEST[a.object.userData.x]|0)-(LATEST[b.object.userData.x]|0)||a.z-b.z||a.id-b.id:(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
 /* daylight that every material shares, written into three.js's own shader pieces so cars, people, trees and walls all obey the same air:
    GL.sun  = sun direction, cloud shadow strength   GL.haze = how strongly the air scatters red, green, blue
-   GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts
+   GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts, and how much it is day
    Plain Float32Arrays are passed on by reference when three.js copies a material's uniforms, so one write reaches everything. */
 const GL={sun:new Float32Array(4),haze:new Float32Array([.6,1,1.8,0]),glow:new Float32Array(4),bnc:new Float32Array(4)};
 {const K=THREE.ShaderChunk,rp=(k,a,b)=>{if(!K[k].includes(a))console.warn('shader piece changed: '+k);K[k]=K[k].replace(a,b)};
@@ -49,8 +49,14 @@ ${PHONE?'}}':''}
 #endif
 `+K.lights_fragment_maps+`
 #if defined( RE_IndirectDiffuse )
- {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=.42+.68*smoothstep(-.7,1.,gN.y);irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
+ {vec3 gN=(vec4(geometryNormal,0.)*viewMatrix).xyz;iblIrradiance*=mix(.42,.30,gBnc.w)+mix(.68,.80,gBnc.w)*smoothstep(-.7,1.,gN.y);/* what faces down sees the ground, not the sky */irradiance+=gBnc.rgb*(.14+.86*max(0.,-dot(gN.xz,normalize(gSun.xz+1e-4))))*(1.-.6*max(gN.y,0.));}
 #endif`;
+ /* and at a flat look brick, cloth and leaves hold no mirror of the sky either: black cloth would come out grey */
+ K.lights_fragment_end+=`
+#if defined( STANDARD ) && defined( RE_IndirectSpecular )
+ reflectedLight.indirectSpecular*=1.-gBnc.w*.68*(1.-metalnessFactor)*smoothstep(.45,.62,material.roughness);
+#endif
+`;
  if(PHONE){/* phones: work whose result is nought, or that nobody can tell, is left out */
   const b='lights_fragment_begin',w=K[b].indexOf('NUM_DIR_LIGHTS');K[b]=K[b].slice(0,w).replaceAll('RE_Direct( directLight','if(directLight.color.g>0.)RE_Direct( directLight')/* the cycle lamps and the drone's light are out by day */+K[b].slice(w);
   rp(b,'( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.visible && receiveShadow\n#ifndef USE_ALPHATEST\n&&dot(geometryNormal,directLight.direction)>0.\n#endif\n) ? getShadow( directionalShadowMap');/* what faces away from the sun gets none, whether something else stands in between or not */
@@ -61,7 +67,7 @@ scene.fog=new THREE.FogExp2(0xbfd0de,.00025);
 const TR=D.ter,GW=(TR.nx-1)*TR.s,GH=(TR.nz-1)*TR.s;
 const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uLight:{value:null},uMatch:{value:1},tA:{value:null},tN:{value:null},uH:{value:null},uHC:{value:null},uVis:{value:null},
  uS0:{value:null},uS1:{value:null},uSK:{value:new THREE.Vector4(0,0,0,1)},uE0:{value:new C(1,1,1)},uE1:{value:new C(1,1,1)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new C(1,1,1)},uAmb:{value:new C(.3,.3,.3)},uFog:{value:new C()},uRefl:{value:1},...(PHONE?{uPa:{value:null},uPc:{value:new THREE.Vector4()},uPd:{value:new THREE.Vector4(0,0,0,-1)}}:{})};
-let farH,pitchMat,railGlow,bannerMats,lampMat,railMat,railMesh,leafHide;let TREES;const ledRib=[],screens=[],players=[],tunnelLED=[],glowSigns=[],trainGlow=[];
+let farH,pitchMat,railGlow,STAIRM,bannerMats,lampMat,railMat,railMesh,leafHide;let TREES;const ledRib=[],screens=[],players=[],tunnelLED=[],glowSigns=[],trainGlow=[];
 /* scanned surfaces -> texture arrays; layers: */
 const LY={brick:0,conc:1,metal:2,plaster:3,asphalt:4,sett:5,pave:6,grass:7,granite:8,tile:9,roof:10,worn:11};
 const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
@@ -97,8 +103,10 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 ${NOISE_?`float vn(vec2 p){return textureLod(tA,vec3(p*.0078125,${NOISE_}.),0.).r;}
 float fbm(vec2 p){return textureLod(tA,vec3(p*.0078125,${NOISE_}.),0.).g;}`:VNOWN}
 vec2 gUV(vec2 xz){return vec2((xz.x-(${TR.x0}.))/${GW}.,1.-(xz.y+${TR.n0}.)/${GH}.);}
-vec3 lampAt(vec2 xz){${PHONE?'if(uNight<=0.)return vec3(0.);/* no lamps by day */':''}vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.70+.95*l)*vec3(1.17,.93,.62);}
+vec3 lampAt(vec2 xz){${PHONE?'if(uNight<=0.)return vec3(0.);/* no lamps by day */':''}vec3 l=texture2D(uLight,gUV(xz)).rgb;return l*(.38+.80*l)*vec3(1.07,.95,.75)*(min(uNight*2.2,1.)/max(uNight,.02)*(1.12-.12*uNight))/* whoever asks multiplies by uNight; but a lamp is on or off, it does not wait for the sky */;}
 float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
+/* how much sky a point sees. The map was made from above, so beneath a roof or a bridge its first channel speaks of the roof; the second is the light that comes in from the sides there. dk: 1 on a deck, which stands clear */
+float skyAt(vec3 p,float dk){if(dk>.99&&p.z>-700.)return 1.;/* of all decks only the station's have a roof */vec2 u=gUV(p.xz);vec4 v=texture2D(uVis,u),m=textureLod(uH,u,0.);float g=mix(mix(v.r,1.,dk),v.g,smoothstep(1.8,3.,m.r*${HMAX}.-10.-p.y)*step(-5.,m.g)*(1.-uNight));${/* light comes in from the sides and off the walls: by day a court or a covered yard lies in the shade, never in the dark. Only the hall under the stadium and the way under the station are as dark as they are */''}return g+.46*(1.-smoothstep(0.,.75,g))*(1.-uNight)*smoothstep(-725.,-690.,p.z)*smoothstep(195.,215.,length(p.xz-vec2(-6.,-10.)));}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
 vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.38);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
 /* a ray through the city map. uH after 18a_citymap.js: r height, a metres to the nearest tall thing (so open ground is crossed in a few strides),
@@ -122,7 +130,7 @@ vec4 cityRay(vec3 p,vec3 d,float j){float hl=max(length(d.xz),.03),t=1.6,pt=0.;
  return vec4(0.,0.,0.,-1.);}
 vec3 envRay(vec3 p,vec3 d,float j){vec4 c=uRefl>.5?cityRay(p,d,j):vec4(-1.);if(c.w>0.)return mix(c.rgb,uFog,1.-exp(-c.w*.00028));return skyCol(d)+uSunC*smoothstep(.99955,.99985,dot(d,uSunD))*28.;}
 /* how much sky a wall point sees */
-float wallVis(vec3 p,vec3 n){${PHONE?'float m_=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m_=max(m_,(hAt((p+n*r).xz)-p.y)/r);}return 1./sqrt(1.+m_*m_);/* phones look straight ahead only, not to either side as well */':''}vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m);}return o/3.;}
+float wallVis(vec3 p,vec3 n){${PHONE?'float m_=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m_=max(m_,(hAt((p+n*r).xz)-p.y)/r);}m_=1./sqrt(1.+m_*m_);return m_+.24*(1.-smoothstep(0.,.6,m_))*(1.-uNight);/* phones look straight ahead only, not to either side as well */':''}vec3 t=vec3(-n.z,0.,n.x);float o=0.;for(int k=-1;k<=1;k++){vec3 d=normalize(n+t*float(k)*.9);float m=0.;for(int i=0;i<3;i++){float r=6.+float(i*i)*17.;m=max(m,(hAt((p+d*r).xz)-p.y)/r);}o+=1./sqrt(1.+m*m);}o/=3.;return o+.24*(1.-smoothstep(0.,.6,o))*(1.-uNight);${/* the houses across a court throw light back */''}}
 vec3 surfA(float l,vec2 uv){vec3 a=pow(texture(tA,vec3(uv,l)).rgb,vec3(2.2))*4.;vec3 b=pow(texture(tA,vec3(uv*.137+.37,l)).rgb,vec3(2.2))*4.;return a*mix(vec3(1.),vec3(dot(b,vec3(.333))),.45);}
 `;
 /* phones: the walk through the city is made once for all glass (20x_mirror.js), and everybody else reads its picture: in the direction where the ray would arrive if everything stood a good way off. (Correcting that by the true distance was tried: roofs against the sky got teeth.) */

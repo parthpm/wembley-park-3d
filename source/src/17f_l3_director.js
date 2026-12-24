@@ -27,7 +27,7 @@ const LSC=LPROP?(()=>{
  function plan(ax,an,bx,bn,r=.30){if(clear(ax,an,bx,bn,r))return[bx,bn];
   const span=Math.max(Math.abs(bx-ax),Math.abs(bn-an))+9,cs=Math.max(.3,span/(GN-2)),x0=(ax+bx)/2-GN/2*cs,n0=(an+bn)/2-GN/2*cs,id=(x,n)=>clamp(Math.round((n-n0)/cs),0,GN-1)*GN+clamp(Math.round((x-x0)/cs),0,GN-1),X=i=>x0+i%GN*cs,N=i=>n0+(i/GN|0)*cs;
   gC.fill(1e9);gS.fill(0);const s=id(ax,an),t=id(bx,bn);let hn=0;const push=(i,k)=>{let c=hn++;while(c){const p=(c-1)>>1;if(hk[p]<=k)break;hk[c]=hk[p];heap[c]=heap[p];c=p}hk[c]=k;heap[c]=i},pop=()=>{const o=heap[0],i=heap[--hn],k=hk[hn];let c=0;for(;;){let d=c*2+1;if(d>=hn)break;if(d+1<hn&&hk[d+1]<hk[d])d++;if(hk[d]>=k)break;hk[c]=hk[d];heap[c]=heap[d];c=d}hk[c]=k;heap[c]=i;return o};
-  gC[s]=0;gF[s]=-1;push(s,0);let ok=false;for(let g=0;hn&&g<7000;g++){const c=pop();if(gS[c]===2)continue;gS[c]=2;if(c===t){ok=true;break}const cx=c%GN,cn=c/GN|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const nx=cx+i,nn=cn+j;if(nx<0||nn<0||nx>=GN||nn>=GN)continue;const q=nn*GN+nx;if(gS[q]===2)continue;const x=X(q),n=N(q);if(q!==t&&Math.hypot(x-ax,n-an)>.5&&Math.hypot(x-bx,n-bn)>.5&&!okAt(x,n,r+.04,HG(x,n))){gS[q]=2;continue}let k=gC[c]+Math.hypot(i,j)*cs*(lineGap(x,n,true)<-.1?5:1);if(k<gC[q]){gC[q]=k;gF[q]=c;push(q,k+Math.hypot(x-bx,n-bn))}}}
+  gC[s]=0;gF[s]=-1;push(s,0);let ok=false;for(let g=0;hn&&g<8100;g++){const c=pop();if(gS[c]===2)continue;gS[c]=2;if(c===t){ok=true;break}const cx=c%GN,cn=c/GN|0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const nx=cx+i,nn=cn+j;if(nx<0||nn<0||nx>=GN||nn>=GN)continue;const q=nn*GN+nx;if(gS[q]===2)continue;const x=X(q),n=N(q);if(q!==t&&Math.hypot(x-ax,n-an)>.5&&Math.hypot(x-bx,n-bn)>.5&&!okAt(x,n,r+.04,HG(x,n))){gS[q]=2;continue}let k=gC[c]+Math.hypot(i,j)*cs*(lineGap(x,n,true)<-.1?5:1);if(k<gC[q]){gC[q]=k;gF[q]=c;push(q,k+3*Math.hypot(x-bx,n-bn)/* a step on the carriageway counts five times: without a strong pull the search spreads in a circle and ends before it arrives */)}}}
   if(!ok){SCN.err('no way from '+[ax,an,bx,bn].map(v=>v.toFixed(1)));return[bx,bn]}
   const P=[];for(let c=t;c>=0;c=gF[c])P.push(c);P.reverse();const o=[];let px=ax,pn=an,i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!clear(px,pn,j===P.length-1?bx:X(P[j]),j===P.length-1?bn:N(P[j]),r))j--;px=j===P.length-1?bx:X(P[j]);pn=j===P.length-1?bn:N(P[j]);o.push(px,pn);i=j}return o}
  SCN.errs=[];SCN.back=[];SCN.w={DOGS,TUFT,DOORS,STOPS,PITEMS,PLOB,PLP,WALLS,STILL,people,VT,lineGap,hP,solidPush};SCN.err=m=>{if(SCN.errs.length<60&&!SCN.errs.includes(m))SCN.errs.push(m)};
@@ -162,9 +162,8 @@ const LSC=LPROP?(()=>{
  /* right after a jump (to another place, another hour, a match day) and in a world built in one go, everything is new anyway: then a scene may start where you look */
  let free=true;const J={x:1e9,n:1e9,m:null,t:0,k:0,p:0/* a jump to another place, not only to another hour: nobody near was there before */};
  const jumped=(cx,cn)=>{if(SLO.full&&!J.k||Math.hypot(cx-J.x,cn-J.n)>14||mode==='cine')J.p=12;else if(J.p>0)J.p--;if(SLO.full&&!J.k||J.k&&(Math.hypot(cx-J.x,cn-J.n)>14||J.m!==match||Math.abs(J.t-tod)>.4))J.k=12;else if(!J.k)J.k=1;else if(J.k>1)J.k--;J.x=cx;J.n=cn;J.m=match;J.t=tod;free=J.k>1;if(LEFT.length&&(free||(seen=(seen+1)%6)===0))sendOff()};
- const up=(m,A)=>{m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.needsUpdate=true}};
- const ups=(m,n,A)=>{if(m.count===n)return;m.count=n;m.visible=n>0;if(m.shA)shShut(m);m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,n*16);m.instanceMatrix.needsUpdate=true;for(const a of A){a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}};
- 
+ const up=(m,A)=>{sendNew(m.instanceMatrix,m.count*16);for(const a of A)sendNew(a,m.count*a.itemSize)};
+ const ups=(m,n,A)=>{if(m.count===n)return;m.count=n;m.visible=n>0;if(m.shA)shShut(m);up(m,A)};
  let ready=false,seen=0;
  function tick(dt,T_){const c0=performance.now();jumped(cam.position.x,-cam.position.z);if(!ready){ready=true;SCN.setup?.();solids();if(window.APP)APP.life=SCN}else if(window.APP&&!APP.life)APP.life=SCN;
   const cx=cam.position.x,cn=-cam.position.z,high=cam.position.y-HG(cx,cn)>45||mode==='orbit'&&!SCN.all&&cam.position.y-HG(cx,cn)>60;LPOSE.begin();LPROP.begin();LROOM.begin();solids();/* 16c_g_range.js rebuilds the list of parked vehicles as you move: ours goes back on the end of it */if(SCN.cars)for(const c of SCN.cars)if(letIn(c,c.x,-c.z,4)&&PKC[PKC.length-1]!==c&&!PKC.includes(c))PKC.push(c);for(const B of LBIKE)B.n=0;SCN.acts.length=0;
@@ -181,7 +180,7 @@ const LSC=LPROP?(()=>{
   for(const A of AV)for(let l=0;l<2;l++)ups(A.M[l],A.ct[l],A.M[l].userData.A);for(let l=0;l<2;l++)ups(PB.far[l],PB.n[l],PB.far[l].userData.A);
   for(const S of KIT.S)ups(S.m,S.n,S.A);ups(KIT.bl,KIT.nb,KIT.A);ups(DOGS.m,DOGS.n,DOGS.A);
   LDOG?.tick(dt);
-  for(const B of LBIKE){B.m.count=B.n;B.m.visible=B.n>0;if(B.n){up(B.m,B.c);B.aI.needsUpdate=true}}
+  for(const B of LBIKE){B.m.count=B.n;B.m.visible=B.n>0;if(B.n){up(B.m,B.c);sendNew(B.aI,B.n*B.aI.itemSize)}}
   SCN.ms+=(performance.now()-c0-SCN.ms)*.05}
  // let a scene run on without drawing it, so that you come upon it half way through
  function runQuiet(s,dt){s.t+=dt;for(const a of s.A)resume(a,dt);for(const a of s.A)if(a.show){if(!a.ride)step(a,dt);body(a,dt)}s.tick?.(s,dt)}

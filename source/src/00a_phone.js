@@ -18,7 +18,7 @@ const PHONE=LITE?{
  floor:[1024,3,10], // the ground as a store of pictures that travels with you (20y_floor.js): 1024 points a side, the finest 3 mm each,
                    // 10 layers, each twice as wide, up to 1.5 km. 13 MB. 0: off
  mirror:[512,512,16], // what windows, trains and water mirror: one picture of the town in all directions from where you are, painted in 16 strips (20x_mirror.js). 4 MB. 0: off
- idle:8,           // seconds without a touch, standing: from then on 30 pictures a second instead of 60, until the next touch
+ idle:4,           // seconds without a touch, standing: from then on 30 pictures a second instead of 60, until the next touch
  /* what gives way when the phone cannot keep up (20z_governor.js), step by step; each is worth about a sixth of the frame. px: share of the points; far: coarser shapes begin this much nearer;
     folk: the finer bodies reach this share of their distance; crowd: metres to which people are drawn */
  ladder:[{px:1,far:1,folk:1,crowd:1e4},{px:.86,far:1.25,folk:.9,crowd:1e4},{px:.74,far:1.6,folk:.8,crowd:260},{px:.66,far:2,folk:.7,crowd:190},{px:.58,far:2.5,folk:.6,crowd:150}],

@@ -29,18 +29,18 @@ if(RO.L.length)(()=>{
   const vd='varying vec2 vP;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
   patch(m,RD+'attribute vec2 aP;attribute float aR;'+vd,'vP=aP;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG+GREF,{'opaque_fragment':`float gA;{
    vec3 N=vNw,rd=vW-cameraPosition;float dist=length(rd);rd/=dist;vec3 Tg=vec3(N.z,0.,-N.x);vec4 a2=rm(vI,2),a3=rm(vI,3);float sd=h21(vec2(float(vI),3.7));
-   // sheets of glass are never quite flat, and each hangs at its own slight angle
+   ${/* sheets of glass are never quite flat, and each hangs at its own slight angle */''}
    float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
    float nv=max(-dot(rd,Ng),0.),F=.085+.915*pow(1.-nv,5.);
    vec3 rf=dist<260.?glassRef(vW+N*1.2,R,dist):skyCol(R)*.7;rf*=1.-.5*uNight;
-   // breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door
+   ${/* breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door */''}
    float h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-pow((vP.y-1.15)*2.2,2.));
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);
    float gvis=texture2D(uVis,gUV(vW.xz+N.xz*1.4)).r;vec3 dirt=(uAmb*.42*gvis+uSunC*.30*max(dot(N,uSunD),0.)*a2.z+lampAt(vW.xz+N.xz)*uNight*.25);
-   // rain: beads and slow runs on the outside
+   ${/* rain: beads and slow runs on the outside */''}
    if(uWet>.5&&dist<14.){vec2 c=vP*vec2(38.,26.);vec2 ci=floor(c);float hh=h21(ci+sd*50.);vec2 f=fract(c)-.5-(vec2(h21(ci+3.),h21(ci+5.))-.5)*.5;float b=smoothstep(.20*hh+.04,.0,length(f*vec2(1.,.8)))*step(.55,hh)*smoothstep(14.,6.,dist);rf=mix(rf,skyCol(normalize(vec3(rd.x+f.x*2.,f.y*2.5+.2,rd.z)))*.8,b);F=mix(F,.40,b);}
    gA=1.-(1.-F)*(1.-dt)*.94;outgoingLight=rf*F+dirt*dt;
-   // out of reach (or not furnished yet): the room as one tone, the average of what it would show
+   ${/* out of reach (or not furnished yet): the room as one tone, the average of what it would show */''}
    float far=max(smoothstep(uRo.y-45.,uRo.y-8.,distance(rm(vI,0).xz,cameraPosition.xz)),1.-a2.w);
    if(far>0.){vec4 L=rm(vI,4),b=rm(vI,5);vec3 rm_=b.rgb*L.rgb*L.w*(.30+.24*h+.10*vn(vP*vec2(1.3,2.1)+sd*60.))*mix(.62,1.15,uNight)+b.rgb*uAmb*.05;outgoingLight+=rm_*(1.-gA)*far;gA=mix(gA,1.,far);}
    }
@@ -56,9 +56,9 @@ if(RO.L.length)(()=>{
  patch(m,RD+'attribute vec4 aT,aN,aC,aE;uniform vec4 uRo;'+vd,`{vec4 E=floor(aE*255.+.5);vL=position*32.767;vI=int(aT.z*32767.+.5);vec4 a=rm(vI,0),b=rm(vI,1);vU=E.x<15.5?aT.xy:aT.xy*31.99902;vN=aN.xyz;vC=aC;vE=vec4(E.xyz,aN.w);
   transformed=a.xyz+vec3(b.x,0.,b.y)*vL.x+vec3(0.,vL.y,0.)-vec3(b.z,0.,b.w)*vL.z;float d=distance(a.xz,cameraPosition.xz),k=smoothstep(uRo.x-7.,uRo.x-1.,d);vF=E.z<.5?1.:E.z<1.5?1.-k:-k;if(abs(vF)<.002)transformed=vec3(0.,-9e4,0.);}`,
  vd+RD+'uniform highp sampler2DArray uA,uS;'+LMG,{'opaque_fragment':`{
-  if(vF<.999){float z=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vF>0.?z>vF:z>=-vF)discard;} // small things come and go grain by grain, never at a stroke
+  if(vF<.999){float z=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vF>0.?z>vF:z>=-vF)discard;} ${/* small things come and go grain by grain, never at a stroke */''}
   vec4 a0=rm(vI,0),a1=rm(vI,1),a2=rm(vI,2),a3=rm(vI,3);vec3 q=vL,cl=cameraPosition-a0.xyz;cl=vec3(dot(cl.xz,a1.xy),cl.y,-dot(cl.xz,a1.zw));
-  // only what can be seen through this window is worked out
+  ${/* only what can be seen through this window is worked out */''}
   {vec2 e=cl.xy+(q.xy-cl.xy)*((-.20-cl.z)/(q.z-cl.z));if(cl.z>-.2||e.x<a3.x-.1||e.x>a3.y+.1||e.y<-.06||e.y>a3.w+.08)discard;}
   vec4 a4=rm(vI,4),a5=rm(vI,5);vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
   vec3 alb=vC.rgb*vC.rgb;float lay=floor(vE.x+.5),gl=clamp(vE.w,0.,1.);
@@ -68,13 +68,13 @@ if(RO.L.length)(()=>{
   // lamps
   vec3 lc=a4.rgb*mix(vec3(1.),vec3(1.,.93,.82),uNight);float E=0.,S=0.,sh=mix(14.,220.,gl*gl);
   for(int i=6;i<16;i++){vec4 l=rm(vI,i);if(l.w<=0.)break;vec3 d=l.xyz-q;float r2=dot(d,d)+.05,ir=inversesqrt(r2);d*=ir;float c=smoothstep(-.12,.75,d.y);float e=l.w*(.12+.88*c)/(r2+.12);E+=e*max(dot(N,d)*.92+.08,0.);S+=e*pow(max(dot(R,d),0.),sh)*(sh+8.)*.040;}
-  // corners hold less light
+  ${/* corners hold less light */''}
   float cr=min(min(q.x+a0.w*.5,a0.w*.5-q.x),min(a2.y-q.z,min(q.y,a2.x-q.y)));float ao=vC.a*(1.-.34*exp(-max(cr,0.)*4.5));
-  // the sky through the window: strong at the glass, gone a few metres in
+  ${/* the sky through the window: strong at the glass, gone a few metres in */''}
   vec2 wc=clamp(q.xy,a3.xz,a3.yw);vec3 wd=vec3(mix(wc,vec2((a3.x+a3.y)*.5,(a3.z+a3.w)*.5),.45)-q.xy,-q.z-.15);float w2=dot(wd,wd);vec3 wn=wd*inversesqrt(w2);float A=min((a3.y-a3.x)*(a3.w-a3.z),18.);
   float gvis=texture2D(uVis,gUV(a0.xz+a1.zw*2.)).r;float day=A*max(-wn.z,.05)*(max(dot(N,wn),0.)*.85+.15)/(3.1416*w2+A*.9);
   vec3 lit=lc*a4.w*(E+.0)*ao+a5.rgb*lc*a4.w*(.42+.06*N.y)*ao+uAmb*day*.55*gvis*ao*(1.-uNight*.9);
-  // the sun, when it reaches in: the shape of the window falls on the floor
+  ${/* the sun, when it reaches in: the shape of the window falls on the floor */''}
   if(a2.z>.01){vec3 s=vec3(dot(uSunD.xz,a1.xy),uSunD.y,-dot(uSunD.xz,a1.zw));if(s.z<-.03){float t=(q.z+.2)/-s.z;vec2 p=q.xy+s.xy*t;float aw=a5.w>.1?step(p.y+s.y/-s.z*a5.w,a3.w):1.;vec2 b=vec2(.015+t*.004);float k=smoothstep(a3.x-b.x,a3.x+b.x,p.x)*smoothstep(a3.y+b.x,a3.y-b.x,p.x)*smoothstep(a3.z-b.x,a3.z+b.x,p.y)*smoothstep(a3.w+b.x,a3.w-b.x,p.y);k*=smoothstep(.03,.045+t*.004,abs(fract((p.x-a3.x)/1.75+.5)-.5)*1.75);lit+=uSunC*.34*max(dot(N,s),0.)*k*aw*a2.z*mix(ao,1.,.5);lit+=uSunC*.010*a2.z*a5.rgb*ao*exp(-q.z*.18);}}
   vec3 col=alb*lit*mix(1.,.86,uNight)+(lc*a4.w*S+uAmb*day*.35*pow(max(dot(R,wn),0.),6.)*(1.-uNight*.9))*fr*ao+a5.rgb*lc*a4.w*fr*gl*.35*ao;
   col+=alb*vE.y/255.*vec3(1.,.97,.92)*mix(1.9,1.35,uNight);

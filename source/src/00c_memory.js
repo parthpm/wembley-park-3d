@@ -10,6 +10,14 @@ const thin=(A,w,h,c=1)=>{const V=c===4?new Uint32Array(A.buffer,A.byteOffset,w*h
  return{d:c===4?new Uint8Array(D.buffer):D,at:thinAt(I,tw,c)}};
 /* the numbers of a finished array go back at once. Safari clears old things away only every few seconds, and by then a few hundred MB have come together; moved into a buffer of length nothing they are free the same moment. Only for arrays nobody else reads */
 const gone=o=>{const b=o.buffer;if(b.transfer&&o.byteLength===b.byteLength)b.transfer(0)};
+/* A list that is written anew for every picture often comes out as it was: cars that stand, trees as you ride past, the colours of both. Sent all the same, that was 20 MB a second, and a phone gets warm from it.
+   So each list remembers what it sent last, and only the stretch that differs goes to the card, or nothing. n: how many numbers count. A list out of sight is not sent before it is drawn again: until then
+   the stretches add up. Whoever uses this for a list uses it every time. A list that has come out new from end to end four times running (people walking) goes as it is the next sixteen times:
+   looking for what is the same in it is work as well. _h how often running, _k how many still go unlooked at */
+const sendNew=(a,n)=>{const s=a.array,m=a._sn||0;let w=a._sw;if(n>s.length)n=s.length;if(a._k>0){a._k--;a._sn=0;sendPart(a,0,n);return}if(!w||w.length<n){const z=new s.constructor(Math.min(s.length,Math.ceil(n*1.4)));if(w)z.set(w);a._sw=w=z}
+ const e=n<m?n:m;let i=0,j=n;while(i<e&&s[i]===w[i])i++;if(i===n){a._h=0;return}if(n<=m)while(s[j-1]===w[j-1])j--;if(j-i>400)w.set(s.subarray(i,j),i);else for(let k=i;k<j;k++)w[k]=s[k];if(n>m)a._sn=n;
+ if(m)if(j-i>n*.8){if((a._h=(a._h|0)+1)>3)a._k=16}else a._h=0;sendPart(a,i,j)},
+ sendPart=(a,i,j)=>{const R=a.updateRanges;for(let k=0;k<R.length;k++){const r=R[k];if(r.start<i)i=r.start;if(r.start+r.count>j)j=r.start+r.count}a.clearUpdateRanges();a.addUpdateRange(i,j-i);a.needsUpdate=true};
 const LEAN={on:false,keep:Q.has('keep'),mb:0,up:new Set(),q:[]};
 const leanAttr=a=>{if(a.isInstancedBufferAttribute||a.usage!==THREE.StaticDrawUsage||a.live||!a.array||a.array.byteLength<24000)return;LEAN.mb+=a.array.byteLength/1e6;const o=a.array;a.array=new o.constructor(0);gone(o)};
 THREE.BufferAttribute.prototype.onUploadCallback=function(){if(LEAN.keep||this.usage!==THREE.StaticDrawUsage||this.isInstancedBufferAttribute)return;/* what changes in every picture stays in memory anyway: some 200 of these a picture */if(LEAN.on)queueMicrotask(()=>leanAttr(this));else LEAN.up.add(this)};

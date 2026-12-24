@@ -1,13 +1,13 @@
 /* ---------- landmarks built volume by volume from the photographs: Novotel (p019, p030, p052) and Brent Civic Centre (p008, p020, p025, p076) ---------- */
-{const lum=BLUM,ST=(t,x,c,c2,o)=>({t,x,c:K(c),c2:K(c2),bw:3,fh:4,ww:.9,wh:.9,gf:0,bal:null,pal:null,seed:.37,shop:1,...o}),frame=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(F,ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},
+{const lum=BLUM,GR=K('#5d6163'),ST=(t,x,c,c2,o)=>({t,x,c:K(c),c2:K(c2),bw:3,fh:4,ww:.9,wh:.9,gf:0,bal:null,pal:null,seed:.37,shop:1,...o}),frame=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(F,ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},
   wall=(ax,an,bx,bn,y0,y1,s)=>{const k=WALLS.length;F.wall(ax,an,bx,bn,y0,y1,s,0,y1-y0);WALLS.length=k};
  const nov=D.B.find(b=>b.n==='Novotel London');if(nov){
   /* Novotel. The front to Olympic Way panel by panel from an elevation (Geograph 5856114, 2018), sizes from the solved photograph of 15 April 2024 and one from the south of March 2025:
      32 columns of 1.985 m; nine storeys of 2.9 m in the north wing, seven under the notch, ten in the tall wing. Every column is boarded, and every second pair of storeys carries a wedge:
      a flat terracotta face that leaves the wall at its north edge, and the windows in the return, looking south. So one sees panels coming from the station and windows coming from the stadium */
-  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=5.3,B0=3.76,NC=32,TAN=['#bd8361','#b47b5a','#c48b69'].map(K),BRD=['#5a3427','#6e4231','#87573f'].map(K),DK=K('#211d1c'),GRY=K('#4a4d50'),BAND=K('#44484c'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
+  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=5.3,B0=3.76,NC=32,TAN=['#c5835b','#c27f57','#c8865e'].map(K),BRD=['#543529','#654334','#7d543f'].map(K),DK=K('#211d1c'),GRY=K('#4a4d50'),BAND=K('#44484c'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
    UN=16*CW,UT=22*CW,nw=[9.8,607.1],ne=[28,607.9],se=[28.5,560.2],sw=[11.4,542.3],W=frame(...nw,...sw,f0),L=W.L,nN=607.1-UN,nT=607.1-UT,tall=u=>37.7-(u-UT)*.04,top=c=>c<16?33.2:c<22?26.9:tall((c+.5)*CW),
-   strip=(g,u0,u1,y0,h0,h1,r,o=.03)=>{const c=BRD[r*3|0];F.part([g.P(u0+.035,o,y0),g.P(u1-.035,o,y0),g.P(u1-.035,o,h1),g.P(u0+.035,o,h0)],g.dir(0,1,0),9,c,c,u1-u0-.07,Math.max(h0,h1)-y0,{wk:1,hl:h0-y0,hr:h1-y0})},
+   strip=(g,u0,u1,y0,h0,h1,r,o=.03)=>{const c=BRD[r*3|0];F.part([g.P(u0+.035,o,y0),g.P(u1-.035,o,y0),g.P(u1-.035,o,h1),g.P(u0+.035,o,h0)],g.dir(0,1,0),9,c,c,u1-u0-.07,Math.max(h0,h1)-y0,{wk:1,seed:1+r*3%1,hl:h0-y0,hr:h1-y0})},
    sheet=(g,u0,u1,y0,h0,h1,c,o=0)=>F.part([g.P(u0,o,y0),g.P(u1,o,y0),g.P(u1,o,h1),g.P(u0,o,h0)],g.dir(0,1,0),9,c,c,u1-u0,Math.max(h0,h1)-y0,{hl:h0-y0,hr:h1-y0}),
    cope=(g,u0,u1,h0,h1,c=GRY)=>{F.part([g.P(u0,.12,h0-.12),g.P(u1,.12,h1-.12),g.P(u1,.12,h1+.12),g.P(u0,.12,h0+.12)],g.dir(0,1,0),9,c,c,u1-u0,.24);F.part([g.P(u0,.12,h0+.12),g.P(u1,.12,h1+.12),g.P(u1,-.45,h1+.12),g.P(u0,-.45,h0+.12)],[0,1,0],9,c,c,u1-u0,.57)};
   // ground floor: one grid of glass, slats over it, the grey band; the same foot all round
@@ -37,6 +37,30 @@
   // the back
   wall(...se,28.4,nT,f0+BT,f0+33.4,plain);wall(28.4,nT,28.3,nN,f0+BT,f0+31.4,plain);wall(28.3,nN,...ne,f0+BT,f0+37,plain);}
 
+ /* Olympic House (Geograph 8003225, 16 March 2025; Olympic Way, 15 April 2024; Geograph 5856114, 2018): six bays of 4.23 m with five windows each, six storeys, in every storey a row of brown-grey panels under
+    the windows, thin white uprights and a stouter one at each bay, a white band above and below; the end to the station in dark brick between white bands; under it all a dark front set back behind white posts.
+    A storey is about 3.1 m in the photographs, built 3.0 so that the front below stays high enough for a door. The one shop name that can be read, in yellow at the end wall, is in 16c */
+ const oh=D.B.find(b=>b.n==='Olympic House');if(oh){const T=oh.t,B=2.85,Y=3.25,Z=T-1.05,WHI=K('#dedcd6'),BRN=K('#74695c'),nw=[9,632.5],sw=[9.8,607.1],se=[23.9,607.6],ne=[23.3,633],win=ST(8,2,'#c9c8c2','#8d9192',{bw:4.23,fh:3,ww:.98,wh:.96,wk:3,shop:0}),dark=ST(8,2,'#2b2d2f','#1f2123',{bw:2.1,fh:B,ww:.74,wh:.93,wk:0,fc:0});
+  for(const[a,b]of[[nw,sw],[se,ne]]){const g=frame(...a,...b,0),L=g.L;
+   for(let j=0;j<6;j++){const y=Y+j*3,k=WALLS.length;F.wall(...a,...b,y+1.45,y+3,win,j*3+1.45,18);WALLS.length=k;g.face(0,L,.03,y,y+1.45,9,BRN);for(const e of[0,1.45])g.face(0,L,.05,y+e-.04,y+e+.04,9,WHI)}
+   for(let k=0;k<31;k++){const w=k%5?.09:.17,u=clamp(k*L/30,w,L-w);g.box(u-w,u+w,0,k%5?.15:.28,Y,Z,WHI)}}
+  const g=frame(...ne,...nw,0),L=g.L;wall(...ne,...nw,B,T,ST(0,0,'#5b4438','#444',{ww:0}));for(let j=1;j<6;j++)g.box(0,L,0,.06,Y+j*3-.15,Y+j*3+.15,WHI);for(const u of[0,L-.95])g.box(u,u+.95,0,.12,B,T,WHI);
+  for(const[a,b]of[[ne,nw],[nw,sw],[se,ne]]){const f=frame(...a,...b,0);f.box(-.28,f.L+.02,0,.28,Z,T-.32,WHI,1);f.box(-.36,f.L+.02,0,.36,T-.3,T+.12,WHI,1);f.box(-.15,f.L,0,.15,B,Y,WHI,1);for(let k=0;k<=f.L;k+=2)f.box(k,k+.04,-.34,-.3,T,T+1,GR);f.box(0,f.L,-.34,-.3,T+.97,T+1.01,GR)}
+  // the front below
+  const W=frame(...nw,...sw,0),A=[W.X(1,-1.7),W.N(1,-1.7)],C=[W.X(W.L,-1.7),W.N(W.L,-1.7)],D_=[ne[0],ne[1]-1];wall(...A,...C,-1,B,dark);wall(...D_,...A,-1,B,dark);wall(...se,...D_,-1,B,dark);R.poly(pts([...nw,...ne,...se,...sw]),[],B,WHI,false);for(let k=0;k<6;k++)W.box(k*W.L/6-(k?.15:0),k*W.L/6+(k?.15:.3),-.3,-.02,-1,B,WHI)}
+
+/* the hotel at the end of Wembley Park Boulevard, from a photograph of June 2019: beige cladding with upright strips of windows that run through three, four, three and two storeys, a dark foot, and at the south end a dark tower a good two storeys higher with a milky glazed box let into its top. Outline from the map, height from the laser survey, the tower's by eye; its sign: 16c_shops.js */
+ const pi=D.B.find(b=>b.n==='Premier Inn London Wembley Stadium');if(pi){
+  const f0=pi.f0??pi.b,H=pi.t-f0,NE=[-307.6,-12.6],SE=[-306.1,-47.5],NW=[-323.2,-13],SW=[-322.2,-47.5],BE=K('#c7beaa'),DG=K('#4a4850'),CP=K('#3a3a40'),fh=2.85,y0=H-.75-12*fh,
+   /* one band: n storeys behind one tall opening */
+   band=(a,b,y,n,o)=>{const k=WALLS.length;F.wall(...a,...b,f0+y,f0+y+n*fh,ST(8,3,'#c7beaa','#29292f',{bw:3.05,fh,ww:.33,wh:.56,grp:n,wk:0,fc:3,shop:0,...o}),0,n*fh+.95);WALLS.length=k},
+   face=(a,b,blank)=>{const g=frame(...a,...b,f0),e=[lerp(a[0],b[0],1-blank/g.L),lerp(a[1],b[1],1-blank/g.L)];g.face(0,g.L,.04,-3,y0,9,CP,CP);let y=y0;for(const n of[3,4,3,2]){band(a,e,y,n);y+=n*fh}g.face(0,g.L,0,y,H,9,BE,BE);if(blank)g.face(g.L-blank,g.L,0,y0,y,9,BE,BE);g.box(0,g.L,-.3,.06,H-.12,H+.08,CP,1);return g};
+  face(SE,NE,4.3);face(NE,NW,0);face(NW,SW,0);R.poly(pts([...NE,...NW,...SW,...SE]),[],f0+H-.5,K('#8c8b87'));
+  /* the tower */
+  const T=H+6.2,O=[[-304.9,-57.8],[-305.1,-47.4],[-322.6,-47.4],[-321.8,-64],[-310.3,-63.7]];O.forEach((a,i)=>{const b=O[(i+1)%5],g=frame(...a,...b,f0),L=g.L,k=WALLS.length;
+   F.wall(...a,...b,f0-3,f0+T-8.6,ST(8,3,'#4a4850','#3a3a40',{bw:L/Math.max(1,Math.round(L/3.2)),fh,ww:.17,wh:.52,wk:0,fc:3,shop:0}),-3,T-7.6);WALLS.length=k;g.face(0,L,0,T-8.6,T,9,DG,DG);g.box(0,L,-.3,.06,T-.15,T+.1,CP,1);
+   if(i<2){const u0=i?2.6:1.5,u1=L-(i?1.6:1.4);g.face(u0,u1,.05,T-8.2,T-1.3,9,K('#dfe3e6'),K('#dfe3e6'));for(let u=u0;u<=u1+.01;u+=(u1-u0)/6)g.face(u-.03,u+.03,.07,T-8.2,T-1.3,9,K('#a9aeb2'),K('#a9aeb2'));g.face(u0,u1,.07,T-4.8,T-4.74,9,K('#a9aeb2'),K('#a9aeb2'))}});
+  R.poly(pts(O.flat()),[],f0+T-.4,K('#6d6c6a'))}
  const cc=D.B.find(b=>b.n==='Brent Civic Centre');if(cc){const g=cc.f0??cc.b,STL=K('#a9adac'),DST=K('#4a5053'),CON=K('#b9b5aa'),TIM=K('#9a6f48'),GRN=K('#7d9a8b'),
    tower=ST(2,2,'#363d41','#2c4a60',{bw:1.55,fh:4.1,ww:.95,wh:.84}),towerL=ST(2,2,'#41484c','#34505f',{bw:1.55,fh:4.1,ww:.95,wh:.86,wk:6}),lou=ST(2,2,'#5a5f60','#4c5a5c',{bw:2.1,fh:4.1,ww:.97,wh:.9,wk:6}),base=ST(2,2,'#50585a','#4d8074',{bw:2.6,fh:6.3,ww:.97,wh:.95}),clear=ST(2,2,'#8e9493','#8fb0ac',{bw:2.05,fh:3.55,ww:.98,wh:.965}),solid=ST(8,1,'#8d8c86','#777',{ww:0,bw:6,fh:3}),
    T=42.4,CP=30.2,W=(ax,an,bx,bn,y0,y1,s)=>wall(ax,an,bx,bn,g+y0,g+y1,s),X0=-181.6,X1=-165,XA=-128,XE=-86.2,NS=293.7,NR=298.6,NN=348;
@@ -67,4 +91,23 @@
    const cp=[];for(let k=0;k<N;k++)cp.push(cx+Math.cos(k/N*6.2832)*r,cn+Math.sin(k/N*6.2832)*r*.86);R.poly(pts(cp),[],g+H1,K('#7b7f80'))}
   // the roof: steel edge beams and rows of blades you can see the sky through
   {const xa=XA-3,xb=XE+4,na=NS-3.6,nb=NN+2,f=BAT(F,xa,na,1,0,g+CP),w=xb-xa,d=nb-na;f.box(0,w,-.45,0,0,1.0,STL,1);f.box(0,w,-d,-d+.45,0,1.0,STL,1);f.box(0,.45,-d,0,0,1.0,STL,1);f.box(w-.45,w,-d,0,0,1.0,STL,1);for(let k=1;k<6;k++)f.box(k*w/6-.16,k*w/6+.16,-d,0,.05,.9,STL,1);for(let k=1;k<46;k++){const o=-k*d/46;F.part([f.P(0,o,.85),f.P(w,o,.85),f.P(w,o-.72,1.15),f.P(0,o-.72,1.15)],[0,.9,-.4],9,K('#c5c8c6'),STL,w,.8)}}
-  flushTubes(white,8)}}
+  flushTubes(white,8)}
+ /* Landsby and Vista: the ends to the south in full-width balconies between brick piers that stand out as far as they do; the long sides in brick with narrow windows one above the other in upright slots and a balcony stack every 11 to 12 m */
+ for(const b of D.B)if(b.face&&b.i!==542239027){const T=b.t,BRK_=K('#b5aca1'),DRK=K('#26292b'),gl=ST(8,2,'#1d2022','#2a3133',{bw:1.9,fh:3.2,ww:.9,wh:.84,wk:3,shop:0}),sl=ST(8,2,'#2b2d30','#363b3e',{bw:.5,fh:3.2,ww:.8,wh:.8,wk:3,shop:0}),br=ST(0,0,'#b5aca1','#444',{ww:0}),o=b.recess=[];
+  for(const[p,q,y0,n]of b.face){const g=frame(p.x,p.y,q.x,q.y,0),L=g.L,ux=(q.x-p.x)/L,un=(q.y-p.y)/L,at=(a,e,O,y,Y,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,Y,s),yt=y0+n*3.2,bal_=(u,w,d,j)=>o.push([g.X(u,0),y0+j*3.2,g.N(u,0),Math.atan2(un,ux),w,'#40544f',1,d,'#202325']);if(L<2)continue;
+   if(ux<-.5&&L>5){/* to the north: brick, windows in slots, one dark recess between two piers (2023 Challenge Cup Final Boxpark Wembley Hoardings); seen from 100 m and more, so in plain colour */for(const[u,v]of[[0,.5],[.5+Math.min(3.6/L,.25),1]])g.face(u*L,v*L,0,y0,T,9,BRK_);g.box(0,L,0,.12,T-.1,T+.12,BRK_);const a=L*.5,e=L*.5+Math.min(3.6,L*.25);at(a,e,.03,y0,T-.4,gl);for(const u of[a-.8,e])g.brk(u,u+.8,0,.6,y0,T+.7,BRK_);for(const u of[.12,.33,.88])at(L*u-.4,L*u+.4,.03,y0+.3,yt-.3,sl)}
+   else if(Math.abs(un)<.5&&L>5){const m=Math.max(1,Math.round(L/8)),w=L/m;at(0,L,0,y0,T,gl);for(let k=0;k<m;k++){const a=k*w+.05,e=(k+1)*w-(L>9||k<m-1?1.15:.9);g.brk(e,(k+1)*w,0,1.5,y0,T+(m>1&&k===m-2?1.6:.2),BRK_);g.box(a,e,0,1.45,yt-.1,yt+.5,DRK,1);for(let j=0;j<n;j++){g.face(a,e,1.42,y0+j*3.2-.34,y0+j*3.2+.04,9,DRK);bal_((a+e)/2,e-a,1.4,j)}}}
+   else{at(0,L,0,y0,T,br);g.box(0,L,0,.12,T-.1,T+.12,BRK_);const s=un>0?1:-1,m=Math.max(1,Math.round((L-4)/11.8)),c=[];for(let k=0;k<m;k++)c.push(L*(m>1?.375+.565*k/(m-1):.5));const U=u=>s>0?u:L-u;for(const u of c){at(U(u)-1.05,U(u)+1.05,.03,y0,yt,gl);for(let j=0;j<n;j++)bal_(U(u)+s*.7,3.5,1.5,j)}
+    for(let u=L>20?L*.145:1.6;u<L-1;u+=L>20?3.4:2.6)if(c.every(v=>Math.abs(v-u)>1.7))at(U(u)-.24,U(u)+.24,.03,y0+.3,yt-.3,sl)}}}
+ /* Unite Students, Olympic Way: a pale frame of end walls and roof edge, and before it three blocks one behind the other, each turned a little so that its south edge stands out. Five stacks of three storeys, every other one a glass box
+    that stands out further; between them glass behind thin fins, cream to the south and dark to the north, so that the front is buff from the stadium and glass from the station; bronze sheet on the returns, a white line round every stack. The back to the east is in no photograph and stays plain */
+ const un_=D.B.find(b=>b.i===542239027&&b.t>40);if(un_){const T=un_.t,Y=un_.b,WHI=K('#dad6ce'),LIN=K('#e6e5e1'),BZ=K('#6f5b2e'),FIN=K('#a0946f'),DRK=K('#24282b'),h=(51.6-Y)/15,gl=ST(2,2,'#30373b','#7f97a6',{bw:.95,fh:h/2,ww:.94,wh:.93,wk:0,shop:0}),bk=ST(8,3,'#cfcac0','#4a5053',{bw:2.3,fh:h,ww:.42,wh:.66,wk:3,shop:0}),wh=ST(8,1,'#d2cec6','#888',{ww:0}),
+   xw=n=>27.9-(n-384.7)*.0264,q=(g,a,e,O,y,z,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,z,s);
+  {const b=D.B.find(b=>b.i===542239027&&b.t<12),o=pts(b.p);if(THREE.ShapeUtils.isClockWise(o))o.reverse();o.forEach((p,i)=>{const e=o[(i+1)%o.length],g=frame(p.x,p.y,e.x,e.y,b.t);g.box(-.8,g.L+.8,-.2,.8,-.75,.15,WHI,1)})}
+  wall(30.4,384.8,48.5,385.1,Y,T,wh);wall(48.5,385.1,47.4,437.7,Y,T,bk);wall(47.4,437.7,29,437.7,Y,T,{...wh,c:K('#a3a19d')});
+  {const g=frame(29,437.7,30.4,384.8,0),L=g.L;q(g,0,L,-1.3,51.4,T,gl);g.box(0,L,-1.4,.05,T-1.1,T+.1,WHI,1);for(const u of[0,L-1])g.box(u,u+1,-1.4,.05,Y,T-1,WHI)}
+  for(let s=0;s<3;s++){const n0=384.75+s*17.65,n1=n0+17.65,x0=xw(n0),x1=xw(n1)+(s<2?2.5:.1),g=frame(x1,n1,x0,n0,0),L=g.L,r=frame(x0,n0,s?xw(n0)+2.5:30.4,n0,0);
+   R.poly(pts([x0,n0,xw(n0)+2.6,n0,x1+.1,n1,x1,n1]),[],51.6,K('#b9b7b0'));q(g,2,L-3,0,Y,51.6,gl);for(let u=2.6;u<L-3;u+=1.45){g.side(u,0,u,.24,Y,51.6,9,DRK);g.side(u+.06,.24,u+.06,0,Y,51.6,9,FIN)}
+   if(s>1){const e=frame(29,n1,x1,n1,0);e.face(0,1.3,0,Y,51.6,9,BZ);e.face(.4,.8,.02,Y+1,51,9,DRK);e.face(1.3,e.L,0,Y,51.6,2,DRK,K('#6f8490'),{ww:.94,wh:.95,wk:0,H:99})}
+   for(let k=0;k<5;k++){const y=Y+k*3*h,z=y+3*h,d=(k+s)%2?0:.95;for(const[a,e]of[[0,2],[L-3,L]]){q(g,a,e,d,y,z,gl);if(d){g.side(a,0,a,d,y,z,9,DRK);g.side(e,d,e,0,y,z,9,DRK);g.box(a-.05,e+.05,0,d+.08,z-.34,z,LIN,1);g.box(a-.05,e+.05,0,d+.08,y,y+.18,LIN,1)}}g.box(0,L,0,.12,z-.34,z,LIN,1);
+    r.face(0,1.15,.0,y,z,2,DRK,K('#6f8490'),{ww:.94,wh:.95,wk:0,H:99});r.face(1.15,r.L,.0,y,z,9,BZ);r.face(1.5,1.85,.02,y+.2,z-.4,9,K('#453a1b'));r.box(0,r.L,0,.1,z-.34,z,LIN,1)}}}}

@@ -15,6 +15,6 @@ function strip(src){const T=[];A.parse(src,{...opt,onToken:t=>T.push(t)});let o=
  return o}
 const same=(a,b)=>{if(a===b)return true;if(typeof a!=='object'||typeof b!=='object'||!a||!b)return typeof a==='bigint'?a===b:Object.is(a,b);if(a instanceof RegExp)return String(a)===String(b);if(Array.isArray(a))return Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>same(x,b[i]));
  const k=Object.keys(a).filter(k=>k!=='start'&&k!=='end'&&k!=='loc'),l=Object.keys(b).filter(k=>k!=='start'&&k!=='end'&&k!=='loc');return k.length===l.length&&k.every(q=>same(a[q],b[q]))};
-const safe=src=>{if(!A)return src;let o;try{o=strip(src);if(!same(A.parse(src,opt),A.parse(o,opt)))throw Error('not the same program')}catch(e){process.stderr.write('strip.cjs: left as it was: '+e.message+'\n');return src}return o};
+const safe=src=>{if(!A)return src;/* what is no program at all is a fault in the sources: say so, publish nothing */if(require.main===module)try{A.parse(src,opt)}catch(e){process.stderr.write('strip.cjs: cannot be read: '+e.message+'\n');process.exit(1)}let o;try{o=strip(src);if(!same(A.parse(src,opt),A.parse(o,opt)))throw Error('not the same program')}catch(e){process.stderr.write('strip.cjs: left as it was: '+e.message+'\n');return src}return o};
 module.exports={strip:safe,raw:strip,same:(a,b)=>same(A.parse(a,opt),A.parse(b,opt)),parser:!!A};
 if(require.main===module)process.stdout.write(safe(fs.readFileSync(0,'utf8')));

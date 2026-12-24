@@ -1,7 +1,8 @@
 /* ---------- sound: a street you can hear. Recordings (data/sound.js, all CC0) and synthesis, placed in space around your ears ---------- */
 let AC=null,muted=false;const SN={b:{},veh:[],trn:[],wal:[],one:0,t:0,last:-1,ex:.45,exT:.45};
 const sRnd=(a,b)=>a+Math.random()*(b-a);
-const sTo=(p,v,t,k=.08)=>{if(v-v===0)p.setTargetAtTime(v,t,k)};
+/* on its way to where it is already going: nothing to say. (Every word starts a curve anew, and the sound thread follows a curve sample by sample.) Who sets such a level in another way forgets _v (sPut) */
+const sTo=(p,v,t,k=.08)=>{if(v-v===0&&(v!==p._v||k!==p._k)){p._v=v;p._k=k;p.setTargetAtTime(v,t,k)}};
 /* Opening the sound device holds the page up for a tenth of a second or more, so 00b_stage.js opens it (silent) at the very start, while the files are still on their way.
    The first touch or key only starts it; the street is then put together beside the page. */
 let AB=0;const audioCtx=()=>{AC=AC||SLO.sound||SLO.device()};
@@ -10,11 +11,32 @@ let AB=0;const audioCtx=()=>{AC=AC||SLO.sound||SLO.device()};
 function audioOn(){if(muted||Q.has('shot'))return;try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}audioCtx();if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});audioPrep()}
 /* the street is put together and its recordings unpacked while the device is still silent (behind the opening film), so that the first touch is answered at once */
 function audioPrep(){audioCtx();if(!AC||AB||Q.has('shot'))return;AB=1;audioBuild(AC).then(()=>audioLoad(AC)).catch(e=>console.warn('sound',e.message))}
-// recordings arrive after the first click, so the world itself loads no slower
-async function audioLoad(ac){if(!window.WSND&&!await SLO.file('data/sound.js'))return void setTimeout(()=>audioLoad(ac),20000);if(!window.WSND)return;
- const one=async k=>{const q=WSND[k];try{const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);if(SN.on[k])SN.on[k]()}catch(e){console.warn('sound',k,e.message)}q.b=''};
- /* first what one hears first. The other recordings are not sent before the ride has begun, and then unpacked one after another, with a pause between them */
- for(const k of['roar','city','walla'])await one(k);const rest=ms=>new Promise(r=>setTimeout(r,ms));while(!window.PLAY)await rest(200);while(!await SLO.file('data/sound2.js'))await rest(20000);const L=window.WSND2;if(!L)return;window.WSND2=null;Object.assign(WSND,L);for(const k in L){await rest(120);await one(k)}}
+/* What is recorded comes by the place: first what one hears everywhere, then the rest one at a time, when it is about to be heard. x, n, y: where the ear is */
+const S0=['roar','city','walla'],SFIRST=['steps','bell','free','wings'],sVeh=(L,r,x,n)=>L.some(c=>(c.x-x)**2+(c.z+n)**2<r*r),SWANT={robin:()=>tod>5&&tod<20,black:()=>tod>5&&tod<20,rain:()=>wx==='rain',drone:()=>mode==='drone',
+ cafe:(x,n)=>EATS.some(e=>(e[0]-x)**2+(e[1]-n)**2<11e3),bus:(x,n)=>sVeh(BUSES_(),170,x,n),train:(x,n)=>trains.some(q=>q.cars.some(c=>c.visible&&(c.position.x-x)**2+(c.position.z+n)**2<9e4)),tannoy:(x,n)=>Math.hypot(x+34,n-812)<230,
+ ooh:(x,n)=>match&&Math.hypot(x,n)<700,chant:(x,n)=>match&&Math.hypot(x,n)<700,goal:(x,n)=>match&&Math.hypot(x,n)<570,chant2:(x,n)=>match&&Math.hypot(x,n)<450,black2:()=>tod>5&&tod<20,air:(x,n)=>sVeh(BUSES_(),120,x,n),door:(x,n)=>sVeh(BUSES_(),120,x,n)};
+const BUSES_=()=>BUSES_.L||(VT.length?BUSES_.L=VT.filter(c=>c.len>9):VT);
+/* Only a recording that has played or is on its way counts as taken.
+   The first three share one file. Its failure must not lose the bell and steps too. */
+const sGet=async(ac,k)=>{if(SN.got.has(k))return;SN.got.add(k);
+ try{const one=S0.includes(k);
+  if(one){if(!window.WSND){if(SN.retryBase>performance.now())return;
+    if(!await SLO.file('data/sound.js',undefined,false)){SN.retryBase=performance.now()+20000;return}}}
+  else if(!window.WSND2?.[k]&&!await SLO.file('data/sound2.js',k,false))return;
+  const q=(one?window.WSND:window.WSND2)?.[k];if(!q)return;
+  const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);
+  const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);
+  if(one)q.b='';else delete WSND2[k];SN.on[k]?.()
+ }catch(e){console.warn('sound',k,e.message)}
+ finally{if(!SN.b[k])setTimeout(()=>SN.got.delete(k),20000)}};
+const sFirst=[...S0,...SFIRST];
+/* about once a second, one at a time, including another try at any of the first seven */
+const sAsk=(x,n)=>{if(!SN.got||SN.asks||!window.PLAY||document.hidden)return;
+ const ask=k=>{SN.asks=1;sGet(SN.ac,k).finally(()=>{SN.asks=0})};
+ for(const k of sFirst)if(!SN.got.has(k))return ask(k);
+ for(const k in SWANT)if(!SN.got.has(k)&&SWANT[k](x,n))return ask(k)};
+async function audioLoad(ac){if(SN.got)return;SN.got=new Set();
+ for(const k of S0)await sGet(ac,k);while(!SLO.full&&!window.PLAY)await new Promise(r=>setTimeout(r,300));for(const k of SFIRST)await sGet(ac,k);if(window.WSNDALL||SLO.full)for(const k in SWANT)await sGet(ac,k)}
 // every clip carries a little spare at both ends, so codec padding never reaches the ear
 function trimBuf(ac,b,sec){const L=Math.min(b.length,Math.round(sec*b.sampleRate)),o=Math.max(0,b.length-L>>1),r=ac.createBuffer(1,L,b.sampleRate);r.copyToChannel(b.getChannelData(0).subarray(o,o+L),0);return r}
 // a loop with no seam: the tail is folded over the head at equal power
@@ -77,6 +99,8 @@ async function audioBuild(ac){const R=ac.sampleRate,W=await audioRaw(R),B=SN.b;f
 SN.on.free=()=>{SN.free.s.stop();SN.free.s=loop(B.free,SN.free.w);SN.freeR=53};SN.on.train=()=>SN.trn.forEach(V=>{V.s.stop();V.s=loop(B.train,V.f);V.rec=1});
  {const g=gain(0,SN.self),o=ac.createOscillator(),o2=ac.createOscillator();o2.type='triangle';o.connect(g);o2.connect(gain(.25,g));o.start();o2.start();SN.mot={g,o,o2}}
  {const g=gain(0,SN.self),f=filt('lowpass',5200,.4,g),lo=filt('highpass',120,.5,f);SN.dr={g,f,s:[]};SN.on.drone=()=>{for(const q of[.985,1.02])SN.dr.s.push([loop(B.drone,lo,q),q])}}
+ /* cars, trains and rain that have not come yet are not worked out either (sLevel plugs them in) */
+ for(const g of[...SN.veh.flatMap(V=>[V.g,V.ty,V.en,V.wt]),...SN.trn.flatMap(V=>[V.g,V.mo]),SN.rain,SN.stG,SN.stIn,SN.cafe.g,SN.pl.g,SN.mot.g,SN.dr.g,SN.spr.g,SN.pad.g,SN.free.g,SN.chain.g])if(g.to_&&g.gain.value===0)SN.fade.set(g,0);
  SN.ac=ac;// everything is there: audio() may begin
 }
 /* one thing happening once, somewhere */
@@ -93,7 +117,7 @@ function ting(v,at=0){const ac=SN.ac,t=ac.currentTime+at,g=ac.createGain(),f=sRn
    plugged in, and that is heat. So a voice that has faded right away is unplugged, and plugged in again the moment it is to be heard, still at nought: no click, no difference. */
 const sLevel=(g,v,t,k)=>{sTo(g.gain,v,t,k);if(!g.to_)return;if(v>1e-5){SN.fade.delete(g);if(g.out_){g.out_=false;g.connect(g.to_)}}else if(!g.out_&&!SN.fade.has(g))SN.fade.set(g,t+k*10+.1)},
  sUnplug=t=>{for(const[g,at]of SN.fade)if(t>at){SN.fade.delete(g);g.out_=true;g.disconnect(g.to_)}};SN.fade=new Map();
-const sPos=(p,x,y,z,t)=>{sTo(p.positionX,x,t,.03);sTo(p.positionY,y,t,.03);sTo(p.positionZ,z,t,.03)},sPut=(p,x,y,z,t)=>{for(const[q,v]of[[p.positionX,x],[p.positionY,y],[p.positionZ,z]]){q.cancelScheduledValues(t);q.setValueAtTime(v,t)}};
+const sPos=(p,x,y,z,t)=>{sTo(p.positionX,x,t,.03);sTo(p.positionY,y,t,.03);sTo(p.positionZ,z,t,.03)},sPut=(p,x,y,z,t)=>{for(const[q,v]of[[p.positionX,x],[p.positionY,y],[p.positionZ,z]]){q.cancelScheduledValues(t);q.setValueAtTime(v,t);q._v=undefined}};
 // is a building in the way? then it reaches you dull
 const sBlock=(x,n,cx,cn,cy)=>{const d=Math.hypot(x-cx,n-cn),k=Math.min(14,d/3|0);for(let i=1;i<k;i++){const q=i/k,X=lerp(cx,x,q),N=lerp(cn,n,q);if(hit(X,N)&&hAt_(X,N)>lerp(cy,1,q))return true}return false};
 const EATS=[];for(const q of(window.WPLACES?.N||[]))if(/cafe|restaurant|pub|bar|fast_food|food_court/.test(q[2]))EATS.push([q[0],q[1]]);EATS.push([-24,508],[-24,540]);
@@ -107,10 +131,11 @@ function cheer(t){const S=window.MSIM?.S;if(!window.MATCH?.ready||!S)return fals
 /* and those on their way up the steps sing: one place on the stairs or the terrace after another, never on top of you */
 function singing(t,x,y,n){if(t<(SN.sgN||0)||Math.hypot(x+6,n-240)>95||y>45||tod<10||tod>23)return;const k=Math.random()<.5?'chant':'chant2',b=SN.b[k];if(!b){SN.sgN=t+2;return}let X,N,i=0;do{X=sRnd(-22,9);N=sRnd(206,268)}while(Math.hypot(X-x,N-n)<14&&++i<9);SN.sg=sfx(k,{x:X,y:groundAt(X,N,20)+1.6,z:-N,ref:14,roll:1,g:.8,in:1.6,out:2.8,rate:sRnd(.97,1.03),lp:6500});SN.sgN=t+b.duration+sRnd(3,11)}
 function audio(){const ac=SN.ac;if(!ac)return;const t=ac.currentTime,p=cam.position,x=p.x,y=p.y,n=-p.z,hush=muted||mode==='title'||document.hidden&&!SN.off;
- if(hush!==SN.hu){SN.hu=hush;sTo(SN.out.gain,hush?0:1,t,hush?.06:.7);clearTimeout(SN.st);if(AC&&hush)SN.st=setTimeout(()=>{if(SN.hu)AC.suspend()},600);else if(AC)AC.resume()}if(hush)return;
+ if(hush!==SN.hu){SN.hu=hush;SN.out.gain.setTargetAtTime(hush?0:1,t,hush?.06:.7);/* 20y_in_the_hand.js sets it as well */clearTimeout(SN.st);if(AC&&hush)SN.st=setTimeout(()=>{if(SN.hu)AC.suspend().catch(()=>{})},600);else if(AC)AC.resume().catch(()=>{})}if(hush)return;
  const dt=clamp(t-SN.t,0,.2);SN.t=t;const slow=t-SN.last>.18;if(slow){SN.last=t;SN.gy=groundAt(x,n,y)}/* above what one stands on: the steps and the terrace lie up to nine metres over the land, and the crowd there used to sound as if one flew over it */const ag=Math.max(0,y-Math.max(hT(x,n),SN.gy??-99)),hi=clamp(ag/90,0,1),ng=U.uNight.value,wet=U.uWet.value,L=ac.listener;
  cam.getWorldDirection(_sf);_su2.set(0,1,0).applyQuaternion(cam.quaternion);if(L.positionX){sPos(L,x,y,p.z,t);sTo(L.forwardX,_sf.x,t,.03);sTo(L.forwardY,_sf.y,t,.03);sTo(L.forwardZ,_sf.z,t,.03);sTo(L.upX,_su2.x,t,.03);sTo(L.upY,_su2.y,t,.03);sTo(L.upZ,_su2.z,t,.03)}else{L.setPosition(x,y,p.z);L.setOrientation(_sf.x,_sf.y,_sf.z,_su2.x,_su2.y,_su2.z)}
  const jump=SN.lx===undefined||Math.hypot(x-SN.lx,y-SN.ly,p.z-SN.lz)>12;SN.lx=x;SN.ly=y;SN.lz=p.z;const set=(g,v,k=.25)=>sLevel(g,v,t,k);if(slow)sUnplug(t);
+ {const w=performance.now();/* not by the sound's own clock: on a machine whose sound device is choked it hardly moves */if(w-(SN.askT||0)>900){SN.askT=w;sAsk(x,n)}}
  if(slow){// the slow survey, five times a second: who is near, what covers you, how far the ground
   if(!SN.roads||jump||t-SN.roadT>1.5){SN.roadT=t;SN.roads=1/(1+Math.max(0,lineGap(x,n,true))*.03)}
   SN.tun=ag<4.5&&groundAt(x,n,y+14)>y+1.2?1:0;set(SN.city,(.095+.10*SN.roads*(1-hi))*(1-.45*ng)*(SN.tun?.6:1)*(1-.35*hi),.8);sTo(SN.cityF.frequency,lerp(5200,1500,hi),t,.6);set(SN.hum.g,.075+.05*hi,1);set(SN.send,SN.tun?.62:.16*(1-hi*.7),.25);set(SN.sendS,SN.tun?.45:.05,.25);
@@ -168,4 +193,6 @@ function chime(c,k){const ac=SN.ac,t=ac.currentTime+k*.42,o=ac.createOscillator(
 function pip(b,at){const ac=SN.ac,t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(),p=SN.pan(SN.wrd,3.5,1.2),f=ac.createBiquadFilter();p.positionX.value=b.x;p.positionY.value=hT(b.x,b.n)+2.3;p.positionZ.value=-b.n;o.type='triangle';o.frequency.value=2450;f.type='lowpass';f.frequency.value=5000;f.Q.value=.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.006);g.gain.setValueAtTime(.055,t+.10);g.gain.linearRampToValueAtTime(0,t+.118);o.connect(f).connect(g).connect(p);o.start(t);o.stop(t+.13);o.onended=()=>p.disconnect()}
 function siren(){const ac=SN.ac,t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),p=SN.pan(SN.wrd,1,0,false),D_=sRnd(13,21),a=Math.random()*6.28;o.type='sawtooth';f.type='lowpass';f.frequency.value=950;f.Q.value=.5;for(let q=0;q<D_;q+=2.1){o.frequency.setValueAtTime(610,t+q);o.frequency.linearRampToValueAtTime(1190,t+q+.85);o.frequency.linearRampToValueAtTime(610,t+q+2.1)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.020,t+D_*.45);g.gain.linearRampToValueAtTime(0,t+D_);const X=cam.position.x,Z=cam.position.z;p.positionY.value=20;p.positionX.setValueAtTime(X+Math.cos(a)*300,t);p.positionX.linearRampToValueAtTime(X+Math.cos(a+1.3)*300,t+D_);p.positionZ.setValueAtTime(Z+Math.sin(a)*300,t);p.positionZ.linearRampToValueAtTime(Z+Math.sin(a+1.3)*300,t+D_);o.connect(f).connect(g).connect(p);const s=ac.createGain();s.gain.value=2.2;g.connect(s).connect(SN.rev);o.start(t);o.stop(t+D_+.1);o.onended=()=>{p.disconnect();s.disconnect()}}
 // for the tests: the same mixer on an offline context, driven by the running game
-window.WSNDTEST={SN,audioBuild,audioLoad,audio,sfx,bell,knock};
+/* An offline mix has no PLAY. Its caller starts building and loading
+   together, but the loops need the mixing desk before they can start. */
+window.WSNDTEST={SN,audioBuild(ac){return this.built=audioBuild(ac)},async audioLoad(ac){await this.built;return audioLoad(ac)},audio,sfx,bell,knock};

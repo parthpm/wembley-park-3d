@@ -19,9 +19,9 @@ function lightSnap(){const go=LIGHT.snap;LIGHT.snap=null;const c=$('#melt');try{
 function scMark(){let k=-1;SCENES.forEach((s,i)=>{if(i<5&&Math.abs(tod-s[1])<.02&&wx===s[2]&&match===!!s[3])k=i});if(!LIGHT.on&&!LIGHT.busy)scShow(k)}
 function scShow(k){if(k===scOn)return;scOn=k;document.querySelectorAll('#scenes button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))}
 SCENES.forEach((s,i)=>{const b=document.createElement('button'),k=document.createElement('kbd');k.textContent=i+1;b.append(k,s[0]);b.setAttribute('aria-pressed',i===0);b.onclick=()=>{scene_(i);el.focus();audioOn();if(i<5)capture()};if(i<5)$('#scenes').append(b)/* the film has its place beside bike and drone */});
-/* However the film ends, by itself or because somebody touches the stick, it ends well: down out of the shot that is running into the saddle on Olympic Way, the arch ahead, in the light of that shot.
-   by: it came to its end by itself, and the mouse is not taken without being asked */
-function endFilm(by){saved=null;stopCine();setLook('Natural');SEAT.pose=null;VIEW.go(()=>{mount(...SPOT);bk.view=0;setMode('ride')},{glide:true});setSky(true);if(!by)capture()}
+/* However the film ends, by itself or because somebody touches the stick, it brings you back to where you were, on the bike or in the air, in the light you had chosen; the picture of the shot melts away meanwhile.
+   Whoever came from somewhere else (a seat) gets the saddle on Olympic Way. by: it came to its end by itself, and the mouse is not taken without being asked */
+function endFilm(by){const s=saved||{};if(!Q.has('shot')){comp.render();LIGHT.snap=()=>{};lightSnap()}stopCine();SEAT.pose=null;VIEW.go(()=>{if(s.fly){cam.position.copy(s.fly[0]);cam.quaternion.copy(s.fly[1]);setMode('drone');return}mount(...(s.ride||SPOT).slice(0,4));bk.view=s.ride?s.ride[4]:0;setMode('ride')},{glide:true});setSky(true);if(!by)capture()}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.repeat)return;if(mode==='cine'&&!/^(Shift|Alt|Meta|Control)/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();endFilm();return}const m=/^(?:Digit|Numpad)([1-6])$/.exec(e.code);if(m&&mode!=='seat')scene_(m[1]-1)},true);
 el.addEventListener('pointerdown',()=>{if(mode==='cine')endFilm()});
 {const s=setSky;setSky=function(f){s(f);scMark()}}

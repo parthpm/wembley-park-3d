@@ -43,9 +43,12 @@ def site(o):
     L=json.loads(node('files.cjs',P));out=['data/'+f for f in sorted(os.listdir(P+'/data')) if not f.startswith('.') and 'data/'+f not in L]
     if out:print('not asked for by the page, stays here:',*out)
     os.makedirs(o+'/data',exist_ok=True);d={f:open(f'{P}/{f}','rb').read() for f in L}
+    # what is wanted by the entry goes out by the entry
+    cut=json.loads(subprocess.run(['node',R+'/pieces.cjs',P+'/data'],check=True,capture_output=True,text=True).stdout)
+    for f in cut.pop('whole'):del d['data/'+f]
+    d.update({'data/'+f:t.encode() for f,t in cut.items()})
     h,app,H,name=shell(page(),d)
     for f,b in {**d,'app.js':app.encode()}.items():open(o+'/'+name(f),'wb').write(b)
-    # every file the page names must be there
     for f in set(re.findall(r'(?<=["(])data/[\w.-]+\.(?:jpg|png|webmanifest)(?=[")])',re.sub(r'const H=\{.*?\]\}','',h))):
         if not os.path.exists(o+'/'+f):raise SystemExit('site.py: the page asks for '+f+', which is not there')
     open(o+'/index.html','w').write(h);os.makedirs(o+'/docs',exist_ok=True)

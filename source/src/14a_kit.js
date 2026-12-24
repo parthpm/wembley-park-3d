@@ -171,7 +171,7 @@ const kitLate=async fn=>{const Z=SP.Z;SP.Z=new Map();const mine=SP.Z;await fn();
 let KMAT=null;
 async function kitMesh(){// what can be seen from the start now, the rest in blocks of 240 m
  const near=[],G=new Map();for(const[k,q]of SP.Z){if(!q.n)continue;const[i,j,f]=k.split(',').map(Number),x=i*80+40,n=-j*80-40;if(SLO.full||ZONE.seen(x,n,60)){near.push([q,f]);continue}const a=Math.floor(x/240),b=Math.floor(n/240),g=a+','+b;(G.get(g)||G.set(g,[]).get(g)).push([q,f]);if(LITE)q.pack()/* it waits until you come near: without the room left over from growing */}
- const by=new Map();for(const q of PITEMS){if(q[0]==='cover')continue;/* 16b_street.js lays them in the slope of the ground */const g=by.get(q[0]);g?g.push(q):by.set(q[0],[q])}
+ const by=new Map();for(const q of PITEMS){if(q[0]==='cover')continue;/* 16b_street.js lays them in the slope of the ground */if(!SLO.full&&AREA.gone(q[1],q[2],PROTO.get(q[0]).far+20))/* never drawn as far as from here to the edge of the map */continue;const g=by.get(q[0]);g?g.push(q):by.set(q[0],[q])}
  const now=[],then=[],at0=(q,r)=>Math.hypot(q[1]+13.2,q[2]-596)<r||r>200&&ZONE.seen(q[1],q[2],0);let n=0;
  for(const[k,L]of by)for(const l of[0,1])if(SLO.full||L.some(q=>at0(q,l?210:PROTO.get(k).nr+25))){now.push([k,l]);if(!lone(k,l))n+=L.length}else then.push([k,l]);
  for(const[k,l]of now)bake(k,l);

@@ -724,7 +724,7 @@ function walkers(dt,cx,cy,cz,lp_){const W=WK,{S,D,x:X,n:N,y:Y,vx:VX,vn:VN,o:O,v:
   if(s===1&&rest&&(t+i)%FARSTEP){// far away: they think every eighth frame, and in between are drawn where their walk has brought them
    const dx=X[i]-cx,dn=N[i]+cz,dy=Y[i]-cy,dq=dx*dx+dn*dn+dy*dy,o=O[i]+=dt;if(dq>4300){if(W.H[i]){D[i]=1;continue}if(!go&&D[i])continue;const x=X[i]+VX[i]*o,n=N[i]+VN[i]*o;if(go&&farHid(x,Y[i],n,dq)){if(D[i]!==1){const p=people[i];p.lv=-1;p.vf=1;D[i]=1}continue}
      const p=people[i];VF.put(p.a,x,Y[i],n,p.yaw,p.sc,p.lk||'w1',p.ph+p.v*o/p.st,p.mf?p.wm:p.w,dq,0,0,p);D[i]=farSeen(p);continue}}
-  const p=people[i];if(lp_||(!p.l||p.rp)&&(p.mf?p.nom:!p.keep)){p.vis=0;p.gt=-9;if(p.sg!=null)claim(p,0);if(!lp_)S[i]=3;continue}
+  const p=people[i];if(lp_||p.yon||(!p.l||p.rp)&&(p.mf?p.nom:!p.keep)){p.vis=0;p.gt=-9;if(p.sg!=null)claim(p,0);if(!lp_)S[i]=3;continue}
   walker(p,i);if(p.vis)V[nv++]=i;S[i]=p.vis||p.dog?2:1;X[i]=p.gx;N[i]=p.gn;Y[i]=p.gy;VX[i]=p.vx;VN[i]=p.vn;D[i]=farSeen(p)}W.nv=nv}
 function standers(cx,cz,lp_){if(lp_)return;const{x:X,n:N,y:Y,D}=SD,go=VF.go,wet=MV.wet;for(let i=0;i<STILL.length;i++){const dx=X[i]-cx,dn=N[i]+cz,dq=dx*dx+dn*dn;if(dq>48000)continue;
   if(dq>4300&&D[i]){if(!go)continue;if(farHid(X[i],Y[i],N[i],dq)){if(D[i]!==1){STILL[i].lv=-1;D[i]=1}continue}}

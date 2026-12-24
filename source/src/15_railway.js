@@ -6,12 +6,12 @@ tick('Running the Metropolitan and Jubilee lines…');
  const lay=L=>{const P=new Grow(L.length*54),RP=new Grow(L.length*108),RC=new Grow(L.length*108),SL=[],tri=(G,A,B,C_)=>{G.vec3(A);G.vec3(B);G.vec3(C_)};
   for(const[ch,i,el]of L){const x0=ch[i-3],n0=ch[i-2],x1=ch[i],n1=ch[i+1],y0=ch[i-1],y1=ch[i+2],LL=Math.hypot(x1-x0,n1-n0),nx=-(n1-n0)/LL,nn=(x1-x0)/LL,Q=(x,n,y,o)=>[x+nx*o,y,-(n+nn*o)];
    for(const[w0,w1,h0,h1]of[[-1.75,1.75,.26,.26],[-3,-1.75,-.7,.26],[1.75,3,.26,-.7]]){const a=Q(x0,n0,y0+h0,w0),b=Q(x0,n0,y0+h1,w1),e=Q(x1,n1,y1+h1,w1),f=Q(x1,n1,y1+h0,w0);tri(P,a,f,e);tri(P,a,e,b)}
-   for(let q=.35;q<LL;q+=.7){const t=q/LL;SL.push([lerp(x0,x1,t),lerp(y0,y1,t),lerp(n0,n1,t),Math.atan2(n1-n0,x1-x0)])}
+   /* sleepers are not to be told apart from further off (AREA) */if(!AREA.gone(x0,n0,200))for(let q=.35;q<LL;q+=.7){const t=q/LL;SL.push([lerp(x0,x1,t),lerp(y0,y1,t),lerp(n0,n1,t),Math.atan2(n1-n0,x1-x0)])}
    const rib=(off,w,h,up,c)=>{const a=off-w/2,b=off+w/2,ya=y0+up,yb=y1+up,face=(A,B,C_,D_,r,g,b_)=>{tri(RP,A,B,C_);tri(RP,A,C_,D_);for(let k=0;k<6;k++)RC.add3(r,g,b_)};face(Q(x0,n0,ya+h,a),Q(x1,n1,yb+h,a),Q(x1,n1,yb+h,b),Q(x0,n0,ya+h,b),c[0],c[1],c[2]);for(const o of[a,b])face(Q(x0,n0,ya,o),Q(x1,n1,yb,o),Q(x1,n1,yb+h,o),Q(x0,n0,ya+h,o),c[0]*.30,c[1]*.22,c[2]*.17)};
    for(const o of[-.755,.755])rib(o,.072,.155,.30,[.42,.40,.38]);if(el){rib(-1.17,.075,.16,.34,[.30,.28,.27]);rib(0,.075,.13,.32,[.30,.28,.27])}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',P.attr(3));G.computeVertexNormals();const m=new THREE.Mesh(whiteOn(G),BAL);m.receiveShadow=true;m.userData.x='ballast';
   const R_=new THREE.BufferGeometry();R_.setAttribute('position',RP.attr(3));R_.setAttribute('color',RC.attr(3));R_.computeVertexNormals();const rm=new THREE.Mesh(R_,RB);rm.castShadow=rm.receiveShadow=true;
-  const sm=new THREE.InstancedMesh(SLG,SLM,Math.max(1,SL.length));sm.count=SL.length;SL.forEach((e,i)=>{o.position.set(e[0],e[1]+.235,-e[2]);o.rotation.set(0,e[3],0);o.updateMatrix();sm.setMatrixAt(i,o.matrix)});sm.receiveShadow=true;sm.userData.x='sleep';scene.add(m,rm,sm)};
+  const sm=new THREE.InstancedMesh(SLG,SLM,Math.max(1,SL.length));sm.count=SL.length;SL.forEach((e,i)=>{o.position.set(e[0],e[1]+.235,-e[2]);o.rotation.set(0,e[3],0);o.updateMatrix();sm.setMatrixAt(i,o.matrix)});sm.receiveShadow=true;sm.userData.x='sleep';scene.add(m,rm);if(SL.length)scene.add(sm)};
  // from the start they lie behind the station
  for(const c of CE.values())ZONE.at(c.x,c.n,()=>lay(c.L),-60)}
 const TK=[];

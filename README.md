@@ -4,7 +4,7 @@
 
 # Wembley Park
 
-**A square mile of London, true to scale, in a browser tab.**
+**A square kilometre of London, true to scale, in a browser tab.**
 
 <a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/play.svg" alt="Play in your browser" height="56"></a>
 
@@ -53,6 +53,8 @@ Ride a hire bike through the crowd. Take off as a drone. Sit down for the cup fi
 
 **The bike has weight.** It leans into bends, dips when you brake and ticks when you coast. Come up fast and people turn and step aside. The tyres sound of what is under them: a joint every eleven centimetres on the setts, every sixty on the slabs.
 
+**The map has an edge.** You can go anywhere in Wembley Park and a hundred metres round it. A real hire bike knows where its zone ends, and so does this one: it slows down and turns back. A drone has a flight limit too. London goes on to the horizon.
+
 **There are twelve places to find, eleven on a phone.** Each one answers in its own way and adds a note to a tune. Find them all and the whole tune plays, and on a clear day the evening begins to fall by itself.
 
 **There are places to do nothing.** Ride to the bench by the pond in Union Park and press <kbd>E</kbd>: the screen clears and the park goes on without you. On any day without a match, do the same at the top of the Olympic Steps, and the sun goes down.
@@ -84,8 +86,8 @@ Measured first, drawn second. The outlines come from OpenStreetMap and Ordnance 
 
 | In numbers | |
 |:--|:--|
-| Buildings you can ride up to | nearly 1,500 |
-| Buildings beyond them, to the horizon | 25,693, each with its own outline |
+| Buildings you can ride up to | nearly 500 |
+| Buildings beyond them, to the horizon | about 27,500, each with its own outline |
 | The page itself | 57 kB |
 | The program | 2.6 MB, packed to about 1 MB |
 | First visit | up to about 29 MB on its way to you; it is kept, so the next one fetches almost nothing |

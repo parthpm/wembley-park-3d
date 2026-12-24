@@ -14,7 +14,7 @@ await step('riding off',async()=>{await W(300);await p.keyboard.down('KeyW');awa
 await step('Match day chosen while it rains',async()=>{await E(()=>APP.scene(5));await W(900);await E(()=>APP.scene(1));await W(1500)});
 await step('sitting down early',async()=>{await E(()=>APP.ride(-8,280,-1.57,0));await W(200);await E(()=>APP.goSeat(5));await W(1500)});
 await step('the film, shot after shot',async()=>{await E(()=>{APP.scene(6)});for(const i of[4,5,8,0]){await E(i=>APP.shot(i,.5),i);await W(700)}await K('KeyX');await W(500)});
-await step('the drone at full speed into a far corner',async()=>{await E(()=>APP.setMode('drone'));await W(200);for(const[x,n,a]of[[-700,-500,2.4],[600,900,-.8]]){await E(q=>APP.fly([q[0],30,q[1]],q[2]),[x,n,a]);await p.keyboard.down('ShiftLeft');await p.keyboard.down('KeyW');await W(1800);await p.keyboard.up('KeyW');await p.keyboard.up('ShiftLeft')}});
+await step('the drone at full speed into a far corner',async()=>{await E(()=>APP.setMode('drone'));await W(200);/* from the outline outwards, right up to where the map ends */for(const[x,n,a]of[[-700,-500,2.4],[600,900,-.8]]){await E(q=>{const[x,n]=APP.AREA.pull(q[0],q[1],0);APP.fly([x,30,n],q[2])},[x,n,a]);await p.keyboard.down('ShiftLeft');await p.keyboard.down('KeyW');await W(1800);await p.keyboard.up('KeyW');await p.keyboard.up('ShiftLeft')}});
 await step('low over the pitch before the stands are full',async()=>{await E(()=>APP.fly([20,45,30],0));await W(1500)});
 await step('back in the saddle at the gates',async()=>{await E(()=>{APP.setMode('ride');APP.ride(-8,280,-1.57,0)});await W(800)});
 /* now everything has time to come */

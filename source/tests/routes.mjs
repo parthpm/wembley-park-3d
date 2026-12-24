@@ -32,8 +32,9 @@ return p.evaluate(async({job,part,of,box,min,budget})=>{
  const upright=(x,n,y,r,a,b)=>{const lo=Math.ceil((y+a-base(x,n))*2-.001),hi=Math.floor((y+b-base(x,n))*2+.001);let m=0;for(let k=Math.max(0,lo);k<Math.min(32,hi);k++)m|=1<<k;const i0=Math.floor((x-r-X0)*G),i1=Math.floor((x+r-X0)*G),j0=Math.floor((n-r-N0)*G),j1=Math.floor((n+r-N0)*G);for(let j=Math.max(0,j0);j<=Math.min(GH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(GWd-1,i1);i++)if(occ[j*GWd+i]&m)return true;return false};
  /* ---- findings, one for each place and kind ---- */
  const R={},f1=v=>+v.toFixed(2),put=(k,o,key)=>{const g=R[k]??=new Map(),q=Math.round(B.x/4)+','+Math.round(B.n/4)+','+Math.round(B.y/3)+(key||''),z=g.get(q);if(z)z.times++;else g.set(q,{at:[B.x,B.n,B.y].map(f1),a:f1(B.a),v:f1(B.v),times:1,...o})};
- const stat={km:0,sec:0,rides:0,skipped:0},norm=a=>Math.atan2(Math.sin(a),Math.cos(a)),keysOff=()=>{for(const k in K)K[k]=0};
- const inside=(x,n)=>x>-812&&x<682&&n>-432&&n<1152;
+ const stat={km:0,sec:0,rides:0,skipped:0,edge:0},norm=a=>Math.atan2(Math.sin(a),Math.cos(a)),keysOff=()=>{for(const k in K)K[k]=0};
+ /* the map ends at AREA.EDGE: everything up to that line is ridden, nothing beyond it. Close to it the bike eases off and comes round by itself (edgeTurn), so there, and only there, a lost speed has a reason, and a line that leads out is ridden as far as it goes. Standing there with W held is as much a finding as anywhere else */
+ const AR=APP.AREA,EDGE=AR.EDGE,inside=(x,n)=>AR.far(x,n)<EDGE,edgeActs=()=>{const q=AR.at(B.x,B.n);return q[0]>EDGE-47&&-(Math.cos(B.a)*q[1]+Math.sin(B.a)*q[2])>-.4};
  const DT=1/20,hist=[];let placed=0,airY=null,fl=0,vb=[],camB=0,thr=0,H_=null;
  const fresh=()=>{hist.length=0;airY=null;fl=0;vb=[];camB=0;thr=0};
  // one step with every check
@@ -47,7 +48,7 @@ return p.evaluate(async({job,part,of,box,min,budget})=>{
   // the camera
   {const q=APP.x.cam.position,cx=q.x,cn=-q.z,g=APP.groundAt(cx,cn,q.y-.55),dg=drawn(cx,cn,q.y-.3),bad=q.y<g+.06||dg!==null&&q.y<dg+.06?'under the ground':L.inBlock(cx,cn,q.y)?'in a wall':0;camB=bad?camB+1:0;if(camB===3)put('camera '+bad,{view:B.view,cam:[cx,cn,q.y].map(f1)})}
   // speed lost to nothing one can see
-  vb.push(v);if(vb.length>5)vb.shift();const was=vb[0];if(!K.KeyS&&!K.KeyQ&&was-B.v>1.6&&B.v>=0&&B.air<=0&&Math.abs(B.cr||0)<.2&&!B.ah){const c=Math.cos(B.a),s=Math.sin(B.a),X=B.x+c*.5,N=B.n+s*.5;if(!upright(X,N,B.y,.85,.15,1.7)&&!L.personNear(X,N,1.4)&&!L.vehPush(X,N,1.4,B.y)&&!L.deepAt(B.x+c*1.2,B.n+s*1.2)&&!deckNear(X,N,B.y)&&inside(B.x,B.n)&&Math.abs(APP.groundAt(X+c*.4,N+s*.4,B.y+.2)-B.y)<.3){put('slowed by nothing',{lost:f1(was-B.v),why:APP.holds(B.x,B.n,B.y,B.a).slice(0,3)});vb=[]}}
+  vb.push(v);if(vb.length>5)vb.shift();const was=vb[0];if(!K.KeyS&&!K.KeyQ&&was-B.v>1.6&&B.v>=0&&B.air<=0&&Math.abs(B.cr||0)<.2&&!B.ah){const c=Math.cos(B.a),s=Math.sin(B.a),X=B.x+c*.5,N=B.n+s*.5;if(!upright(X,N,B.y,.85,.15,1.7)&&!L.personNear(X,N,1.4)&&!L.vehPush(X,N,1.4,B.y)&&!L.deepAt(B.x+c*1.2,B.n+s*1.2)&&!deckNear(X,N,B.y)&&!edgeActs()&&Math.abs(APP.groundAt(X+c*.4,N+s*.4,B.y+.2)-B.y)<.3){put('slowed by nothing',{lost:f1(was-B.v),why:APP.holds(B.x,B.n,B.y,B.a).slice(0,3)});vb=[]}}
   // through something drawn
   if(d>.03&&upright(B.x+Math.cos(B.a)*.2,B.n+Math.sin(B.a)*.2,B.y,.001,.5,1.5)){if(++thr===2)put('through something',{})}else thr=0;
   return d};
@@ -68,7 +69,7 @@ return p.evaluate(async({job,part,of,box,min,budget})=>{
   let i=0;const yAt=k=>P[k][2]??hT(P[k][0],P[k][1])+.1,set=k=>{for(;k<P.length-4;k++){let y=yAt(k);if(!inside(P[k][0],P[k][1]))continue;y=APP.groundAt(P[k][0],P[k][1],y);if(!okAt(P[k][0],P[k][1],y)){const t=APP.groundAt(P[k][0],P[k][1],60);if(t-y<1||!okAt(P[k][0],P[k][1],t))continue;y=t}const q=P[Math.min(P.length-1,k+4)];place(P[k][0],P[k][1],Math.atan2(q[1]-P[k][1],q[0]-P[k][0]),y);i=k;return true}return false};if(!set(0)){stat.skipped++;return}stat.rides++;
   let last=0,tries=0,at=null;for(let t=0;t<900&&i<P.length-3;t+=DT){let b=i,bd=1e9;for(let k=i;k<Math.min(P.length,i+14);k++){const d=Math.hypot(P[k][0]-B.x,P[k][1]-B.n)+(k-i)*.02;if(d<bd){bd=d;b=k}}if(bd<4.5&&b>i){i=b;last=t}if(!inside(P[i][0],P[i][1]))break;const q=P[Math.min(P.length-1,i+Math.round(2.4+Math.max(0,B.v)*.45))];steer(q[0],q[1],v0);step();
    if(isStuck()||t-last>14){const far=t-last>14&&!(hist.length&&Math.hypot(B.x-hist[0],B.n-hist[1])<1),o={l:nm,why:APP.holds(B.x,B.n,B.y,B.a).slice(0,4),to:q.slice(0,2).map(f1)},x=B.x,n=B.n;if(!far){put('stuck',o);const f=free();if(!f)put('TRAPPED',o);tries++}
-    hist.length=0;if(far||tries>2||at&&Math.hypot(at[0]-x,at[1]-n)<3){put('no way on',o);tries=0;last=t;let k=i+6;if(!set(k))break}at=[x,n]}}keysOff()};
+    if(far&&AR.far(B.x,B.n)>EDGE-20){stat.edge++;break}hist.length=0;if(far||tries>2||at&&Math.hypot(at[0]-x,at[1]-n)<3){put('no way on',o);tries=0;last=t;let k=i+6;if(!set(k))break}at=[x,n]}}keysOff()};
  const walk=(p,off,rev,close)=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i],p[i+1]]);if(rev)q.reverse();const s=rev?1:1,o=[];for(let i=1;i<q.length;i++){const dx=q[i][0]-q[i-1][0],dn=q[i][1]-q[i-1][1],l=Math.hypot(dx,dn);if(l<.05)continue;const k=Math.max(1,Math.round(l));for(let j=0;j<k;j++)o.push([q[i-1][0]+dx*j/k-dn/l*off*s,q[i-1][1]+dn*j/k+dx/l*off*s])}return o};
  const IN=(x,n)=>!box||x>box[0]&&x<box[2]&&n>box[1]&&n<box[3],over=()=>performance.now()-T0>budget;let done=0,todo=0;
  if(!/^(free|people)$/.test(job)){const z=()=>{};APP.SLO.mv={trains:z,signals:z,cars:z,people:z,life:z};L.VT.length=0;L.PPL_GR.H.fill(-1)}
@@ -89,7 +90,7 @@ return p.evaluate(async({job,part,of,box,min,budget})=>{
  const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,rn=rng(7919*(part+1)+13);
  if(job==='free'){// goes for a place it picks and pedals straight at it, whatever stands in between
   const S=[];while(S.length<400){const x=-800+rn()*1470,n=-420+rn()*1560;if(rn()<.55?false:Math.abs(x)>330)continue;if(!IN(x,n))continue;const y=APP.groundAt(x,n,60);if(okAt(x,n,y))S.push([x,n,y])}
-  const leg=45,cnt=Math.round(min*60/leg/of);for(let s=0;s<cnt;s++)jobs.push([()=>{const q=S[s%S.length];stat.rides++;place(q[0],q[1],rn()*6.283,q[2]);B.view=s%3;let g=null,gt=0,at=null,tr=0;for(let t=0;t<leg;t+=DT){if(!g||t>gt||Math.hypot(g[0]-B.x,g[1]-B.n)<5){const a=B.a+(rn()-.5)*2.4,d=25+rn()*60;g=[Math.min(675,Math.max(-805,B.x+Math.cos(a)*d)),Math.min(1145,Math.max(-425,B.n+Math.sin(a)*d))];gt=t+14}steer(g[0],g[1],rn()<.5?6.5:7);step();
+  const leg=45,cnt=Math.round(min*60/leg/of);for(let s=0;s<cnt;s++)jobs.push([()=>{const q=S[s%S.length];stat.rides++;place(q[0],q[1],rn()*6.283,q[2]);B.view=s%3;let g=null,gt=0,at=null,tr=0;for(let t=0;t<leg;t+=DT){if(!g||t>gt||Math.hypot(g[0]-B.x,g[1]-B.n)<5){const a=B.a+(rn()-.5)*2.4,d=25+rn()*60;g=AR.pull(B.x+Math.cos(a)*d,B.n+Math.sin(a)*d,EDGE-16);gt=t+14}steer(g[0],g[1],rn()<.5?6.5:7);step();
      if(isStuck()){const o={why:APP.holds(B.x,B.n,B.y,B.a).slice(0,4),to:g.map(f1)};put('stuck',o);const f=free();t+=f||8;if(!f){put('TRAPPED',o);keysOff();return}hist.length=0;const a=B.a+(rn()<.5?1:-1)*(1.4+rn());g=[B.x+Math.cos(a)*30,B.n+Math.sin(a)*30];gt=t+7}}keysOff()},leg*6])}
  if(job==='ram'){// head on, at a slant and along: everything solid, then off to the side
   const U=new Set();for(const g of SOL.values())for(const w of g)U.add(w);const W_=[...U].filter(w=>inside(w[0],w[1])&&IN(w[0],w[1]));const pick=W_.filter((_,i)=>i%Math.max(1,Math.floor(W_.length/9000))===0);stat.solids=W_.length;

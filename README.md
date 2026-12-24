@@ -4,7 +4,7 @@ Wembley Park in London, built to scale in 3D. It runs in the browser, on compute
 
 <a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/play.svg" alt="Play in your browser" height="56"></a>
 
-<a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/ride.webp" alt="A ride down Olympic Way, a flight over the pitch, the view from the stands and the arch lighting up at dusk" width="100%"></a>
+<a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/ride.avif" alt="Cycling down Olympic Way, flying over the arch and through the roof, watching the goal from the stands and seeing the arch light up at dusk" width="100%"></a>
 
 You ride a hire bike or fly a drone, anywhere in Wembley Park and up to 100 m beyond it. There are 12 places to find, 11 on a phone.
 

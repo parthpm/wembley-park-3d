@@ -12,7 +12,7 @@ window.KEEP=(()=>{const H=/*PRINTS*/{},/* other pages live at the same address: 
  /* tries of this browser that did not live to the end (00_imports.js counts them), and whether this page is the light one */
  fails:(()=>{try{const a=JSON.parse(localStorage.getItem('wpu-try')||'null');return a&&Date.now()-a.t<9e5?a.n:0}catch{return 0}})()};
 {const q=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches;K.phone=q.has('lite')||touch||K.fails>0;
- K.plainCars=q.has('lite')?+q.get('lite')>=2:+touch+K.fails>=2}
+ K.plainCars=q.has('lite')?+q.get('lite')>=2:+touch+K.fails>=2;K.rooms=!K.plainCars&&!q.has('norooms')}
 /* how fast is the line? Megabits a second while anything was on its way. far(): how much earlier than on a good line things must be asked for, 1 to 3 */
 let moved=0,since=0,took=0;K.rate=()=>{const s=(took+(since?now()-since:0))/1e3;return s>.2&&moved>2e5?moved*8/s/1e6:null};K.far=()=>{const r=K.rate();return r?Math.min(3,Math.max(1,12/r)):1};
 /* a store that never answers must not hold up the start: after a while the line is asked instead. The time counts only while the page is free: in steps, because a page that has been busy building for two seconds would
@@ -57,7 +57,8 @@ let plain=false;K.run=(f,part)=>{f=K.pick(f,part);if(!ran.has(f)){const p=(async
 K.hold=async(f,o)=>{if(!on)return;try{const s=await store();if(!s||await s.match(K.url(f)))return true;const b=await(await fetch(K.url(f),o)).blob();if(!await right(f,b))return;put(f,b);return true}catch{}};
 const tall=matchMedia('(max-aspect-ratio:7/10)').matches,PIC='data/intro-'+(tall?'tall':'wide')+'.jpg',R=document.documentElement.style,mark=v=>{try{return v?localStorage.setItem('wpu-pic',v):localStorage.getItem('wpu-pic')}catch{}};
 const front=()=>{const l=document.createElement('link');l.rel='preload';l.as='image';l.href=K.url(PIC);l.fetchPriority='high';document.head.append(l)};
-if(on&&mark()===K.url(PIC)){R.setProperty('--pic','none');find(PIC).then(b=>{if(b)K.kept+=b.size;if(!K.shown)R.setProperty('--pic',`url(${b?URL.createObjectURL(b):K.url(PIC)})`)})}else front();
+let coverURL;K.dropCover=()=>{K.shown=1;R.removeProperty('--pic');if(coverURL){URL.revokeObjectURL(coverURL);coverURL=null}};
+if(on&&mark()===K.url(PIC)){R.setProperty('--pic','none');find(PIC).then(b=>{if(b)K.kept+=b.size;if(K.shown)return;if(b)coverURL=URL.createObjectURL(b);R.setProperty('--pic',`url(${coverURL||K.url(PIC)})`)})}else front();
 /* Once this version has started well and lived for some seconds (22_late.js), older ones go; until then whoever has to go back finds everything. A page that is itself the older one, out of a cache or a tab of yesterday, throws
    nothing out: the browser remembers in which order the versions came */
 /* Record the order in which pages opened. An older tab may finish its
@@ -68,7 +69,7 @@ K.sweep=async()=>{if(!on)return;try{const s=await store();if(!s)return;
  const keys=await s.keys();if(prior().at(-1)!==REL)return;
  const L=new Set(Object.keys(H).map(f=>new URL(K.url(f),location).href));for(const q of keys)if(!L.has(q.url))await s.delete(q)}catch{}};
 /* the first files, all asked for at once by this page itself: the town and its code before everything else, the rest as soon as those are here */
-K.first=['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops','rooms'];if(K.plainCars)K.first=K.first.filter(f=>!f.startsWith('car-'));
+K.first=['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops'];if(K.rooms)K.first.push('rooms');if(K.plainCars)K.first=K.first.filter(f=>!f.startsWith('car-'));
 if(H['app.js']){const A=['app.js','data/data.js','data/styles.js','data/street.js','data/places.js'];if(on)Promise.all(A.map(f=>K.get(f,1))).then(()=>{K.first.forEach(f=>K.ahead('data/'+f+'.js'));/* the picture in front, out of what the browser has just shown */if(mark()!==K.url(PIC))setTimeout(async()=>{if(await K.hold(PIC,{cache:'force-cache'}))mark(K.url(PIC))},3000)});
  K.app=async M=>{const no=()=>{throw Error('The town did not arrive. Is there a connection?')},p=K.run('app.js');await Promise.all(A.slice(1).map(async f=>{await K.run(f)||no();window.LP?.()}));await p||no();const f=window.WPAPP;delete window.WPAPP;return f(...M)}}
 return K})();

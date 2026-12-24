@@ -32,7 +32,7 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
   if(!PLAY(mode)||mode==='intro'){stop();return r}
   const g=mode==='ride'?a_.set(bk.x,bk.y+1.5,-bk.n):a_.copy(cam.position),dist=Math.hypot(g.x-p0.x,g.z-p0.z),fr=Math.hypot(dist,g.y-p0.y);/* nothing has moved (the seat was asked for before the teams are ready): then the eye stays where it is as well */if(m0===mode&&!o.small&&(mode==='ride'?Math.hypot(bk.x-x0,bk.n-n0):fr)<.4)return r;
   if(V.on&&V.far)open(200);v0.copy(vv).clampLength(0,14);if(m0==='seat')v0.set(0,0,0);V.far=dist>130&&!o.small&&!o.glide;V.goal=[g.x,-g.z];Object.assign(V,{on:true,fresh:true,t:0,k:0,hurry:1,st:0,n:V.n+1,at:performance.now(),ready:false,lift:0,down:0});
-  if(V.far){V.d=.3;const n=V.n;work(900,{x:V.goal[0],n:V.goal[1]}).then(()=>{if(V.n===n)V.ready=true});wind(.20,.6,1500,1.15);shut(200)}
+  if(V.far){V.d=.3;const n=V.n;(mode==='seat'?work(150,{})/* from a seat one sees no street */:work(900,{x:V.goal[0],n:V.goal[1]})).then(()=>{if(V.n===n)V.ready=true});wind(.20,.6,1500,1.15);shut(200)}
   else if(o.small){/* another view of the same bike: over the shoulder, not through the head */V.bz=false;V.lift=.35;V.d=o.d}
   else{const inBowl=mode==='seat'&&m0==='seat';V.bz=mode==='ride';if(V.bz){curve(p0,g,bk.a,dist);V.lift=Math.max(b1.y,b2.y)-Math.max(p0.y,g.y)}else V.lift=inBowl?Math.min(6,fr*.05):Math.max(over(p0,g),dist>25?Math.min(26,dist*.22):0);V.d=o.d||(o.glide?clamp(.8+fr/420,.9,1.8):clamp(.55+Math.sqrt(fr)*.045,.6,1.1));const dy=p0.y-g.y;V.down=inBowl?0:mode==='drone'&&m0==='ride'?.24:clamp(Math.atan2(Math.abs(dy)+V.lift*.7,dist*.5+9)*.55,0,.7);work(V.d*1000,o.glide?{x:g.x,n:-g.z}:{});wind(.13,V.d,dy>0?900:1400,dy>0?.85:1.15)}
   return r};

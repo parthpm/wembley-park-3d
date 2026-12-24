@@ -1,7 +1,9 @@
 /* ---------- riding ---------- */
 const rideHit=(x,n)=>x<-820||x>690||n<-440||n>1160||hit(x,n);
 
-const clsRead=()=>{cCls2.getContext('2d').getImageData(0,0,cCls2.width,cCls2.height);return{get d(){return cCls2.table().d},at:(a,b)=>cCls2.table().at(a,b),get width(){return cCls2.table().w},get height(){return cCls2.table().h}}};let clsD=clsRead();const clsAt=(x,n)=>{const a=Math.round((x-CR[0])/(CR[2]-CR[0])*clsD.width),b=Math.round((CR[3]-n)/(CR[3]-CR[1])*clsD.height);if(a<0||b<0||a>=clsD.width||b>=clsD.height)return[255,0,0];const i=clsD.at(a,b);return clsD.d.subarray(i,i+3)};
+const clsRead=()=>{cCls2.getContext('2d').getImageData(0,0,cCls2.width,cCls2.height);return{get d(){return cCls2.table().d},at:(a,b)=>cCls2.table().at(a,b),get width(){return cCls2.table().w},get height(){return cCls2.table().h}}};let clsD=clsRead();
+// Each caller reads the channels immediately, before asking for the next point.
+const clsSample=new Uint8Array(3),clsOutside=[255,0,0],clsAt=(x,n)=>{const a=Math.round((x-CR[0])/(CR[2]-CR[0])*clsD.width),b=Math.round((CR[3]-n)/(CR[3]-CR[1])*clsD.height);if(a<0||b<0||a>=clsD.width||b>=clsD.height)return clsOutside;const i=clsD.at(a,b),d=clsD.d;clsSample[0]=d[i];clsSample[1]=d[i+1];clsSample[2]=d[i+2];return clsSample};
 const rin={f:0,s:0,brake:0,hard:false,hop:false,wh:false};let gyS=0,camP=new V3(),camInit=true;
 function mount(x,n,a,yy){Object.assign(bk,{on:true,x,n,a,v:0,steer:0,lean:0,pitch:0,air:0,vy:0,wh:0,look:0,lookP:0,si:0,li:0,yr:0,sx:undefined,sus:0,sv:0,brk:0,cad:0,pd:0,ft:0,gx:0,gv:0,hp:0,hl:0,shk:0,brush:-9,sd:-1,lm:0,lt:-9,cp:0,cy:a,shf:0,hy:null,offT:0,cr:0,gp:undefined,wf:undefined,h0:undefined,st:undefined,/* nothing left over from the last place */ok:null,esc:null,jw:null,jt:0,jx:undefined,pw:0,dh:undefined});bk.y=groundAt(x,n,yy===undefined?hT(x,n)+1.2:yy+.6);gyS=bk.y;camInit=true}
 // look ahead: if something is in the way and there is room to one side, lean the bars that way

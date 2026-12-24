@@ -54,7 +54,7 @@ export async function open(dir,{css,out,q='full',ready,teams=true,few=false,look
  await p.addScriptTag({path:new URL('people.js',import.meta.url).pathname});
  /* the teams and their crowd are made only when somebody comes near the ground: do so now, all of it */
  await p.evaluate(async teams=>{const X=APP.x;Object.defineProperty(X.grade.uniforms.mb,'value',{get:()=>0,set(){}});/* the page's own streaks off: ours are real */
-  APP.SLO.film=()=>RIG.now&&RIG.pose(RIG.now);RIG.now={p:[0,60,-150],q:LIVE.q,f:60};if(!teams){APP.teams.st=9;return}/* from outside, over Olympic Way, nobody sees into the ground: without the teams it takes less memory */const t=performance.now();while(APP.teams.st<2&&performance.now()-t<40000){APP.step(1e-4);APP.SLO.pump(200);await new Promise(r=>setTimeout(r,0))}console.log('teams',APP.teams.st)},teams);
+  APP.SLO.film=()=>{PEOPLE.hold();if(RIG.now)RIG.pose(RIG.now)};RIG.now={p:[0,60,-150],q:LIVE.q,f:60};if(!teams){APP.teams.st=9;return}/* from outside, over Olympic Way, nobody sees into the ground: without the teams it takes less memory */const t=performance.now();while(APP.teams.st<2&&performance.now()-t<40000){APP.step(1e-4);APP.SLO.pump(200);await new Promise(r=>setTimeout(r,0))}console.log('teams',APP.teams.st)},teams);
  return{b,p}}
 
 /* A picture as a PNG file, written here and not in the page. The store and the lines are the same for all pictures */

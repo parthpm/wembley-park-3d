@@ -47,6 +47,9 @@ if(RO.L.length)(()=>{
    #include <opaque_fragment>
    gl_FragColor=vec4(outgoingLight,gA);`,'fog_fragment':'gl_FragColor.rgb/=max(gA,1e-3);\n#include <fog_fragment>\ngl_FragColor.rgb*=gA;'});
   const pane=new THREE.Mesh(g,m);pane.renderOrder=1;pane.userData.x='shopg';pane.frustumCulled=false;pane.raycast=()=>{};scene.add(pane);RO.pane=pane}
+ /* The lightest restart shows the same plain panes as before. With nothing
+    to furnish, leave no work for the room kit, plans or people in the shops. */
+ if(!RO.on){RO.L.length=0;window.ROOMS=RO;return}
  /* --- (1) the rooms: one buffer, one draw; every room gets the pages it needs. 28 bytes a corner: place in millimetres inside the room, where in the pictures, direction, colour, material --- */
  const VB=12000,IB=22000,VD_=42000,ID_=84000,PG=512,NP_=mobile?500:1300,NV=NP_*PG,PI_=1024,NI_=mobile?500:1300;
  const aP=new Int16Array(NV*4),aT=new Int16Array(NV*4),aN=new Int8Array(NV*4),aC=new Uint8Array(NV*4),aE=new Uint8Array(NV*4),IX=new Uint32Array(NI_*PI_);
@@ -121,7 +124,7 @@ if(RO.L.length)(()=>{
  const SL=[],PV=new Uint8Array(NP_),PI2=new Uint8Array(NI_),find=(P,n)=>{let c=0;for(let i=0;i<P.length;i++){c=P[i]?0:c+1;if(c===n){const a=i-n+1;P.fill(1,a,i+1);return a}}return-1};
  const build=(r,k)=>{B.start(r.i,k?VD_:VB,k?ID_:IB);if(!r.plan)RO.plan(r);RO.furnish(r,k);const n=B.nv,nv=Math.ceil(n/PG),ni=Math.ceil(B.ni/PI_);let a=-1,c=-1;for(let t=0;t<40;t++){if(a<0)a=find(PV,nv);if(c<0)c=find(PI2,ni);if(a>=0&&c>=0)break;let w=null;for(const s of SL)if(s.r!==r&&(!w||s.r.d>w.r.d))w=s;if(!w||w.r.d<=r.d){if(a>=0)PV.fill(0,a,a+nv);if(c>=0)PI2.fill(0,c,c+ni);return false}drop(w)}if(a<0||c<0)return false;
   const best={v:a*PG,i:c*PI_,k,r,n:B.ni,pv:nv,pi:ni},o=best.v*4;aP.set(SP.subarray(0,n*4),o);aT.set(ST_.subarray(0,n*4),o);aN.set(SN.subarray(0,n*4),o);aC.set(SC.subarray(0,n*4),o);aE.set(SE.subarray(0,n*4),o);for(const q of AT)q.addUpdateRange(o,n*4),q.needsUpdate=true;
-  for(let i=0;i<B.ni;i++)IX[best.i+i]=SI[i]+best.v;SL.push(best);r.sl[k]=best;if(B.over){RO.over=(RO.over||0)+1;(RO.ov=RO.ov||[]).push([r.s.nm,k,B.over])}r.tri=r.tri||[0,0,0,0];r.tri[k]=B.ni/3;r.tri[k+2]=n;dirty=true;return true};
+  for(let i=0;i<B.ni;i++)IX[best.i+i]=SI[i]+best.v;SL.push(best);r.sl[k]=best;if(B.over){RO.over=(RO.over||0)+1;if(RO.over<=128)(RO.ov??=[]).push([r.s.nm,k,B.over])}r.tri=r.tri||[0,0,0,0];r.tri[k]=B.ni/3;r.tri[k+2]=n;dirty=true;return true};
  const drop=s=>{s.r.sl[s.k]=null;if(!s.k){DT[(s.r.i*TW+2)*4+3]=0;row(s.r.i)}PV.fill(0,s.v/PG,s.v/PG+s.pv);PI2.fill(0,s.i/PI_,s.i/PI_+s.pi);SL.splice(SL.indexOf(s),1);s.r=null;s.n=0;dirty=true};let dirty=false;
  for(const r of RO.L){r.sl=[null,null];r.d=1e9;r.up=0}
  /* --- each frame: who is near, build at most one room, redo the draw list when it changes --- */

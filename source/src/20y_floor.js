@@ -34,7 +34,6 @@ if(FLOOR.on){const[N,MM,L]=PHONE?PHONE.floor:[2048,2,11],T0=MM/1000,G=64,K=.46,L
  // one box of a layer, in its own points; where it runs over the rim of the loop it goes on at the other side
  const lay_=(rt,l,x0,y0,w,h,N)=>{for(let y=y0;y<y0+h;){const b=((y%N)+N)%N,hh=Math.min(N-b,y0+h-y);for(let x=x0;x<x0+w;){const a=((x%N)+N)%N,ww=Math.min(N-a,x0+w-x);R.uR.value.set(x,y,ww,hh);rt.viewport.set(a,b,ww,hh);rt.scissor.set(a,b,ww,hh);renderer.setRenderTarget(rt,l);renderer.render(sc,cm);FLOOR.st.rects++;FLOOR.st.px+=ww*hh;x+=ww}y+=hh}},
   put=(l,x,y,w,h)=>{const r=renderer,c=r.autoClear,t=T0*2**l;r.autoClear=false;R.uFar.value=Math.max(3,t*750);R.uPart.value=0;R.uTx.value=t;lay_(rl,l,x,y,w,h,N);R.uPart.value=1;R.uTx.value=t*Q4;lay_(rc,l,x/Q4,y/Q4,w/Q4,h/Q4,N/Q4);r.setRenderTarget(null);r.autoClear=c};
- const want=l=>{const e=N*T0*2**l,t=T0*2**l,p=cam.position;return[Math.round((p.x+lead.x*e)/t/G)*G-N/2,Math.round((p.z+lead.y*e)/t/G)*G-N/2]};
  Object.assign(FLOOR,{at,T0,N,K,lead});/* for the tests */
  const make=()=>{const r=renderer,o=r.getRenderTarget();/* a program belongs to the kind of target it draws into */r.setRenderTarget(rl,0);r.compile(sc,cm);r.setRenderTarget(gRT);const q=new THREE.Mesh(own_()[0].geometry,mat);q.receiveShadow=true;r.compile(q,cam,scene.environment?scene:PRE.s/* the stand-in of 01b: without a sky it would be another program */);r.setRenderTarget(o);FLOOR.made=q},
   own_=()=>scene.children.filter(o=>o.isMesh&&o.userData.x==='ground'),there=()=>[paint,mat].every(m=>renderer.properties.get(m).currentProgram?.isReady());
@@ -52,7 +51,7 @@ if(FLOOR.on){const[N,MM,L]=PHONE?PHONE.floor:[2048,2,11],T0=MM/1000,G=64,K=.46,L
    // from high up the finest layers would not be read: they are left out
    const h=Math.max(1,cam.position.y-groundAt(cam.position.x,-cam.position.z,cam.position.y)),far=clamp(Math.floor(Math.log2(h*.0007/T0)),0,L-3),v=dt>0?Math.hypot(cam.position.x-was.x,cam.position.z-was.z)/dt:0;was.copy(cam.position);
    /* nor faster than any bike goes (the drone, a film): the finest layer would be painted all the time. It goes and comes gradually */fast=clamp(fast+(v>16?1:v<14?-1:0)*dt*1.5,0,1);const low=Math.max(far,fast===1?1:0);let room=PHONE?N*N/2:N*N/8/* the store of a computer has four times the points: painted in small pieces, or the first seconds stop */;
-   for(let l=L-1;l>=low;l--){const[x,y]=want(l);let a=at[l];
+   for(let l=L-1;l>=low;l--){const e=N*T0*2**l,t=T0*2**l,p=cam.position,x=Math.round((p.x+lead.x*e)/t/G)*G-N/2,y=Math.round((p.z+lead.y*e)/t/G)*G-N/2;let a=at[l];
     // empty, or far away from where it was: painted whole, a piece a frame, the coarse ones first
     if(!a||Math.abs(x-a.x)>N*.4||Math.abs(y-a.y)>N*.4)a=at[l]={x,y,todo:N};while(a.todo&&room>0){const r=Math.min(a.todo,PHONE?N/4:N/16);put(l,a.x,a.y+N-a.todo,N,r);a.todo-=r;room-=r*N;if(!a.todo)FLOOR.st.full++}if(a.todo)break;
     {const dx=x-a.x,dy=y-a.y;if(!dx&&!dy)continue;if(dx)put(l,dx>0?a.x+N:x,y,Math.abs(dx),N);if(dy)put(l,dx>0?x:x+(-dx),dy>0?a.y+N:y,N-Math.abs(dx),Math.abs(dy));a.x=x;a.y=y;room-=(Math.abs(dx)+Math.abs(dy))*N}}

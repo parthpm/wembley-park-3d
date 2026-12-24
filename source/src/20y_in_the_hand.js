@@ -2,24 +2,26 @@
    Nothing here is about the town; it is about the thing the town is shown on. */
 const HAND={map:$('#map'),
  // the map lies over the whole picture, dark and nearly solid: the town goes on, but nobody sees it, so it is not drawn. The last picture stays where it is
- covered:()=>!!PHONE&&!HAND.map.hidden,
- // nobody rides, flies or walks (after PHONE.idle seconds without a touch this is worth 30 pictures a second, not 60). A film or a match moves by itself
+ covered:()=>!HAND.map.hidden,
+ // nobody rides, flies or walks (after some seconds without a touch, a key or the mouse this is worth 30 pictures a second, not 60: 20z_governor.js, on computers CALM in 21_loop.js). A film or a match moves by itself
  standing:()=>mode==='ride'?Math.abs(bk.v)<.05:mode==='drone'?vel.lengthSq()<.01:mode==='walk'?Math.hypot(me.vx,me.vn)<.05:mode==='orbit',
  lost:0};
 /* Turning the phone, or the address bar coming and going, tells of several sizes one after another, some of them wrong. Every one used to throw away and make anew all the pictures the town is drawn into.
    Now the view takes the new shape at once (the old picture is stretched to the new screen, and the lens allows for that, so nothing looks squashed), and the pictures follow once, when it is over. */
-if(PHONE){let t=0,w0=innerWidth,h0=innerHeight;const settle=()=>{const w=innerWidth,h=innerHeight;if(!w||!h)return;if(w===w0&&h===h0){cam.aspect=w/h;cam.updateProjectionMatrix();return}w0=w;h0=h;const r=renderer.getPixelRatio();if(TUNE.fixed)setPx(PX*1.0001);else setPx(pxMax());if(renderer.getPixelRatio()===r)size()},
+if(PHONE){let t=0,w0=innerWidth,h0=innerHeight;const settle=()=>{const w=innerWidth,h=innerHeight;if(!w||!h)return;if(w===w0&&h===h0){cam.aspect=w/h;cam.updateProjectionMatrix();return}w0=w;h0=h;if(HAND.covered())drawMap();const r=renderer.getPixelRatio();if(TUNE.fixed)setPx(PX*1.0001);else setPx(pxMax());if(renderer.getPixelRatio()===r)size()},
  turn=()=>{if(innerWidth&&innerHeight){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}clearTimeout(t);t=setTimeout(settle,200)};addEventListener('resize',turn);addEventListener('orientationchange',turn)}
 /* Put away: no picture is asked for then, but the sound went on, because audio() only speaks once a picture. Off at once; it fades in again with the first picture after coming back. */
-document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=0;if(AC&&AC.state==='running'){SN.hu=true;clearTimeout(SN.st);if(SN.out){SN.out.gain.cancelScheduledValues(AC.currentTime);SN.out.gain.setValueAtTime(0,AC.currentTime)}AC.suspend().catch(()=>{})}}else last=performance.now()});
+/* A call can interrupt the device before the page hears it has gone away.
+   Mark it quiet then too, so audio() asks it back on the first visible frame. */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseControls();if(AC&&(AC.state==='running'||AC.state==='interrupted')){SN.hu=true;clearTimeout(SN.st);if(SN.out){SN.out.gain.cancelScheduledValues(AC.currentTime);SN.out.gain.setValueAtTime(0,AC.currentTime)}if(AC.state==='running')AC.suspend().catch(()=>{})}}else last=performance.now()});
 /* The browser takes the graphics card away: after a long time in the background, or when memory is short. Most shapes and pictures are held by the card alone (00c_memory.js), so they cannot simply be sent
    again. But the page knows where you were (20d_guide.js) and is back there in a few seconds, so it starts anew by itself, as soon as somebody looks.
    Twice within three minutes: the lighter form of the town. Three times: say so and leave the choice. */
 /* Until the reload, keep three.js in its lost state. A restored context is empty
    and the old page has already given back the arrays it would try to upload. */
 addEventListener('webglcontextrestored',e=>{if(HAND.lost&&e.target===el)e.stopPropagation()},true);
-addEventListener('webglcontextlost',e=>{if(!window.PLAY||HAND.lost||e.target!==el)return;HAND.lost=1;try{keepPlace();sessionStorage.removeItem('wp-pic')}catch{}
- let n=1;try{const a=JSON.parse(sessionStorage.getItem('wpu-lost')||'null');if(a&&Date.now()-a.t<18e4)n=a.n+1;sessionStorage.setItem('wpu-lost',JSON.stringify({n,t:Date.now()}));if(n===2)localStorage.setItem('wpu-try',JSON.stringify({n:1,t:Date.now()}));else if(n===1)lived()}catch{n=3}
+addEventListener('webglcontextlost',e=>{if(!window.PLAY||HAND.lost||e.target!==el)return;HAND.lost=1;try{AC?.suspend().catch(()=>{})}catch{}try{keepPlace();sessionStorage.removeItem('wp-pic')}catch{}
+ let n=1;try{const a=JSON.parse(sessionStorage.getItem('wpu-lost')||'null');if(a&&Date.now()-a.t<18e4)n=a.n+1;sessionStorage.setItem('wpu-lost',JSON.stringify({n,t:Date.now()}));if(n===2){localStorage.setItem('wpu-try',JSON.stringify({n:1,t:Date.now()}));keepLite=true}else if(n===1)lived()}catch{n=3}
  const c=document.createElement('div');c.id='lost';c.setAttribute('role','status');c.style.cssText='position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;font-size:17px;line-height:1.45;color:#fff;background:#10161c url('+KEEP.url('data/intro-'+(innerWidth/innerHeight<.7?'tall':'wide')+'.jpg')+') center/cover;text-shadow:0 1px 10px rgba(6,12,20,.8)';
  const p=document.createElement('div');p.style.cssText='background:rgba(13,19,26,.82);border-radius:14px;padding:14px 20px;max-width:320px';p.textContent=n<3?'One moment, taking you back to where you were\u2026':'This phone is short of graphics memory. Close other tabs or apps, then carry on where you were.';c.append(p);document.body.append(c);
  const go=()=>{try{sessionStorage.setItem('wpu-lost',JSON.stringify({n:n>2?0:n,t:Date.now()}))}catch{}/* the page that follows asks for no tap: page.html */location.reload()};if(n>2){const b=document.createElement('button');b.textContent='Carry on';b.className='hot';b.style.minHeight='46px';b.onclick=go;c.append(b);return}
@@ -32,10 +34,10 @@ if(touch){const no=e=>{if(e.cancelable)e.preventDefault()},P={passive:false,capt
  for(const k of['gesturestart','gesturechange','gestureend','dblclick'])addEventListener(k,no,P);addEventListener('touchmove',e=>{if(e.touches.length>1)no(e)},P);
  /* and if it gets through after all, or somebody means it: the first time back leads to the very same place (nothing is loaded, the ride goes on), a second time within four seconds leaves */
  let t=0;const guard=()=>{try{if(!history.state?.ride)history.pushState({ride:1},'')}catch{}};addEventListener('pointerup',()=>{if(window.RIDE&&performance.now()-t>4000)guard()},{passive:true});
- addEventListener('popstate',()=>{if(!window.RIDE||history.state?.ride)return;t=performance.now();for(const k in keys)keys[k]=0;toast('Once more to leave');setTimeout(()=>{if(!document.hidden)guard()},4100)})}
+ addEventListener('popstate',()=>{if(!window.RIDE||history.state?.ride)return;t=performance.now();releaseControls();toast('Once more to leave');setTimeout(()=>{if(!document.hidden)guard()},4100)})}
 /* While there is something to watch and nothing to touch, the phone would dim and lock: a match from the seat, a film, the evening from the steps, the day going by. Kept awake then, but not for ever:
    five minutes after the last touch (a match: a quarter of an hour) it may sleep, and it is let go as soon as the page is out of sight. Refused (Low Power Mode): asked again only at the next touch */
-if(navigator.wakeLock){let L=null,ask=false,no=false,t=performance.now();const want=()=>!document.hidden&&(mode==='seat'||mode==='cine'&&cs.play||REST.on||EVE.on)&&performance.now()-t<(mode==='seat'?9e5:3e5),
+if(navigator.wakeLock){let L=null,ask=false,no=false,t=performance.now();const want=()=>!HAND.lost&&!document.hidden&&(mode==='seat'||mode==='cine'&&cs.play||REST.on||EVE.on)&&performance.now()-t<(mode==='seat'?9e5:3e5),
  look=async()=>{const w=want();if(!w&&L){const l=L;L=null;l.release().catch(()=>{})}else if(w&&!L&&!ask&&!no){ask=true;try{const l=await navigator.wakeLock.request('screen');L=l;l.addEventListener('release',()=>{if(L===l)L=null})}catch{no=true}ask=false;if(L&&!want())look()}};
  for(const k of['pointerdown','keydown'])addEventListener(k,()=>{t=performance.now();no=false},{passive:true,capture:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)no=false;look()});setInterval(()=>{if(!document.hidden)look()},3000);HAND.awake=()=>!!L}
 /* Opened from the home screen: this is a game of its own then, without a bar to find the way back by. An app is ended whenever the phone likes, so the place is kept a little longer than a tab keeps it (page.html

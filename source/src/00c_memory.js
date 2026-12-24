@@ -90,7 +90,7 @@ const PIC={L:new Map(),on:LITE>0&&!LEAN.keep,busy:false,vx:new V3(1e9,0,0),v:0,t
    const r=best||out,l=best?bl:ol;
    if(r&&l===0){r.lv=0;PIC.put(r,r.small)}
    else if(r&&r.src.tagName==='CANVAS'){PIC.up(r,r.src,l);renderer.initTexture(r.t)}
-   else if(r){/* unpacked beside the page, so that sending it takes no time */const fl=l===3&&r.t.flipY;let i;try{i=await createImageBitmap(r.src,{imageOrientation:fl?'flipY':'none',premultiplyAlpha:l===3&&!r.t.premultiplyAlpha?'none':'premultiply',colorSpaceConversion:'none'})}catch{const u=URL.createObjectURL(r.src);i=await loadImg(u);await i.decode();URL.revokeObjectURL(u)}PIC.up(r,i,l);renderer.initTexture(r.t);i.close?.()}
+   else if(r){/* unpacked beside the page, so that sending it takes no time */const fl=l===3&&r.t.flipY;let i;try{i=await createImageBitmap(r.src,{imageOrientation:fl?'flipY':'none',premultiplyAlpha:l===3&&!r.t.premultiplyAlpha?'none':'premultiply',colorSpaceConversion:'none'})}catch{const u=URL.createObjectURL(r.src);try{i=await loadImg(u);await i.decode()}finally{URL.revokeObjectURL(u)}}try{PIC.up(r,i,l);renderer.initTexture(r.t)}finally{i.close?.()}}
    else if(pack){/* also while the town is still coming in: just then memory is shortest, and the packing is done beside the page */const c=pack.src,b=await PIC.pack(c);if(b&&pack.t.source.data!==c){pack.src=b;c.width=c.height=0}}}catch(e){console.warn('picture',e)}finally{PIC.busy=false}}};
 const _pm=new THREE.Matrix4(),_pv=new V3();
 if(PIC.on)setInterval(()=>{if(window.PLAY||window.READY)PIC.look()},300);

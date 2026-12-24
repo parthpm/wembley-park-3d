@@ -1,8 +1,10 @@
 /* ---------- renderer ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot')});capPics(renderer);
+/* the town's own picture on computers: 32 bits for a point where the card can smooth edges in that format (19_post.js). ?px64: as it was */
+const THIN32=!PHONE&&!Q.has('px64')&&(()=>{try{const gl=renderer.getContext(),a=renderer.extensions.has('EXT_color_buffer_float')&&gl.getInternalformatParameter(gl.RENDERBUFFER,gl.R11F_G11F_B10F,gl.SAMPLES);return!!a&&a[0]>=4}catch{return false}})(),thin32=rt=>{if(THIN32){rt.texture.internalFormat='R11F_G11F_B10F';rt.texture.format=THREE.RGBFormat}return rt};
 /* Everything that waits for programs asks each one whether the card has it ready. One that was thrown away meanwhile (a surface changed its kind) answers null, and three.js makes 'not yet' of that, for ever:
    whoever waits for it waits without end. It has nothing left to be waited for, so the answer is yes */
-{const gl=renderer.getContext(),gone=new WeakSet(),del=gl.deleteProgram,ask=gl.getProgramParameter;gl.deleteProgram=p=>{if(p)gone.add(p);del.call(gl,p)};gl.getProgramParameter=(p,k)=>k===0x91B1&&gone.has(p)?true:ask.call(gl,p,k)}
+{const gl=renderer.getContext(),gone=new WeakSet(),del=gl.deleteProgram,ask=gl.getProgramParameter;gl.deleteProgram=p=>{if(p)gone.add(p);del.call(gl,p)};gl.getProgramParameter=(p,k)=>k===0x91B1&&(!p/* given up while it was still being waited for */||gone.has(p))?true:ask.call(gl,p,k)}
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
@@ -39,7 +41,7 @@ ${PHONE?'}}':''}
  K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
  // aerial perspective: blue light is scattered most, so near distance turns blue before it turns pale; brighter towards the sun; thinner with height
  K.fog_fragment=`#ifdef USE_FOG
- {float fl=length(vFogV)+1e-3,fd=fl*fl/(fl+650.);vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fl;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fl*.5,0.)*.0120)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);}
+ {float fl=length(vFogV)+1e-3,fd=fl*fl/(fl+650.);vec3 fD=(vec4(vFogV,0.)*viewMatrix).xyz/fl;vec3 fT=exp(-fogDensity*fd*exp(-max(cameraPosition.y+fD.y*fl*.5,0.)*.0120)*gHaze.rgb);float mu=max(dot(fD,gSun.xyz),0.);mu*=mu;gl_FragColor.rgb=gl_FragColor.rgb*fT+(fogColor+gGlow.rgb*(mu*.25+mu*mu*mu*mu))*(1.-fT);${THIN32?'gl_FragColor.rgb*=1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.15)*vec3(.017,.017,.034)*(1.-fT);':''}}
 #endif`;
  // a cycle lamp: an oval carpet with a soft top edge, dimmer close to the wheel so the road is evenly lit
  {const k='lights_fragment_begin',a='getSpotLightInfo( spotLight, geometryPosition, directLight );';if(!K[k].includes(a))console.warn('shader piece changed: spot');K[k]=K[k].replace(a,a+'if(directLight.color.g>.0004){vec3 bv=(vec4(-directLight.direction,0.)*viewMatrix).xyz,bf=(vec4(-spotLight.direction,0.)*viewMatrix).xyz;vec2 bh=normalize(bf.xz+1e-5);float bz=max(dot(bv.xz,bh),.02),bx=clamp((bv.x*bh.y-bv.z*bh.x)/bz,-4.,4.),bs=clamp(-bv.y/bz,-1.,4.);directLight.color*=(.035+smoothstep(-.03,.07,bs)*pow(min(1.,.085/max(bs,.01)),1.55))*exp(-bx*bx*(7.5+9.*max(bs,0.)))*.85;}')}

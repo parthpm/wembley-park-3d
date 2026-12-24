@@ -11,8 +11,9 @@ const D=window.WEMBLEY,$=s=>document.querySelector(s),V3=THREE.Vector3,C=THREE.C
 const Q=new URLSearchParams(location.search);
 /* how much to ask of this device. 0: everything. 1: phones and tablets, and any browser whose last try did not live to the end: lighter pictures, no city beyond the site.
    2: two tries failed: fewer people and trees, plain windows. A page that dies leaves its mark behind, so it never dies the same way over and over. */
+let keepLite=false;/* After the second graphics loss the next page needs the lighter town. Neither the timer in 22_late nor pagehide may clear that request. */
 const touch=matchMedia('(pointer:coarse)').matches,FAILS=(()=>{const n=KEEP.fails;try{if(!Q.has('shot'))localStorage.setItem('wpu-try',JSON.stringify({n:n+1,t:Date.now()}))}catch{return 0}return n})(),
- LITE=Q.has('lite')?+Q.get('lite')||1:Math.min(2,(touch?1:0)+FAILS),mobile=LITE>0,lived=()=>{try{localStorage.removeItem('wpu-try')}catch{}};
+ LITE=Q.has('lite')?+Q.get('lite')||1:Math.min(2,(touch?1:0)+FAILS),mobile=LITE>0,lived=()=>{if(keepLite)return;try{localStorage.removeItem('wpu-try')}catch{}};
 addEventListener('pagehide',()=>{if(performance.now()<6e4)lived()});// closed or reloaded by hand: not a failure
 /* died twice even in the lightest form: stop here and say so, instead of dying again until the browser gives up on the page */
 if(FAILS>1&&touch&&!Q.has('lite')){lived();$('#msg').textContent='This browser ran out of memory. Close other tabs and try again, or open this page on a computer.';window.ENT?.stop();const b=document.createElement('button');b.textContent='Try again';b.className='again';$('#msg').after(b);await new Promise(r=>b.onclick=()=>{try{localStorage.setItem('wpu-try',JSON.stringify({n:2,t:Date.now()}))}catch{}b.remove();$('#load').classList.remove('stop');r()})}

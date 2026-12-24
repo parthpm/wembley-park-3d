@@ -6,7 +6,7 @@ for(const k of['f','dm'])RFD[k]=thin(RFD[k],RFW,RFH);// a pause between batches
 PAVE_H.thin();
 if(mobile){/* plain open country out to the haze instead of the mapped city */const g=new THREE.RingGeometry(520,7000,48,1).rotateX(-Math.PI/2).translate(-65,-6,-360),q=new THREE.Mesh(g,M(0x66705a,1));q.receiveShadow=false;scene.add(q)}
 findLeaves();setMatch(SLO.full?!Q.has('shot'):match);
-await SLO.show();SLO.movers();
+SLO.tail=true;await SLO.show();SLO.tail=false;await TEAM_.run;SLO.movers();
 if(LITE)while(HOLD.on&&RO.tick(true))await frames(1);/* the shops round the start: otherwise they are furnished one after another in the first seconds of the ride */
 /* The last show has finished. The floor can still add its first draw while
    the film is on, and waits for us to take it out of the queue. */

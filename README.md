@@ -1,135 +1,118 @@
 <div align="center">
 
-<a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/hero.jpg" alt="Wembley Stadium and its lit arch at dusk from the air, with thousands of lit windows reaching to the horizon" width="100%"></a>
-
 # Wembley Park
 
-**A square kilometre of London, true to scale, in a browser tab.**
+**A square kilometre of London, built to scale in 3D.**
+
+Ride a hire bike down Olympic Way. Fly a drone through the open roof of Wembley Stadium. Watch the FA Cup Final from behind the goal.
 
 <a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/play.svg" alt="Play in your browser" height="56"></a>
 
-Ride a hire bike through the crowd. Take off as a drone. Sit down for the cup final.
+Free on computers and phones. No account or installation needed.
 
-<sub>Free. Nothing to install, no account. Best on a computer with a keyboard; it runs on phones too.</sub>
+<a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/ride.webp" alt="A ride down Olympic Way, a flight over the pitch, the view from the stands and the arch lighting up at dusk" width="100%"></a>
+
+<sub>All footage and screenshots come from the game.</sub>
 
 </div>
 
-<br>
+## From Olympic Way to kick-off
 
-<a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/ride.webp" alt="Riding through the match-day crowd, flying through the open roof into the full stadium, watching from behind the goal, and dusk falling over the arch as its lights come on" width="100%"></a>
+You start on the bike, facing the arch. Hold <kbd>W</kbd> to pedal. Ring the bell with <kbd>F</kbd> and watch the fans turn and make room. Stop pedalling and you can hear the freewheel tick.
 
-<div align="center"><sub>Every picture on this page was taken in the game.</sub></div>
+At the Olympic Steps, press <kbd>E</kbd> when **Watch the final** appears. The first time you take a seat, the teams are ready to kick off.
 
-## Five things to do first
+<img src="docs/bike.jpg" alt="Looking over the handlebars at fans heading for Wembley Stadium" width="49%"> <img src="docs/steps.jpg" alt="Supporters climbing the Olympic Steps under the arch" width="49%">
 
-1. **Ride at the crowd.** It is cup final day and Olympic Way is full. Ring the bell with <kbd>F</kbd> and people step aside.
-2. **Press <kbd>Tab</kbd>.** You are a drone. Go up and over the arch, then down through the open roof.
-3. **Take a seat.** Ride to the stadium steps and press <kbd>E</kbd>: a few seconds later you are watching the final. There are six places to sit, from the dugout to the upper tier.
-4. **Press <kbd>5</kbd>.** It rains. The paving darkens and shines, umbrellas go up, and some people run for the bridge.
-5. **Press <kbd>6</kbd> and lean back.** Ten shots, two and a half minutes, filmed live by the game.
+### Chelsea v Manchester City · 16 May 2026
 
-<table>
-<tr>
-<td width="50%"><img src="docs/seat.jpg" alt="The final seen over the heads of the fans behind the goal, in a full stadium"><br><sub><b>Your seat.</b> Behind the goal, a few rows up.</sub></td>
-<td width="50%"><img src="docs/rain.jpg" alt="Night rain on Olympic Way: umbrellas, cyclists with lights, the lit arch, lamps shining in the wet paving"><br><sub><b>Rain.</b> Every lamp twice.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/bike.jpg" alt="View over the handlebars of a green hire bike, riding among fans towards the stadium"><br><sub><b>Match day.</b> The speed is on the handlebar.</sub></td>
-<td><img src="docs/steps.jpg" alt="The cup final crowd climbing the Olympic Steps to the stadium in golden evening light, the arch above"><br><sub><b>The Olympic Steps.</b> At the top, press <kbd>E</kbd>.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/aerial.jpg" alt="The stadium from the air by day, with the streets of north-west London reaching to the horizon"><br><sub><b>From the drone.</b> Those are the real streets, all the way out.</sub></td>
-<td><img src="docs/street.jpg" alt="People eating and talking behind the lit windows of a food hall at night"><br><sub><b>Behind the glass.</b> The shops have insides.</sub></td>
-</tr>
-</table>
+Match reports set the timing of the big moments, including the only goal in the 72nd minute. In between, the game simulates both teams. They press, pass, tackle and shoot.
 
-## Look closer
+You start on the television gantry, following the ball from above the halfway line. Press <kbd>3</kbd> to sit behind the goal, as here:
 
-**The match is a match.** It is the FA Cup Final of 16 May 2026, and it kicks off at three. Two teams press, pass, tackle and shoot, and nothing moves the ball but a boot, a head or a pair of hands. The great moments of the real final come when they came, so stay until the 72nd minute. The players wear numbers, not names, and look like nobody in particular.
+<img src="docs/seat.jpg" alt="The pitch over the shoulders of supporters just behind the goal" width="100%">
 
-**The busker really plays.** You hear the guitar before you see it. No recording: each plucked string is calculated, the notes fall with the strokes of the hand you are watching, and the people standing round clap when the piece ends. One films it. One puts a coin in the case.
+On a computer, use <kbd>A</kbd> and <kbd>D</kbd> to move between six views, from the dugout to the upper tier. Hold <kbd>Shift</kbd> to zoom in. Press <kbd>E</kbd> to go back outside.
 
-**Everyone has something to do.** Trains stop, their doors open, and people get off while others get on. Somebody is always late for one. Couriers check the phone, carry the bag to the door and hand it over. In the park a dog fetches a ball, drops it and waits. Stewards look into your neighbour's rucksack before the turnstiles.
+On a phone, steer with your thumb and tap **Watch the final** for the gantry view. If a phone cannot finish loading, the next visit opens a lighter Wembley Park without the match.
 
-**The bike has weight.** It leans into bends, dips when you brake and ticks when you coast. Come up fast and people turn and step aside. The tyres sound of what is under them: a joint every eleven centimetres on the setts, every sixty on the slabs.
+## Over the arch and beyond
 
-**The map has an edge.** You can go anywhere in Wembley Park and a hundred metres round it. A real hire bike knows where its zone ends, and so does this one: it slows down and turns back. A drone has a flight limit too. London goes on to the horizon.
+Press <kbd>Tab</kbd> to take off. Climb above the arch with <kbd>Space</kbd>, then drop through the open roof with <kbd>C</kbd>. Press <kbd>Tab</kbd> again to land on the bike.
 
-**There are twelve places to find, eleven on a phone.** Each one answers in its own way and adds a note to a tune. Find them all and the whole tune plays, and on a clear day the evening begins to fall by itself.
+Press <kbd>M</kbd> for the map. Click a place to jump there. The gold line marks the edge of the playable area, **100 m beyond Wembley Park**. Ride towards it and the bike slows and turns back. Fly straight at it and the drone hovers. From the **250 m** flight ceiling you can see London stretch to the horizon.
 
-**There are places to do nothing.** Ride to the bench by the pond in Union Park and press <kbd>E</kbd>: the screen clears and the park goes on without you. On any day without a match, do the same at the top of the Olympic Steps, and the sun goes down.
+<img src="docs/aerial.jpg" alt="Wembley Stadium from above, with the streets and rooftops of north-west London beyond" width="100%">
+
+There are **12 places to find**, or **11 on a phone**. Listen for hoofbeats on White Horse Bridge and a splash at the OVO Arena. Each discovery adds a note to a tune. Find them all to hear the whole tune.
+
+## Stay until the lights come on
+
+- **Outside BOXPARK**, stop for the busker. The browser synthesises each guitar string in time with the strumming hand. One listener films it. Another drops a coin in the case.
+- **At Wembley Park station**, watch the train doors open on the platform side. Passengers step off and others board.
+- **In Union Park**, watch a dog fetch a ball. On a computer, ride to the bench by the pond and press <kbd>E</kbd> to sit down. The controls fade away.
+- **In the rain**, people run for cover under the bridge. Watch someone fold an umbrella and shake off the water.
+
+<img src="docs/rain.jpg" alt="Umbrellas and reflections on the wet paving of Olympic Way at night" width="49%"> <img src="docs/street.jpg" alt="Diners at the counter of a brightly lit food stall" width="49%">
+
+For sunset, choose **Golden hour** on a computer and press <kbd>E</kbd> at the top of the Olympic Steps. Sit facing down Olympic Way as the shadows lengthen and the lamps come on.
+
+Press <kbd>6</kbd> while riding or flying to watch the **film** (2 min 25 sec). The game renders all ten shots live, from the walk up Olympic Way to a sweep over London. Click to return to where you were.
+
+<a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/hero.jpg" alt="Play Wembley Park. The illuminated arch above the stadium and city at dusk" width="100%"></a>
 
 ## Controls
 
-Press a key and go. The game teaches the rest as you ride.
+| Key | Bike | Drone |
+| --- | --- | --- |
+| W / S | Go / brake | Go / back |
+| A / D | Steer | Turn |
+| Shift | Go faster | Go faster |
+| Space | Hop | Climb |
+| C | Look round | Descend |
+| V | View | View |
+| Tab | Take off | Land |
 
-| | Bike | Drone |
-|:--|:--|:--|
-| <kbd>W</kbd> <kbd>S</kbd> | pedal, brake | forward, back |
-| <kbd>A</kbd> <kbd>D</kbd> or the mouse | steer | turn |
-| <kbd>Shift</kbd> | from 28 to 38 mph | faster |
-| <kbd>Space</kbd> | hop | up |
-| <kbd>C</kbd> | glance round | down |
-| <kbd>Tab</kbd> | take off | back to the bike |
+You can also steer with the mouse. On level paving the speedometer settles at **28 mph**, or **39 mph** with Shift.
 
-**Light and weather** &nbsp; <kbd>1</kbd> match day &nbsp;·&nbsp; <kbd>2</kbd> day &nbsp;·&nbsp; <kbd>3</kbd> golden hour &nbsp;·&nbsp; <kbd>4</kbd> night &nbsp;·&nbsp; <kbd>5</kbd> rain
+- **Bike** · Hold X while moving for a wheelie. Press R to get back on the road.
+- **Scenes** · 1 match day, 2 day, 3 golden hour, 4 night, 5 rain, 6 film. Once seated, 1–6 select the six views.
+- **Screen and sound** · M opens the map, N toggles sound, H hides the controls and Esc releases the mouse.
 
-**On the bike** &nbsp; <kbd>F</kbd> bell &nbsp;·&nbsp; <kbd>V</kbd> change view &nbsp;·&nbsp; <kbd>X</kbd> wheelie &nbsp;·&nbsp; <kbd>E</kbd> take a seat when prompted &nbsp;·&nbsp; <kbd>R</kbd> back to the road
+## How it works
 
-**Anywhere** &nbsp; <kbd>M</kbd> map &nbsp;·&nbsp; <kbd>N</kbd> sound on or off &nbsp;·&nbsp; <kbd>H</kbd> hide the buttons &nbsp;·&nbsp; <kbd>6</kbd> film &nbsp;·&nbsp; <kbd>Esc</kbd> menu
+The game uses plain JavaScript and [three.js](https://threejs.org). OpenStreetMap and Ordnance Survey supply the outlines. Environment Agency laser scans give the ground level and roof heights. Photographs guide the shopfronts. Details such as planting, play equipment and shop interiors are inferred.
 
-On a phone, steer with your thumb. In the stadium, <kbd>1</kbd> to <kbd>6</kbd> change your seat and <kbd>Shift</kbd> zooms in.
+- **[The bike](source/src/20c_ride.js)** balances pedal and motor power against gravity, rolling resistance and drag. It leans into bends and dips under braking. The [tyre sounds](source/src/20a_sound.js) change as you cross from paving slabs to stone setts.
+- **[The wider city](source/src/04b_far.js)** uses over 25,000 building sections based on Ordnance Survey outlines. The [renderer](source/src/18b_a_hidden.js) skips objects hidden behind large buildings. The [frame loop](source/src/21_loop.js) adjusts resolution to the display and graphics card.
+- **[The football simulation](source/src/17d_match_sim.js)** runs independently of the graphics. [Match tests](source/tests/match_final.mjs) check the score and the minute of the goal across different runs. [Animation tests](source/tests/match_bodies.mjs) check for collisions and sliding feet.
+- **[A robot cyclist](source/tests/routes.mjs)** rides roads, paths and ramps to find places where the bike gets stuck.
 
-## How it was made
+On an M4 Pro, the game ran at **120 fps** in a normal window and **60 fps** at 1512 × 860 at Retina sharpness.
+The published page is 57 kB. Gzip compresses the game code from 2.6 MB to 1 MB. The browser caches code and assets for return visits.
 
-Measured first, drawn second. The outlines come from OpenStreetMap and Ordnance Survey, the ground and the heights from the Environment Agency's laser scans, the shopfronts from photographs. The game is plain JavaScript on [three.js](https://threejs.org), with no game engine and no framework.
+## Run it locally
 
-| In numbers | |
-|:--|:--|
-| Buildings you can ride up to | nearly 500 |
-| Buildings beyond them, to the horizon | about 27,500, each with its own outline |
-| The page itself | 57 kB |
-| The program | 2.6 MB, packed to about 1 MB |
-| First visit | up to about 29 MB on its way to you; it is kept, so the next one fetches almost nothing |
-| Speed | 59 pictures a second on an M4 Pro, 1512 × 860 at Retina sharpness |
+Download the repository, keep `data/` beside `index.html` and open `index.html` in a browser. Stay online for three.js. No local server is needed.
 
-**A robot rides it.** It takes the real keys down every road, path, ramp and bridge, and lists each place where a visitor would get stuck, fall, sink or hit something invisible.
-
-**The final is checked.** A test plays the match over and over to see that the one goal still comes in its minute, and that no other goal counts. Another watches the players' bodies: nobody through anybody else, no planted foot that slides.
-
-**It is held against photographs.** Fixed cameras stand where real photographs were taken, and the two are compared.
-
-**Out of sight is out of the way.** What stands wholly behind a large building is not drawn. If your computer is slower, the picture gets a little softer before it gets slower. When you stand still, the computer rests too.
-
-## What is not perfect
-
-- Where no source shows a detail, it is a best guess: play equipment, planting, private gardens, building sites, most of what is inside the shops.
-- People look right in a crowd and less so nose to nose.
-- Phones get a lighter town and one place to watch the match from.
-- The first visit is a big download. Wi-Fi is kinder.
-
-## Run it yourself
-
-Download the project and open `index.html` while you are online. No server needed. To change something, edit the files in `source/src`, then rebuild:
+To make changes, edit the numbered files in [source/src](source/src/). Run these commands from the repository root with Python 3 and Node.js installed.
 
 ```bash
-bash source/check.sh    # rebuild index.html and check it
+# Rebuild index.html and check syntax, names and assets
+bash source/check.sh
+
+# Simulate the final twice
+node source/tests/match_final.mjs seen 1 2
 ```
 
-| Folder | What is there |
-|:--|:--|
-| `source/src` | the game, in small numbered files |
-| `source/tests` | the robot cyclist, the match checks and the other tests |
-| `source/pipeline` | the scripts that prepared the map, people and vehicles |
-
-Some tests need Playwright, and the pipeline needs its own downloads. [The source notes](source/README.md) explain both.
+The [source notes](source/README.md) cover [browser tests](source/tests/) with Playwright, the [data pipeline](source/pipeline/) and the published build.
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Contains OS data © Crown copyright and Environment Agency LIDAR © Environment Agency, [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Powered by TfL Open Data.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Contains OS data © Crown copyright and database right 2026 and Environment Agency LIDAR © Environment Agency, both under the [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Powered by TfL Open Data. Distant terrain uses Mapzen Terrain Tiles, including EU-DEM produced using Copernicus data and information funded by the European Union.
 
-Surfaces and skies from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (CC0). People from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT). Recordings from [Freesound](https://freesound.org) (CC0). Vehicles and street objects by the artists on the credits page (CC BY 4.0). Lettering in Cabin (SIL Open Font License 1.1). Everyone is named on the **[full credits page](https://parthpm.github.io/wembley-park-3d/credits.html)**.
+Skies, surfaces and furnishings from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (CC0). People from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT). Recordings from [Freesound](https://freesound.org) (CC0). Original guitar piece, applause and discovery sounds (CC0). Cabin © The Cabin Project Authors, SIL Open Font License 1.1.
 
-<br>
+The [full credits](https://parthpm.github.io/wembley-park-3d/credits.html) list the artists and sources for vehicles and street objects (CC BY 4.0) and shop photographs (CC0, CC BY 2.0 and CC BY 4.0).
 
 <div align="center"><sub>An independent fan project. Not affiliated with Wembley Park, Wembley Stadium, The FA or Transport for London.<br>Names and logos belong to their owners and show the place as it is.</sub></div>

@@ -72,14 +72,20 @@ const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uLight:{value:null},uMa
 let farH,pitchMat,railGlow,STAIRM,bannerMats,lampMat,railMat,railMesh,leafHide;let TREES;const ledRib=[],screens=[],players=[],tunnelLED=[],glowSigns=[],trainGlow=[];
 /* scanned surfaces -> texture arrays; layers: */
 const LY={brick:0,conc:1,metal:2,plaster:3,asphalt:4,sett:5,pave:6,grass:7,granite:8,tile:9,roof:10,worn:11};
-const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+/* ---------- unpacked beside the page ----------
+   The town is made in one row, and wherever that row came to a packed file it stood and waited: for pictures, lettering, meshes and bodies half a second in all, and the processor had nothing to do. So everything the row
+   will ask for is begun as soon as its file is here (at the end of this file), and lies ready under its own packed text; whoever asks for it gets that. Whatever is not begun is unpacked when it is asked for, as before.
+   Computers only: a phone has no memory to spare for things that wait */
+const AH=new Map(),ahead=(k,p)=>{p.catch(()=>{})/* told to whoever asks for it */;AH.set(k,p)},taken=k=>{const p=AH.get(k);if(p)AH.delete(k);return p};
+const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate_=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),inflate=s=>taken(s)||inflate_(s);
+const loadImg=src=>taken(src)||new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
 /* an array of surfaces, each layer going straight from the decoded picture to the graphics card: no canvas, no copy in memory */
 const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.state.bindTexture(T,renderer.properties.get(t).__webglTexture);return f(gl,T)},
  arrNew=(sz,n,rep=true)=>{const t=new THREE.DataArrayTexture(null,sz,sz,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?PHONE.aniso:8;t.source.dataReady=false;t.needsUpdate=true;renderer.initTexture(t);return t},
  arrPut=(t,i,im,lv=0)=>TA_(t,(gl,T)=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texSubImage3D(T,lv,0,0,i,im.width,im.height,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}),
  // smaller copies are made from level lv down; lod: the sharpest level in use, where a fraction blends two
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
- bmp=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
+ bmp=(src,sz)=>taken(src)||bmp_(src,sz),bmp_=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
 await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
@@ -90,6 +96,14 @@ SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),b
 const skyTex={},TEXP=SLO.file('data/tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
  ...WTEX.sky.map(async s=>{const t=new THREE.Texture(await loadImg(s.img));t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}})]);
  a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});arrMip(U.tA.value,TA0)});
+const fontOf=([n,w,d])=>new FontFace(n,`url(data:font/woff2;base64,${d})`,{weight:String(w)}).load();
+if(!mobile){const on=(f,go)=>SLO.file(f).then(ok=>{if(ok)go()}),img=s=>ahead(s,loadImg(s)),z=s=>ahead(s,inflate_(s));
+ on('data/nature.js',()=>{const N=window.WNAT;for(const k of['leaf','leafN','plant','plantN'])img(N[k]);for(const q of N.bark)ahead(q,bmp_(q,512))});
+ on('data/wheels.js',()=>{for(const d of Object.values(WWHEEL.m))z(d.far.z);img(WWHEEL.atlas)});
+ on('data/cars.js',()=>{for(const d of WCARS)z(d.lod.z);img(WSEAT)});
+ on('data/shops.js',()=>{for(const q of WSHOPS.fonts)ahead(q[2],fontOf(q))});
+ on('data/rider.js',()=>z(WRIDER.z));
+ on('data/people.js',()=>{const P=WPPL;z(P.cn.z);const u=inflate_(P.z);ahead(P.z,u);ahead('faces',u.then(u=>createImageBitmap(new Blob([u.subarray(P.fc[0],P.fc[0]+P.fc[1])],{type:'image/webp'}),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})))})}
 // flat until the relief arrives (04a_relief.js)
 {const d=new Uint8Array(4*NA).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,NA);t.needsUpdate=true;U.tN.value=t}
 /* phones: a picture of noise as one more layer: R what vn() works out, G what fbm() does (three octaves), 128 cells a side, 4 points a cell */

@@ -26,7 +26,7 @@ for(const lite of [true,false]){
  const pose=crowd.slice(crowd.indexOf('function pose('),crowd.indexOf('// where an ankle'));
  const walk=crowd.slice(crowd.indexOf('function walkDraw('),crowd.indexOf('function walker('));
  const advance=Function('AV',`
-  const mode='ride',MV={wet:false,cy:1},WS_={x:0,y:0,n:0},people=[],T=0,glance=()=>0,PZ={};
+  const mode='ride',MV={wet:false,cy:1},WS_={x:0,y:0,n:0},people=[],T=0,glance=()=>0,PZ={},HOLD={on:false};
   const VF={put(ai,x,y,n,yaw,sc,k,ph,w,d2,hy,pr,p){pose(p,AV[ai].cl[k],k,ph,d2)}};
   ${pose}
   ${walk}

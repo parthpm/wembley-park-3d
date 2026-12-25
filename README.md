@@ -6,7 +6,7 @@ The real Wembley Park in London, built to scale in 3D and running in a browser t
 
 <a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/ride.avif" alt="Cycling down Olympic Way, flying over the arch and through the roof, watching the goal from the stands and seeing the arch light up at dusk" width="100%"></a>
 
-The match is Chelsea v Manchester City. Ride to the Olympic Steps, press <kbd>E</kbd> and you are in the ground for kick-off, in real time. Both teams are simulated, yet the final finishes the way it did on the day. The game holds 25 moments from the match reports, listed by minute, side and shirt number, and steers play towards each one as it comes due. Any other shot that would beat the keeper leaves the boot a little wider.
+The match is Chelsea v Manchester City. Ride to the Olympic Steps and press <kbd>E</kbd>. You walk through a passage under the lower tier and out into the bowl in time for kick-off, in real time. Both teams are simulated, yet the final finishes the way it did on the day. The game holds 25 moments from the match reports, listed by minute, side and shirt number, and steers play towards each one as it comes due. Any other shot that would beat the keeper leaves the boot a little wider.
 
 The goal is due in the 72nd minute, and if the move for it runs late, the match clock drops to a fifth of its speed until the ball is in. After the final whistle the losing end empties.
 
@@ -40,7 +40,7 @@ On an M4 Pro the game runs at 120 frames a second in a normal window, and at 60 
 | Tab | Take off | Land |
 | F, X, R | Bell, wheelie, back to the road | |
 
-<kbd>1</kbd> to <kbd>5</kbd>: match day, ordinary day, golden hour, night, rain. <kbd>6</kbd> plays a film of ten shots, rendered live. In the stadium, <kbd>1</kbd> to <kbd>6</kbd> change your seat and <kbd>Shift</kbd> zooms in.
+<kbd>1</kbd> to <kbd>5</kbd>: match day, ordinary day, golden hour, night, rain. <kbd>6</kbd> plays a film of ten shots, rendered live. In the stadium, <kbd>1</kbd> to <kbd>5</kbd> change your seat and <kbd>Shift</kbd> zooms in.
 
 <kbd>V</kbd> changes the view, <kbd>N</kbd> turns sound on or off, <kbd>H</kbd> hides the buttons. <kbd>M</kbd> opens the map; click a place to go there.
 

@@ -4,7 +4,7 @@
 tick('Planting the trees…');
 await SLO.file('data/nature.js');
 // packed data: base64 to bytes, then inflated. Many at once, and the loops that unpack them are plain functions, so the engine compiles them once
-const unB64=Uint8Array.fromBase64?s=>Uint8Array.fromBase64(s):s=>{const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u},inflate=async s=>new Uint8Array(await new Response(new Blob([unB64(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),
+const
 /* finer versions of things that already stand there: fetched once the ride has begun, one after another (?full: before it), and put in place of the first ones between two frames */
 LATER=[],/* and those that bring a file with them which nobody needs behind the opening film */AFTER=[],
 /* work that draws n numbers from the town's random stream but may be done later: the stream moves on now as if it had been done, and the work gets the numbers it would have had */

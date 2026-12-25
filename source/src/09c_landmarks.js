@@ -1,6 +1,7 @@
 /* ---------- landmarks built volume by volume from the photographs: Novotel (p019, p030, p052) and Brent Civic Centre (p008, p020, p025, p076) ---------- */
 {const lum=BLUM,GR=K('#5d6163'),ST=(t,x,c,c2,o)=>({t,x,c:K(c),c2:K(c2),bw:3,fh:4,ww:.9,wh:.9,gf:0,bal:null,pal:null,seed:.37,shop:1,...o}),frame=(ax,an,bx,bn,y)=>{const L=Math.hypot(bx-ax,bn-an);return Object.assign(BAT(F,ax,an,(bx-ax)/L,(bn-an)/L,y),{L})},
-  wall=(ax,an,bx,bn,y0,y1,s)=>{const k=WALLS.length;F.wall(ax,an,bx,bn,y0,y1,s,0,y1-y0);WALLS.length=k};
+  // A section with another section above it needs no spare height for a parapet.
+  wall=(ax,an,bx,bn,y0,y1,s,extra=0)=>{const k=WALLS.length;F.wall(ax,an,bx,bn,y0,y1,s,0,y1-y0+extra);WALLS.length=k};
  const nov=D.B.find(b=>b.n==='Novotel London');if(nov){
   /* Novotel. The front to Olympic Way panel by panel from an elevation (Geograph 5856114, 2018), sizes from the solved photograph of 15 April 2024 and one from the south of March 2025:
      32 columns of 1.985 m; nine storeys of 2.9 m in the north wing, seven under the notch, ten in the tall wing. Every column is boarded, and every second pair of storeys carries a wedge:
@@ -37,13 +38,49 @@
   // the back
   wall(...se,28.4,nT,f0+BT,f0+33.4,plain);wall(28.4,nT,28.3,nN,f0+BT,f0+31.4,plain);wall(28.3,nN,...ne,f0+BT,f0+37,plain);}
 
+ /* The station end of Merevale House. The letters run down the lift core, with pairs of windows above and below (Geograph 7399820 and 8003223). */
+ {const g=frame(1.9,708.4,2.1,694.9,0),c=K('#d3d0c7'),ink=K('#21262d'),mid=6.4;
+  g.box(mid-2.75,mid+2.75,0,.22,2.6,38.65,c);g.box(mid-2.75,mid+2.75,-1.2,.22,38.62,47.13,c);
+  for(let j=0;j<6;j++){const y=33.4-j*2.32;g.face(mid-1.46,mid+1.46,.24,y-1.15,y+1.15,13,c,ink,{n:nameRow('VONDER'[j])})}
+  for(const y of[5.55,8.73,11.91,15.09,37.3,40.06,42.78])g.face(mid-1.33,mid+1.33,.25,y-.69,y+.69,8,ink,ink,{ww:.99,wh:.96,wk:1,H:5,seed:hash(y)});
+  const r=frame(3.1,707.1,27.9,707.6,47.1),rail=K('#696c70');
+  for(let u=0;u<=r.L;u+=2.75)r.box(u,u+.04,-.36,-.32,0,.91,rail);
+  r.box(0,r.L,-.36,-.32,.88,.92,rail);
+  // Aerials rise above the rail at either end of the roof (At London 2025 820).
+  for(const u of[2.1,5.2,r.L-2.9]){
+   r.box(u-.06,u+.06,-1.55,-1.43,-1,2.62,rail);
+   r.box(u-.4,u+.42,-1.55,-1.44,1.45,1.52,rail);
+   r.box(u+.24,u+.5,-1.65,-1.35,.83,2.28,K('#9e9c97'))}}
+ /* Gate from the Olympic Steps (Geograph 8003227 and Unite Students in Wembley Park, Public Fan).
+    Two uninterrupted central stacks. On each outer wing a short balcony alternates with one twice as long.
+    The tall bronze panels stand against the short balconies, the pale privacy screens divide the long ones. */
+ for(const b of D.B)if(b.gateFaces){const trays=b.recess=[],fh=styleOf(b).fh,bronze=K('#4c3e34'),frameC=K('#393a39'),frost=K('#9eafaa');
+  for(const[p,q]of b.gateFaces){const g=frame(p.x,p.y,q.x,q.y,b.b),a=Math.atan2(q.y-p.y,q.x-p.x),pair=g.L>18,inward=p.y>350?1:-1;
+   // Projecting glazed bays between the stacks.
+   const bay=pair?g.L*.5:inward>0?g.L-1.14:1.14;
+   g.box(bay-.91,bay+.91,0,.54,.08,fh*13,bronze);
+   for(let j=0;j<13;j++){
+    const y=j*fh+.14,gl={ww:.985,wh:.97,wk:1,H:6,seed:hash(p.y+j)};
+    g.face(bay-.83,bay+.83,.57,y+.08,y+2.76,8,frameC,frameC,gl);
+    for(const side of[-1,1]){const edge=bay+side*.93;g.side(edge,0,edge,.54,y+.08,y+2.76,8,frameC,frameC,gl)}
+    for(const centre of pair?[.245,.755]:[.5+inward*.04]){
+     const short=!pair&&j%2===1,w=pair?7.15:short?3.7:8.1,d=1.62,u=g.L*centre+(short?inward*2.2:0);
+     const side=pair?(j+(centre<.5?1:0))%2?1:-1:inward,edge=u+side*w*.5;
+     trays.push([g.X(u,0),b.b+y,g.N(u,0),a,w,hash(p.x+j+centre)>.46?'#afc2c1':'#8b9e9e',1,d,'#594b3f']);
+     if(pair||short)g.box(edge-.06,edge+.06,0,d,y-.09,y+fh-.07,bronze);
+     if(!short)g.side(u,0,u,1.35,y+.09,y+1.72,9,frost);
+     g.face(u-w*.5,u+w*.5,d+.01,y-.10,y+.10,9,bronze);
+     g.face(u-w*.5,u+w*.5,d-.018,y+1.10,y+1.15,9,frameC);
+     for(const offset of[-.25,0,.25])g.face(u+w*offset-.018,u+w*offset+.018,d-.018,y+.10,y+1.10,9,frameC);
+     g.face(u-1.42,u+1.42,.035,y+.08,y+2.65,8,frameC,frameC,{...gl,seed:hash(p.y+j+centre)});
+    }}}}
  /* Olympic House (Geograph 8003225, 16 March 2025; Olympic Way, 15 April 2024; Geograph 5856114, 2018): six bays of 4.23 m with five windows each, six storeys, in every storey a row of brown-grey panels under
     the windows, thin white uprights and a stouter one at each bay, a white band above and below; the end to the station in dark brick between white bands; under it all a dark front set back behind white posts.
     A storey is about 3.1 m in the photographs, built 3.0 so that the front below stays high enough for a door. The one shop name that can be read, in yellow at the end wall, is in 16c */
- const oh=D.B.find(b=>b.n==='Olympic House');if(oh){const T=oh.t,B=2.85,Y=3.25,Z=T-1.05,WHI=K('#dedcd6'),BRN=K('#74695c'),nw=[9,632.5],sw=[9.8,607.1],se=[23.9,607.6],ne=[23.3,633],win=ST(8,2,'#c9c8c2','#8d9192',{bw:4.23,fh:3,ww:.98,wh:.96,wk:3,shop:0}),dark=ST(8,2,'#2b2d2f','#1f2123',{bw:2.1,fh:B,ww:.74,wh:.93,wk:0,fc:0});
+ const oh=D.B.find(b=>b.n==='Olympic House');if(oh){const T=oh.t,B=2.85,Y=3.25,Z=T-1.05,WHI=K('#dedcd6'),BRN=K('#746d65'),nw=[9,632.5],sw=[9.8,607.1],se=[23.9,607.6],ne=[23.3,633],win=ST(8,2,'#c9c8c2','#8d9192',{bw:.846,fh:1.65,ww:.99,wh:.97,wk:1,fc:1,shop:0}),dark=ST(8,2,'#2b2d2f','#1f2123',{bw:2.1,fh:B,ww:.74,wh:.93,wk:0,fc:0});
   for(const[a,b]of[[nw,sw],[se,ne]]){const g=frame(...a,...b,0),L=g.L;
-   for(let j=0;j<6;j++){const y=Y+j*3,k=WALLS.length;F.wall(...a,...b,y+1.45,y+3,win,j*3+1.45,18);WALLS.length=k;g.face(0,L,.03,y,y+1.45,9,BRN);for(const e of[0,1.45])g.face(0,L,.05,y+e-.04,y+e+.04,9,WHI)}
-   for(let k=0;k<31;k++){const w=k%5?.09:.17,u=clamp(k*L/30,w,L-w);g.box(u-w,u+w,0,k%5?.15:.28,Y,Z,WHI)}}
+   for(let j=0;j<6;j++){const y=Y+j*3,k=WALLS.length;F.wall(...a,...b,y+1.35,y+3,{...win,seed:hash(a[0]+j)},0,2.65);WALLS.length=k;g.face(0,L,.03,y,y+1.35,9,BRN);for(const e of[0,1.35])g.face(0,L,.05,y+e-.04,y+e+.04,9,WHI)}
+   for(let k=0;k<31;k++){const w=k%5?.061:.135,u=clamp(k*L/30,w,L-w);g.box(u-w,u+w,0,k%5?.15:.28,Y,Z,WHI)}}
   const g=frame(...ne,...nw,0),L=g.L;wall(...ne,...nw,B,T,ST(0,0,'#5b4438','#444',{ww:0}));for(let j=1;j<6;j++)g.box(0,L,0,.06,Y+j*3-.15,Y+j*3+.15,WHI);for(const u of[0,L-.95])g.box(u,u+.95,0,.12,B,T,WHI);
   for(const[a,b]of[[ne,nw],[nw,sw],[se,ne]]){const f=frame(...a,...b,0);f.box(-.28,f.L+.02,0,.28,Z,T-.32,WHI,1);f.box(-.36,f.L+.02,0,.36,T-.3,T+.12,WHI,1);f.box(-.15,f.L,0,.15,B,Y,WHI,1);for(let k=0;k<=f.L;k+=2)f.box(k,k+.04,-.34,-.3,T,T+1,GR);f.box(0,f.L,-.34,-.3,T+.97,T+1.01,GR)}
   // the front below
@@ -94,24 +131,55 @@
   {const xa=XA-3,xb=XE+4,na=NS-3.6,nb=NN+2,f=BAT(F,xa,na,1,0,g+CP),w=xb-xa,d=nb-na;f.box(0,w,-.45,0,0,1.0,STL,1);f.box(0,w,-d,-d+.45,0,1.0,STL,1);f.box(0,.45,-d,0,0,1.0,STL,1);f.box(w-.45,w,-d,0,0,1.0,STL,1);for(let k=1;k<6;k++)f.box(k*w/6-.16,k*w/6+.16,-d,0,.05,.9,STL,1);for(let k=1;k<46;k++){const o=-k*d/46;F.part([f.P(0,o,.85),f.P(w,o,.85),f.P(w,o-.72,1.15),f.P(0,o-.72,1.15)],[0,.9,-.4],9,K('#c5c8c6'),STL,w,.8)}}
   flushTubes(white,8)}
  /* Landsby and Vista: the ends to the south in full-width balconies between brick piers that stand out as far as they do; the long sides in brick with narrow windows one above the other in upright slots and a balcony stack every 11 to 12 m */
- for(const b of D.B)if(b.face&&b.i!==542239027){const T=b.t,BRK_=K('#b5aca1'),DRK=K('#26292b'),gl=ST(8,2,'#1d2022','#2a3133',{bw:1.9,fh:3.2,ww:.9,wh:.84,wk:3,shop:0}),sl=ST(8,2,'#2b2d30','#363b3e',{bw:.5,fh:3.2,ww:.8,wh:.8,wk:3,shop:0}),br=ST(0,0,'#b5aca1','#444',{ww:0}),o=b.recess=[];
-  for(const[p,q,y0,n]of b.face){const g=frame(p.x,p.y,q.x,q.y,0),L=g.L,ux=(q.x-p.x)/L,un=(q.y-p.y)/L,at=(a,e,O,y,Y,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,Y,s),yt=y0+n*3.2,bal_=(u,w,d,j)=>o.push([g.X(u,0),y0+j*3.2,g.N(u,0),Math.atan2(un,ux),w,'#40544f',1,d,'#202325']);if(L<2)continue;
-   if(ux<-.5&&L>5){/* to the north: brick, windows in slots, one dark recess between two piers (2023 Challenge Cup Final Boxpark Wembley Hoardings); seen from 100 m and more, so in plain colour */for(const[u,v]of[[0,.5],[.5+Math.min(3.6/L,.25),1]])g.face(u*L,v*L,0,y0,T,9,BRK_);g.box(0,L,0,.12,T-.1,T+.12,BRK_);const a=L*.5,e=L*.5+Math.min(3.6,L*.25);at(a,e,.03,y0,T-.4,gl);for(const u of[a-.8,e])g.brk(u,u+.8,0,.6,y0,T+.7,BRK_);for(const u of[.12,.33,.88])at(L*u-.4,L*u+.4,.03,y0+.3,yt-.3,sl)}
+ for(const b of D.B)if(b.face&&b.i!==542239027){const T=b.t,BRK_=K('#b5aca1'),DRK=K('#26292b'),gl=ST(8,2,'#1d2022','#2a3133',{bw:1.9,fh:3.2,ww:.9,wh:.84,wk:3,shop:0}),sl=ST(8,2,'#2b2d30','#363b3e',{bw:1.,fh:3.2,ww:.87,wh:.76,wk:3,shop:0}),br=ST(0,0,'#b5aca1','#444',{ww:0}),o=b.recess=[];
+  for(const[p,q,y0,n]of b.face){const g=frame(p.x,p.y,q.x,q.y,0),L=g.L,ux=(q.x-p.x)/L,un=(q.y-p.y)/L,at=(a,e,O,y,Y,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,Y,{...s,seed:hash(p.x+a)},s===br?0:.95),yt=y0+n*3.2,bal_=(u,w,d,j)=>o.push([g.X(u,0),y0+j*3.2,g.N(u,0),Math.atan2(un,ux),w,'#718580',1,d,'#212324']);if(L<2)continue;
+   if(ux<-.5&&L>5){/* to the north: brick, windows in slots, one dark recess between two piers (2023 Challenge Cup Final Boxpark Wembley Hoardings) */for(const[u,v]of[[0,.5],[.5+Math.min(3.6/L,.25),1]])at(u*L,v*L,0,y0,T,br);g.box(0,L,0,.12,T-.1,T+.12,BRK_);const a=L*.5,e=L*.5+Math.min(3.6,L*.25);at(a,e,.03,y0,T-.4,gl);for(const u of[a-.8,e])g.brk(u,u+.8,0,.6,y0,T+.7,BRK_);for(const u of[.12,.33,.88])at(L*u-.50,L*u+.50,.05,y0,yt,sl)}
    else if(Math.abs(un)<.5&&L>5){const m=Math.max(1,Math.round(L/8)),w=L/m;at(0,L,0,y0,T,gl);for(let k=0;k<m;k++){const a=k*w+.05,e=(k+1)*w-(L>9||k<m-1?1.15:.9);g.brk(e,(k+1)*w,0,1.5,y0,T+(m>1&&k===m-2?1.6:.2),BRK_);g.box(a,e,0,1.45,yt-.1,yt+.5,DRK,1);for(let j=0;j<n;j++){g.face(a,e,1.42,y0+j*3.2-.34,y0+j*3.2+.04,9,DRK);bal_((a+e)/2,e-a,1.4,j)}}}
    else{at(0,L,0,y0,T,br);g.box(0,L,0,.12,T-.1,T+.12,BRK_);const s=un>0?1:-1,m=Math.max(1,Math.round((L-4)/11.8)),c=[];for(let k=0;k<m;k++)c.push(L*(m>1?.375+.565*k/(m-1):.5));const U=u=>s>0?u:L-u;for(const u of c){at(U(u)-1.05,U(u)+1.05,.03,y0,yt,gl);for(let j=0;j<n;j++)bal_(U(u)+s*.7,3.5,1.5,j)}
-    for(let u=L>20?L*.145:1.6;u<L-1;u+=L>20?3.4:2.6)if(c.every(v=>Math.abs(v-u)>1.7))at(U(u)-.24,U(u)+.24,.03,y0+.3,yt-.3,sl)}}}
- /* Unite Students, Olympic Way: a pale frame of end walls and roof edge, and before it three blocks one behind the other, each turned a little so that its south edge stands out. Five stacks of three storeys, every other one a glass box
-    that stands out further; between them glass behind thin fins, cream to the south and dark to the north, so that the front is buff from the stadium and glass from the station; bronze sheet on the returns, a white line round every stack. The back to the east is in no photograph and stays plain */
- const un_=D.B.find(b=>b.i===542239027&&b.t>40);if(un_){const T=un_.t,Y=un_.b,WHI=K('#dad6ce'),LIN=K('#e6e5e1'),BZ=K('#6f5b2e'),FIN=K('#a0946f'),DRK=K('#24282b'),h=(51.6-Y)/15,gl=ST(2,2,'#30373b','#7f97a6',{bw:.95,fh:h/2,ww:.94,wh:.93,wk:0,shop:0}),bk=ST(8,3,'#cfcac0','#4a5053',{bw:2.3,fh:h,ww:.42,wh:.66,wk:3,shop:0}),wh=ST(8,1,'#d2cec6','#888',{ww:0}),
-   xw=n=>27.9-(n-384.7)*.0264,q=(g,a,e,O,y,z,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,z,s);
+    for(let u=L>20?L*.145:1.6;u<L-1;u+=L>20?3.4:2.6)if(c.every(v=>Math.abs(v-u)>1.7))at(U(u)-.43,U(u)+.43,.05,y0,yt,sl)}}}
+ /* Unite Students on Olympic Way. Three stepped fronts under the white frame.
+    Each bedroom has a bronze panel with a narrow vent beside a strip of glass.
+    The glazed corners step forward every other three floors (opposite phases on adjoining fronts). */
+ const un_=D.B.find(b=>b.i===542239027&&b.t>40);if(un_){const T=un_.t,Y=un_.b,H=50.5,WHI=K('#dad6ce'),LIN=K('#d8d7d1'),DRK=K('#34383c'),VENT=K('#47361f'),h=(H-Y)/15,rearH=(51.6-Y)/15,
+   gl=ST(4,2,'#303639','#373e41',{bw:1.04,fh:h,ww:.96,wh:.48,wk:1,shop:0}),bronze=ST(8,2,'#a6875e','#a6875e',{bw:1.5,fh:h,ww:0,shop:0}),
+   bk=ST(8,3,'#cfcac0','#4a5053',{bw:2.3,fh:rearH,ww:.42,wh:.66,wk:3,shop:0}),wh=ST(8,1,'#d2cec6','#888',{ww:0}),
+   xw=n=>27.9-(n-384.7)*.0264,q=(g,a,e,O,y,z,s)=>wall(g.X(a,O),g.N(a,O),g.X(e,O),g.N(e,O),y,z,s,s.t===2||s.t===4?.95:0);
   {const b=D.B.find(b=>b.i===542239027&&b.t<12),o=pts(b.p);if(THREE.ShapeUtils.isClockWise(o))o.reverse();o.forEach((p,i)=>{const e=o[(i+1)%o.length],g=frame(p.x,p.y,e.x,e.y,b.t);g.box(-.8,g.L+.8,-.2,.8,-.75,.15,WHI,1)})}
   wall(30.4,384.8,48.5,385.1,Y,T,wh);wall(48.5,385.1,47.4,437.7,Y,T,bk);wall(47.4,437.7,29,437.7,Y,T,{...wh,c:K('#2b3033')});
   /* the end towards the station (At London 2025 820 and 824): two plain grey slabs, between them a dark recess with one row of windows, at the east corner a lower brown bay */
-  {const g=frame(47.4,437.7,29,437.7,0),SL=K('#a3a19d'),BRN_=K('#4c4038'),pane=ST(8,2,'#2b3033','#39444a',{bw:2.05,fh:h,ww:.74,wh:.72,wk:3,shop:0});q(g,7.9,12.1,.03,Y,T-1.6,pane);for(const[a,e]of[[0,7.9],[12.1,18.35]])g.box(a,e,0,.75,Y-.3,T+.05,SL,1);
+  {const g=frame(47.4,437.7,29,437.7,0),SL=K('#a3a19d'),BRN_=K('#4c4038'),pane=ST(8,2,'#2b3033','#39444a',{bw:2.05,fh:rearH,ww:.74,wh:.72,wk:3,shop:0});q(g,7.9,12.1,.03,Y,T-1.6,pane);for(const[a,e]of[[0,7.9],[12.1,18.35]])g.box(a,e,0,.75,Y-.3,T+.05,SL,1);
    const e=frame(50,437.6,47.4,437.6,0);e.box(0,e.L+.02,-4,0,Y,T-6.8,BRN_,1);q(e,.15,e.L-.15,.03,Y+.2,T-7.2,{...pane,bw:e.L,ww:.62,c:BRN_})}
-  {const g=frame(29,437.7,30.4,384.8,0),L=g.L;q(g,0,L,-1.3,51.4,T,gl);g.box(0,L,-1.4,.05,T-1.1,T+.1,WHI,1);for(const u of[0,L-1])g.box(u,u+1,-1.4,.05,Y,T-1,WHI)}
+  {const g=frame(29,437.7,30.4,384.8,0),L=g.L;q(g,0,L,-1.3,H-.2,T,{...gl,t:2,wk:0,bw:1.47,fh:(T-H+.2)/2,ww:.55,wh:.47,c:K('#272e35')});g.box(0,L,-1.4,.05,T-1.1,T+.1,WHI,1);for(const u of[0,L-1])g.box(u,u+1,-1.4,.05,Y,T-1,WHI)}
+  const panel=(g,a,e,left,seed)=>{
+   // Butt the vent against the sheet to keep the two surfaces distinct at long range.
+   const u=left?a+.055:e-.46,v=u+.405;
+   q(g,left?v:a,left?e:u,0,Y,H,{...bronze,bw:e-a-.46,seed});
+   g.face(left?a:v,left?u:e,0,Y,H,9,bronze.c);
+   for(let i=0;i<15;i++){const y=Y+i*h;
+    g.face(u,v,0,y,y+h-.18,9,VENT,VENT,{wk:1});g.face(u,v,0,y+h-.18,y+h,9,bronze.c)}
+  };
   for(let s=0;s<3;s++){const n0=384.75+s*17.65,n1=n0+17.65,x0=xw(n0),x1=xw(n1)+(s<2?2.5:.1),g=frame(x1,n1,x0,n0,0),L=g.L,r=frame(x0,n0,s?xw(n0)+2.5:30.4,n0,0);
-   R.poly(pts([x0,n0,xw(n0)+2.6,n0,x1+.1,n1,x1,n1]),[],51.6,K('#b9b7b0'));q(g,2,L-3,0,Y,51.6,gl);for(let u=2.6;u<L-3;u+=1.45){g.side(u,0,u,.24,Y,51.6,9,DRK);g.side(u+.06,.24,u+.06,0,Y,51.6,9,FIN)}
-   if(s>1){const e=frame(29,n1,x1,n1,0);e.face(0,1.3,0,Y,51.6,9,BZ);e.face(.4,.8,.02,Y+1,51,9,DRK);e.face(1.3,e.L,0,Y,51.6,2,DRK,K('#6f8490'),{ww:.94,wh:.95,wk:0,H:99})}
-   for(let k=0;k<5;k++){const y=Y+k*3*h,z=y+3*h,d=(k+s)%2?0:.95;for(const[a,e]of[[0,2],[L-3,L]]){q(g,a,e,d,y,z,gl);if(d){g.side(a,0,a,d,y,z,9,DRK);g.side(e,d,e,0,y,z,9,DRK);g.box(a-.05,e+.05,0,d+.08,z-.34,z,LIN,1);g.box(a-.05,e+.05,0,d+.08,y,y+.18,LIN,1)}}g.box(0,L,0,.12,z-.34,z,LIN,1);
-    r.face(0,1.15,.0,y,z,2,DRK,K('#6f8490'),{ww:.94,wh:.95,wk:0,H:99});r.face(1.15,r.L,.0,y,z,9,BZ);r.face(1.5,1.85,.02,y+.2,z-.4,9,K('#453a1b'));r.box(0,r.L,0,.1,z-.34,z,LIN,1)}}}}
+   const A=s===2?3.6:1.55,B=L-(s===0?3.6:1.55),count=s===1?5:4,pitch=(B-A)/(count-.36),paneWidth=.36*pitch;
+   R.poly(pts([x0,n0,xw(n0)+4,n0,xw(n1)+4,n1,x1,n1]),[],H,K('#b9b7b0'));
+   for(let i=0;i<count;i++){const a=A+i*pitch,b=a+pitch-paneWidth;
+    panel(g,a,b,true,hash(n0+i));
+    if(i<count-1)q(g,b,a+pitch,0,Y,H,{...gl,bw:paneWidth,seed:hash(n1+i)})}
+   /* A single pane turns each outside corner. On the end walls the vents run beside the white frame. */
+   q(r,0,.55,0,Y,H,{...gl,bw:.55,seed:hash(n0)});panel(r,.55,r.L,s!==0,hash(n0+1));
+   if(s===2){const e=frame(29,n1,x1,n1,0);panel(e,0,e.L-.55,true,hash(n1));q(e,e.L-.55,e.L,0,Y,H,{...gl,bw:.55,seed:hash(n1+1)});
+    for(let k=1;k<=5;k++){const z=Y+k*3*h;e.box(0,e.L,0,.075,z-.22,z,LIN,1)}}
+   if(s===1){ // glass balustrade on the middle terrace
+    g.face(.2,L-.2,-.24,H,H+1.1,9,K('#3e4950'));
+    for(let i=0;i<=17;i++){const u=.2+(L-.4)*i/17;g.face(u-.031,u+.031,-.19,H,H+1.12,9,LIN)}
+    g.face(.15,L-.15,-.19,H+1.12,H+1.16,9,DRK)}
+   for(let k=0;k<5;k++){const y=Y+k*3*h,z=y+3*h,d=(k+s)%2?0:.95;
+    for(const[a,e]of[[0,A],[B,L]]){
+     const pane={...gl,bw:(e-a)/(e-a>3?4:2),seed:hash(y+s+a)};
+     q(g,a,e,d,y,z,pane);
+     if(d){for(const[u,p,t]of[[a,0,d],[e,d,0]])wall(g.X(u,p),g.N(u,p),g.X(u,t),g.N(u,t),y,z,{...pane,bw:d},.95);
+      g.box(a-.04,e+.04,0,d+.07,z-.25,z,LIN,1);g.box(a-.04,e+.04,0,d+.07,y,y+.12,LIN);
+      g.slope(a,e,0,y,d+.07,y,DRK)}
+    }
+    g.box(0,L,0,.075,z-.22,z,LIN,1);r.box(0,r.L,0,.075,z-.22,z,LIN,1)
+   }
+  }}}

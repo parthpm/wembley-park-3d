@@ -45,7 +45,7 @@ export async function open(dir,{css,out,q='full',ready,teams=true,few=false,look
  },out);
  /* the people near the start as they are when the ride begins (looks.mjs): who stands there is taken over whole, who walks wears the same. The game gives new clothes to whoever comes into view beside somebody dressed
     alike, and seen from the air they come in another order: so these keep theirs, whatever is written to them */
- if(looks){console.log('people as in the ride:',await p.evaluate(K=>{const get=v=>v===null||typeof v!=='object'?v:v.n?Number(v.n):v.f?Float32Array.from(v.f):v,near=q=>q.gx!==undefined&&Math.hypot(q.gx+13,q.gn-575)<170,L=APP.STILL,
+ if(looks){console.log('people as in the ride:',await p.evaluate(K=>{const get=v=>v===null||typeof v!=='object'?v:v.n?Number(v.n):v.f?Float32Array.from(v.f):v.a?JSON.parse(JSON.stringify(v.a)):v,near=q=>q.gx!==undefined&&Math.hypot(q.gx+13,q.gn-575)<170,L=APP.STILL,
    lock=(p,w,wm)=>{for(const[k,q]of[['w',w],['wm',wm]]){if(!q)continue;const v=Float32Array.from(q);Object.defineProperty(p,k,{configurable:true,enumerable:true,get(){for(const i of[5,6,14])v[i]=q[i];return v},set(){}})}p.lv=-1};
    let o=0,n=0;for(const q of L)if(!near(q)||q.inside)L[o++]=q;const was=L.length-o;L.length=o;const S=K.still.map(q=>{const p={...L[0]};for(const k in p)if(!(k in q))p[k]=undefined;for(const k in q)p[k]=get(q[k]);p.sg=p.sf=null;return p});
    S.forEach((p,i)=>{const q=K.still[i];for(const k in q){const v=q[k];if(v?.g)p[k]=v.g.map(j=>S[j]);else if(v&&v.s!==undefined)p[k]=S[v.s]}lock(p,q.w?.f,q.wm?.f);L.push(p)});APP.life?.bareMap?.();

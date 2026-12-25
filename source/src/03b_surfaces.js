@@ -19,17 +19,23 @@ FINISH.add('steel',{vis:1,col:'gvis=roofed();float gd=fbm(vW.xz*.9+vW.y*1.7),gs=
 FINISH.add('inside',{vis:1,col:'gvis=roofed();float ig=fbm(vW.xz*.6+vW.y);diffuseColor.rgb*=.86+.24*ig;vec3 il=abs(vNw.y)>.7?vec3(abs(fract(vW.x/2.4+vW.z*.02)-.5),abs(fract(vW.z/2.4)-.5),0.):vec3(0.);diffuseColor.rgb*=1.-.30*step(.492,max(il.x,il.y))*step(length(vW-cameraPosition),60.);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*((uAmb*.42+uSunC*.022)*sqrt(gvis)+vec3(1.,.9,.72)*uNight*.075);'});
 FINISH.add('panels',{vis:1,col:`gvis=roofed();vec3 cn=normalize(vNw);
  vec2 cu=vec2(dot(vW.xz,vec2(-cn.z,cn.x)),vW.y)/vec2(1.5,.75);
- vec2 cf=fract(cu),cw=max(fwidth(cu),vec2(.0001)),w=vec2(.006,.012);
+ ${/* The east return has four columns of terracotta, lined up under the office glass. */''}
+ bool terrace=vW.z< -773.&&vW.z> -790.&&vW.x> -60.&&vW.x< -10.&&diffuseColor.r>diffuseColor.g*1.2;
+ if(terrace&&abs(cn.z)>.97){
+  float s=dot(vW.xz-vec2(-33.4,-764.),vec2(.99768,-.06816));
+  cu=s>0.?vec2((s-10.4)/3.,(vW.y-9.2)/1.17):vec2((s+16.8)/2.8,(vW.y-8.7)/1.18);}
+ vec2 cf=fract(cu),cw=max(fwidth(cu),vec2(.0001)),w=terrace?vec2(.0035,.008):vec2(.006,.012);
  vec2 gap=(1.-smoothstep(w-cw*.6,w+cw*.6,min(cf,1.-cf)))*min(vec2(1.),2.*w/cw);
  float nearPanel=1.-smoothstep(.09,.42,max(cw.x,cw.y));
  float joint=max(gap.x,gap.y),lip=(1.-smoothstep(.006,.016+cw.y,abs(cf.y-.976)))*min(1.,.021/cw.y);
  float drip=vn(vec2(cu.x*17.,vW.y*.38)),run=smoothstep(.52,.92,drip)*nearPanel;
+ if(terrace)run*=.5;
  diffuseColor.rgb*=(1.+.27*(h21(floor(cu))-.5)*nearPanel)*(.82+.34*fbm(vW.xz*1.1+vW.y*.8));
  diffuseColor.rgb*=1.-nearPanel*(.74*joint-.20*lip+.22*run*smoothstep(.45,1.,cf.y))-.12*run-.12*uWet;
  ${/* The paving rises from the stair foot to the terracotta returns. */''}
- if(vW.z< -773.&&vW.z> -790.&&vW.x> -60.&&vW.x< -10.){
+ if(terrace){
   float base=2.15+.036*(-vW.z-764.);
-  diffuseColor.rgb*=1.-nearPanel*(.46*smoothstep(.54+.5*drip,.0,vW.y-base)+.26*smoothstep(.14,0.,vW.y-base));}`,rough:'roughnessFactor=mix(.78,.4,uWet);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
+  diffuseColor.rgb*=1.-nearPanel*(.25*smoothstep(.39+.22*drip,.0,vW.y-base)+.20*smoothstep(.12,0.,vW.y-base));}`,rough:'roughnessFactor=mix(.78,.4,uWet);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
 FINISH.add('greenglass',{vis:1,col:'gvis=roofed();diffuseColor.rgb*=.62+.3*vn(vW.xz*.4+vW.y*.5);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.7)*uNight*.55*(.4+.6*vn(vW.xz*.7+vW.y));',out:'vec3 gv=normalize(vW-cameraPosition),gn=normalize(vNw);if(dot(gn,gv)>0.)gn=-gn;vec3 gr=reflect(gv,normalize(gn+.02*(vec3(vn(vW.xz*.9),vn(vW.zy*1.1),vn(vW.xy))-.5)));float gf=.10+.75*pow(1.-max(dot(-gv,gn),0.),4.);if(abs(gn.y)<.5&&length(vW-cameraPosition)<260.)outgoingLight=mix(outgoingLight,envRay(vW+gn*.6,gr,.5),gf);'});
 // shop fronts: joinery, and the signs on it
 FINISH.add('shopfront',{col:'gvis=skyAt(vW+vNw*1.3,0.);diffuseColor.rgb*=.90+.16*fbm(vW.xz*1.3+vW.y*1.7);',vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz+vNw.xz)*uNight*.10+vec3(1.,.86,.64)*max(vE,0.)*(uNight*.62+.05);',rough:'if(vE<-.5)roughnessFactor=1.;'});

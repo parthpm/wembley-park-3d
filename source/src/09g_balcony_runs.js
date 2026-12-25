@@ -4,7 +4,7 @@
 {const N0=bal.length;bal.length=0;let doors=0;const FRM=['#26282a','#3a3d40','#33302e'].map(K);
  for(const b of D.B){if(b.rf||b.k==='canopy'||LMK.has(b.n))continue;const Z=styleOf(b),H=b.t-b.b;if(!(Z.bal||Z.lg||Z.cb)||H<=12)continue;const o=pts(b.dp||b.p);let x=0,n=0;for(const p of o){x+=p.x/o.length;n+=p.y/o.length}if(!NEARBY(x,n))continue;if(THREE.ShapeUtils.isClockWise(o))o.reverse();const hs=b.h.map(pts);hs.forEach(h=>{if(!THREE.ShapeUtils.isClockWise(h))h.reverse()});
   const pod=b.b-hT(x,n)>3.5,f0=b.f0??b.b,Hf=b.t-f0,gf=pod||H<4.5?0:Math.min(Z.gf,H*.8),fl=Math.floor((Hf-gf-.9)/Z.fh),sd=hash(b.i||b.p[0]),fc=FRM[sd*3|0];
-  for(const r of[o,...hs])for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],L=Math.hypot(q.x-p.x,q.y-p.y),nb=Math.floor(L/Z.bw+.35);if(nb<2||b.hid?.(p,q))continue;const an=Math.atan2(q.y-p.y,q.x-p.x),W=L/nb,ux=(q.x-p.x)/L,un=(q.y-p.y)/L,cb=r===o&&nb>3&&Z.cb,cw=cb?Z.cb[4]||1:0,y=j=>f0+gf+j*Z.fh,at=u=>[p.x+ux*u,p.y+un*u];
+  for(const r of[o,...hs])for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],L=Math.hypot(q.x-p.x,q.y-p.y),nb=Math.floor(L/Z.bw+.35);if(nb<2||b.hid?.(p,q)||b.ownBalcony?.(p,q))continue;const an=Math.atan2(q.y-p.y,q.x-p.x),W=L/nb,ux=(q.x-p.x)/L,un=(q.y-p.y)/L,cb=r===o&&nb>3&&Z.cb,cw=cb?Z.cb[4]||1:0,y=j=>f0+gf+j*Z.fh,at=u=>[p.x+ux*u,p.y+un*u];
    const put=(u,j,w,B,d)=>{const[X,Nn]=at(u);if(Z.bk&&j<Z.bk[0])B=Z.bk[1];bal.push([X,y(j),Nn,an,w,B[0],B[2],d,B[5]])},door=(u,j,w)=>{const g=BAT(BNEAR(x,n),...at(u),ux,un,y(j)),h=Math.min(2.42,Z.fh-.45);g.face(-w/2,w/2,.035,.10,.10+h,5,fc,fc,{ww:.985,wh:.99,wk:1,seed:hash('bd'+i+'_'+j+'_'+(u*3|0)+sd),n:1,H:9});doors++};
    const j0=pod||Z.j0?0:1;
    if(Z.lg&&Z.lb)for(let k=0;k<nb;k+=Z.lg)for(let j=j0;j<fl;j++)put((k+.5)*W,j,W*.95,Z.lb,.10);

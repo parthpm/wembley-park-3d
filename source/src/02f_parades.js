@@ -57,7 +57,7 @@ for(const b of D.B)if(b.i===1539879200){let p=[];for(let i=0;i<b.p.length;i+=2)p
  // Bridge Road 33 to 55. Last value of a shop: how its upper floors differ
  [[58,868],'bridge',9.6,11,[['Paddy Power','bookmaker',13,{bay:'gable',at:.5}],['Wembley Park Food Center','convenience',10.5,{bay:'oriel',at:.78}],['Subway','fast_food',5.2],['Slamburger','fast_food',5.6,{n:3}],['11 Hour Express','convenience',5.4],['Selekt Chicken','fast_food',5.6,{bay:'oriel',at:.42}],['James Crook','funeral',5.4]]],
  // Bridge Road, the flat-roofed parade north of it: numbers from the food register, place along the row by number
- [[90,946],'step',6.9,10,[['','',14.6],['Fireaway Pizza','fast_food',9],['Peaceful Solutions','office',5.6],['Costa','cafe',6.5],['Wembley Dental Centre','doctors',5.6],['The Crock of Gold','pub',8],["Andy's Barber",'hair',5],['Tasty Fried Chicken','fast_food',5.6],['Fone Us','phone',5.2],['#blankT','fast_food',5.4],['#blankG','pharmacy',0]]],
+ [[90,946],'step',6.9,10,[['','',14.6],['Fireaway Pizza','fast_food',9],['Peaceful Solutions','office',5.6],['Costa','cafe',6.5],['Wembley Dental Centre','doctors',5.6],['The Crock of Gold','pub',8],["Andy's Barber",'hair',5],['Tasty Fried Chicken','fast_food',5.6],['Fone Us','phone',5.2],['Spud Me','fast_food',5.4],['#blankG','pharmacy',0]]],
  // Empire Parade, 10 to 16 Empire Way
  [[-232,576],'emp',5.9,9,[['Giuliano B Pasta','fast_food',5.6],['Massage Therapy','massage',5.2],['Rice & Curry','fast_food',5.4],['Blue Check','pub',10.8],['Coral','bookmaker',5.8],['M&S Consultants','office',0]]],
  // Wembley Park Drive, 109 to 131, then 133 to 143, then 145 and 147: the order on the street in 2025 and 2026, which the register's numbers bear out

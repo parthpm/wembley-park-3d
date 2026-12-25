@@ -91,7 +91,7 @@ async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))
 await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));
-const WEARJ=mobile?Promise.reject():beside(wearSheets,[TAS,TA0],r=>r.map(e=>e[1].buffer));WEARJ.catch(()=>{});
+const WEARJ=mobile?Promise.reject():beside(wearSheets,[TAS,TA0],r=>r.map(e=>e[1].buffer),1);WEARJ.catch(()=>{});
 // pictures of the shop rooms: decoded beside the build, from the moment the file is here
 SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
 // the pictures land while the town is being made; 18_sky_sun_light.js waits for them

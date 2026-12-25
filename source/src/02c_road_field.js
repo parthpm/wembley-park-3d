@@ -2,8 +2,8 @@
 await tick('Surveying the streets…');
 // exact height of the drawn terrain triangles, so thin things can lie flat on it
 function hG(x,n){const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i,a=th[k],b=th[k+1],c=th[k+TR.nx],d=th[k+TR.nx+1];return(u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v))/100}
-/* made beside the page since the lines were settled (02_terrain_sampling.js), or here */
-const RFD=await Promise.race([RFJ,new Promise((r,no)=>setTimeout(no,80))]).catch(()=>roadField(...RFA));
+/* made beside the page since the lines were settled (01a_streets.js), or here. A late helper is waited for as long as the page itself would take */
+const RFD=await Promise.race([RFJ,new Promise((r,no)=>setTimeout(no,250))]).catch(()=>roadField(...RFA));
 const rfAt=(A,x,n)=>{const fx=clamp(x-TR.x0,0,RFW-1.001),fy=clamp(TR.n0-n,0,RFH-1.001),i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*RFW+i;if(A.d){const d=A.d;return(d[A.at(i,j)]*(1-u)+d[A.at(i+1,j)]*u)*(1-v)+(d[A.at(i,j+1)]*(1-u)+d[A.at(i+1,j+1)]*u)*v}return(A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+RFW]*(1-u)+A[k+RFW+1]*u)*v},roadD=(x,n)=>rfAt(RFD.f,x,n),mainD=(x,n)=>rfAt(RFD.dm,x,n);
 // a post may stand here only if it is clear of every carriageway, island edge, ramp and bridge deck; otherwise it is moved straight back from the road, or dropped
 const RIBR=D.ribs.filter(r=>RDM.has(r.c)||r.c==='service'),postOK=(x,n,c=.4)=>{if(roadD(x,n)<c)return false;for(const r of RIBR){const p=r.r;for(let i=3;i<p.length;i+=3){const ax=p[i-3],an=p[i-2];if(Math.abs(ax-x)>60||Math.abs(an-n)>60)continue;const dx=p[i]-ax,dn=p[i+1]-an,u=clamp(((x-ax)*dx+(n-an)*dn)/(dx*dx+dn*dn||1),0,1);if(Math.hypot(x-ax-dx*u,n-an-dn*u)<r.w/2+c+(r.pw??(r.c==='primary'?2.2:0)))return false}}return true},

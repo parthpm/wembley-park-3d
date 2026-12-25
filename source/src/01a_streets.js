@@ -1,0 +1,8 @@
+/* ---------- scale: carriageway widths from lane counts (3.3 m lanes) or UK standard widths ---------- */
+{const two={primary:9.9,secondary:8.6,tertiary:7.3,unclassified:7.0,residential:6.0,service:4.2,primary_link:6.6,tertiary_link:5.5},one={primary:6.6,secondary:6.0,tertiary:4.6,unclassified:4.6,residential:4.2,service:3.4,primary_link:4.6,tertiary_link:4.2};for(const l of[...D.lines,...D.ribs]){if(!two[l.c])continue;const n=parseInt(l.L);l.w=n?Math.max(3.6,n*3.3*(l.c==='residential'?.9:1)):(l.o?one:two)[l.c]}}
+/* Forty Avenue goes under the railway. The map has it as a bridge over it, but the laser survey has the street at 1.2 to 2.1 m in a cutting, the banks on either side at 7.2, and all eight tracks across it at 7.2 to 7.4:
+   the heights taken for the street's bridge were those of the railway's. So the street stays on the ground; the slab that carries the tracks is in 08_decks_ramps_steps.js */
+{const i=D.ribs.findIndex(r=>r.nm==='Forty Avenue');if(i>=0){const r=D.ribs.splice(i,1)[0];delete r.r;D.lines.push(r)}}
+/* the streets stay as they are from here on: the road field (02c_road_field.js) can be made beside the page (00i_beside.js) while it goes on. So they come this early: the helper has its answer before the page asks for it */
+const RDM=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']),RFW=GW+1,RFH=GH+1,KRAD=4;
+const RFA=[D.lines.filter(l=>RDM.has(l.c)||l.c==='service').map(l=>({m:RDM.has(l.c),w:l.w,p:l.p})),RFW,RFH,TR.x0,TR.n0,KRAD],RFJ=beside(roadField,RFA,r=>[r.f.buffer,r.dm.buffer],2);RFJ.catch(()=>{});

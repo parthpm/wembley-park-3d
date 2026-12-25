@@ -21,7 +21,7 @@ const tick=async m=>{if(window.STOPPED)return new Promise(()=>{});if(SLO.on)retu
 /* A real pause: a timer's turn, in which the browser also passes on what has come over the line. Without one the opening film starves while the town is begun, and Safari asks for most of it a second time. A tab that is
    not looked at gets one timer a second, so there a message has to do;  where no film comes (DOOR), too: one timer after another waits 4 ms each. There the pauses are also fewer: in each of them the browser draws the
    page anew and waits for the card, which is busy with programs: 10 ms, now and then 100, a third of a second in all. stage.cjs puts these between the files of the first part and between the steps of the longest ones */
-tick.air=()=>new Promise(r=>{const f=()=>{tick.t=performance.now();r()};if(!document.hidden&&!window.DOOR)return void setTimeout(f);const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)});tick.t=performance.now();tick.gap=window.DOOR?300:50;
+tick.air=()=>new Promise(r=>{const f=()=>{tick.t=performance.now();r()};if(!document.hidden&&!window.DOOR)return void setTimeout(f);const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)});tick.t=tick.from=performance.now();tick.gap=window.DOOR?300:50;
 /* lengths for whatever is asked every frame: Math.hypot is ten times as slow and leaves litter behind */const hyp2=(x,y)=>Math.sqrt(x*x+y*y),hyp3=(x,y,z)=>Math.sqrt(x*x+y*y+z*z);
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let _s=7;const rnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};

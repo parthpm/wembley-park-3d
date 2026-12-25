@@ -30,7 +30,7 @@ let DRESS_PAVED=null,DRESS_CUT=null;
     if(q<.26){const c=st.t===1?KM('#c9cbc9','paint'):BLK_;f.rod(0,-.07,.12,0,-.07,top,.045,c,8);for(let h=.5;h<top;h+=1.8)f.box(0,-.05,h,.15,.10,.05,c);f.pipe([[0,-.07,.14],[0,-.10,.06],[0,-.22,.02]],.045,c,8);f.box(0,-.09,top,.24,.18,.22,c)}
     else if(q<.38){f.bev(0,-.03,2.5,.34,.05,.34,ALU,0,.006);for(let i=0;i<6;i++)f.box(0,-.06,2.525+i*.052,.28,.015,.022,BLK_)}
     else if(q<.47){f.box(0,-.05,.62,.62,.09,.42,RD);f.print(0,-.099,.625,.60,.40,DRI())}
-    else if(q<.55){f.box(0,-.012,1.75,.13,.02,.17,WHP);f.print(0,-.024,1.75,.13,.17,HYD())}
+    else if(q<.55){/* not at the end of Olympic House: its ground floor stands back, the plate hung in the air */if(!(x>8&&x<24.5&&n>632&&n<634)){f.box(0,-.012,1.75,.13,.02,.17,WHP);f.print(0,-.024,1.75,.13,.17,HYD())}}
     else if(q<.70){const h=ru(2.9,3.5);f.box(0,-.05,h,.10,.09,.10,WHP);f.rod(0,-.10,h+.05,.10,-.34,h-.02,.035,WHP,8);f.rod(.10,-.34,h-.02,.105,-.352,h-.024,.03,BLK_,8);f.rod(0,-.02,h+.1,0,-.02,Math.min(top,h+2.4),.011,BLK_,5)}
     else if(q<.80){f.bev(0,-.06,2.35,.30,.11,.17,WHP,0,.03);f.rod(0,-.02,2.5,0,-.02,Math.min(top,4.4),.011,ALU,5)}
     else if(q<.90&&room){const h=ru(.8,1.1);f.bev(0,-.17,.05,ru(.5,.9),.30,h,pick([GRP,KM('#2f4a3b','paint'),KM('#56605f','plastic')]),0,.012);f.rod(.12,-.03,h,.12,-.03,Math.min(top,2.8),.02,ALU,6);PLOB.push([f.X(0,-.17),f.N(0,-.17),.45])}

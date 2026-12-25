@@ -7,3 +7,18 @@ for(const b of D.B){const u=b.i===542239027&&b.t>40,l=/^(Landsby|Vista)/.test(b.
 for(const b of D.B)if(b.i===542239027&&b.t<12)b._s={...styleOf(b),t:2,pal:null,c:'#3b4043',c2:'#33393c',bw:2.4,ww:.95,wh:.92,wk:0,bd:null};
 /* BOXPARK: the banner wall rises some 3 m over the eaves, to 10 m over the ground in the south and 11.4 m at Fulton Road (Brent committee report 17/4877); the laser survey has only the roof */
 for(const b of D.B)if(b.i===852414438)b.skin=(p,q,y,st,f0)=>F.wall(p.x,p.y,q.x,q.y,y,12.45,st,y-f0,12.45-f0);
+
+/* Looking south from the station (Geograph 7399820, 8003223). Continuous ribbons in pairs of panes, with a flush horizontal seam in the pale sheet below them.
+   Three shorter rows complete the north end above the setback. The west return has the name on a solid strip between the ribbons. */
+for(const b of D.B)if(b.n==='Merevale House'||b.n==='Fridman House'){
+ const tall=b.n==='Merevale House',cap=b.b>30,rows=tall?(cap?3:11):(cap?3:10),gf=cap?0:4.15;
+ b._s={...styleOf(b),c:'#d6d3c9',c2:'#cecbc2',bw:2.5,fh:(b.t-b.b-gf-(cap?.64:1.08))/rows,gf,ww:.996,wh:.50,wk:1,bd:null};
+ if(cap)b.skin=(p,q,y,st,f0,H)=>F.wall(p.x,p.y,q.x,q.y,y,b.t,st,y-f0,H+.4);
+}
+/* Wembley Park Gate (Geograph 8003227). Thirteen levels above the perforated podium. The four long balcony stacks on the Way have their own doors and screens in 09c. */
+for(const b of D.B)if(b.n==='Wembley Park Gate'&&b.t>20){
+ b._s={...styleOf(b),fh:(b.t-b.b-1.35)/13,gf:0,fin:null,c:'#a78e69',bw:2.65,ww:.57,wh:.76,wk:4,
+  bal:['#a9b9b6',4,1,1.7,3,'#655549'],cb:['#9faeac',0,1,1.6,1,'#655549']};
+ b.gateFaces=[];b.ownBalcony=(p,q)=>p.x<31&&q.x<31&&p.y-q.y>12;
+ b.skin=(p,q,y,st,f0,H)=>{const way=b.ownBalcony(p,q);if(way)b.gateFaces.push([p,q]);F.wall(p.x,p.y,q.x,q.y,y,b.t,way?{...st,bal:null}:st,y-f0,H)};
+}

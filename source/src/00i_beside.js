@@ -14,11 +14,13 @@ const BONEK={KB:[3,4,5,9,13,16,20],NK:9},bodies=(P,u8,LITE,KB,NK)=>{
  /* poses: turn the shared skeleton into skinning rotations and joint positions for each body */
  /* Fingers never move against the hand within a clip. Phones keep them once per clip (two rows each, under the poses) instead of 30 bones in every pose: 10 MB instead of 23.
     The hand's spare number says which clip a pose belongs to */
- let TB_=null;const TB=LITE?NB:BN,NC=LITE?Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW;TB_=new Uint16Array(W*H*4);
+ let TB_=null;const TB=LITE?NB:BN,NC=LITE?1+Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW;TB_=new Uint16Array(W*H*4);
  for(const g in PD.an){const A=PD.an[g];A.Q=new Int16Array(A.n*88);{const u=psub(A.q);for(let i=0,at=0;i<88;i++)at=un(u,at,A.n,A.Q,i,88,8)}A.H=new Int16Array(A.h[1]/2);{const u=psub(A.h),m=A.h[1]/6;for(let i=0;i<3;i++)un(u,i*m*2,m,A.H,i,3)}A.F=new Int16Array(psub(A.f).slice().buffer);A.W=new Float32Array(F*BN*4);
   /* the recorded hands are held open, almost flat. At rest a hand is half closed, more so towards the little finger, and round a handle it is shut. Every joint of a finger bends about its own z */
   A.c.forEach(([k],ci)=>{if(/^(w[123qsfb]|i[12]|ls|rn)$/.test(k))for(let i=0;i<30;i++){const f=i%15/3|0,j=i%3,g=k==='wb'&&i>14,a=(f?g?[.60,.95,.45][j]:[.20,.42,.24][j]*(.7+f*.16):g?[0,.4,.5][j]:[0,.12,.22][j])/2,o=(ci*30+i)*4,s=Math.sin(a),c=Math.cos(a),[w,x,y,z]=A.F.subarray(o,o+4);A.F[o]=w*c-z*s;A.F[o+1]=x*c+y*s;A.F[o+2]=y*c-x*s;A.F[o+3]=z*c+w*s}});
-  A.c.forEach(([k,f0,n],ci)=>{for(let f=f0;f<f0+n;f++)for(let b=0,m=LITE&&f>f0?NB:BN;b<m;b++){const o=(f*BN+b)*4;if(b<NB){const q=(f*NB+b)*4;A.W[o]=A.Q[q+1]/32767;A.W[o+1]=A.Q[q+2]/32767;A.W[o+2]=A.Q[q+3]/32767;A.W[o+3]=A.Q[q]/32767}else{const p=(f*BN+PAR[b])*4,q=(ci*30+b-NB)*4,w=A.W;mul(w,w[p],w[p+1],w[p+2],w[p+3],A.F[q+1]/32767,A.F[q+2]/32767,A.F[q+3]/32767,A.F[q]/32767,o)}}})}
+  A.c.forEach(([k,f0,n],ci)=>{for(let f=f0;f<f0+n;f++)for(let b=0,m=LITE&&f>f0?NB:BN;b<m;b++){const o=(f*BN+b)*4;if(b<NB){const q=(f*NB+b)*4;A.W[o]=A.Q[q+1]/32767;A.W[o+1]=A.Q[q+2]/32767;A.W[o+2]=A.Q[q+3]/32767;A.W[o+3]=A.Q[q]/32767}else{const p=(f*BN+PAR[b])*4,q=(ci*30+b-NB)*4,w=A.W;mul(w,w[p],w[p+1],w[p+2],w[p+3],A.F[q+1]/32767,A.F[q+2]/32767,A.F[q+3]/32767,A.F[q]/32767,o)}}});
+  /* phones have one more hand, a fist, for arms thrown up at a goal: that of somebody who stands there, every finger bent in */
+  if(LITE){const ci=A.c.findIndex(c=>c[0]==='i1'),w=A.X=A.W.slice(A.c[ci][1]*BN*4,(A.c[ci][1]+1)*BN*4);for(let i=0;i<30;i++){const b=NB+i,f=i%15/3|0,j=i%3,p=PAR[b]*4,q=(ci*30+i)*4,a=(f?[1.25,1.30,.80][j]:[.15,.55,.75][j])/2,s=Math.sin(a),c=Math.cos(a),[e,x,y,z]=A.F.subarray(q,q+4);mul(w,w[p],w[p+1],w[p+2],w[p+3],(x*c+y*s)/32767,(y*c-x*s)/32767,(z*c+e*s)/32767,(e*c-z*s)/32767,b*4)}}}
   function plant(A,Hd,bp,sc,X,Y0){
   // Anchor the heel on landing and the ball on push-off, relative to the flat foot under the hip.
   // Move the ankle and toes together, limiting the adjustment where a shoe is coming off the ground.
@@ -52,11 +54,12 @@ const BONEK={KB:[3,4,5,9,13,16,20],NK:9},bodies=(P,u8,LITE,KB,NK)=>{
   }
   }
  PD.av.forEach((a,ai)=>{const A=PD.an[a.g],B=new Float32Array(bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=KB,bp=new Float32Array(ROW*K.length*7),bs=new Float32Array(ROW*4),bz=new Float32Array(ROW),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
-  for(let f=0;f<F;f++){const gy_=Y[f]/1e4,first=LITE&&at0.has(f),m=LITE&&!first?NB:BN;if(first)ci=at0.get(f);for(let b=0;b<m;b++){const o=(f*BN+b)*4,w=A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
+  for(let f_=LITE?-1:0;f_<F;f_++){const fist=f_<0/* first the extra hand (A.X): only its fingers are kept */,f=fist?A.c.find(c=>c[0]==='i1')[1]:f_,gy_=Y[f]/1e4,first=LITE&&(fist||at0.has(f)),m=LITE&&!first?NB:BN;if(first)ci=fist?NC-1:at0.get(f);for(let b=0;b<m;b++){const o=fist?b*4:(f*BN+b)*4,w=fist?A.X:A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
     if(!b){P[0]=A.H[f*3]/1e4*sc;P[1]=A.H[f*3+1]/1e4*sc-gy_;P[2]=A.H[f*3+2]/1e4*sc}else{const p=PAR[b],x=Hd[b*3]-Hd[p*3],y=Hd[b*3+1]-Hd[p*3+1],z=Hd[b*3+2]-Hd[p*3+2],qx=S[p*4],qy=S[p*4+1],qz=S[p*4+2],qw=S[p*4+3],tx=2*(qy*z-qz*y),ty=2*(qz*x-qx*z),tz=2*(qx*y-qy*x);P[b*3]=P[p*3]+x+qw*tx+qy*tz-qz*ty;P[b*3+1]=P[p*3+1]+y+qw*ty+qz*tx-qx*tz;P[b*3+2]=P[p*3+2]+z+qw*tz+qx*ty-qy*tx}
     if(b>=TB){/* a finger as the hand sees it: turn, then shift */const k=b-NB,h=k<15?9:13,t=((Y0+F+1+ci*2+(k/15|0))*W+X+k%15*2)*4,a=-S[h*4],c=-S[h*4+1],d=-S[h*4+2],w=S[h*4+3],turn=(a,c,d,w,x,y,z)=>{const u=2*(c*z-d*y),v=2*(d*x-a*z),r=2*(a*y-c*x);return[x+w*u+c*r-d*v,y+w*v+d*u-a*r,z+w*r+a*v-c*u]};
      mul(R,a,c,d,w,S[b*4],S[b*4+1],S[b*4+2],S[b*4+3],0);const p=turn(a,c,d,w,P[b*3]-P[h*3],P[b*3+1]-P[h*3+1],P[b*3+2]-P[h*3+2]),r=turn(...R,Hd[b*3],Hd[b*3+1],Hd[b*3+2]);for(let q=0;q<4;q++)TB_[t+q]=hf(R[q]);for(let q=0;q<3;q++)TB_[t+4+q]=hf(p[q]-r[q]+Hd[h*3+q]);continue}
-    const t=((Y0+f)*W+X+b*2)*4;if(LITE&&(b===9||b===13))TB_[t+7]=hf(ci);for(let q=0;q<4;q++)TB_[t+q]=hf(S[b*4+q]);TB_[t+4]=hf(P[b*3]);TB_[t+5]=hf(P[b*3+1]-.9);TB_[t+6]=hf(P[b*3+2])}
+    if(fist)continue;const t=((Y0+f)*W+X+b*2)*4;if(LITE&&(b===9||b===13))TB_[t+7]=hf(ci);for(let q=0;q<4;q++)TB_[t+q]=hf(S[b*4+q]);TB_[t+4]=hf(P[b*3]);TB_[t+5]=hf(P[b*3+1]-.9);TB_[t+6]=hf(P[b*3+2])}
+   if(fist)continue;
    bs[f*4]=P[21];bs[f*4+1]=P[22];bs[f*4+2]=P[33];bs[f*4+3]=P[34];bz[f]=P[35];// shoulders
    K.forEach((b,j)=>{const o=(f*K.length+j)*7;for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]})}
   for(let b=0;b<TB;b++){const t=((Y0+F)*W+X+b*2)*4;for(let q=0;q<3;q++)TB_[t+q]=hf(Hd[b*3+q])}

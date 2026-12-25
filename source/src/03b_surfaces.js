@@ -17,7 +17,19 @@ FINISH.add('mast',{col:'diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.55,.50),uNight*
 FINISH.add('column',{col:'float ka=atan(vNw.z,vNw.x),kj=smoothstep(.030,.012,abs(vE-3.55)),kn=clamp(1.4-length(vW-cameraPosition)*.12,0.,1.);vec2 kp=vec2(ka*24.,vE*53.);kp.x+=.5*step(.5,fract(kp.y*.5));fR=mix(.5,smoothstep(.36,.26,length(fract(kp)-.5)),kn);diffuseColor.rgb*=(vE>7.55?.58:.92)*(1.-.6*kj)*(1.-.40*(fR-.5));',emis:'if(uNight>.01){float ka=atan(vNw.z,vNw.x),kj=smoothstep(.030,.012,abs(vE-3.55)),kq=abs(fract(ka*.6366+.5)-.5)*1.5708;if(vE<7.55)totalEmissiveRadiance+=vec3(.024,.0003,.115)*uNight*(.30+.70*exp(-(vE-1.9)*.30))*(1.-.8*kj)*(.70+.30*smoothstep(.10,.32,kq))*(.86+.28*fR)*smoothstep(7.55,7.40,vE);else{vec2 kl=vec2((abs(fract(ka*.47746)-.5))*.942,vE-8.15);totalEmissiveRadiance+=vec3(1.,.80,.52)*uNight*(2.2*smoothstep(.075,.045,length(kl))+.10*exp(-dot(kl,kl)*9.));}}'});
 FINISH.add('steel',{vis:1,col:'gvis=roofed();float gd=fbm(vW.xz*.9+vW.y*1.7),gs=vn(vec2(dot(vW.xz,vec2(1.,.8))*3.,vW.y*.35));fR=gd;diffuseColor.rgb*=(.80+.34*gd)*(1.-.20*smoothstep(.55,.9,gs));',rough:'roughnessFactor=clamp(.40+.42*fR-.2*uWet,.1,1.);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
 FINISH.add('inside',{vis:1,col:'gvis=roofed();float ig=fbm(vW.xz*.6+vW.y);diffuseColor.rgb*=.86+.24*ig;vec3 il=abs(vNw.y)>.7?vec3(abs(fract(vW.x/2.4+vW.z*.02)-.5),abs(fract(vW.z/2.4)-.5),0.):vec3(0.);diffuseColor.rgb*=1.-.30*step(.492,max(il.x,il.y))*step(length(vW-cameraPosition),60.);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*((uAmb*.42+uSunC*.022)*sqrt(gvis)+vec3(1.,.9,.72)*uNight*.075);'});
-FINISH.add('panels',{vis:1,col:'gvis=roofed();vec3 cn=normalize(vNw);vec2 cu=vec2(dot(vW.xz,vec2(-cn.z,cn.x)),vW.y)/vec2(1.5,.75);vec2 cf=abs(fract(cu)-.5),cw=fwidth(cu);float cj=max(smoothstep(.492-cw.x,.497,cf.x),smoothstep(.485-cw.y,.492,cf.y))*clamp(1.4-max(cw.x,cw.y)*4.,0.,1.);diffuseColor.rgb*=(.90+.20*h21(floor(cu)))*(.82+.34*fbm(vW.xz*1.1+vW.y*.8));diffuseColor.rgb*=1.-.62*cj;diffuseColor.rgb*=1.-.22*smoothstep(.5,.85,vn(vec2(cu.x*4.,vW.y*.25)))-.12*uWet;',rough:'roughnessFactor=mix(.78,.4,uWet);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
+FINISH.add('panels',{vis:1,col:`gvis=roofed();vec3 cn=normalize(vNw);
+ vec2 cu=vec2(dot(vW.xz,vec2(-cn.z,cn.x)),vW.y)/vec2(1.5,.75);
+ vec2 cf=fract(cu),cw=max(fwidth(cu),vec2(.0001)),w=vec2(.006,.012);
+ vec2 gap=(1.-smoothstep(w-cw*.6,w+cw*.6,min(cf,1.-cf)))*min(vec2(1.),2.*w/cw);
+ float nearPanel=1.-smoothstep(.09,.42,max(cw.x,cw.y));
+ float joint=max(gap.x,gap.y),lip=(1.-smoothstep(.006,.016+cw.y,abs(cf.y-.976)))*min(1.,.021/cw.y);
+ float drip=vn(vec2(cu.x*17.,vW.y*.38)),run=smoothstep(.52,.92,drip)*nearPanel;
+ diffuseColor.rgb*=(1.+.27*(h21(floor(cu))-.5)*nearPanel)*(.82+.34*fbm(vW.xz*1.1+vW.y*.8));
+ diffuseColor.rgb*=1.-nearPanel*(.74*joint-.20*lip+.22*run*smoothstep(.45,1.,cf.y))-.12*run-.12*uWet;
+ ${/* The paving rises from the stair foot to the terracotta returns. */''}
+ if(vW.z< -773.&&vW.z> -790.&&vW.x> -60.&&vW.x< -10.){
+  float base=2.15+.036*(-vW.z-764.);
+  diffuseColor.rgb*=1.-nearPanel*(.46*smoothstep(.54+.5*drip,.0,vW.y-base)+.26*smoothstep(.14,0.,vW.y-base));}`,rough:'roughnessFactor=mix(.78,.4,uWet);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
 FINISH.add('greenglass',{vis:1,col:'gvis=roofed();diffuseColor.rgb*=.62+.3*vn(vW.xz*.4+vW.y*.5);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.7)*uNight*.55*(.4+.6*vn(vW.xz*.7+vW.y));',out:'vec3 gv=normalize(vW-cameraPosition),gn=normalize(vNw);if(dot(gn,gv)>0.)gn=-gn;vec3 gr=reflect(gv,normalize(gn+.02*(vec3(vn(vW.xz*.9),vn(vW.zy*1.1),vn(vW.xy))-.5)));float gf=.10+.75*pow(1.-max(dot(-gv,gn),0.),4.);if(abs(gn.y)<.5&&length(vW-cameraPosition)<260.)outgoingLight=mix(outgoingLight,envRay(vW+gn*.6,gr,.5),gf);'});
 // shop fronts: joinery, and the signs on it
 FINISH.add('shopfront',{col:'gvis=skyAt(vW+vNw*1.3,0.);diffuseColor.rgb*=.90+.16*fbm(vW.xz*1.3+vW.y*1.7);',vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz+vNw.xz)*uNight*.10+vec3(1.,.86,.64)*max(vE,0.)*(uNight*.62+.05);',rough:'if(vE<-.5)roughnessFactor=1.;'});

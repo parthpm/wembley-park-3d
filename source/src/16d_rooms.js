@@ -81,7 +81,7 @@ if(RO.L.length)(()=>{
   if(a2.z>.01){vec3 s=vec3(dot(uSunD.xz,a1.xy),uSunD.y,-dot(uSunD.xz,a1.zw));if(s.z<-.03){float t=(q.z+.2)/-s.z;vec2 p=q.xy+s.xy*t;float aw=a5.w>.1?step(p.y+s.y/-s.z*a5.w,a3.w):1.;vec2 b=vec2(.015+t*.004);float k=smoothstep(a3.x-b.x,a3.x+b.x,p.x)*smoothstep(a3.y+b.x,a3.y-b.x,p.x)*smoothstep(a3.z-b.x,a3.z+b.x,p.y)*smoothstep(a3.w+b.x,a3.w-b.x,p.y);k*=smoothstep(.03,.045+t*.004,abs(fract((p.x-a3.x)/1.75+.5)-.5)*1.75);lit+=uSunC*.34*max(dot(N,s),0.)*k*aw*a2.z*mix(ao,1.,.5);lit+=uSunC*.010*a2.z*a5.rgb*ao*exp(-q.z*.18);}}
   vec3 col=alb*lit*mix(1.,.86,uNight)+(lc*a4.w*S+uAmb*day*.35*pow(max(dot(R,wn),0.),6.)*(1.-uNight*.9))*fr*ao+a5.rgb*lc*a4.w*fr*gl*.35*ao;
   col+=alb*vE.y/255.*vec3(1.,.97,.92)*mix(1.9,1.35,uNight);
-  outgoingLight=col*mix(.60,1.02,uNight)*mix(1.,.72,uWet*(1.-uNight));}
+  outgoingLight=col*mix(.80,1.02,uNight)*mix(1.,.72,uWet*(1.-uNight));}
  #include <opaque_fragment>`});
  const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-9;mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.userData.x='room';scene.add(mesh);RO.mesh=mesh;
  /* --- the pen: every part is written through here, in metres: x across to the viewer's right, h up, z into the shop --- */

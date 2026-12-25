@@ -5,7 +5,7 @@
   /* Novotel. The front to Olympic Way panel by panel from an elevation (Geograph 5856114, 2018), sizes from the solved photograph of 15 April 2024 and one from the south of March 2025:
      32 columns of 1.985 m; nine storeys of 2.9 m in the north wing, seven under the notch, ten in the tall wing. Every column is boarded, and every second pair of storeys carries a wedge:
      a flat terracotta face that leaves the wall at its north edge, and the windows in the return, looking south. So one sees panels coming from the station and windows coming from the stadium */
-  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=5.3,B0=3.76,NC=32,TAN=['#c5835b','#c27f57','#c8865e'].map(K),BRD=['#543529','#654334','#7d543f'].map(K),DK=K('#211d1c'),GRY=K('#4a4d50'),BAND=K('#44484c'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
+  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=5.3,B0=3.76,NC=32,TAN=['#ba8366','#b67e60','#be8668'].map(K),BRD=['#543529','#654334','#7d543f'].map(K),DK=K('#211d1c'),GRY=K('#4a4d50'),BAND=K('#44484c'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
    UN=16*CW,UT=22*CW,nw=[9.8,607.1],ne=[28,607.9],se=[28.5,560.2],sw=[11.4,542.3],W=frame(...nw,...sw,f0),L=W.L,nN=607.1-UN,nT=607.1-UT,tall=u=>37.7-(u-UT)*.04,top=c=>c<16?33.2:c<22?26.9:tall((c+.5)*CW),
    strip=(g,u0,u1,y0,h0,h1,r,o=.03)=>{const c=BRD[r*3|0];F.part([g.P(u0+.035,o,y0),g.P(u1-.035,o,y0),g.P(u1-.035,o,h1),g.P(u0+.035,o,h0)],g.dir(0,1,0),9,c,c,u1-u0-.07,Math.max(h0,h1)-y0,{wk:1,seed:1+r*3%1,hl:h0-y0,hr:h1-y0})},
    sheet=(g,u0,u1,y0,h0,h1,c,o=0)=>F.part([g.P(u0,o,y0),g.P(u1,o,y0),g.P(u1,o,h1),g.P(u0,o,h0)],g.dir(0,1,0),9,c,c,u1-u0,Math.max(h0,h1)-y0,{hl:h0-y0,hr:h1-y0}),

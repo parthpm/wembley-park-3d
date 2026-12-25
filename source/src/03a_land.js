@@ -42,5 +42,5 @@ const layLand=(again)=>{/* again=1: only the colours outside the detailed core, 
   t.needsUpdate=true}
  if(again)return;/* the plain bytes go up, not the canvas: no conversion, no small copies, and the ground tests that follow read the same bytes */
  const raw=c=>{const t=new THREE.DataTexture(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t},t1=raw(cCls),t2=raw(cCls2);
- U.uCls.value=softMask(t1,cCls.width,cCls.height,.65);U.uCls2.value=softMask(t2,cCls2.width,cCls2.height,1);for(const t of[t1,t2,tCls,tCls2])t.dispose()/* the softened copies are what is used */};
+ U.uCls.value=softMask(t1,cCls.width,cCls.height,.65);U.uCls2.value=softMask(t2,cCls2.width,cCls2.height,1);softM.dispose();softM=null;for(const t of[t1,t2,tCls,tCls2])t.dispose()/* the softened copies are what is used */};
 layLand();

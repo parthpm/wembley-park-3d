@@ -1,0 +1,143 @@
+/* ---------- tables of the bodies, worked out beside the page ----------
+   Every body's joints in every moment of every recording, and the two little pictures of creases and hair, come out of data/people.js and nothing else, and take about a tenth of a second (phones four times as
+   long). So on computers a helper beside the page makes them while the page itself lays out the streets (01_renderer.js starts it, 17_people.js takes them). It gets this function as text: nothing in it may
+   come from outside. Without a helper the page runs it itself: the same function, the same numbers.
+   P: the lists of data/people.js; u: its unpacked block; KB: the bones kept for hands and feet; NK: rows for arms on their own */
+const BONEK={KB:[3,4,5,9,13,16,20],NK:9},bodies=(P,u8,LITE,KB,NK)=>{
+ const f32=r=>new Float32Array(psub(r).slice().buffer),psub=([a,n])=>u8.subarray(a,a+n),NB=22,BN=52,PAR=P.par,nA=P.av.length,PD=P,OUT=[],
+  bin=b=>{const s=atob(b),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);return u},un=(u,at,n,o,k=0,st=1,m=1)=>{let v=0;for(let i=0;i<n;i++,k+=st){const z=u[at+i]|u[at+n+i]<<8;v=(v+((z>>>1)^-(z&1)))<<16>>16;o[k]=v*m}return at+2*n};
+ /* numbers of 16 bits as the library makes and reads them */
+ const V=new Float32Array(1),I=new Uint32Array(V.buffer),BT=new Uint32Array(512),SH=new Uint32Array(512);for(let i=0;i<256;i++){const e=i-127,[b,s]=e<-27?[0,24]:e<-14?[0x400>>-e-14,-e-1]:e<16?[e+15<<10,13]:e<128?[0x7c00,24]:[0x7c00,13];BT[i]=b;BT[i|256]=b|0x8000;SH[i]=SH[i|256]=s}
+ const hf=v=>{V[0]=v>65504?65504:v<-65504?-65504:v;const f=I[0],e=f>>>23;return BT[e]+((f&0x7fffff)>>SH[e])},uh=h=>{const e=h>>10&31,m=h&1023;return(h&0x8000?-1:1)*(e?(1+m/1024)*2**(e-15):m*2**-24)};
+ let F=0;for(const g in PD.an)for(const[,f0,n]of PD.an[g].c)F=Math.max(F,f0+n);
+ const mul=(o,a,b,c,d,e,f,g,h,i)=>{o[i]=a*h+d*e+b*g-c*f;o[i+1]=b*h+d*f+c*e-a*g;o[i+2]=c*h+d*g+a*f-b*e;o[i+3]=d*h-a*e-b*f-c*g};
+ /* poses: turn the shared skeleton into skinning rotations and joint positions for each body */
+ /* Fingers never move against the hand within a clip. Phones keep them once per clip (two rows each, under the poses) instead of 30 bones in every pose: 10 MB instead of 23.
+    The hand's spare number says which clip a pose belongs to */
+ let TB_=null;const TB=LITE?NB:BN,NC=LITE?Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW;TB_=new Uint16Array(W*H*4);
+ for(const g in PD.an){const A=PD.an[g];A.Q=new Int16Array(A.n*88);{const u=psub(A.q);for(let i=0,at=0;i<88;i++)at=un(u,at,A.n,A.Q,i,88,8)}A.H=new Int16Array(A.h[1]/2);{const u=psub(A.h),m=A.h[1]/6;for(let i=0;i<3;i++)un(u,i*m*2,m,A.H,i,3)}A.F=new Int16Array(psub(A.f).slice().buffer);A.W=new Float32Array(F*BN*4);
+  /* the recorded hands are held open, almost flat. At rest a hand is half closed, more so towards the little finger, and round a handle it is shut. Every joint of a finger bends about its own z */
+  A.c.forEach(([k],ci)=>{if(/^(w[123qsfb]|i[12]|ls|rn)$/.test(k))for(let i=0;i<30;i++){const f=i%15/3|0,j=i%3,g=k==='wb'&&i>14,a=(f?g?[.60,.95,.45][j]:[.20,.42,.24][j]*(.7+f*.16):g?[0,.4,.5][j]:[0,.12,.22][j])/2,o=(ci*30+i)*4,s=Math.sin(a),c=Math.cos(a),[w,x,y,z]=A.F.subarray(o,o+4);A.F[o]=w*c-z*s;A.F[o+1]=x*c+y*s;A.F[o+2]=y*c-x*s;A.F[o+3]=z*c+w*s}});
+  A.c.forEach(([k,f0,n],ci)=>{for(let f=f0;f<f0+n;f++)for(let b=0,m=LITE&&f>f0?NB:BN;b<m;b++){const o=(f*BN+b)*4;if(b<NB){const q=(f*NB+b)*4;A.W[o]=A.Q[q+1]/32767;A.W[o+1]=A.Q[q+2]/32767;A.W[o+2]=A.Q[q+3]/32767;A.W[o+3]=A.Q[q]/32767}else{const p=(f*BN+PAR[b])*4,q=(ci*30+b-NB)*4,w=A.W;mul(w,w[p],w[p+1],w[p+2],w[p+3],A.F[q+1]/32767,A.F[q+2]/32767,A.F[q+3]/32767,A.F[q]/32767,o)}}})}
+  function plant(A,Hd,bp,sc,X,Y0){
+  // Anchor the heel on landing and the ball on push-off, relative to the flat foot under the hip.
+  // Move the ankle and toes together, limiting the adjustment where a shoe is coming off the ground.
+  for(const [,f0,n,,st] of A.c)if(st)for(let s=0;s<2;s++){
+   const b=16+s*4,h=b*3,o=f0*49+35+s*7;let mid=0,min=1e6;
+   for(let j=0;j<n;j++){const r=o+j*49,d=Math.abs(bp[r+4])+2*bp[r+5];if(d<min){min=d;mid=j}}
+   const m=o+mid*49;
+   for(let j=-(n>>1);j<n-(n>>1);j++){
+    const i=(mid+j+n)%n,r=o+i*49;
+    if(!j||bp[r+5]>.22)continue;
+    const x=j<0?-.055*Hd[1]/.92:Hd[h+3]-Hd[h],y=-Hd[h+1],z=j<0?0:Hd[h+5]-Hd[h+2];
+    let dx=-j*st*sc/n,dz=0,dy=0;
+    for(let k=0;k<2;k++){
+     const q=k?m:r,a=bp[q],c=bp[q+1],d=bp[q+2],w=bp[q+3],u=2*(c*z-d*y),v=2*(d*x-a*z),t=2*(a*y-c*x),sign=k?1:-1;
+     dx+=sign*(bp[q+4]+w*u+c*t-d*v);dz+=sign*(bp[q+6]+w*t+a*v-c*u);
+     if(!k)dy=bp[q+5]+y+w*v+d*u-a*t;
+    }
+    const slip=Math.max(Math.abs(dx),Math.abs(dz)),w=Math.min(1,(.04-dy)*40,(.075-slip)*25);
+    // If a swinging heel would scuff for several centimetres, clear the surface before landing.
+    const lift=Math.min(.030,Math.max(0,slip-.03)*.7)-dy-.002;
+    if(w<=0&&lift<=0)continue;
+    const l=((Y0+f0+i)*W+X+b*2)*4+4;
+    for(let k=0;k<3;k++){const e=k===1?Math.max(0,lift):Math.max(0,w)*(k?dz:dx);
+     bp[r+4+k]+=e;
+     TB_[l+k]=hf(bp[r+4+k]-(k===1?.9:0));
+     TB_[l+k+8]=hf(uh(TB_[l+k+8])+e);
+     // Share the shift between thigh and shin.
+     TB_[l+k-8]=hf(uh(TB_[l+k-8])+e*.5)
+    }
+   }
+  }
+  }
+ PD.av.forEach((a,ai)=>{const A=PD.an[a.g],B=new Float32Array(bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=KB,bp=new Float32Array(ROW*K.length*7),bs=new Float32Array(ROW*4),bz=new Float32Array(ROW),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
+  for(let f=0;f<F;f++){const gy_=Y[f]/1e4,first=LITE&&at0.has(f),m=LITE&&!first?NB:BN;if(first)ci=at0.get(f);for(let b=0;b<m;b++){const o=(f*BN+b)*4,w=A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
+    if(!b){P[0]=A.H[f*3]/1e4*sc;P[1]=A.H[f*3+1]/1e4*sc-gy_;P[2]=A.H[f*3+2]/1e4*sc}else{const p=PAR[b],x=Hd[b*3]-Hd[p*3],y=Hd[b*3+1]-Hd[p*3+1],z=Hd[b*3+2]-Hd[p*3+2],qx=S[p*4],qy=S[p*4+1],qz=S[p*4+2],qw=S[p*4+3],tx=2*(qy*z-qz*y),ty=2*(qz*x-qx*z),tz=2*(qx*y-qy*x);P[b*3]=P[p*3]+x+qw*tx+qy*tz-qz*ty;P[b*3+1]=P[p*3+1]+y+qw*ty+qz*tx-qx*tz;P[b*3+2]=P[p*3+2]+z+qw*tz+qx*ty-qy*tx}
+    if(b>=TB){/* a finger as the hand sees it: turn, then shift */const k=b-NB,h=k<15?9:13,t=((Y0+F+1+ci*2+(k/15|0))*W+X+k%15*2)*4,a=-S[h*4],c=-S[h*4+1],d=-S[h*4+2],w=S[h*4+3],turn=(a,c,d,w,x,y,z)=>{const u=2*(c*z-d*y),v=2*(d*x-a*z),r=2*(a*y-c*x);return[x+w*u+c*r-d*v,y+w*v+d*u-a*r,z+w*r+a*v-c*u]};
+     mul(R,a,c,d,w,S[b*4],S[b*4+1],S[b*4+2],S[b*4+3],0);const p=turn(a,c,d,w,P[b*3]-P[h*3],P[b*3+1]-P[h*3+1],P[b*3+2]-P[h*3+2]),r=turn(...R,Hd[b*3],Hd[b*3+1],Hd[b*3+2]);for(let q=0;q<4;q++)TB_[t+q]=hf(R[q]);for(let q=0;q<3;q++)TB_[t+4+q]=hf(p[q]-r[q]+Hd[h*3+q]);continue}
+    const t=((Y0+f)*W+X+b*2)*4;if(LITE&&(b===9||b===13))TB_[t+7]=hf(ci);for(let q=0;q<4;q++)TB_[t+q]=hf(S[b*4+q]);TB_[t+4]=hf(P[b*3]);TB_[t+5]=hf(P[b*3+1]-.9);TB_[t+6]=hf(P[b*3+2])}
+   bs[f*4]=P[21];bs[f*4+1]=P[22];bs[f*4+2]=P[33];bs[f*4+3]=P[34];bz[f]=P[35];// shoulders
+   K.forEach((b,j)=>{const o=(f*K.length+j)*7;for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]})}
+  for(let b=0;b<TB;b++){const t=((Y0+F)*W+X+b*2)*4;for(let q=0;q<3;q++)TB_[t+q]=hf(Hd[b*3+q])}
+  plant(A,Hd,bp,sc,X,Y0);
+  OUT.push({bp,bs,bz,hd:Hd,sc})});
+ const an={};for(const g in PD.an){const{Q,H,F,W}=PD.an[g];an[g]={Q,H,F,W}}
+ /* creases (slope across, slope along, height) and strands of hair (shade, cover, tilt), both tile */
+ const pics=(()=>{const N=256,H=new Float32Array(N*N),r=[];let q=9176;const rn=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<4096;i++)r.push(rn());
+ const vn=(x,y,px,py,o)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,a=f*f*(3-2*f),b=g*g*(3-2*g),h=(u,v)=>r[(((u%px+px)%px)*57+((v%py+py)%py)*131+o)&4095];return(h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b},rg=v=>{const a=1-Math.abs(2*v-1);return a*a*(3-2*a)};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,w=vn(u*3,v*3,3,3,11)*1.3,w2=vn(u*4,v*5,4,5,777);H[y*N+x]=rg(vn(u*2+w*.7,v*8+w*1.5,2,8,301))*.62*(.35+.9*w2)+rg(vn(u*4+w2,v*15+w*2,4,15,911))*.26*w2+vn(u*3,v*4,3,4,1501)*.25}
+ const d=new Uint8Array(N*N*4),c8=v=>Math.max(0,Math.min(255,Math.round(v)));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(y*N+x)*4,g=(X,Y)=>H[((Y+N)%N)*N+(X+N)%N],gx=(g(x+1,y)-g(x-1,y))*N/2/.55,gy=(g(x,y+1)-g(x,y-1))*N/2/.55;d[o]=c8(127.5+gx/14.5*127.5);d[o+1]=c8(127.5+gy/14.5*127.5);d[o+2]=c8(g(x,y)*230);d[o+3]=255}
+ const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
+ for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}return[d,e]})();
+ return{an,av:OUT,TB:TB_,NK,pics}};
+/* fn as text to one of the helpers beside the page (woken in page.html), with these arguments; give(answer): the buffers that are handed over, not copied. They take turns; each does its jobs one after another.
+   Fails where there is none, or something goes wrong in it: then the page does it itself */
+const HAND_={n:0,J:new Map(),end(){for(const w of window.HANDS||[])w.terminate();window.HANDS=[];for(const j of HAND_.J.values())j.no(Error('no helper'));HAND_.J.clear()}},
+ beside=(fn,args,give)=>new Promise((r,no)=>{const H=window.HANDS||[],i=HAND_.n++,w=H[i%H.length];if(!w)return no(Error('no helper'));HAND_.J.set(i,{r,no});
+  w.onmessage=e=>{const[i,v]=e.data,j=HAND_.J.get(i);HAND_.J.delete(i);if(j)v===undefined?j.no(Error('helper')):j.r(v)};w.onerror=w.onmessageerror=e=>{e.preventDefault?.();HAND_.end()};
+  try{w.postMessage([i,''+fn,''+give,args])}catch(e){HAND_.J.delete(i);no(e)}}),
+ bodyJob=(P,u)=>beside(bodies,[{par:P.par,an:P.an,av:P.av.map(({g,b,h,y})=>({g,b,h,y}))},u,LITE,BONEK.KB,BONEK.NK],r=>{const B=[r.TB.buffer,...r.pics.map(a=>a.buffer)];for(const o of[...Object.values(r.an),...r.av])for(const k in o)if(o[k].buffer)B.push(o[k].buffer);return B});
+/* poured paint: folded ribbons of dark and bright red with veins of white, as on the tunnel walls at the 2026 final (pour in 07_led_content.js). L: sheets to paint, [width, height, seed, how much white]; each comes back at no
+   more than 420 points a side. Nothing but arithmetic, so the helper has them ready (SWIRL) before the screens and banners are drawn */
+const swirls=L=>{const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));return L.map(([w,h,sd,wht])=>{const q=Math.min(1,420/Math.max(w,h)),W=Math.max(8,w*q|0),H=Math.max(8,h*q|0),d=new Uint8ClampedArray(W*H*4),RT=new Float64Array(16384).fill(-1),/* the same few hundred grid points are asked for at every pixel */r=(m,n)=>{const k=(m+32)*128+n+32,ok=m>=-32&&m<96&&n>=-32&&n<96;if(ok&&RT[k]>=0)return RT[k];let v=Math.sin(m*127.1+n*311.7+sd*74.7)*43758.5453;v-=Math.floor(v);if(ok)RT[k]=v;return v},N=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),f=a-i,e=b-j,s=f*f*(3-2*f),t=e*e*(3-2*e);return lerp(lerp(r(i,j),r(i+1,j),s),lerp(r(i,j+1),r(i+1,j+1),s),t)},P=[[74,9,15],[112,14,21],[165,20,28],[126,15,22],[201,33,40],[96,12,18],[178,24,31],[84,10,16]],L=2.6/Math.min(W,H);
+ for(let b=0;b<H;b++)for(let a=0;a<W;a++){const X=a*L,Y=b*L,p=N(X*1.1+3,Y*1.1),r=N(X*1.1+p*3.1,Y*1.1+7+p*2.2),f=N(X*.9+r*3.4,Y*.9+p*3.0+2),v=f*11+r*3,k=Math.floor(v),t=v-k,A=P[((k%8)+8)%8],B=P[(((k+1)%8)+8)%8],m=clamp((t-.90)*10,0,1),o=(b*W+a)*4,z=N(X*.55+r*1.6+20,Y*.55+p*1.4),wz=clamp((z-(1-wht*.55))*26,0,1),pk=clamp((z-(1-wht*.55)+.018)*40,0,1)*(1-wz);for(let i=0;i<3;i++){let C_=lerp(A[i],B[i],m);C_=lerp(C_,[225,90,104][i],pk*.7);C_=lerp(C_,[250,240,241][i]*(1-.10*Math.abs(Math.sin(v*1.7))),wz);d[o+i]=C_}d[o+3]=255}return{W,H,d}})},
+ SWIRL=new Map(),SWIRLS=[[1760,256,3,.42],[1760,256,8,.35],[384,196,5,.55],[384,196,6,.55],[1024,72,4,.3],[1024,72,9,.3],[288,1139,11,.62],[288,1139,17,.40],[256,620,21,.5]];
+const SWIRLJ=mobile?null:beside(swirls,[SWIRLS],r=>r.map(e=>e.d.buffer)).then(r=>r.forEach((e,i)=>SWIRL.set(SWIRLS[i].join(),e)),()=>{});
+/* the three sheets of dirt (02d_wear.js), S points a side, and with half each at half that size as well: drawn from their own dice and nothing else, so on computers a helper draws them. Answer: [wide, bytes] of each */
+const wearSheets=(S,half)=>{const canv0=z=>{let c;if(typeof document==='undefined')c=new OffscreenCanvas(z,z);else{c=document.createElement('canvas');c.width=c.height=z}return[c,c.getContext('2d',{willReadFrequently:true})]};let s=90210;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},k=S/1024;
+ const sheet=f=>{const[c,g]=canv0(S);g.fillStyle='#000';g.fillRect(0,0,S,S);g.scale(k,k);g.globalCompositeOperation='lighter';g.lineCap=g.lineJoin='round';f(g);return c};
+ const R=a=>`rgba(255,0,0,${a})`,G=a=>`rgba(0,255,0,${a})`,B=a=>`rgba(0,0,255,${a})`;
+ // draw at every wrapped position that can touch the tile
+ const wrap=(g,x,y,rad,f)=>{for(const i of[-1024,0,1024])for(const j of[-1024,0,1024]){const X=x+i,Y=y+j;if(X+rad<0||X-rad>1024||Y+rad<0||Y-rad>1024)continue;g.save();g.translate(X,Y);f(g);g.restore()}};
+ const soft=(g,x,y,rad,col,a,sq=1,rot=0)=>wrap(g,x,y,rad,g=>{g.rotate(rot);g.scale(1,sq);const q=g.createRadialGradient(0,0,0,0,0,rad);q.addColorStop(0,col(a));q.addColorStop(.55,col(a*.55));q.addColorStop(1,col(0));g.fillStyle=q;g.fillRect(-rad,-rad,rad*2,rad*2)});
+ const blob=(rad,rough)=>{const N=26,ph=[r()*6.3,r()*6.3,r()*6.3],P=[];for(let i=0;i<N;i++){const a=i/N*6.2832,q=rad*(1+rough*(.5*Math.sin(a*2+ph[0])+.32*Math.sin(a*3+ph[1])+.22*Math.sin(a*7+ph[2])));P.push([Math.cos(a)*q,Math.sin(a)*q])}return P};
+ const path=(g,P,close=true)=>{g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));close&&g.closePath()};
+ const near=sheet(g=>{
+  for(let i=0;i<16;i++)soft(g,r()*1024,r()*1024,70+r()*150,R,.07+r()*.13,.5+r()*.5,r()*3);
+  // dried spills: a filled shape with a darker tide mark, and the drops that jumped out of it
+  for(let i=0;i<20;i++){const x=r()*1024,y=r()*1024,q=9+r()*r()*62,P=blob(q,.42),a=.08+r()*.22,m=[...Array(9)].map(()=>[r()*6.3,q*(1.05+r()*1.1),1+r()*3.4]);wrap(g,x,y,q*3,g=>{path(g,P);g.fillStyle=R(a);g.fill();g.lineWidth=1.6+r()*0;g.strokeStyle=R(a*.9);g.stroke();for(const[t,d,w]of m){g.fillStyle=R(a*1.3);g.beginPath();g.arc(Math.cos(t)*d,Math.sin(t)*d,w,0,7);g.fill()}})}
+  // drips from a carried cup or bin bag, in a wandering line
+  for(let i=0;i<9;i++){let x=r()*1024,y=r()*1024,a=r()*6.3;const L=16+r()*30;for(let j=0;j<L;j++){const w=1.1+r()*2.6;wrap(g,x,y,6,g=>{g.fillStyle=R(.34);g.beginPath();g.ellipse(0,0,w,w*(.7+r()*0),a,0,7);g.fill()});x+=Math.cos(a)*(10+r()*22);y+=Math.sin(a)*(10+r()*22);a+=(r()-.5)*.5}}
+  // gum: trodden flat, mostly near black, some still pale. It gathers in clusters
+  const cl=[...Array(9)].map(()=>[r()*1024,r()*1024]);for(let i=0;i<250;i++){const c=cl[i%9],u=r()<.55,x=(u?c[0]+(r()+r()-1)*230:r()*1024),y=(u?c[1]+(r()+r()-1)*230:r()*1024),w=1.2+r()*r()*2.4,e=.7+r()*.3,ro=r()*3,pale=r()<.24,a=.35+r()*.6;wrap(g,(x+1024)%1024,(y+1024)%1024,6,g=>{g.fillStyle=pale?B(a*.7):G(a);g.beginPath();g.ellipse(0,0,w,w*e,ro,0,7);g.fill()})}
+  // salts and scuffs
+  for(let i=0;i<22;i++)soft(g,r()*1024,r()*1024,14+r()*60,B,.05+r()*.12,.4+r()*.6,r()*3);
+  for(let i=0;i<46;i++){const x=r()*1024,y=r()*1024,a=r()*6.3,L=8+r()*56,b=(r()-.5)*14,al=.10+r()*.22,w=.7+r()*1.5,dk=r()<.45;wrap(g,x,y,L+20,g=>{g.rotate(a);g.lineWidth=w;g.strokeStyle=dk?R(al):B(al);g.beginPath();g.moveTo(-L/2,0);g.quadraticCurveTo(0,b,L/2,0);g.stroke()})}});
+ const far=sheet(g=>{
+  for(let i=0;i<34;i++){const x=r()*1024,y=r()*1024,q=26+r()*r()*190;soft(g,x,y,q,R,.10+r()*.24,.35+r()*.6,r()*3)}
+  // damp marks with a real edge, drying from the outside in
+  for(let i=0;i<20;i++){const x=r()*1024,y=r()*1024,q=10+r()*54,P=blob(q,.6),P2=P.map(p=>[p[0]*.72,p[1]*.72]),a=.08+r()*.14;wrap(g,x,y,q*2.2,g=>{path(g,P);g.fillStyle=R(a);g.fill();path(g,P2);g.fillStyle=R(a*.8);g.fill()})}
+  for(let i=0;i<26;i++)soft(g,r()*1024,r()*1024,30+r()*130,B,.10+r()*.22,.35+r()*.6,r()*3);
+  // tracks: vans in pairs, trolleys and bikes in single lines, all bending a little
+  const curve=(x,y,a,b,L,w,al)=>wrap(g,x,y,L+20,g=>{g.rotate(a);g.lineWidth=w;g.strokeStyle=G(al);g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,b,L,b*.1);g.stroke()});
+  for(let i=0;i<13;i++){const x=r()*1024,y=r()*1024,a=r()*6.3,b=(r()-.5)*260,L=160+r()*330,al=.20+r()*.3;for(const o of[-17,17])for(const z of[-1.6,1.6])curve(x-Math.sin(a)*(o+z),y+Math.cos(a)*(o+z),a,b,L,2.2,al)}
+  for(let i=0;i<24;i++)curve(r()*1024,r()*1024,r()*6.3,(r()-.5)*200,60+r()*200,.9,.25+r()*.4)});
+ const wall=sheet(g=>{// canvas y runs down; the shader turns it over
+  for(let i=0;i<170;i++){const x=r()*1024,y=r()*1024,L=60+r()*r()*620,w=1+r()*r()*16,a=.05+r()*.17,pale=r()<.2,C_=pale?B:R;wrap(g,x,y,L+20,g=>{const q=g.createLinearGradient(0,0,0,L);q.addColorStop(0,C_(a));q.addColorStop(.12,C_(a*1.1));q.addColorStop(1,C_(0));g.fillStyle=q;g.beginPath();g.moveTo(-w/2,0);g.lineTo(w/2,0);g.quadraticCurveTo(w*.5+3*Math.sin(i),L*.5,w*.16,L);g.lineTo(-w*.16,L);g.quadraticCurveTo(-w*.5+3*Math.sin(i),L*.5,-w/2,0);g.fill()})}
+  for(let i=0;i<40;i++)soft(g,r()*1024,r()*1024,30+r()*170,G,.07+r()*.2,.3+r()*.7,r()*3);
+  for(let i=0;i<14;i++)soft(g,r()*1024,r()*1024,12+r()*50,B,.10+r()*.25,.3+r()*.4,r()*.6);
+  for(let i=0;i<60;i++){const x=r()*1024,y=r()*1024,q=1+r()*3;wrap(g,x,y,6,g=>{g.fillStyle=G(.3);g.beginPath();g.arc(0,0,q,0,7);g.fill()})}});
+ const now=c=>[c.width,c.getContext('2d').getImageData(0,0,c.width,c.height).data];return[near,far,wall].flatMap(c=>{const o=[now(c)];if(half){const[h,g]=canv0(S/2);g.drawImage(c,0,0,S/2,S/2);o.push(now(h))}return o})};
+/* the road field (02c_road_field.js): signed metres to the edge of the carriageway on every square metre of the map, and the line of the kerbs. lines: the streets, m: one of the main classes; RFW, RFH, x0_, n0_: size
+   and corner of the map; KRAD: how round the corners are. The lines are settled a tenth of a second before this is wanted, so a helper makes it meanwhile */
+const roadField=(lines,RFW,RFH,x0_,n0_,KRAD)=>{const N=RFW*RFH,d1=new Float32Array(N).fill(9),dm=new Float32Array(N).fill(9),dc=new Float32Array(N).fill(9);
+ // the distance to one segment, written along each row only as far as it can matter (9 m from the edge)
+ const splat=(A,ax,an,bx,bn,hw,R)=>{const x0=ax-x0_,y0=n0_-an,x1=bx-x0_,y1=n0_-bn,q=hw+R,i0=Math.max(0,Math.ceil(Math.min(x0,x1)-q)),i1=Math.min(RFW-1,Math.floor(Math.max(x0,x1)+q)),j0=Math.max(0,Math.ceil(Math.min(y0,y1)-q)),j1=Math.min(RFH-1,Math.floor(Math.max(y0,y1)+q)),dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1e-6,r=hw+9.01,r2=r*r,ad=Math.abs(dy)>1e-9,sp=ad?r*Math.sqrt(L)/Math.abs(dy):0,m=ad?dx/dy:0;
+  for(let j=j0;j<=j1;j++){let a=i0,b=i1;if(ad){const c=x0+(j-y0)*m;a=Math.max(a,Math.ceil(c-sp));b=Math.min(b,Math.floor(c+sp))}const fy=j-y0,o=j*RFW;for(let i=a;i<=b;i++){const fx=i-x0;let t=(fx*dx+fy*dy)/L;t=t<0?0:t>1?1:t;const ex=fx-dx*t,ey=fy-dy*t,e=ex*ex+ey*ey;if(e>r2)continue;const d=Math.sqrt(e)-hw,k=o+i;if(d<A[k])A[k]=d}}};
+ for(const l of lines){const m=l.m;for(let i=2;i<l.p.length;i+=2){splat(d1,l.p[i-2],l.p[i-1],l.p[i],l.p[i+1],l.w/2,7);if(m)splat(dm,l.p[i-2],l.p[i-1],l.p[i],l.p[i+1],l.w/2,7)}}
+ // marching squares; returns linked chains of [x,n]
+ // a line crosses each grid edge at most once, so every edge has at most two neighbours: two plain arrays hold the whole web. Edges keep the order they were met in
+ const e0=new Int32Array(N*2),e1=new Int32Array(N*2),contour=(A,iso)=>{const K=[],ln=(a,b)=>{if(!e0[a]){e0[a]=b+1;K.push(a)}else e1[a]=b+1;if(!e0[b]){e0[b]=a+1;K.push(b)}else e1[b]=a+1};
+  for(let j=0;j<RFH-1;j++){let k=j*RFW,l=(A[k]<iso?1:0)|(A[k+RFW]<iso?8:0);for(let i=0;i<RFW-1;i++,k++){const r=(A[k+1]<iso?2:0)|(A[k+RFW+1]<iso?4:0),m=l|r;l=(r>>1&1)|(r<<1&8);if(m===0||m===15)continue;
+   const T=k*2,R=(k+1)*2+1,B=(k+RFW)*2,L=k*2+1;
+   if(m===1||m===14)ln(L,T);else if(m===2||m===13)ln(T,R);else if(m===4||m===11)ln(R,B);else if(m===8||m===7)ln(B,L);else if(m===3||m===12)ln(L,R);else if(m===6||m===9)ln(T,B);else if(m===5){ln(L,B);ln(T,R)}else{ln(L,T);ln(R,B)}}}
+  const O=[],P=q=>{const k=q>>1,i=k%RFW,j=(k-i)/RFW,v=q&1,a=A[k],t=(iso-a)/(A[k+(v?RFW:1)]-a);return[x0_+i+(v?0:t),n0_-j-(v?t:0)]},
+   walk=s=>{const o=[s];let c=s;for(;;){const a=e0[c]-1,b=e1[c]-1;e0[c]=-1;const q=a>=0&&e0[a]!==-1?a:b>=0&&e0[b]!==-1?b:-1;if(q<0)break;o.push(q);c=q}return o};
+  for(const k of K)if(!e1[k]&&e0[k]!==-1)O.push(walk(k).map(P));for(const k of K)if(e0[k]!==-1){const o=walk(k).map(P);if(o.length>3){o.push(o[0]);o.loop=true}O.push(o)}
+  for(const k of K)e0[k]=e1[k]=0;return O};
+ // grow then shrink by the kerb radius: inside corners become arcs
+ // the outline has a point every metre; along a straight stretch the ones between say nothing new (4 mm)
+ for(const c of contour(d1,KRAD))for(let i=0;i<c.length-1;){const[ax,an]=c[i];let j=i+1;for(;j+1<c.length&&j-i<14;j++){const dx=c[j+1][0]-ax,dn=c[j+1][1]-an,L=Math.sqrt(dx*dx+dn*dn)||1e-9;let ok=true;for(let k=i+1;k<=j&&ok;k++)ok=Math.abs((c[k][0]-ax)*dn-(c[k][1]-an)*dx)<.004*L;if(!ok)break}splat(dc,ax,an,c[j][0],c[j][1],0,7.5);i=j}
+ const f=new Float32Array(N);for(let k=0;k<N;k++)f[k]=d1[k]===9?9:d1[k]<KRAD?Math.max(Math.min(d1[k],KRAD-Math.min(dc[k],7.5)),d1[k]-1.9):d1[k];
+ return{f,dm,kerb:contour(f,0)}};

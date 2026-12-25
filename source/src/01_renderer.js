@@ -84,12 +84,14 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
  arrNew=(sz,n,rep=true)=>{const t=new THREE.DataArrayTexture(null,sz,sz,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?PHONE.aniso:8;t.source.dataReady=false;t.needsUpdate=true;renderer.initTexture(t);return t},
  arrPut=(t,i,im,lv=0)=>TA_(t,(gl,T)=>{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texSubImage3D(T,lv,0,0,i,im.width,im.height,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}),
  // smaller copies are made from level lv down; lod: the sharpest level in use, where a fraction blends two
+ /* a sheet drawn in ordinary memory goes up as plain numbers: handed over as a canvas it took three times as long */sheetNow=c=>c.getContext('2d').getImageData(0,0,c.width,c.height),
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
  bmp=(src,sz)=>taken(src)||bmp_(src,sz),bmp_=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
 await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));
+const WEARJ=mobile?Promise.reject():beside(wearSheets,[TAS,TA0],r=>r.map(e=>e[1].buffer));WEARJ.catch(()=>{});
 // pictures of the shop rooms: decoded beside the build, from the moment the file is here
 SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
 // the pictures land while the town is being made; 18_sky_sun_light.js waits for them
@@ -103,7 +105,7 @@ if(!mobile){const on=(f,go)=>SLO.file(f).then(ok=>{if(ok)go()}),img=s=>ahead(s,l
  on('data/cars.js',()=>{for(const d of WCARS)z(d.lod.z);img(WSEAT)});
  on('data/shops.js',()=>{for(const q of WSHOPS.fonts)ahead(q[2],fontOf(q))});
  on('data/rider.js',()=>z(WRIDER.z));
- on('data/people.js',()=>{const P=WPPL;z(P.cn.z);const u=inflate_(P.z);ahead(P.z,u);ahead('faces',u.then(u=>createImageBitmap(new Blob([u.subarray(P.fc[0],P.fc[0]+P.fc[1])],{type:'image/webp'}),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})))})}
+ on('data/people.js',()=>{const P=WPPL;z(P.cn.z);const u=inflate_(P.z);ahead(P.z,u);ahead('bodies',u.then(u=>bodyJob(P,u)));ahead('faces',u.then(u=>createImageBitmap(new Blob([u.subarray(P.fc[0],P.fc[0]+P.fc[1])],{type:'image/webp'}),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})))})}
 // flat until the relief arrives (04a_relief.js)
 {const d=new Uint8Array(4*NA).map((_,i)=>i%4===2||i%4===3?255:128),t=new THREE.DataArrayTexture(d,1,1,NA);t.needsUpdate=true;U.tN.value=t}
 /* phones: a picture of noise as one more layer: R what vn() works out, G what fbm() does (three octaves), 128 cells a side, 4 points a cell */

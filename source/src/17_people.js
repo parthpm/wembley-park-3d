@@ -24,14 +24,8 @@ const ROLL={Male_Adult_06:1.315,Male_Adult_20:.325};
 const PACKC=['#16181b','#1b1d20','#1d2740','#5c1d23','#2b3129','#4a4e53','#17181b','#24467e'];
 /* how far below the nose the lips meet, in millimetres: the darkest line between nose and chin in each body's own picture */
 const LIPY={Male_Adult_01:37.0,Male_Adult_03:30.5,Male_Adult_04:35.5,Male_Adult_06:40.0,Male_Adult_07:41.5,Male_Adult_09:39.0,Male_Adult_10:39.5,Male_Adult_12:37.5,Male_Adult_16:34.5,Male_Adult_17:38.5,Male_Adult_18:39.0,Male_Adult_20:41.5,Business_Male_05:35.0,Business_Male_06:32.5,Sports_Male_04:36.5,Female_Adult_02:32.0,Female_Adult_05:25.0,Female_Adult_06:23.5,Female_Adult_08:23.5,Female_Adult_09:30.0,Female_Adult_12:26.5,Female_Adult_14:35.0,Female_Adult_17:35.0,Female_Party_02:36.5,Business_Female_01:37.0,Sports_Female_02:32.0,Female_Child_01:38.0,Male_Child_01:33.0,Male_Child_02:40.5};
-/* two little pictures drawn at start: creases (slope across, slope along, height) and strands of hair (shade, cover, tilt), both tile */
-const TFO={value:null},THA={value:null};{const N=256,H=new Float32Array(N*N),r=[];let q=9176;const rn=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<4096;i++)r.push(rn());
- const vn=(x,y,px,py,o)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,a=f*f*(3-2*f),b=g*g*(3-2*g),h=(u,v)=>r[(((u%px+px)%px)*57+((v%py+py)%py)*131+o)&4095];return(h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b},rg=v=>{const a=1-Math.abs(2*v-1);return a*a*(3-2*a)};
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,w=vn(u*3,v*3,3,3,11)*1.3,w2=vn(u*4,v*5,4,5,777);H[y*N+x]=rg(vn(u*2+w*.7,v*8+w*1.5,2,8,301))*.62*(.35+.9*w2)+rg(vn(u*4+w2,v*15+w*2,4,15,911))*.26*w2+vn(u*3,v*4,3,4,1501)*.25}
- const d=new Uint8Array(N*N*4),c8=v=>Math.max(0,Math.min(255,Math.round(v)));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(y*N+x)*4,g=(X,Y)=>H[((Y+N)%N)*N+(X+N)%N],gx=(g(x+1,y)-g(x-1,y))*N/2/.55,gy=(g(x,y+1)-g(x,y-1))*N/2/.55;d[o]=c8(127.5+gx/14.5*127.5);d[o+1]=c8(127.5+gy/14.5*127.5);d[o+2]=c8(g(x,y)*230);d[o+3]=255}
- const mk=(d,a)=>{const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=a;t.needsUpdate=true;return t};TFO.value=mk(d,1);
- const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
- for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}THA.value=mk(e,4)}
+/* two little pictures (00i_beside.js): creases (slope across, slope along, height) and strands of hair (shade, cover, tilt), both tile */
+const TFO={value:null},THA={value:null};
 /* faces: 59 of them, each stored as detail relative to its own average skin, so that any face can take any skin tone; and the fine masks of the hair cards (data/faces.js) */
 const WF=window.WPPL.face,SKIN=['#dfb79f','#d6a88d','#ca987a','#be8a69','#a97553','#8f5e42','#744832','#5a3525','#45291d','#331e15'].map(K),TFA={value:null},THM={value:null},FINE={value:0};// FINE: 0 until faces and hair masks have arrived (17d_a_people_fine), then up to 1 in a second or so
 for(const[u,c]of[[TFA,4],[THM,1]]){const t=new THREE.DataArrayTexture(new Uint8Array(c).fill(128),1,1,1);t.format=c>1?THREE.RGBAFormat:THREE.RedFormat;t.needsUpdate=true;u.value=t}
@@ -54,7 +48,7 @@ const PK={bin(b){const s=atob(b),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;
   for(const s of E.keys())for(let L=[s],a=s;;){const b=E.get(a)?.values().next().value;if(b===undefined)break;E.get(a).delete(b);if(b===s){if(L.length>3&&L.length<40&&L.every(i=>q.p[i*3]/f[3]<f[1]-.17&&q.p[i*3+1]/f[3]>f[0]-.05))for(let j=1;j<L.length-1;j++)X.push(s,L[j+1],L[j]);break}L.push(a=b)}
   const i=new Uint16Array(q.i.length+X.length);i.set(q.i);i.set(X,q.i.length);q.i=i;return q},
  geo(q){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(q.p,3));g.setAttribute('normal',new THREE.BufferAttribute(q.nr,3));g.setAttribute('uv',new THREE.BufferAttribute(q.uv,2));g.setAttribute('skI',new THREE.BufferAttribute(q.si,4));g.setAttribute('skW',new THREE.BufferAttribute(q.sw,4,true));g.setAttribute('aC',new THREE.BufferAttribute(q.c,1));g.setIndex(new THREE.BufferAttribute(q.i,1));return g}};
-const PD=window.WPPL,PZ_=await inflate(PD.z),psub=([a,n])=>PZ_.subarray(a,a+n),PFC=(taken('faces')||PK.pic(psub(PD.fc))).catch(()=>PK.pic(psub(PD.fc))),CLIP={},PB={KB:[3,4,5,9,13,16,20],
+const PD=window.WPPL,PZ_=await inflate(PD.z),psub=([a,n])=>PZ_.subarray(a,a+n),PFC=(taken('faces')||PK.pic(psub(PD.fc))).catch(()=>PK.pic(psub(PD.fc))),CLIP={},PB={KB:BONEK.KB,
  /* arms on their own: whoever walks or stands can have either arm from one of these rows, or from any moment of another recording, while legs and trunk go on (arms() in 17a_crowd.js).
     For the arm on the right; the left one is its mirror unless it has a line of its own. Where the wrist is, where the fingers point, where the palm looks, where the elbow points, how far the fingers are shut. Metres for hips at 0.92: ahead, up, out */
  ARM:[[[.022,.985,.172,.12,-.90,-.42,0,0,-1,-1,-.1,.30,0]],/* 0 jacket pocket */[[.040,.925,.168,.20,-.93,-.30,0,0,-1,-1,-.1,.28,0]],/* 1 trouser pocket */
@@ -64,61 +58,19 @@ const PD=window.WPPL,PZ_=await inflate(PD.z),psub=([a,n])=>PZ_.subarray(a,a+n),P
   [[-.160,.985,.060,-.15,-.45,-1,-1,0,0,-.35,-.2,1,.35],[-.185,.965,.045,-.15,-.40,-1,-1,0,0,-.35,-.2,1,.25]],/* 5 and behind the back */
   [[.150,1.120,.190,.96,.10,-.30,0,.2,-1,-.45,-1,.35,.45]]/* 6 something over the forearm, or a hand at the zip */,
   [[.300,1.115,.170,.86,.22,-.30,0,.80,-.55,-.35,-1,.30,.16]]/* 7 open in front, by somebody who is telling something */,
-  [[-.020,1.385,.560,.35,-.55,.75,.2,-1,-.3,-.75,-.75,.1,.30]]/* 8 round the shoulders of whoever stands beside */]};window.WPPL=PD.av;delete PD.z;
+  [[-.020,1.385,.560,.35,-.55,.75,.2,-1,-.3,-.75,-.75,.1,.30]]/* 8 round the shoulders of whoever stands beside */]};
+/* the tables of the bodies (00i_beside.js): from the helper, or made here where there is none or it does not answer */
+await WEAR.up;const BO=await Promise.race([taken('bodies')||Promise.reject(),new Promise((r,no)=>setTimeout(no,4000))]).catch(()=>bodies(PD,PZ_,LITE,PB.KB,PB.ARM.length));HAND_.end();window.WPPL=PD.av;delete PD.z;
+{const mk=(d,a)=>{const t=new THREE.DataTexture(d,256,256);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=a;t.needsUpdate=true;return t};TFO.value=mk(BO.pics[0],1);THA.value=mk(BO.pics[1],4);BO.pics=null}
 {const f32=r=>new Float32Array(psub(r).slice().buffer),NB=22,BN=52,PAR=PD.par,nA=PD.av.length;
  let F=0;for(const g in PD.an){CLIP[g]={};for(const[k,f0,n,dur,st]of PD.an[g].c){CLIP[g][k]={k,f0,n,dur,st};F=Math.max(F,f0+n)}}
  const mul=(o,a,b,c,d,e,f,g,h,i)=>{o[i]=a*h+d*e+b*g-c*f;o[i+1]=b*h+d*f+c*e-a*g;o[i+2]=c*h+d*g+a*f-b*e;o[i+3]=d*h-a*e-b*f-c*g};
  /* poses: turn the shared skeleton into skinning rotations and joint positions for each body */
  /* Fingers never move against the hand within a clip. Phones keep them once per clip (two rows each, under the poses) instead of 30 bones in every pose: 10 MB instead of 23.
     The hand's spare number says which clip a pose belongs to */
- let TB_=null;const TB=LITE?NB:BN,NC=LITE?Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,NK=PB.ARM.length,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW,hf=THREE.DataUtils.toHalfFloat;TB_=new Uint16Array(W*H*4);
- for(const g in PD.an){const A=PD.an[g];A.Q=new Int16Array(A.n*88);{const u=psub(A.q);for(let i=0,at=0;i<88;i++)at=PK.un(u,at,A.n,A.Q,i,88,8)}A.H=new Int16Array(A.h[1]/2);{const u=psub(A.h),m=A.h[1]/6;for(let i=0;i<3;i++)PK.un(u,i*m*2,m,A.H,i,3)}A.F=new Int16Array(psub(A.f).slice().buffer);A.W=new Float32Array(F*BN*4);
-  /* the recorded hands are held open, almost flat. At rest a hand is half closed, more so towards the little finger, and round a handle it is shut. Every joint of a finger bends about its own z */
-  A.c.forEach(([k],ci)=>{if(/^(w[123qsfb]|i[12]|ls|rn)$/.test(k))for(let i=0;i<30;i++){const f=i%15/3|0,j=i%3,g=k==='wb'&&i>14,a=(f?g?[.60,.95,.45][j]:[.20,.42,.24][j]*(.7+f*.16):g?[0,.4,.5][j]:[0,.12,.22][j])/2,o=(ci*30+i)*4,s=Math.sin(a),c=Math.cos(a),[w,x,y,z]=A.F.subarray(o,o+4);A.F[o]=w*c-z*s;A.F[o+1]=x*c+y*s;A.F[o+2]=y*c-x*s;A.F[o+3]=z*c+w*s}});
-  A.c.forEach(([k,f0,n],ci)=>{for(let f=f0;f<f0+n;f++)for(let b=0,m=LITE&&f>f0?NB:BN;b<m;b++){const o=(f*BN+b)*4;if(b<NB){const q=(f*NB+b)*4;A.W[o]=A.Q[q+1]/32767;A.W[o+1]=A.Q[q+2]/32767;A.W[o+2]=A.Q[q+3]/32767;A.W[o+3]=A.Q[q]/32767}else{const p=(f*BN+PAR[b])*4,q=(ci*30+b-NB)*4,w=A.W;mul(w,w[p],w[p+1],w[p+2],w[p+3],A.F[q+1]/32767,A.F[q+2]/32767,A.F[q+3]/32767,A.F[q]/32767,o)}}})}
-  function plant(A,Hd,bp,sc,X,Y0){
-  // Anchor the heel on landing and the ball on push-off, relative to the flat foot under the hip.
-  // Move the ankle and toes together, limiting the adjustment where a shoe is coming off the ground.
-  for(const [,f0,n,,st] of A.c)if(st)for(let s=0;s<2;s++){
-   const b=16+s*4,h=b*3,o=f0*49+35+s*7;let mid=0,min=1e6;
-   for(let j=0;j<n;j++){const r=o+j*49,d=Math.abs(bp[r+4])+2*bp[r+5];if(d<min){min=d;mid=j}}
-   const m=o+mid*49;
-   for(let j=-(n>>1);j<n-(n>>1);j++){
-    const i=(mid+j+n)%n,r=o+i*49;
-    if(!j||bp[r+5]>.22)continue;
-    const x=j<0?-.055*Hd[1]/.92:Hd[h+3]-Hd[h],y=-Hd[h+1],z=j<0?0:Hd[h+5]-Hd[h+2];
-    let dx=-j*st*sc/n,dz=0,dy=0;
-    for(let k=0;k<2;k++){
-     const q=k?m:r,a=bp[q],c=bp[q+1],d=bp[q+2],w=bp[q+3],u=2*(c*z-d*y),v=2*(d*x-a*z),t=2*(a*y-c*x),sign=k?1:-1;
-     dx+=sign*(bp[q+4]+w*u+c*t-d*v);dz+=sign*(bp[q+6]+w*t+a*v-c*u);
-     if(!k)dy=bp[q+5]+y+w*v+d*u-a*t;
-    }
-    const slip=Math.max(Math.abs(dx),Math.abs(dz)),w=Math.min(1,(.04-dy)*40,(.075-slip)*25);
-    // If a swinging heel would scuff for several centimetres, clear the surface before landing.
-    const lift=Math.min(.030,Math.max(0,slip-.03)*.7)-dy-.002;
-    if(w<=0&&lift<=0)continue;
-    const l=((Y0+f0+i)*W+X+b*2)*4+4;
-    for(let k=0;k<3;k++){const e=k===1?Math.max(0,lift):Math.max(0,w)*(k?dz:dx);
-     bp[r+4+k]+=e;
-     TB_[l+k]=hf(bp[r+4+k]-(k===1?.9:0));
-     TB_[l+k+8]=hf(THREE.DataUtils.fromHalfFloat(TB_[l+k+8])+e);
-     // Share the shift between thigh and shin.
-     TB_[l+k-8]=hf(THREE.DataUtils.fromHalfFloat(TB_[l+k-8])+e*.5)
-    }
-   }
-  }
-  }
- PD.av.forEach((a,ai)=>{const A=PD.an[a.g],B=new Float32Array(PK.bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);PK.un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=PB.KB,bp=new Float32Array(ROW*K.length*7),bs=new Float32Array(ROW*4),bz=new Float32Array(ROW),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
-  for(let f=0;f<F;f++){const gy_=Y[f]/1e4,first=LITE&&at0.has(f),m=LITE&&!first?NB:BN;if(first)ci=at0.get(f);for(let b=0;b<m;b++){const o=(f*BN+b)*4,w=A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
-    if(!b){P[0]=A.H[f*3]/1e4*sc;P[1]=A.H[f*3+1]/1e4*sc-gy_;P[2]=A.H[f*3+2]/1e4*sc}else{const p=PAR[b],x=Hd[b*3]-Hd[p*3],y=Hd[b*3+1]-Hd[p*3+1],z=Hd[b*3+2]-Hd[p*3+2],qx=S[p*4],qy=S[p*4+1],qz=S[p*4+2],qw=S[p*4+3],tx=2*(qy*z-qz*y),ty=2*(qz*x-qx*z),tz=2*(qx*y-qy*x);P[b*3]=P[p*3]+x+qw*tx+qy*tz-qz*ty;P[b*3+1]=P[p*3+1]+y+qw*ty+qz*tx-qx*tz;P[b*3+2]=P[p*3+2]+z+qw*tz+qx*ty-qy*tx}
-    if(b>=TB){/* a finger as the hand sees it: turn, then shift */const k=b-NB,h=k<15?9:13,t=((Y0+F+1+ci*2+(k/15|0))*W+X+k%15*2)*4,a=-S[h*4],c=-S[h*4+1],d=-S[h*4+2],w=S[h*4+3],turn=(a,c,d,w,x,y,z)=>{const u=2*(c*z-d*y),v=2*(d*x-a*z),r=2*(a*y-c*x);return[x+w*u+c*r-d*v,y+w*v+d*u-a*r,z+w*r+a*v-c*u]};
-     mul(R,a,c,d,w,S[b*4],S[b*4+1],S[b*4+2],S[b*4+3],0);const p=turn(a,c,d,w,P[b*3]-P[h*3],P[b*3+1]-P[h*3+1],P[b*3+2]-P[h*3+2]),r=turn(...R,Hd[b*3],Hd[b*3+1],Hd[b*3+2]);for(let q=0;q<4;q++)TB_[t+q]=hf(R[q]);for(let q=0;q<3;q++)TB_[t+4+q]=hf(p[q]-r[q]+Hd[h*3+q]);continue}
-    const t=((Y0+f)*W+X+b*2)*4;if(LITE&&(b===9||b===13))TB_[t+7]=hf(ci);for(let q=0;q<4;q++)TB_[t+q]=hf(S[b*4+q]);TB_[t+4]=hf(P[b*3]);TB_[t+5]=hf(P[b*3+1]-.9);TB_[t+6]=hf(P[b*3+2])}
-   bs[f*4]=P[21];bs[f*4+1]=P[22];bs[f*4+2]=P[33];bs[f*4+3]=P[34];bz[f]=P[35];// shoulders
-   K.forEach((b,j)=>{const o=(f*K.length+j)*7;for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]})}
-  for(let b=0;b<TB;b++){const t=((Y0+F)*W+X+b*2)*4;for(let q=0;q<3;q++)TB_[t+q]=hf(Hd[b*3+q])}
-  plant(A,Hd,bp,sc,X,Y0);
-  const C=CLIP[a.g];AV.push({n:a.n,g:a.g,bp,bs,bz,hd:Hd,sc,F,cl:C,stride:C.w1.st*sc,dur:C.w1.dur,M:[],ct:[0,0]})});
+ let TB_=null;const TB=LITE?NB:BN,NC=LITE?Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,NK=PB.ARM.length,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW,hf=THREE.DataUtils.toHalfFloat;TB_=BO.TB;
+ for(const g in PD.an)Object.assign(PD.an[g],BO.an[g]);
+ PD.av.forEach((a,ai)=>{const{bp,bs,bz,hd,sc}=BO.av[ai],C=CLIP[a.g];AV.push({n:a.n,g:a.g,bp,bs,bz,hd,sc,F,cl:C,stride:C.w1.st*sc,dur:C.w1.dur,M:[],ct:[0,0]})});BO.av=BO.TB=null;
  Object.assign(PB,{ROW,FK});
  const tB=new THREE.DataTexture(TB_,W,H,THREE.RGBAFormat,THREE.HalfFloatType);TB_=null;/* the functions made in this block would hold on to it */if(!mobile)tB.userData.live=1;/* 17f_l1_pose.js adds to it; phones have no acted scenes, so there the copy in memory (23 MB) goes once the card has it */tB.needsUpdate=true;
   /* the arms on their own: the first moment of standing, with both arms led to where they belong */

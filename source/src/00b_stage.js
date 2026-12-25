@@ -128,9 +128,9 @@ SLO.device=()=>{if(!SLO.full)try{return SLO.sound=window.EAR||(window.EAR=new(wi
 // needed before the ride: keep them coming while the ground and the walls are made
 /* The first cars are prefetched, but only those actually in sight need
    running (CARS0). A slow one must not delay the film or its sound. */
-Promise.all(KEEP.first.map(f=>f.startsWith('car-')?null:SLO.file('data/'+f+'.js'))).then(()=>{window.ENT?.start('files are here');if(!SLO.full)SLO.file('data/sound.js').then(SLO.hall)/* last in the row, so it holds nothing up */});/* on a slow line the opening film waits for them */
+Promise.all(KEEP.first.map(f=>f.startsWith('car-')?null:SLO.file('data/'+f+'.js'))).then(()=>{window.ENT?.start('files are here');if(!SLO.full)SLO.file('data/sound.js').then(()=>window.DOOR&&!LITE||SLO.hall())/* last in the row, so it holds nothing up */});/* on a slow line the opening film waits for them */
 /* opening the sound device blocks the page for 0.1 s, unless the browser's sound service is awake already: asking for the list of devices wakes it without waiting */
-if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>SLO.sound||SLO.device(),()=>{})}catch{}
+if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>window.DOOR&&!LITE/* no film, no hall: the page has better things to do now. It is opened while the card makes the last programs (audioPrep) */||SLO.sound||SLO.device(),()=>{})}catch{}
 /* ---------- a list of numbers that grows without litter ----------
    Shapes used to be gathered in plain lists with push(...a,...b) and then copied into typed arrays; clearing up after that took seconds. This one writes straight into a typed array and doubles it when full.
    add1 to add4, vec3([x,y,z]); length; at(i); out(): a trimmed copy; attr(3): the same as a three.js attribute. push(a,b,...) works too, but makes litter. */

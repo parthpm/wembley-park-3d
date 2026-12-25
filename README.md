@@ -8,7 +8,7 @@ The real Wembley Park in London, built to scale in 3D and running in a browser t
 
 The match is Chelsea v Manchester City. Ride to the Olympic Steps and press <kbd>E</kbd>. You walk through a passage under the lower tier and out into the bowl in time for kick-off, in real time. Both teams are simulated, yet the final finishes the way it did on the day. The game holds 25 moments from the match reports, listed by minute, side and shirt number, and steers play towards each one as it comes due. Any other shot that would beat the keeper leaves the boot a little wider.
 
-The goal is due in the 72nd minute, and if the move for it runs late, the match clock drops to a fifth of its speed until the ball is in. After the final whistle the losing end empties.
+The goal is due in the 72nd minute, and if the move for it runs late, the match clock drops to a fifth of its speed until the ball is in. In your seat, <kbd>Space</kbd> takes you to it: you are behind that goal, a quarter of a minute before the ball goes in. After the final whistle the losing end empties.
 
 <img src="docs/seat.jpg" alt="The pitch over the shoulders of supporters just behind the goal" width="49%"> <img src="docs/steps.jpg" alt="Supporters climbing the Olympic Steps under the arch" width="49%">
 

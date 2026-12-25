@@ -3,11 +3,11 @@
    Kept: anything instanced or marked dynamic, anything small, textures flagged userData.live, and everything with ?keep (scene export). */
 /* a large table in which wide areas are all the same (far from any road, plain grass), cut into squares of 16 by 16; equal squares of one value are kept once. at(i,j) gives the place in .d, the answers are the same to the last bit */
 const thinAt=(I,tw,c)=>(i,j)=>(I[(j>>4)*tw+(i>>4)]<<8|(j&15)<<4|i&15)*c;/* made out here: a function made inside thin would hold on to the large table as well */
-const thin=(A,w,h,c=1)=>{const V=c===4?new Uint32Array(A.buffer,A.byteOffset,w*h):A,tw=w+15>>4,th=h+15>>4,I=new Uint16Array(tw*th),one=new Map(),K=[];
- for(let t=0,b=0;b<th;b++)for(let a=0;a<tw;a++,t++){const x1=Math.min(w,a*16+16),y1=Math.min(h,b*16+16),v=V[b*16*w+a*16];let same=true;for(let y=b*16;y<y1&&same;y++)for(let k=y*w+a*16,e=y*w+x1;k<e;k++)if(V[k]!==v){same=false;break}
+const thinGo=function*(A,w,h,c=1){const V=c===4?new Uint32Array(A.buffer,A.byteOffset,w*h):A,tw=w+15>>4,th=h+15>>4,I=new Uint16Array(tw*th),one=new Map(),K=[];
+ for(let t=0,b=0;b<th;b++,yield)for(let a=0;a<tw;a++,t++){const x1=Math.min(w,a*16+16),y1=Math.min(h,b*16+16),v=V[b*16*w+a*16];let same=true;for(let y=b*16;y<y1&&same;y++)for(let k=y*w+a*16,e=y*w+x1;k<e;k++)if(V[k]!==v){same=false;break}
   let n=same?one.get(v):undefined;if(n===undefined){n=K.length;K.push(t);if(same)one.set(v,n)}I[t]=n}
- const D=new V.constructor(K.length*256);K.forEach((t,n)=>{const a=t%tw*16,b=(t/tw|0)*16,W=Math.min(16,w-a),H=Math.min(16,h-b);if(W<16||H<16)D.fill(V[b*w+a],n*256,n*256+256);for(let y=0;y<H;y++)D.set(V.subarray((b+y)*w+a,(b+y)*w+a+W),n*256+y*16)});
- return{d:c===4?new Uint8Array(D.buffer):D,at:thinAt(I,tw,c)}};
+ const D=new V.constructor(K.length*256);for(let n=0;n<K.length;n++){if(n%256===255)yield;const t=K[n],a=t%tw*16,b=(t/tw|0)*16,W=Math.min(16,w-a),H=Math.min(16,h-b);if(W<16||H<16)D.fill(V[b*w+a],n*256,n*256+256);for(let y=0;y<H;y++)D.set(V.subarray((b+y)*w+a,(b+y)*w+a+W),n*256+y*16)}
+ return{d:c===4?new Uint8Array(D.buffer):D,at:thinAt(I,tw,c)}},thin=(...a)=>{const g=thinGo(...a);for(;;){const r=g.next();if(r.done)return r.value}};
 /* the numbers of a finished array go back at once. Safari clears old things away only every few seconds, and by then a few hundred MB have come together; moved into a buffer of length nothing they are free the same moment. Only for arrays nobody else reads */
 const gone=o=>{const b=o.buffer;if(b.transfer&&o.byteLength===b.byteLength)b.transfer(0)};
 /* A list that is written anew for every picture often comes out as it was: cars that stand, trees as you ride past, the colours of both. Sent all the same, that was 20 MB a second, and a phone gets warm from it.

@@ -10,7 +10,8 @@ window.KEEP=(()=>{const H=/*PRINTS*/{},/* other pages live at the same address: 
  /* the file that answers for f. part: only this entry of it (one recording, one body), where site.py has cut the file up (source/pieces.cjs); on the page in one file it is the whole */
  pick(f,part){if(K.phone)f=f.replace(K.small,'data/$1-p.js');if(part!==undefined){const p=f.replace(/\.js$/,'.'+part+'.js');if(H[p])return p}return f},
  /* tries of this browser that did not live to the end (00_imports.js counts them), and whether this page is the light one */
- fails:(()=>{try{const a=JSON.parse(localStorage.getItem('wpu-try')||'null');return a&&Date.now()-a.t<9e5?a.n:0}catch{return 0}})()};
+ /* a ride that ended without a goodbye was ended by the phone, for want of memory (the mark is left by 20y_in_the_hand.js): for a day this phone gets the lighter form at once */
+ fails:(()=>{let frail=0;try{if(matchMedia('(pointer:coarse)').matches){if(sessionStorage.getItem('wpu-riding'))localStorage.setItem('wpu-frail',Date.now());sessionStorage.removeItem('wpu-riding');frail=Date.now()-(+localStorage.getItem('wpu-frail')||0)<864e5?1:0}}catch{}try{const a=JSON.parse(localStorage.getItem('wpu-try')||'null');return Math.max(frail,a&&Date.now()-a.t<9e5?a.n:0)}catch{return frail}})()};
 {const q=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches;K.phone=q.has('lite')||touch||K.fails>0;
  K.plainCars=q.has('lite')?+q.get('lite')>=2:+touch+K.fails>=2;K.rooms=!K.plainCars&&!q.has('norooms')}
 /* how fast is the line? Megabits a second while anything was on its way. far(): how much earlier than on a good line things must be asked for, 1 to 3 */

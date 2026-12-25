@@ -307,22 +307,26 @@ const PAVE=paveRep(`int md=uPv>2.5?vK.w>4.5?0:2${/* kerbs and pavements, 16b_str
  vec2 gw=vW.xz;vec3 fN=vec3(0.,1.,0.);if(md==1){fN=normalize(cross(dFdx(vW),dFdy(vW)));if(abs(fN.y)<.45)gw=vec2(vW.x*abs(fN.z)+vW.z*abs(fN.x),vW.y)+7.;}else if(md==2)gw=vK.xy;gSetup(gw,vW);
  pave(md,gw,diffuseColor.rgb,fN);diffuseColor.rgb=gC;`),paveM=(m,deck,cls)=>{m.userData.k='pave';m.userData.u={uDeck:{value:deck},uPv:{value:cls},uHole:{value:0},uCore:{value:tCore},uBig:{value:tBig}};return patch(m,'attribute vec4 aK;varying vec4 vK;varying vec3 vW;','vW=(modelMatrix*vec4(transformed,1.)).xyz;vK=aK;','#define DECKS\nuniform float uPv,uHole;varying vec4 vK;varying vec3 vW;'+LMG+GSH,PAVE)},
  mPave=(c,cls=0)=>paveM(M(c,.88,0,{side:2,vertexColors:true}),1,cls),groundMat=()=>paveM(M(0xffffff,.92,0,{vertexColors:true}),0,-1);
-/* Phones: the ground in tiles of 128 m, each in four versions that share the same corners: every bump, and three coarser ones for farther away (01e_cut.js picks by distance).
+/* The ground in tiles of 128 m, each in four versions that share the same corners: every bump, and three coarser ones for farther away (01e_cut.js picks by distance).
    A triangle is halved only where the coarse one would be off by more than its version allows; it may lie lower than the truth, hardly higher, so it never comes through a road or a kerb.
+   Computers begin the coarser ones so far out that what is off is less than half a point of the picture there: 7 cm from 130 m, 18 cm from 330 m, 45 cm from 800 m (GTILE).
    The rim of a tile always keeps every corner: neighbours of different versions meet without a crack. */
 // Terrain planes have up to 160,000 points. Write straight to the final arrays
 // in PlaneGeometry order, including the same diagonals, UVs and float rounding.
-function terrainSheet(width,height,sx,sy){
+/* tiles: the triangles written in squares of 16 by 16 cells and not row by row, so that a run of them is a place and not a line through half of London (01e_cut.js leaves out what is not in view) */
+function terrainSheet(width,height,sx,sy,tiles){
  const g=new THREE.PlaneGeometry(width,height),nx=sx+1,n=nx*(sy+1),dx=width/sx,dy=height/sy,
   p=new Float32Array(n*3),u=new Float32Array(n*2),d=new Float32Array(n*3),I=n>65535?new Uint32Array(sx*sy*6):new Uint16Array(sx*sy*6);
  for(let j=0,k=0;j<=sy;j++)for(let i=0;i<=sx;i++){
   const a=j*nx+i,b=a+nx;
   p[a*3]=i*dx-width/2;p[a*3+1]=-(j*dy-height/2);d[a*3+2]=1;u[a*2]=i/sx;u[a*2+1]=1-j/sy;
-  if(i<sx&&j<sy){I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1}
+  if(!tiles&&i<sx&&j<sy){I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1}
  }
+ if(tiles)for(let t=0,k=0;t<sy;t+=16)for(let l=0;l<sx;l+=16)for(let j=t;j<sy&&j<t+16;j++)for(let i=l;i<sx&&i<l+16;i++){const a=j*nx+i,b=a+nx;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1}
  g.parameters.widthSegments=sx;g.parameters.heightSegments=sy;
  g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(d,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g
 }
+const GTILE=PHONE||{fine:[130,330,800],bump:[7,18,45],over:2.5};
 const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=32,I=g.index.array,has=new Uint8Array(CX*CZ),S=B+1,E=new Float32Array(S*S),KL=fine.length+1,out=Array.from({length:KL},(_,i)=>new Grow(i?I.length>>1:0,Uint32Array)),T=[];
  out[0].a=I; // after the occupancy pass the original index can hold the same cells in tile order
  for(let c=0;c<I.length;c+=6){const a=I[c],i=a%NX,j=(a-i)/NX;has[j*CX+i]=1}
@@ -330,8 +334,8 @@ const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=32,I=g.index.ar
   for(let y=0;y<d;y++)for(let x=0;x<w;x++){const h=th[V(x,y)];if(h<lo)lo=h;if(h>hi)hi=h;if(!has[(tj+y)*CX+ti+x]){all=false;continue}const a=V(x,y),b=a+NX;out[0].add3(a,b,a+1);out[0].add3(b,b+1,a+1)}
   if(!all)for(let l=1;l<KL;l++)for(let k=at[0];k<out[0].length;k++)out[l].add1(I[k]);else{const H=(x,y)=>th[V(x,y)],nT=B*B*2-2,nP=nT-B*B;E.fill(0);for(let k=0;k<S;k++)E[k]=E[B*S+k]=E[k*S]=E[k*S+B]=1e6;
    for(let k=nT-1;k>=0;k--){let id=k+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;if(id&1)bx=by=cx=B;else ax=ay=cy=B;while((id>>=1)>1){const mx=(ax+bx)>>1,my=(ay+by)>>1;if(id&1){bx=ax;by=ay;ax=cx;ay=cy}else{ax=bx;ay=by;bx=cx;by=cy}cx=mx;cy=my}
-    const mx=(ax+bx)>>1,my=(ay+by)>>1,q=(H(ax,ay)+H(bx,by))/2-H(mx,my),m=my*S+mx;let e=q>0?q*PHONE.over:-q;if(k<nP)e=Math.max(e,E[((ay+cy)>>1)*S+((ax+cx)>>1)],E[((by+cy)>>1)*S+((bx+cx)>>1)]);if(e>E[m])E[m]=e}
-   for(let l=1;l<KL;l++){const o=out[l],tol=PHONE.bump[l-1],cut=(ax,ay,bx,by,cx,cy)=>{const mx=(ax+bx)>>1,my=(ay+by)>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*S+mx]>tol){cut(cx,cy,ax,ay,mx,my);cut(bx,by,cx,cy,mx,my)}else if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0)o.add3(V(ax,ay),V(bx,by),V(cx,cy));else o.add3(V(ax,ay),V(cx,cy),V(bx,by))};cut(0,0,B,B,B,0);cut(B,B,0,0,0,B)}}
+    const mx=(ax+bx)>>1,my=(ay+by)>>1,q=(H(ax,ay)+H(bx,by))/2-H(mx,my),m=my*S+mx;let e=q>0?q*GTILE.over:-q;if(k<nP)e=Math.max(e,E[((ay+cy)>>1)*S+((ax+cx)>>1)],E[((by+cy)>>1)*S+((bx+cx)>>1)]);if(e>E[m])E[m]=e}
+   for(let l=1;l<KL;l++){const o=out[l],tol=GTILE.bump[l-1],cut=(ax,ay,bx,by,cx,cy)=>{const mx=(ax+bx)>>1,my=(ay+by)>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*S+mx]>tol){cut(cx,cy,ax,ay,mx,my);cut(bx,by,cx,cy,mx,my)}else if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0)o.add3(V(ax,ay),V(bx,by),V(cx,cy));else o.add3(V(ax,ay),V(cx,cy),V(bx,by))};cut(0,0,B,B,B,0);cut(B,B,0,0,0,B)}}
   const s=TR.s;if(out[0].length>at[0])T.push({b:[TR.x0+(ti+w/2)*s,(lo+hi)/200,-(TR.n0-(tj+d/2)*s),Math.hypot(w*s/2,d*s/2,(hi-lo)/200)],r:out.map((o,l)=>[at[l],o.length-at[l]])})}
  const n0=out[0].length,A=new Uint32Array(out.reduce((a,o)=>a+o.length,0));let o0=0;out.forEach((o,l)=>{A.set(o.a.subarray(0,o.length),o0);for(const t of T)t.r[l][0]+=o0;o0+=o.length});g.setIndex(new THREE.BufferAttribute(A,1));g.setDrawRange(0,n0);/* whoever knows nothing of versions draws the first */g.userData.lod={T,at:fine}};
 { // terrain mesh
@@ -345,6 +349,6 @@ const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=32,I=g.index.ar
    if(!lo||!hi){for(let z=0;z<6;z++)I[keep++]=I[c+z];continue}
    let s=S_/F;const big=[];if(PHONE)/* phones: a quarter of a cell that lies well away from the wall stays in one piece */for(let a=0;a<2;a++)for(let b=0;b<2;b++){let sg=0,ok=true;for(const e of[0,.5,1])for(const h of[0,.5,1]){const q=YARD.near(x+(a+e)*S_/2,n-(b+h)*S_/2);if(!q||Math.abs(q.s)<s*1.6||sg&&sg!==Math.sign(q.s))ok=false;else sg=Math.sign(q.s)}big.push(ok)}for(let u=0;u<F;u++)for(let w=0;w<F;w++){s=S_/F;if(PHONE&&big[(u>=F/2?2:0)+(w>=F/2?1:0)]){if(u%7||w%7)continue;s=S_/2}const X=x+u*S_/F,N=n-w*S_/F,q=YARD.near(X+s/2,N-s/2)||q0,lv=q.s<-s*.75?[q.lo]:q.s>s*.75?[q.hi]:[q.lo,q.hi];for(const y of lv){const f=q.L?y===q.lo?q.L:q.H:null;for(let k=0;k<6;k++){const a=k===2||k===3||k===5?1:0,b=k===1||k>=4?1:0;P.add3(X+a*s,f?f(X+a*s,N-b*s):y,-(N-b*s))}}}}
   const e=new THREE.BufferGeometry(),nr_=new Float32Array(P.length);for(let i=1;i<nr_.length;i+=3)nr_[i]=1;e.setAttribute('position',P.attr(3));e.setAttribute('normal',new THREE.BufferAttribute(nr_,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(new THREE.BufferAttribute(I.subarray(0,keep),1));const t=new THREE.Mesh(e,groundMat());t.receiveShadow=true;t.userData.x='ground';t.userData.yard=1;scene.add(t)}
- if(PHONE)groundTiles(g,PHONE.fine);
+ if(PHONE||!Q.has('nothin'))groundTiles(g,GTILE.fine);
  const m=groundMat();
  const t=new THREE.Mesh(whiteOn(g),m);t.receiveShadow=true;t.userData.x='ground';scene.add(t)}

@@ -12,8 +12,14 @@ window.KEEP=(()=>{const H=/*PRINTS*/{},/* other pages live at the same address: 
  /* tries of this browser that did not live to the end (00_imports.js counts them), and whether this page is the light one */
  /* a ride that ended without a goodbye was ended by the phone, for want of memory (the mark is left by 20y_in_the_hand.js): for a day this phone gets the lighter form at once */
  fails:(()=>{let frail=0;try{if(matchMedia('(pointer:coarse)').matches){if(sessionStorage.getItem('wpu-riding'))localStorage.setItem('wpu-frail',Date.now());sessionStorage.removeItem('wpu-riding');frail=Date.now()-(+localStorage.getItem('wpu-frail')||0)<864e5?1:0}}catch{}try{const a=JSON.parse(localStorage.getItem('wpu-try')||'null');return Math.max(frail,a&&Date.now()-a.t<9e5?a.n:0)}catch{return frail}})()};
-{const q=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches;K.phone=q.has('lite')||touch||K.fails>0;
- K.plainCars=q.has('lite')?+q.get('lite')>=2:+touch+K.fails>=2;K.rooms=!K.plainCars&&!q.has('norooms')}
+{const q=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches;/* A computer that is too weak for the full town used to get it all the same, and the lighter one only after the page had died of it. Now it is asked first: little memory or two cores say so themselves, and the rest
+  is told by a fixed piece of arithmetic, the best of five turns (other work only makes it longer). An M4 needs 2.2 ms a turn; from nearly four times that on the full town no longer moves evenly.
+  One answer a tab, so that a page that loads itself anew stays what it was. ?lite=0: the full town in any case */
+ K.weak=(()=>{if(touch||q.has('lite')||q.has('shot')||q.has('full'))return false;const n=navigator;try{const a=sessionStorage.getItem('wpu-weak');if(a)return a==='1'}catch{}
+  let w=n.deviceMemory<=4||n.hardwareConcurrency<=2;if(!w){const A=new Float64Array(4096),turn=()=>{const t=performance.now();let x=.5;for(let i=0;i<4e5;i++){const k=i*7&4095;x=Math.sqrt(x*x+A[k]*.5+1.1)-.7;A[k]=x}K.bench=x;return performance.now()-t};let b=1e9;for(let i=0;i<5;i++)b=Math.min(b,turn());K.turn=b;w=b>8}
+  try{sessionStorage.setItem('wpu-weak',w?'1':'0')}catch{}return w})();
+ K.phone=q.get('lite')!=='0'&&(q.has('lite')||touch||K.weak||K.fails>0);
+ K.plainCars=q.has('lite')?+q.get('lite')>=2:+(touch||K.weak)+K.fails>=2;K.rooms=!K.plainCars&&!q.has('norooms')}
 /* how fast is the line? Megabits a second while anything was on its way. far(): how much earlier than on a good line things must be asked for, 1 to 3 */
 let moved=0,since=0,took=0;K.rate=()=>{const s=(took+(since?now()-since:0))/1e3;return s>.2&&moved>2e5?moved*8/s/1e6:null};K.far=()=>{const r=K.rate();return r?Math.min(3,Math.max(1,12/r)):1};
 /* a store that never answers must not hold up the start: after a while the line is asked instead. The time counts only while the page is free: in steps, because a page that has been busy building for two seconds would

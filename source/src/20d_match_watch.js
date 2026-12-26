@@ -14,7 +14,7 @@ body[data-mode=seat]>:is(#mini,#keys,#bar,#way,#chips,#dhud,#scenes){display:non
  const o=document.createElement('div');o.id='mpS';o.className='panel';o.hidden=true;o.innerHTML='<span class="c"><i></i><b></b></span><span class="s"></span><span class="c"><b></b><i></i></span><span class="t"></span>';
  const g=document.createElement('div');g.id='mpG';g.className='panel';g.hidden=true;g.innerHTML='<button data-w></button>';g.firstChild.onclick=()=>{if(mode==='seat'){if(!WAYIN.on||WAYIN.t>.6)leaveSeat(true)/* the second half of a double click is no wish to go */}else{SEAT.enter();audioOn();capture()}el.focus()};
  document.body.append(o,g);return WATCH.ui={o,g,s:''}}
-const word=(b,k,t)=>{b.textContent='';if(!mobile){const q=document.createElement('kbd');q.textContent=k;b.append(q)}b.append(t)};
+const word=(b,k,t)=>{b.textContent='';if(!touch){const q=document.createElement('kbd');q.textContent=k;b.append(q)}b.append(t)};
 function gateStep(){const seat=mode==='seat',near=match&&SEAT.can()&&!!window.RIDE&&(mode==='ride'||mode==='walk'||mode==='drone')&&nearGate(),on=(near&&SEAT.wait==null/* pressed: it has gone */||seat)&&$('#map').hidden&&!document.body.classList.contains('clean'),g=ui().g;WATCH.gate=on;if(!on){if(!g.hidden)g.hidden=true;return}if(g.hidden)g.hidden=false;if(WATCH.gs!==seat){WATCH.gs=seat;g.classList.toggle('low',seat);g.firstChild.classList.toggle('hot',!seat);word(g.firstChild,seat?'Esc':'E',seat?'Back':'Watch the final')}}
 const _v=new V3();
 /* the camera high over the halfway line: it glides after the play, looks ahead of it, and comes closer near a goal */

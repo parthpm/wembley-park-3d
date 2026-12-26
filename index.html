@@ -296,7 +296,7 @@ let up=-1e4;const say=e=>{const T=e.timeStamp;if(e.type==='pointerup')up=T;else 
 addEventListener('keydown',e=>{if(!gone&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.code!=='Escape'&&!/^(Shift|Control|Alt|Meta|Tab|CapsLock)/.test(e.key)&&!e.target.closest?.('.again'))say(e)},true);for(const k of['pointerup','click'])addEventListener(k,e=>{if(!gone&&!window.STOPPED&&!e.target.closest?.('.again'))say(e)},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v&&!gone&&v.paused&&!v.ended)v.play().catch(()=>{})});
 window.ENT={start,part:()=>part,
- /* half the programs are here, a second or so to go: on a computer the film lands already, so that one is down when the town is ready. If that takes longer after all, the last picture stays: it is the one the ride begins with */near(){if(!(live||gone||jump||hand||wish||calm||back||!v||!seen||v.error||v.ended||v.paused)&&left()>TAIL+.35)land()},/* is it on its way there? Whoever keeps the page busy meanwhile holds the picture up */landing:()=>!!jump,/* is the film in front, and for a while yet? */film:()=>!!v&&seen>0&&!v.error&&!v.ended,
+ /* the last steps of the town are being made (SLO.whole in 21_loop.js), a second or so to go: on a computer the film lands already, so that one is down when the town is ready. If that takes longer after all, the last picture stays: it is the one the ride begins with */near(){if(!(live||gone||jump||hand||wish||calm||back||!v||!seen||v.error||v.ended||v.paused)&&left()>TAIL+.35)land()},/* is it on its way there? Whoever keeps the page busy meanwhile holds the picture up */landing:()=>!!jump,/* is the film in front, and for a while yet? */film:()=>!!v&&seen>0&&!v.error&&!v.ended,
  /* done(): is everything made that would stop the first seconds of steering? */ready(f,done){if(live)return;LP(1);/* first: it looks after the film too, and with the town ready and the film over it would ride off without flight or wait */live=1;cb=f;all=done||all;L.classList.add('set');if(wish)flight();else if(ask()){if(!v||!seen||v.ended)breathe()}else if(back||calm)setTimeout(()=>go(back?'back':'no film'),60);else if(flown&&!v)go('door');else if(v&&v.ended||left()>0&&!v.paused&&(left()<TAIL+.35||land())){by();steer()}else{by();setTimeout(()=>go('land'),60)}},
  stop(){L.classList.add('stop')}}}
 </script>
@@ -394,7 +394,7 @@ const NUMS=async([N,z])=>{const s=atob(z),u=new Uint8Array(s.length);for(let i=0
    stops if this frame has used its share. What it makes stays out of sight until its shaders and pictures are on the graphics card.
    ?full (or ?shot) builds everything in one go, as before. */
 /* on: the opening film is in front. Here and not in the loop: whatever starts something in the second part asks for it */const HOLD={on:false,n:0};
-const SLO={on:false,full:Q.has('shot')||Q.has('full'),end:1e18,go:[],q:[],swap:new Map(),slow:[],t0:0,k:0,need:{},mats:new Set(),
+const SLO={/* files of the second part, and how many of them are built */sum:1,made:0,on:false,full:Q.has('shot')||Q.has('full'),end:1e18,go:[],q:[],swap:new Map(),slow:[],t0:0,k:0,need:{},mats:new Set(),
  /* Whichever comes first releases the other as well. */
  retry(ms){return new Promise(r=>{const done=()=>{clearTimeout(t);removeEventListener('online',done);r()},t=setTimeout(done,ms);addEventListener('online',done)})},
  /* a file of data/, run once: true when it is there (its window.W... is set), false when it could not be had after three tries: then the ride goes on without that part, and whoever asks again gets a new try.
@@ -471,7 +471,7 @@ SLO.show_=async(L,W)=>{const pri=SLO.ahead,P=async()=>{while(SLO.ahead&&!pri)awa
 turn(): the first draw of what is ready (PRE.draw, one empty triangle each: the card makes a program final then, and the picture waits for it, 50 to 130 ms). Only when nothing is being
     built any more: beside others in the making the same draw took up to four times as long. One at a time, with two smooth frames after it (five made the whole last four seconds longer); where the page itself has to wait for the
     card (Safari), small ones together, up to a tenth of a second or so. group(): a handful is ordered: wait for it, frame by frame, then give each its first draw */
- const FL=[],/* nobody rides behind the film: more at a time there, but eight and not twelve: ten made in one go kept Safari's card busy for up to half a second in one piece, and no picture came. Nor fewer: a fast phone has some two seconds of film left when the town is ready, and what is not done by then goes on at the pace of the ride and takes two seconds longer (4 at a time, 3 first draws: measured) */film=()=>LITE&&HOLD.on,busy=()=>{for(let i=FL.length-1;i>=0;i--)if(FL[i].isReady())FL.splice(i,1);return FL.length},want=(o,m)=>{const p=renderer.properties.get(m).currentProgram;if(p){FL.push(p);PRE.want(o,m,p)}},turn=async()=>{if(SLO.ahead&&!pri)return frames(1);if(PRE.fence){if(!PRE.passed())return frames(1);if(Math.abs(bk.v)>.2)await frames(1)}if(busy())return frames(1);if(PRE.todo.length&&SLO.may()){const n=PRE.drawn,t0=SLO.wt=performance.now();PRE.draw(PRE.waits&&(HOLD.on||SLO.win||SLO.rush)?8:1);if(performance.now()-t0>30)PRE.waits=true;if(PRE.drawn>n)SLO.fill()}await frames(1)},
+ const FL=[],/* nobody rides behind the film: more at a time there, but eight and not twelve: ten made in one go kept Safari's card busy for up to half a second in one piece, and no picture came. Nor fewer: a fast phone has some two seconds of film left when the town is ready, and what is not done by then goes on at the pace of the ride and takes two seconds longer (4 at a time, 3 first draws: measured) */film=()=>HOLD.on,busy=()=>{for(let i=FL.length-1;i>=0;i--)if(FL[i].isReady())FL.splice(i,1);return FL.length},want=(o,m)=>{const p=renderer.properties.get(m).currentProgram;if(p){FL.push(p);PRE.want(o,m,p)}},turn=async()=>{if(SLO.ahead&&!pri)return frames(1);if(PRE.fence){if(!PRE.passed())return frames(1);if(Math.abs(bk.v)>.2)await frames(1)}if(busy())return frames(1);if(PRE.todo.length&&SLO.may()){const n=PRE.drawn,t0=SLO.wt=performance.now();PRE.draw(PRE.waits&&(HOLD.on||SLO.win||SLO.rush)?8:1);if(performance.now()-t0>30)PRE.waits=true;if(PRE.drawn>n)SLO.fill()}await frames(1)},
   group=async()=>{if(busy()<(film()?8:4))return;while(busy())await frames(1);while(PRE.todo.length)await turn()};
  /* one material on a single shape and on a row of copies makes two programs: each kind counts for itself (the second was built in the middle of the ride) */
  const kind=(o,m)=>{const a=o.geometry?.attributes||{};return m.id+(o.isInstancedMesh?'i'+(o.instanceColor?'c':''):o.isBatchedMesh?'b'+(o._colorsTexture?'c':''):'')+(m.vertexColors&&a.color?'v'+a.color.itemSize:'')+(a.tangent?'t':'')},KP=SLO.kinds||(SLO.kinds=new Map());
@@ -1161,12 +1161,7 @@ Object.assign(PRE,{warm:SEEN()||SLO.full||Q.has('allfirst'),A:[],out:[],job:new 
    whatever is not on the list orders nothing (source/tests/first_programs.mjs counts) */
 PRE.take=()=>{PRE.only=new Set();scene.traverse(o=>PRE.only.add(o))};
 PRE.go=(f='end')=>{PRE.f=f;if(!PRE.lamps){PRE.lamps=1;/* the shadow pass counts the lamps of the picture before: let there have been one */const o=renderer.getRenderTarget();renderer.setRenderTarget(PRE.rt);renderer.compile(new THREE.Object3D(),cam,PRE.s);renderer.setRenderTarget(o)}let n=0;for(const r of PRE.q.splice(0))r.traverse(o=>{if(!o.material||!o.geometry||o.isLight||PRE.last&&!PRE.only.has(o))return;if(/^(ground|tube)$/.test(o.userData.x)&&!PRE.last){PRE.q.push(o);return}/* later files still change these: holes for tree pits, light on the arch */
-  const kind=PRE.kind(o);for(const m of[].concat(o.material)){const k=m.uuid+kind;if(PRE.job.has(k))continue;const j={o,m,p:undefined};if(!PRE.warm){const s=PRE.sig(o,m),l=SOON.has(s)?LITE||window.DOOR&&/^(shops|bal\d)$/.test(o.userData.x)/* the picture in front shows them */?0:1:UNSEEN.has(s)?2:0;/* on a phone every program made during the ride is a stop of 50 to 130 ms: there also the specks are made before it, a second longer behind the opening film for five stops fewer in the ride */if(l){PRE.job.set(k,l);PRE.kept++;continue}}SLO.depth(o);PRE.job.set(k,j);PRE.send(j);if(PRE.sent)PRE.sent.push([PRE.sig(o,m),m,kind,o.userData.x||'',f]);n++;if(j.p){PRE.out.push(j.p);PRE.want(o,m,j.p)}}});if(n)renderer.getContext().flush();if(!PRE.asked&&!PRE.last&&!LITE&&!SLO.full){if(PRE.todo.length)PRE.draw(3);PRE.soon(f)}};
-/* A first visit: the film takes two seconds to land in the saddle, and the ride waits for it. So it sets off that long before the town is ready. How much of the building is behind us after each of these files is the same on
-   every computer, fast or slow (within .02): the time so far tells the time still to come. After it come the last programs, the first picture and the question to the card how large the pictures may be (PRE.rest). Only where the card keeps up: programs and first draws all but done
-   as they are asked for. A card that has to make them all anew says so here, and there the film goes on until half of them are ready (PRE.wait) */
-PRE.share={'14_trees':.44,'14b_f_homes':.50,'14b_places':.59,'15d_lineside':.62,'16b_street':.71,'16c_shops':.77,'17a_crowd':.88,'17c_life':.92,'20_navigation':.95};PRE.rest=1300;PRE.fall=2200;
-PRE.soon=f=>{const k=PRE.share[f];if(!k||window.DOOR||!window.ENT)return;const t=performance.now(),left=(t-tick.from)*(1/k-1)+PRE.rest;if(left<PRE.fall&&PRE.todo.length<7&&PRE.out.filter(p=>!p.isReady()).length<4){PRE.landed||(PRE.landed=[f,Math.round(t),Math.round(left)]);ENT.near()}};
+  const kind=PRE.kind(o);for(const m of[].concat(o.material)){const k=m.uuid+kind;if(PRE.job.has(k))continue;const j={o,m,p:undefined};if(!PRE.warm){const s=PRE.sig(o,m),l=SOON.has(s)?LITE||window.DOOR&&/^(shops|bal\d)$/.test(o.userData.x)/* the picture in front shows them */?0:1:UNSEEN.has(s)?2:0;/* on a phone every program made during the ride is a stop of 50 to 130 ms: there also the specks are made before it, a second longer behind the opening film for five stops fewer in the ride */if(l){PRE.job.set(k,l);PRE.kept++;continue}}SLO.depth(o);PRE.job.set(k,j);PRE.send(j);if(PRE.sent)PRE.sent.push([PRE.sig(o,m),m,kind,o.userData.x||'',f]);n++;if(j.p){PRE.out.push(j.p);PRE.want(o,m,j.p)}}});if(n)renderer.getContext().flush();if(!PRE.asked&&!PRE.last&&!LITE&&!SLO.full){if(PRE.todo.length)PRE.draw(3)}};
 /* A compiled program is only half of the work: the card turns it into its final form when it first draws with it, for these settings (blending, kind of target, layout of the
    corners), 50 to 500 ms each and one after another. Left to the first picture that is one wait of four seconds in which the page stands still. So once all are compiled each
    draws one empty triangle into a target of four by four points, with the settings it will be used with, a few at a time, and the page breathes in between.
@@ -1202,8 +1197,8 @@ PRE.end=()=>{PRE.go();delete scene.add;if(scene.add!==PRE.add)scene.add=PRE.add;
 PRE.wait=async()=>{if(!PRE.only)PRE.take();PRE.last=true;PRE.q.push(...scene.children);/* also what was put into a group later */PRE.go();PRE.asked=true;PRE.mark('asked');renderer.setRenderTarget(PRE.rt);/* the shadow pass counts the lamps of the frame before: let there have been one */renderer.compile(new THREE.Object3D(),cam,scene);
  if(PRE.kept){const L=[];scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine)/* dust and drops too: left out here, theirs was made in the middle of a frame at full speed */||!o.material||o.children.length)return;let l=9;for(const m of[].concat(o.material)){const j=PRE.job.get(m.uuid+PRE.kind(o));l=Math.min(l,typeof j==='number'?j:0)}if(l){if(l===1)o.userData.soon=/^(shops|bal\d)$/.test(o.userData.x)?2:1;L.push(o)}});L.forEach(SLO.hide);PRE.hid=L.length;PRE.late=L.filter(o=>o.userData.soon===2)}
  PRE.only.forEach(o=>{if(!Object.getOwnPropertyDescriptor(o,'visible')?.get)SLO.depth(o)});renderer.setRenderTarget(null);PRE.mark('shadows');if(PRE.ended)PRE.forget();const n0=renderer.info.programs.length;
- for(const P=renderer.info.programs.slice();P.length;){if(P[0].isReady()){P.shift();if(!(P.length%4))window.LP?.(.45+.3*(1-P.length/n0))}else{P.push(P.shift());/* all of them are asked in turn: one that takes long is no silence while others get ready */if(P.length<n0/2)window.ENT?.near();if(P.length<4&&!window.ENT?.landing())/* the last ones take longest: the others have their first draw meanwhile */PRE.draw(9);await PRE.idle(6)}}window.ENT?.near();for(const t=performance.now();window.ENT?.landing()&&performance.now()-t<300;)await PRE.idle(6);
- while(!PRE.draw(9)&&PRE.todo.length){window.LP?.(.75+.22*PRE.drawn/(PRE.drawn+PRE.todo.length));await PRE.idle(4)}PRE.mark('ready');if(PRE.env){PRE.env=false;setSky(true)}PRE.mark('sky')};
+ for(const P=renderer.info.programs.slice();P.length;){if(P[0].isReady()){P.shift();if(!(P.length%4))window.LP?.(.45+.2*(1-P.length/n0))}else{P.push(P.shift());/* all of them are asked in turn: one that takes long is no silence while others get ready */if(P.length<4)/* the last ones take longest: the others have their first draw meanwhile */PRE.draw(9);await PRE.idle(6)}}
+ while(!PRE.draw(9)&&PRE.todo.length){window.LP?.(.65+.1*PRE.drawn/(PRE.drawn+PRE.todo.length));await PRE.idle(4)}PRE.mark('ready');if(PRE.env){PRE.env=false;setSky(true)}PRE.mark('sky')};
 
 if(performance.now()-tick.t>tick.gap)await tick.air();
 PRE.go('01b_early');
@@ -12558,7 +12553,7 @@ const PACE={k:0,px:0,beat:0,a:0,b:0,page:0,log:[],
  wet:false,dry:0,sky(){const w=wx==='rain';if(w===PACE.wet||!PACE.k||PHONE||Q.has('px')||mode==='cine'||mode==='intro')return;PACE.wet=w;if(w){PACE.dry=PX;setPx(Math.max(Math.min(PX,PACE.low()),PX*.62))}else if(PACE.dry)setPx(PACE.dry)},
  known(){if(PHONE||SLO.full||Q.has('px')||Q.has('shot'))return false;PACE.beat=beatNow();return!!PACE.kept()},
  /* before the ride: size and pace, asked or remembered */
- first(){if(PHONE||SLO.full||Q.has('px')||Q.has('shot'))return;PACE.beat=beatNow();const q=PACE.kept();/* a page that builds without a pause sees too few refreshes to know the screen's beat: then the one of last time */if(q&&!beatNow.sure)PACE.beat=q.beat;rf=PACE.beat;fc=50;if(q){PACE.unsure=!!q.u;PACE.asked=q.t;PACE.k=clamp(Math.round(q.k*q.beat/PACE.beat),1,PACE.most());PACE.px=clamp(q.px,PACE.low(),pxMax());PACE.log.push(['kept',q.k,+(q.px/1e6).toFixed(2)]);PACE.take();return}/* with the film in front the card is asked behind it, a picture at each refresh (frame); without one half as many pictures have to do */const film=window.ENT?.film?.();PACE.job=PACE.ask(film&&!PRE.landed?3:2)/* landing already (PRE.soon): the ride waits for the answer */;if(!film)PACE.now()},
+ first(){if(PHONE||SLO.full||Q.has('px')||Q.has('shot'))return;PACE.beat=beatNow();const q=PACE.kept();/* a page that builds without a pause sees too few refreshes to know the screen's beat: then the one of last time */if(q&&!beatNow.sure)PACE.beat=q.beat;rf=PACE.beat;fc=50;if(q){PACE.unsure=!!q.u;PACE.asked=q.t;PACE.k=clamp(Math.round(q.k*q.beat/PACE.beat),1,PACE.most());PACE.px=clamp(q.px,PACE.low(),pxMax());PACE.log.push(['kept',q.k,+(q.px/1e6).toFixed(2)]);PACE.take();return}/* with the film in front the card is asked behind it, a picture at each refresh (frame); without one half as many pictures have to do */const film=window.ENT?.film?.();PACE.job=PACE.ask(film?3:2);if(!film)PACE.now()},
  take(){every=PACE.k;setPx(PACE.px);PACE.keep()},
  job:null,next(){if(PACE.job.next().done)PACE.now()},
  now(){if(!PACE.job)return;for(const _ of PACE.job);PACE.job=null;PACE.choose();if(PACE.px<=PACE.low()*1.03)PACE.unsure=true;PACE.take()},
@@ -12582,7 +12577,7 @@ if(!PHONE)addEventListener('resize',()=>TUNE.fixed?setPx(PX*1.0001):setPx(Math.m
    mouse, and the very next refresh is one of the full pace again. A film, a match from the seat and a town still being built keep theirs */
 const CALM={t:0,on:false,after:4000,look(now){if(now-CALM.t>CALM.after-100){const g=navigator.getGamepads?.()[0];if(g&&(g.axes.some(x=>Math.abs(x)>.12)||g.buttons.some(b=>b.pressed)))CALM.t=now}CALM.on=!!window.RIDE&&!SLO.on&&!SLO.win&&!SLO.film&&(HAND.covered()||HAND.standing()&&now-CALM.t>(document.hasFocus()?CALM.after:1000)&&!keys.KeyW&&!keys.ArrowUp);return CALM.on?Math.max(every,Math.round((1/31)/rf)):every}};
 if(!PHONE)for(const k of['keydown','pointerdown','pointermove','wheel'])addEventListener(k,()=>{CALM.t=performance.now()},{passive:true,capture:true});
-function frame(now){if(HAND.lost)return;/* the old page cannot draw again: keep the rider where the card was lost */requestAnimationFrame(frame);if(HOLD.on&&!Q.has('allframes')){if(PACE.job){PACE.next();return}/* the opening film is still in front: the graphics card is its own, and the time goes into the rest of the town */if(++HOLD.n%(SLO.on?9:60)===1/* all is built and only a tap is missing: keep the phone cool */){last=now;step(1e-4)/* nobody walks on behind the film, however long somebody waits with the first tap: its last picture shows where everybody stands */;comp.render()}SLO.beat();if(SLO.on)SLO.pump(22);return}/* a frame asked for while the page was busy can carry a time from before the clock was set: never step backwards */if(now<=last)return;const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
+function frame(now){if(HAND.lost)return;/* the old page cannot draw again: keep the rider where the card was lost */requestAnimationFrame(frame);if(HOLD.on&&!Q.has('allframes')){if(PACE.job){PACE.next();return}/* the opening film is still in front: the graphics card is its own, and the time goes into the rest of the town */if(++HOLD.n%(SLO.on?9:60)===1/* all is built and only a tap is missing: keep the phone cool */){last=now;step(1e-4)/* nobody walks on behind the film, however long somebody waits with the first tap: its last picture shows where everybody stands */;comp.render()}SLO.beat();if(SLO.on)SLO.pump(window.ENT?.film?.()?22:/* only a picture in front: nothing moves that could stutter */60);return}/* a frame asked for while the page was busy can carry a time from before the clock was set: never step backwards */if(now<=last)return;const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
  // fast screens get every second refresh: an even 60 feels smoother than anything that wobbles
  if(PHONE){if(GOV.skip(now,raw0)&&!SLO.sized)return}else{if(fc<50){fc++;if(raw0>.002)frame.m=Math.min(frame.m||1,raw0);if(fc===50){rf=clamp(frame.m,1/240,1/50);every=PACE.k||Math.max(1,Math.round((1/62)/rf))}}
  frame.k=(frame.k||0)+1;const ev=CALM.look(now);if(ev>1&&frame.k%ev&&raw0<rf*(ev-.4)&&!SLO.sized&&!frame.hot){if(ev===2&&every===2)BETW.half(now,rf*2);return}if(frame.hot){frame.hot=false;frame.k=0/* and evenly on from there */}}last=now;PACE.sky();if(RESZ.due&&!HAND.covered()){const r=RESZ.due;RESZ.due=0;if(TOWNR.on)TOWNR.r=r;else renderer.setPixelRatio(r);size()}const sized=SLO.sized;SLO.sized=false;hz.length=0;
@@ -12607,7 +12602,12 @@ function handover({film,why}){if(HAND.lost)return;PACE.now();HOLD.on=false;SLO.c
 function doorPic(){if(SLO.full||window.BACK||location.search)return;try{/* all=1: with the names on the shops. On a first visit they come a moment after the start, behind the film, and the picture is taken again when it is over (handover) */const all=PRE.late?.some(o=>o.userData.show)?0:1,w=[innerWidth,innerHeight,KEEP.ver].join(),v=w+','+all,h=localStorage.getItem('wp-door')||'';if(h.startsWith(w+',1|')||h.startsWith(v+'|')||doorPic.had>=all)return;doorPic.had=all;
  const c=document.createElement('canvas'),k=Math.min(1,(PHONE?1100:1600)/Math.max(el.width,el.height));c.width=el.width*k;c.height=el.height*k;c.getContext('2d').drawImage(el,0,0,c.width,c.height);
  c.toBlob(b=>{if(!b)return;const f=new FileReader();f.onload=()=>{/* in a quiet moment; whoever leaves before it takes the picture along */const w=(innerWidth/innerHeight).toFixed(4);let done=0;const put=()=>{if(done++)return;removeEventListener('pagehide',put);if(doorPic.had===all)try{localStorage.setItem('wp-door',[v,w,f.result].join('|'))}catch{}};addEventListener('pagehide',put);setTimeout(put,2500)};f.readAsDataURL(b);c.width=c.height=0},'image/jpeg',.8)}catch{}}
-function ride1(){mount(...SPOT);bk.view=0;setMode('ride');/* the size is known already: no second canvas, and the first picture is no larger than the next */const known=window.DOOR&&PACE.known();if(known)PACE.first();else setPx(Q.has('px')?+Q.get('px')*1e6:pxMax());mount(...SPOT);begin();/* let the camera settle behind the bars before anyone sees it */{/* only the camera and the bike: the town does not have to run along */const m=SLO.mv,o=()=>{};SLO.mv={trains:o,signals:o,cars:o,people:o,life:o};for(let i=0;i<46;i++)step(.03);SLO.mv=m;if(window.DOOR)step(.048);else for(let i=0;i<3;i++)step(.016)}comp.render();{/* the card builds its programs at the first draw: wait for that here, not in the first second of riding */const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}doorPic();if(!known)PACE.first();last=performance.now();requestAnimationFrame(frame);window.PLAY=performance.now();if(window.ENT&&!SLO.full){HOLD.on=true;ENT.ready(handover,()=>!LITE||window.READY)}else{$('#load')?.remove();document.body.classList.remove('cover');window.RIDE=PLAY}/* what is on the card by now need not stay in memory as well. Who comes back rides already: there it waits until the page has a moment */if(!SLO.full){if(window.DOOR&&!LITE)setTimeout(leanAll,900);else leanAll()}}
+/* The ride begins in a finished town. It used to begin with what the first picture shows, and the rest came in while one rode: people stood in the air where the station's stairs were still to come, and riders sat on no
+   bike, for two seconds on a fast computer and far longer on a slow one, above all on the first visit after every release. So the picture or the film stays in front until all is built and shown (READY).
+   Only a build that has stopped moving is not waited for: twelve seconds without a step, and the ride begins with what there is. Time in a hidden tab does not count */
+SLO.whole=async()=>{let was='',t=performance.now();const at=new Set();while(!window.READY){/* only what never goes back counts as a step: a build that runs in a circle is busy, too */at.add(SLO.at);const p=[SLO.made,at.size,ZONE.done,PRE.drawn,SLO.mats.size].join(),n=performance.now();if(p!==was||document.hidden){was=p;t=n}else if(n-t>12000){PRE.mark('not whole');console.warn('the town is not complete, going on without:',p);return}
+ /* the last steps: the film may land */if(SLO.tail)window.ENT?.near();window.LP?.(.75+.12*ZONE.done/Math.max(1,ZONE.done+ZONE.q.length)+.12*SLO.made/SLO.sum);await new Promise(r=>setTimeout(r,50))}};
+function ride1(){mount(...SPOT);bk.view=0;setMode('ride');/* the size is known already: no second canvas, and the first picture is no larger than the next */const known=window.DOOR&&PACE.known();if(known)PACE.first();else setPx(Q.has('px')?+Q.get('px')*1e6:pxMax());mount(...SPOT);begin();/* let the camera settle behind the bars before anyone sees it */{/* only the camera and the bike: the town does not have to run along */const m=SLO.mv,o=()=>{};SLO.mv={trains:o,signals:o,cars:o,people:o,life:o};for(let i=0;i<46;i++)step(.03);SLO.mv=m;if(window.DOOR)step(.048);else for(let i=0;i<3;i++)step(.016)}comp.render();{/* the card builds its programs at the first draw: wait for that here, not in the first second of riding */const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}doorPic();if(!known)PACE.first();last=performance.now();requestAnimationFrame(frame);window.PLAY=performance.now();if(window.ENT&&!SLO.full){HOLD.on=true;SLO.whole().then(()=>ENT.ready(handover))}else{$('#load')?.remove();document.body.classList.remove('cover');window.RIDE=PLAY}/* what is on the card by now need not stay in memory as well. Who comes back rides already: there it waits until the page has a moment */if(!SLO.full){if(window.DOOR&&!LITE)setTimeout(leanAll,900);else leanAll()}}
 // scene export for the Blender film (source/blender_scene.py)
 ;(()=>{{let ML=[],MP=new Map();const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 APP.export=()=>{ML=[];const out=[],mp=t=>{if(!t||!t.image||!t.image.toDataURL)return null;for(const[k,v]of MP)if(v===t.image)return k;const k='map'+MP.size;MP.set(k,t.image);return k};scene.updateMatrixWorld(true);
@@ -12650,7 +12650,7 @@ PRE.go('21_loop');
 
 if(performance.now()-tick.t>tick.gap)await tick.air();
 PRE.go('21b_meter');
-PRE.end();SLO.begin();
+PRE.end();SLO.sum=15+(mobile?0:6);SLO.begin();
 
 SLO.game=async()=>{
 /* ---------- the crowd: every seat holds a person, drawn from pictures of ten Rocketbox avatars in seven poses seen from five sides ---------- */
@@ -12706,6 +12706,7 @@ if(SLO.end<performance.now())await breathe(138046);;await(async()=>{if(MX.crowd)
 if(SLO.end<performance.now())await breathe(138051);BSEAT=new Float32Array(0);// the crowd and the moulded seats have their own lists by now
 if(SLO.end<performance.now())await breathe(138052);await TEAM_.full();// phones have the full stands from outside; the game follows near the gates (TEAM_.more)
 
+SLO.made++;
 SLO.teams=async()=>{
 /* ---------- the football: ball physics, two teams that keep their shape, press, pass, cross and shoot, and the laws around them ----------
    One rule holds it together: nothing moves the ball but a body. Every kick, header, first touch, tackle and save is planned a few tenths of
@@ -12964,6 +12965,7 @@ function enter(){for(const p of P){p.x=(p.t?.75:-.75);p.z=39+(p.k===8?0:p.k+1)*1
 function restart(){if(S.hd?.log)S.hd.log.length=0;S.half=1;S.clk=0;S.add=0;S.score=[0,0];S.dir=[-1,1]/* Chelsea play towards the west first, as in the photographs */;S.bt=S.T;S.ch=[null,null];S.byT=[0,0];S.psA=null;Object.assign(S.stats,{tkl:0,save:0});kickoff(0,true)}
 return{X:{fly,kick,first,glance,pathNew:()=>{pathT=-1},P,B,HX,HZ,PW,PH,BR,hyp,cl,mix,rr,gs,plan,free_,roll,near,complete,take,hold,stop,foul,dirU,inc,doPass,kickoff}/* for ../../data/final.js */,S,step,enter,restart,second,stop,goalFor,shoot,take,TM,launch,seed:x=>{sd=x},R,emit,hyp,TU,angD}})();
 
+SLO.made++;
 /* ---------- the match on the pitch: bodies, kits, ball, clock ---------- */
 /* Kits: Chelsea and Manchester City, home, 2025-26, as worn in the final */
 if(SLO.end<performance.now())await breathe(140003);const KITS=[
@@ -13200,6 +13202,7 @@ if(SLO.end<performance.now())await breathe(140228);MX.step_=(dt,T,day,see)=>{MAT
  MX.mood&&MX.mood(dt);if(tvOn())STG.clear();else STG.fans?.();STG.warmup?.(dt);const B=S.ball;for(const t of[0,1]){const A=STG['mgr'+t];if(A){const q=A.patrol,w=q[0]+Math.sin(S.T*.05+t*2)*q[2]+Math.sin(S.T*.13+t)*1.2,p=A.p,vx=clamp((w-p.x)*1.5,-1.1,1.1),go=Math.abs(w-p.x)>.6||p.spd>.3&&Math.abs(w-p.x)>.12;p.vx=go?vx:0;p.spd=Math.abs(p.vx);p.x+=p.vx*dt;const y=p.spd>.3?(p.vx>0?0:Math.PI):Math.atan2(B.z-p.z,B.x-p.x);p.yaw+=Math.atan2(Math.sin(y-p.yaw),Math.cos(y-p.yaw))*Math.min(1,dt*4);A.clip=p.spd>.3?null:S.intensity>.5?'talk':'wait'}}MX.draw(dt);yellow(see);STG.screen?.(dt,S);const m=MATCH;m.minute=Math.floor(S.clk/60);m.second=Math.floor(S.clk%60);m.score[0]=S.score[0];m.score[1]=S.score[1];m.ball.x=B.x;m.ball.n=B.z-5;m.ball.y=PY+B.y;m.ball.speed=Math.hypot(B.vx,B.vy,B.vz);m.intensity=S.intensity;m.phase=S.phase;m.lastEvent=S.ev;/* times on the match clock S.T, for the sound */m.whistle=S.wh;m.post=S.post||0;m.time=S.T};
 if(SLO.end<performance.now())await breathe(140235);window.MSIM=FB;
 
+SLO.made++;
 /* ---------- round the match: the crowd's mood, benches, stewards, photographers, the fans beside you, the groundsmen on other days ---------- */
 /* The mood of each set of fans follows what happens on the grass, not a clock. x, y: how high each side is now; the second pair trails half a second behind,
    and everybody sits somewhere between the two, so a rise runs through a stand instead of lifting it like a lid.
@@ -13310,6 +13313,7 @@ if(SLO.end<performance.now())await breathe(152104);;await(async()=>{if(MX.ready)
 if(SLO.end<performance.now())await breathe(152108);MX.uIn=uIn;
 if(SLO.end<performance.now())await breathe(152109);;await(async()=>{for(const k in WMD){if(SLO.end<performance.now())await breathe(152109);delete WMD[k];}})();if(SLO.end<performance.now())await breathe(152109);window.WMATCH=null;// bodies and pictures are on the graphics card
 
+SLO.made++;
 };
 if(!mobile)await SLO.teams()};
 
@@ -13425,6 +13429,7 @@ if(SLO.end<performance.now())await breathe(135108);;await(async()=>{{if(SLO.end<
 if(SLO.end<performance.now())await breathe(135109);STG.none=new V3(1e5,0,0);if(SLO.end<performance.now())await breathe(135109);APP.teams=TEAM_;
 
 poolAll();SLO.show();
+SLO.made++;
 /* ---------- people, finer: the near bodies with loose hair, the full pictures, the fine normals and 59 faces.
    All of it comes once the ride has begun, for the people nearest to you first, and takes the place of what was there without anyone vanishing ---------- */
 /* how near is the nearest with each body? */
@@ -13484,6 +13489,7 @@ if(SLO.end<performance.now())await breathe(136014);;await(async()=>{if(LITE<2&&(
  if(SLO.end<performance.now())await breathe(136057);if(!mobile){if(SLO.end<performance.now())await breathe(136057);if(SLO.full)await go_();else go_().catch(e=>console.error('people, finer',e))}
 }})();
 
+SLO.made++;
 /* ---------- the way in: out of the dark passage into the light and the noise ----------
    Whoever goes in to the match does not land in a seat. It gets dark, the crowd sounds as it does through concrete, and one walks out of a real way into the lower tier (BOWLT.mouths, 06b_bowl_detail.js)
    until the whole bowl lies open. What the card has to do for the stadium happens in the dark. A key hurries it; whoever wants less motion simply sits there. */
@@ -13535,6 +13541,7 @@ if(SLO.end<performance.now())await breathe(137032);;await(async()=>{{if(SLO.end<
  if(SLO.end<performance.now())await breathe(137049);addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();jump_()}},true);
  if(SLO.end<performance.now())await breathe(137050);setInterval(()=>{const g=window.MSIM?.S.score[1]|0;if(g>goals&&mode==='seat')rest=performance.now()+11e3/* a goal is enjoyed first */;goals=g;const f=window.MSIM?.S.phase;if(f!==ph){if(f==='ft'&&ph&&mode==='seat')rest=performance.now()+1e4;ph=f}const on=mode==='seat'&&!W.on&&!gone&&!!window.MSIM&&MATCH.ready&&match&&$('#map').hidden&&performance.now()>rest&&!document.body.classList.contains('clean'),i=on?what():-1;if(i>=0&&i!==shown){b.textContent='';if(!touch){const k=document.createElement('kbd');k.textContent='Space';b.append(k)}b.append(L[i].n);b.classList.toggle('hot',!!L[i].hot)}shown=i;o.classList.toggle('show',i>=0)},200)}})();
 
+SLO.made++;
 /* written by source/tests/life.mjs --claim: the ground each small scene uses, as walks over half-metre squares. The standing crowd is kept off it (17f_l3_director.js) */
 if(SLO.end<performance.now())await breathe(141002);const LGROUND={"bike":"-16,1208:DDHDDDDHDDDDHDDDDHDDDDHDDDDHDDDDHDDDDHDDDDDDDHDDDDDHHHHFBBB;-8,1167:BDBBBDBDBDADBDDBDADDDBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD;-21,1280:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDDDDDGDDDDDDGDDDDDDHDDDDHDDHDGGHGH;-3,1168:FBFFFFFFFFFFBFFFFFFFFFFBFFFFFFFFFFBFFFFFFFFFFBFFFFFFFFFFBFFFFF",
 "busker":"-43,1010:;-36,1006:;-36,1009:;-11,1019:BDBBBDBBBDBBBDBBBABBDBBBDBBBDBB;-36,1013:;-37,1016:;-36,1016:;-20,986:FBFBFBFBFBFBFBFBFBFBFBFBFBFBFBFBFBFB",
@@ -13566,6 +13573,7 @@ if(SLO.end<performance.now())await breathe(141002);const LGROUND={"bike":"-16,12
 "shelter":"-36,1486:;-37,1484:BDDDBDDDBD;-45,1416:FFFFFFFFFFFFFBFFFFFFFFFFHFFFFFFFHFFFFFFFHFFFFFFHFFFFHFFFHFFHFFFFFFFFF;-41,1416:FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFFFFFFFFIF;-38,1469:FFHFFFFFFFFBF;-50,1424:FFFFIFFFFFFFFFHFFFFFFFFFHFFFFFFFFHFFFFIFFFHFFHFFFFFFFFFFFFFFFFBFFFFBFFFFBFFFFFBFFFFFBFFFFFBFFFFFBFFFFFBFFFFFBFFFFFFFBFF",
 "doorstep":"6,1224:FFHFFFIFFFHFFFFHFFFHFFFFHFFFFHFFFHFFFFHFFFFHFFFHFFFHFIFHFHFHFHFHFFHFHFHFHFHFIFHFHFHFH;33,1285:FFFFF;4,1222:FHFFF;6,1227:FFIFFF;8,1234:FF;9,1238:FF;10,1241:FF;11,1245:F;12,1249:F;13,1252:F;14,1256:F;15,1260:;16,1263:;19,1266:;20,1267:;21,1268:;22,1269:;23,1270:;24,1271:;25,1272:FHFHFHFHFHFHFHFIHFHFB;33,1291:;33,1282:;32,1281:;31,1280:;30,1279:;18,1267:;17,1266:;16,1265:DBDBDBDBDDDDDBDDDDDDDBDDDDD;9,1243:DD;8,1229:;7,1225:"};
 
+SLO.made++;
 /* ---------- life, part 1: bodies posed live ----------
    The crowd plays ready-made cycles. The few people who have something to do are posed here, every frame, on the processor: motion capture is blended,
    feet are nailed to the ground while they carry weight, hands are led to the thing they hold, and the result goes into spare rows of the same bone texture the
@@ -13718,6 +13726,7 @@ if(SLO.end<performance.now())await breathe(142013);const LPOSE=LDATA?await(async
  if(SLO.end<9e15&&SLO.end<performance.now())await breathe(142150);return{CL,solve,bake,sendFix,newFoot,newHand,ROWS,used,P,S,begin(){used.fill(0)},
   flush(){let n=0;for(let i=0;i<COL;i++)n=Math.max(n,used[i]);if(!n)return;const t=renderer.properties.get(tex).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,8);gl.texSubImage2D(gl.TEXTURE_2D,0,0,H0,TW,Math.min(ROWS,n),gl.RGBA,gl.HALF_FLOAT,LIVE,0)}}})():null;
 
+SLO.made++;
 /* ---------- life, part 2: the things people hold, push, play and sell ----------
    All of them are cut from the street kit's materials and drawn in one go. Colours are plain; nothing carries a maker's name. */
 if(SLO.end<performance.now())await breathe(143003);const LPROP=LPOSE?await(async()=>{
@@ -13870,6 +13879,7 @@ if(SLO.end<performance.now())await breathe(143149);const _be=new THREE.Euler(),_
 // kind 0 hire bike, 1 ordinary; wheel and crank angles; lean to one side
 function lbike(k,x,y,n,a,lean,wh,cr,col){const B=LBIKE[k];if(B.n>=B.N)return;const i=B.n++;_be.set(lean,a,0,'YXZ');_bq.setFromEuler(_be);B.m.setMatrixAt(i,_bm2.compose(_bp2.set(x,y,-n),_bq,_b1));B.aI.setXYZW(i,wh,cr,0,0);B.c[0].setXYZ(i,col.r,col.g,col.b)}
 
+SLO.made++;
 /* ---------- life, part 2b: dogs ----------
    The body modelled for the crowd's dogs (17a_crowd.js), smoothed, given a coat, loose ears, a webbing collar with a tag, wet eyes, and legs that bend: a four-beat walk that opens
    into a gallop. The coat is drawn as twelve thin layers of hair round the body when a dog is near. Three coats: long and golden, short and black, woolly and white.
@@ -13944,6 +13954,7 @@ if(SLO.end<performance.now())await breathe(144005);const LDOG=LPROP&&typeof DOGM
   for(let i=0;i<n;i++){was[i][0]=nw[i][0];was[i][1]=nw[i][1];was[i][2]=nw[i][2]}wn=n;aS.needsUpdate=true;F_.count=c;F_.visible=c>0;if(c){F_.instanceMatrix.needsUpdate=hG.needsUpdate=hS.needsUpdate=hL.needsUpdate=true}};
  if(SLO.end<9e15&&SLO.end<performance.now())await breathe(144073);return{tick,fur:F_,tris:I1.length/3}})():null;
 
+SLO.made++;
 /* ---------- life, part 3: the director ----------
    A scene is a place, a condition (hour, weather, match day) and a handful of actors. Each actor follows a script, written as a generator: walk there, turn to her,
    do this, wait for that. Nothing runs until you are within sixty metres. Actors stand in the same list as the crowd, so walkers go round them, cars stop for them
@@ -14149,6 +14160,7 @@ if(SLO.end<performance.now())await breathe(145005);const LSC=LPROP?(()=>{
  {const mp=movePeople;movePeople=function(dt,T_){mp(dt,T_);tick(dt,T_)}}
  return SCN.api={enter,exit,dp,actor,scene:scene_,door,at,way,okAt,wrap,R,begin,end,CL,step,body,hallDoor,unseen,clear,quiet,fanWear,solid,room,brolly,inside,IN}})():null;
 
+SLO.made++;
 /* ---------- life, part 4: getting on and off a bicycle ----------
    Everything is measured in the bicycle's own frame: x ahead, y up, z to the right. The rider's hips, feet and hands are led along short paths there. */
 if(SLO.end<performance.now())await breathe(146003);const LRIDE=LSC?(()=>{
@@ -14196,6 +14208,7 @@ if(SLO.end<performance.now())await breathe(146003);const LRIDE=LSC?(()=>{
  function tick(a,b,dt){if(a.bkm===1)pose(a,b,dt);else if(a.bkm===2)ride(a,b,dt);else if(a.bkm===3)lead(a,b,dt);else if(a.bkm===4)hold(a,b)}
  return{make,draw,side,start,on,off,go,tick,hold}})():null;
 
+SLO.made++;
 /* ---------- life, part 5: the street ---------- */
 if(SLO.end<performance.now())await breathe(147002);;await(async()=>{if(LSC){if(SLO.end<performance.now())await breathe(147002);const{actor,scene,door,at,wrap,R,unseen,way}=LSC,M_=k=>AX['Male_Adult_'+k],F_=k=>AX['Female_Adult_'+k],PI=Math.PI,day=(a,b)=>tod>a&&tod<b,dry=()=>wx!=='rain',wait=PPL_GR;
  if(SLO.end<performance.now())await breathe(147003);const rest=SCN.keep=[];if(SLO.end<performance.now())await breathe(147003);SCN.setup=()=>{SCN.clearGround();for(const s of SCN.scenes)s.ready?.()};
@@ -14271,6 +14284,7 @@ if(SLO.end<performance.now())await breathe(147002);;await(async()=>{if(LSC){if(S
   if(SLO.end<performance.now())await breathe(147073);k.script=function*(k){at(k,x0+.75,526.5,-PI/2);k.go(x0+.8,523.6,{v:1.05});yield k.there;yield k.go(x0+.95,507.5,{g:'rn',v:.95});yield k.to(x0+4,502);yield 1.2;yield k.to(a.x,a.n);k.watch(a);yield 1;s.f.back=1;yield k.go(a.x+.03,a.n-.62,{g:'rn',v:.85,tight:1});yield k.to(a.x,a.n);s.f.here=1;k.rest('i1');yield()=>s.f.up;yield k.go(a.x-.46,a.n-.02,{f:-PI/2,tight:1});s.f.side=1;yield .7;k.eye=null;yield*(function*(){k.ty=-PI/2;k.path=null;k.follow=a;k.go(x0-.66,478,{v:1});while(a.path){const e=(k.n-a.n);k.vk=clamp(a.spd/(k.walkSt('w1')/k.c2.dur)*(1+e*.6),.2,1.7);yield .05}})();k.drop();yield*leave(k,x0-.9,466)}}
 }})();
 
+SLO.made++;
 /* ---------- life, part 6: doors, deliveries, tables, buses and the gym ---------- */
 if(SLO.end<performance.now())await breathe(148002);;await(async()=>{if(LSC){if(SLO.end<performance.now())await breathe(148002);const{actor,scene,door,at,wrap,R,unseen,enter,exit,dp,inside,IN}=LSC,M_=k=>AX['Male_Adult_'+k],F_=k=>AX['Female_Adult_'+k],PI=Math.PI,day=(a,b)=>tod>a&&tod<b,dry=()=>wx!=='rain',keep=SCN.keep,leave=SCN.leave;
  // both hands on the sides of a box carried against the stomach
@@ -14385,6 +14399,7 @@ if(SLO.end<performance.now())await breathe(148002);;await(async()=>{if(LSC){if(S
   if(SLO.end<performance.now())await breathe(148112);const run=(a,x,t)=>function*(a){a.show=false;yield t;yield()=>unseen(x,676)||s.t>t+20;at(a,x,676,PI/2);a.yf=null;a.pr=a===b?PR_.BAG:PR_.TOTE;a.go(x+2-6,722,{g:'rn',v:1.12});yield 3+R();/* a look at the time */if(a===a){a.hand(0,2,.32,1.30,-.02,.6,{d:[.2,.1,.95],n:[-.6,-.7,0]});a.nodT=.3;yield 1.3;a.drop(0);a.nodT=0}yield a.there;yield a.go(-33.33,763,{g:'rn',v:1.12});a.yf=up;a.flat=1;yield a.line([-34.45,779.3],{g:'wf',v:1.25});yield a.line([-34.9,786],{g:'wf'});a.show=false;a.yf=null;a.flat=0;a.pr=0};if(SLO.end<performance.now())await breathe(148112);a.script=run(a,-14,3);if(SLO.end<performance.now())await breathe(148112);b.script=run(b,-19,31)}
 }})();
 
+SLO.made++;
 /* ---------- life, part 7: the parks ---------- */
 if(SLO.end<performance.now())await breathe(149002);;await(async()=>{if(LSC){if(SLO.end<performance.now())await breathe(149002);const{actor,scene,at,wrap,R,unseen,okAt}=LSC,M_=k=>AX['Male_Adult_'+k],F_=k=>AX['Female_Adult_'+k],PI=Math.PI,day=(a,b)=>tod>a&&tod<b,dry=()=>wx!=='rain',keep=SCN.keep,leave=SCN.leave,GIRL=AX.Female_Child_01,B1=AX.Male_Child_01,B2=AX.Male_Child_02;
  if(SLO.end<performance.now())await breathe(149003);const K3=(o,t,K,m=3)=>{let i=1;while(i<K.length-1&&t>K[i][0])i++;const a=K[i-1],b=K[i];let u=clamp((t-a[0])/(b[0]-a[0]),0,1);u=u*u*(3-2*u);for(let j=0;j<m;j++)o[j]=a[j+1]+(b[j+1]-a[j+1])*u;return o};
@@ -14467,6 +14482,7 @@ if(SLO.end<performance.now())await breathe(149002);;await(async()=>{if(LSC){if(S
   if(SLO.end<performance.now())await breathe(149080);s.draw=()=>{pd(D1,.92);pd(D2,.70);if(BL.st===0){const h=a.hd[1];if(Number.isFinite(h.kx+h.kn))LPROP.at('tball',h.kx,h.ky,h.kn,0)}else LPROP.at('tball',BL.x,BL.y,BL.n,BL.x)}}
 }})();
 
+SLO.made++;
 /* ---------- life, part 8: the day of the final ----------
    What goes on round the ground in the hours before kick-off: bags are looked into at the top of the steps, programmes and scarves are sold on Olympic Way, there is a queue at a
    food trailer, a family has its picture taken under Bobby Moore, and people sing. Nothing here carries a trader's name, a price or a word. */
@@ -14544,6 +14560,7 @@ if(SLO.end<performance.now())await breathe(150004);;await(async()=>{if(LSC){if(S
   if(SLO.end<performance.now())await breathe(150075);s.draw=()=>{{const g=L[6],h=g.hd[1];if(g.show&&Number.isFinite(h.kx+h.kn))LPROP.at('flag',h.kx,h.ky+.02,h.kn,g.yaw+PI/2+.75*Math.sin(s.t/BT*PI*.5-.6),1)}const a=L[4],h=a.hd;if(a.show&&Number.isFinite(h[0].kx+h[1].kx))LPROP.at('scarf',(h[0].kx+h[1].kx)/2,(h[0].ky+h[1].ky)/2+.03,(h[0].kn+h[1].kn)/2,Math.atan2(-(h[1].kx-h[0].kx),h[1].kn-h[0].kn),1)}}
 }})();
 
+SLO.made++;
 /* ---------- life, part 9: when it rains ----------
    People wait it out under Bobby Moore Bridge; others run in with a bag over their heads, or fold an umbrella and shake it. At a front door two come home soaked and somebody goes
    out, looks up, and opens an umbrella. (Those who were out for the sun when it began put theirs up or run: soak() in part 3.) */
@@ -14579,12 +14596,14 @@ if(SLO.end<performance.now())await breathe(151004);;await(async()=>{if(LSC){if(S
   if(SLO.end<performance.now())await breathe(151033);s.draw=(s,dt)=>{umb(o,dt);bag(r1);drops(dt)}}}
 }})();
 
+SLO.made++;
 await TEAM_.first();
 if(!mobile){
 /* ---------- the relief of brick, stone and paving: three megabytes the first picture can do without ---------- */
 if(SLO.end<performance.now())await breathe(49002);await SLO.with('data/relief.js',async()=>{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(49002);await tick('Sharpening the brick and stone…');
 if(SLO.end<9e15&&SLO.end<performance.now())await breathe(49003);const t=await arrTex(window.WRELIEF,mobile?512:1024);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(49003);U.tN.value=t;if(SLO.end<9e15&&SLO.end<performance.now())await breathe(49003);window.WRELIEF=null},scene);
 
+SLO.made++;
 await TEAM_.first();
 /* ---------- the finest level of the scanned surfaces ----------
    The ride starts with every surface at half size. The full pictures go into the empty top level of the same texture, one a frame, and then the sharpest level in use slides from 1 to 0:
@@ -14593,6 +14612,7 @@ if(SLO.end<performance.now())await breathe(50004);;await(async()=>{if(!mobile)aw
  if(SLO.end<9e15&&SLO.end<performance.now())await breathe(50005);if(SLO.on)await breathe(4);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(50005);arrMip(t);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(50005);window.WTEX2=null;
  if(SLO.end<9e15&&SLO.end<performance.now())await breathe(50006);if(!SLO.on)arrLod(t,0);else{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(50006);const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/1500);arrLod(t,1-k);if(k<1)requestAnimationFrame(f)};if(SLO.end<9e15&&SLO.end<performance.now())await breathe(50006);f()}},scene);})();
 
+SLO.made++;
 await TEAM_.first();
 await SLO.with('data/far.js',async()=>{
 /* ---------- wider city, house by house: OS footprints split into roofs, laser heights and laser tree canopy out to 3 km, real hills beyond ---------- */
@@ -14697,6 +14717,7 @@ if(SLO.end<performance.now())await breathe(51016);;await(async()=>{{if(SLO.end<p
  if(SLO.end<performance.now())await breathe(51100);for(const[g,x]of[[mergeGeometries([blob(1,0,0,0),blob(.74,.48,.42,.2),blob(.70,-.45,.32,-.35)]),'far'],[(()=>{const g=new THREE.OctahedronGeometry(1.22,0).toNonIndexed();g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map(v=>v/1.22),3));return g})(),'farL']]){if(SLO.end<performance.now())await breathe(51100);const m=new THREE.InstancedMesh(g,tp,n);if(SLO.end<performance.now())await breathe(51100);let r_=7,k_=0;if(SLO.end<performance.now())await breathe(51100);const R1=()=>(r_=(r_*16807)%2147483647)/2147483647;if(SLO.end<performance.now())await breathe(51100);const GT=GT_.a,crown=i=>{if(x==='farL'&&i>T.length/3&&GT[i*4+2]<8&&i%3)return;const x_=GT[i*4],z=GT[i*4+1],h=GT[i*4+2],y=GT[i*4+3],q=h*(.30+R1()*.12);o.position.set(x_,(y===y?y:fT(x_,z))+h*.56,-z);o.rotation.set(0,i,0);o.scale.set(q,h*.40,q*(.85+R1()*.3));o.updateMatrix();m.setMatrixAt(k_,o.matrix);const r=R1();m.setColorAt(k_++,r>.985?cc.setHSL(.99+R1()*.05,.28,.10):cc.setHSL(.19+R1()*.08,.26+R1()*.20,.085+R1()*.065))},some=(i,e)=>{for(;i<e;i++)crown(i)};if(SLO.end<performance.now())await breathe(51100);for(let i=0;i<n;i+=1500)some(i,Math.min(n,i+1500));if(SLO.end<performance.now())await breathe(51100);m.count=k_;if(SLO.end<performance.now())await breathe(51100);m.userData.x=x;if(SLO.end<performance.now())await breathe(51100);if(Q.has('notile'))scene.add(m);else if(x==='far')pool(m,200,900);else pool(m,260,0,900)}if(SLO.end<performance.now())await breathe(51100);GT_.a=null;if(SLO.end<performance.now())await breathe(51100);W.clump=null;if(SLO.end<performance.now())await breathe(51100);window.WEMBLEY_FAR=null}})();
 
 poolAll();SLO.show();
+SLO.made++;
 await TEAM_.first();
 /* ---------- city map for reflections: exact ground, distance to the nearest tall thing, and the nearest wall as a true plane ---------- */
 /* one row, one tree or one wall at a time: the build pauses between the calls, and each is a plain function the browser can compile */
@@ -14715,6 +14736,7 @@ if(SLO.end<performance.now())await breathe(155003);;await(async()=>{{if(SLO.end<
   if(SLO.end<performance.now())await breathe(155015);const gl=renderer.getContext(),S=Math.max(1,Math.floor(262144/W));if(SLO.end<performance.now())await breathe(155015);t.source.dataReady=false;if(SLO.end<performance.now())await breathe(155015);renderer.initTexture(t);if(SLO.end<performance.now())await breathe(155015);t.source.dataReady=true;if(SLO.end<performance.now())await breathe(155015);const g=renderer.properties.get(t).__webglTexture;
   if(SLO.end<performance.now())await breathe(155016);for(let y=0;y<H;y+=S){if(SLO.end<performance.now())await breathe(155016);renderer.state.bindTexture(gl.TEXTURE_2D,g);if(SLO.end<performance.now())await breathe(155016);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);if(SLO.end<performance.now())await breathe(155016);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(SLO.end<performance.now())await breathe(155016);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);if(SLO.end<performance.now())await breathe(155016);gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,W,Math.min(S,H-y),gl.RGBA,gl.HALF_FLOAT,d,y*W*4);if(SLO.end<performance.now())await breathe(155016);renderer.state.unbindTexture();if(SLO.end<performance.now())await breathe(155016);await frames(1)}}if(SLO.end<performance.now())await breathe(155016);U.uH.value.dispose();if(SLO.end<performance.now())await breathe(155016);U.uH.value=t;if(SLO.end<performance.now())await breathe(155016);cv.width=cv.height=0}})();
 
+SLO.made++;
 await TEAM_.first();
 /* ---------- the lived-in layer beyond the detailed map: chimneys, dormers, bays, extensions, fences, sheds, parked and moving cars, lamps ---------- */
 if(SLO.end<performance.now())await breathe(158002);;await(async()=>{{if(SLO.end<performance.now())await breathe(158002);const RC_=new Set(),RN_=new Set();if(SLO.end<performance.now())await breathe(158002);const line=c=>{for(let i=3;i<c.length;i+=3){const L=Math.hypot(c[i]-c[i-3],c[i+1]-c[i-2]),m=Math.ceil(L/3)||1;for(let k=0;k<=m;k++){const x=lerp(c[i-3],c[i],k/m),n=lerp(c[i-2],c[i+1],k/m);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)RN_.add((Math.floor(x/60)+a)*10000+Math.floor(n/60)+b);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)RC_.add((Math.floor(x/3.4)+a)*10000+Math.floor(n/3.4)+b)}}};if(SLO.end<performance.now())await breathe(158002);for(const c of D.chains){if(SLO.end<performance.now())await breathe(158002);line(c);}if(SLO.end<performance.now())await breathe(158002);const rail8=(x,n)=>RC_.has(Math.floor(x/3.4)*10000+Math.floor(n/3.4));if(SLO.end<performance.now())await breathe(158002);let r_=99;if(SLO.end<performance.now())await breathe(158002);const R1=()=>(r_=(r_*16807)%2147483647)/2147483647,pk=a=>a[R1()*a.length|0],inC=(x,n)=>x>TR.x0+6&&x<X1-6&&n<TR.n0-6&&n>NB+6,gy=(x,n)=>inC(x,n)?hT(x,n):farH(x,n)-.05,cl=a=>a.map(c=>new C(c));
@@ -14768,12 +14790,14 @@ if(SLO.end<performance.now())await breathe(158002);;await(async()=>{{if(SLO.end<
 }})();
 
 poolAll();SLO.show();
+SLO.made++;
 await TEAM_.first();
 /* ---------- the rough stand-ins of 18c_far_life.js (box cars, garden walls, sheds) are for the far suburbs: none may stand in front of a real shop ---------- */
 if(SLO.end<performance.now())await breathe(160002);;await(async()=>{{if(SLO.end<performance.now())await breathe(160002);const G=new Set(),k_=(x,n)=>Math.floor(x/8)*4096+Math.floor(n/8);if(SLO.end<performance.now())await breathe(160002);let c_=0;if(SLO.end<performance.now())await breathe(160002);const front=s=>{if(s.W===undefined)return;for(let u=-s.W/2;u<=s.W/2+4;u+=4)for(let d=-2;d<=18;d+=4){const x=s.x+s.rx*Math.min(u,s.W/2)+s.ox*d,n=s.n+s.rn*Math.min(u,s.W/2)+s.on*d;G.add(k_(x,n))}};if(SLO.end<performance.now())await breathe(160002);for(const s of SHOPL){if(SLO.end<performance.now())await breathe(160002);front(s);}
  if(SLO.end<performance.now())await breathe(160003);for(const p of POOLS){if(SLO.end<performance.now())await breathe(160003);if(p.near?.userData.x!=='farlife')continue;if(SLO.end<performance.now())await breathe(160003);const M=p.M,some=(i,e)=>{for(;i<e;i+=16)if(G.has(k_(M[i+12],-M[i+14]))){for(let j=0;j<11;j++)M[i+j]=0;M[i+13]=-50;c_++}};if(SLO.end<performance.now())await breathe(160003);for(let i=0;i<M.length;i+=64e3)some(i,Math.min(M.length,i+64e3))}
  if(SLO.end<performance.now())await breathe(160004);if(window.SHOPDBG)SHOPDBG.cleared=c_}})();
 
+SLO.made++;
 await TEAM_.first();
 },scene);
 }
@@ -14797,6 +14821,7 @@ if(SLO.end<performance.now())await breathe(186016);SLO.end=1e18;if(SLO.end<perfo
 if(SLO.end<performance.now())await breathe(186017);;await(async()=>{if(SLO.full){if(SLO.end<performance.now())await breathe(186017);if(!Q.has('shot'))ride1();else{if(SLO.end<performance.now())await breathe(186017);comp.render();if(SLO.end<performance.now())await breathe(186017);$('#load')?.remove();if(SLO.end<performance.now())await breathe(186017);document.body.classList.remove('cover');if(SLO.end<performance.now())await breathe(186017);window.RIDE=performance.now()}}})();
 if(SLO.end<performance.now())await breathe(186018);SLO.t2=performance.now();/* what is no longer needed in ordinary memory goes, a little at a time */if(SLO.end<performance.now())await breathe(186018);;await(async()=>{if(SLO.full)leanAll();else{if(SLO.end<performance.now())await breathe(186018);const all=()=>scene.children.forEach(q=>LEAN.q.push({q,t:0}));if(SLO.end<performance.now())await breathe(186018);all();if(SLO.end<performance.now())await breathe(186018);[12,40].forEach(s=>setTimeout(()=>{LEAN.I?.clear();all();LEAN.q.push({q:'END',t:0})},s*1000));if(SLO.end<performance.now())await breathe(186018);setInterval(leanNew,120)}})();if(SLO.end<performance.now())await breathe(186018);window.READY=true;if(SLO.end<performance.now())await breathe(186018);;await(async()=>{if(LITE){/* the film may still be in front: use what is left of it */if(SLO.end<performance.now())await breathe(186018);PARK.look();if(SLO.end<performance.now())await breathe(186018);(async()=>{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(186018);for(let i=0;i<40&&FLOOR.on&&HOLD.on&&!FLOOR.ok;i++){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(186018);FLOOR.look(1/60);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(186018);await frames(1)}if(SLO.end<9e15&&SLO.end<performance.now())await breathe(186018);await frames(20);/* a film that is over hands over now: nothing may be half done then */if(SLO.end<9e15&&SLO.end<performance.now())await breathe(186018);while(HOLD.on&&SLO.inner.length&&!SLO.on){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(186018);await SLO.indoor(2)}})()}})();if(SLO.end<performance.now())await breathe(186018);;await(async()=>{try{if(SLO.end<performance.now())await breathe(186018);localStorage.setItem('wpu-seen',KEEP.ver)}catch{}})();if(SLO.end<performance.now())await breathe(186018);ZONE.watch();if(SLO.end<performance.now())await breathe(186018);setTimeout(()=>{lived();KEEP.sweep()},LITE?12e3:8e3);
 
+SLO.made++;
 </script>
 </body>
 </html>

@@ -33,7 +33,7 @@ function quiet(){if(GUIDE.i.ride||GUIDE.i.touch||Q.has('shot'))return;const c=do
 function begin(){quiet();document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');if(window.SENT)foundBefore();if(window.BACK)comeBack(BACK);else foundBefore();const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'||e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
  /* phones let sound begin only when the finger is lifted again: ask at every touch while it does not run, also later, when a call or another app has stopped it */const ear=()=>{if(!muted&&AC?.state!=='running')audioOn()};for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,ear,true)}
 /* a small, constant reminder of the other way to get around */
-let swMode='';function swChip(){const o=$('#chips'),on=!mobile&&(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='ride'?'Drone':'Bike'}}
+let swMode='';function swChip(){const o=$('#chips'),on=!touch&&(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='ride'?'Drone':'Bike'}}
 /* somewhere to go: the nearest place not yet visited, marked in the world */
 const WAY={f:null,x:0,y:0,t:0,w:0,h:0};
 /* what lies on the screen now, looked up four times a second: the marker steps clear of it */

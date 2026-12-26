@@ -10,6 +10,7 @@ const THIN32=!PHONE&&!Q.has('px64')&&(()=>{try{const gl=renderer.getContext(),a=
    whoever waits for it waits without end. It has nothing left to be waited for, so the answer is yes */
 {const gl=renderer.getContext(),gone=new WeakSet(),del=gl.deleteProgram,ask=gl.getProgramParameter;gl.deleteProgram=p=>{if(p)gone.add(p);del.call(gl,p)};gl.getProgramParameter=(p,k)=>k===0x91B1&&(!p/* given up while it was still being waited for */||gone.has(p))?true:ask.call(gl,p,k)}
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
+if(!LITE){/* the sheet that sorts what is nearer to the sun, on computers too in two bytes a point: see partSend (00c_memory.js). Only the large square ones, which are shadows */const gl=renderer.getContext(),f=gl.renderbufferStorage;gl.renderbufferStorage=(t,k,w,h)=>f.call(gl,t,k===gl.DEPTH_COMPONENT24&&w===h&&w>=2048?gl.DEPTH_COMPONENT16:k,w,h)}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
 /* Nearest first. The library puts surfaces of one material together, which saves the page a few switches; but whatever is drawn and then covered costs the card its full price, and that is the larger part here.

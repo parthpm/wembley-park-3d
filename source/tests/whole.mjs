@@ -1,0 +1,17 @@
+// The ride begins in a finished town, on the first visit after a release and on the next one, on a computer and on a phone: nothing that is built is still kept out of sight, no place within reach is still to be made,
+// and every rider in sight has a bike. Then straight to the station's stairs and the Olympic Steps, where people used to stand in the air: nothing may be missing there on arrival, and nobody may be folded away.
+// node source/tests/whole.mjs [folder of a build ...]      needs playwright; PW=/path/that/has/node_modules/      SHOTS=<folder>: pictures of each arrival
+import{createRequire}from'module';import{fileURLToPath}from'url';import path from'path';const{chromium}=createRequire(process.env.PW||import.meta.url)('playwright'),A=process.argv.slice(2),O=process.env.SHOTS;if(!A.length)A.push(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'));let bad=0;setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},110000);
+const b=await chromium.launch({args:['--mute-audio','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
+/* taken in the page itself, in the same moment the ride begins and with nothing drawn in between */
+const LOOK=()=>{window.SEE=()=>{const c=APP.x.cam.position,o={hidden:0,places:APP.ZONE.q.filter(e=>Math.hypot(e[0]-c.x,e[1]+c.z)-e[3]<Math.min(APP.ZONE.R,250)-10).length,folded:APP.PARK.on?APP.PARK.L.filter(e=>e.st&&Math.hypot(e.x-c.x,e.n+c.z)-e.r<e.lim).length:0,riders:0,bikes:0};
+  /* the inside of the stadium is made when somebody goes there; phones hold it back on purpose */const inner=new Set(APP.SLO.inner);
+  APP.x.scene.traverse(q=>{if(q.userData?.show&&!inner.has(q))o.hidden++;const g=q.geometry?.attributes;if(!g||!q.isInstancedMesh||!q.visible)return;if(g.aPh)o.riders+=q.count;else if(g.aV&&g.aI&&g.c3&&q.userData.live)o.bikes+=q.count});return o};
+ let v;Object.defineProperty(window,'RIDE',{configurable:true,get:()=>v,set(x){v=x;setTimeout(()=>{try{window.FIRST=SEE()}catch(e){window.FIRST={error:e.message}}})}})};
+const fine=r=>!r.error&&!r.hidden&&!r.places&&!r.folded&&r.bikes>=r.riders;
+for(const D of A)for(const[n,o]of[['computer',{viewport:{width:1100,height:620},deviceScaleFactor:1}],['phone',{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true}]]){const c=await b.newContext(o);await c.addInitScript(LOOK);
+ for(const visit of['first visit','next visit']){const p=await c.newPage(),say=(ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'BAD ',D.split('/').slice(-1)[0],n,visit+':',...a)};p.on('pageerror',e=>say(false,'error',e.message));await p.goto('file://'+D+'/index.html');if(o.hasTouch)await p.touchscreen.tap(195,420);await p.waitForFunction(()=>window.FIRST,null,{timeout:60000,polling:20});
+  const r=await p.evaluate(()=>FIRST);say(fine(r),'the ride begins',JSON.stringify(r));
+  if(visit==='first visit')for(const[w,x,q,a]of[['the station stairs',-14,650,1.5708],['the Olympic Steps',-9,330,-1.5708]]){await p.evaluate(([x,q,a])=>APP.ride(x,q,a,8),[x,q,a]);await p.waitForTimeout(o.hasTouch?1500:150);const r=await p.evaluate(()=>{const r=SEE();/* the teams may be on their way to the pitch by now, which nobody sees from here */if(APP.SLO.on&&window.READY)r.hidden=0;return r});say(fine(r),'at '+w,JSON.stringify(r));if(O)await p.screenshot({path:`${O}/whole-${n}-${w.replace(/ /g,'-')}.png`})}
+  await p.waitForTimeout(o.hasTouch?12500:8500);await p.close()}await c.close()}
+await b.close();process.exit(bad?1:0)

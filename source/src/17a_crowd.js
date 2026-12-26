@@ -5,11 +5,24 @@ const PR_={PACK:1,BAG:2,PHONE:4,CUP:8,SCARF:16,TOTE:32,DOG:64};
 const PPL_KN={n:0},MOVED=[],QUEUES=[];let prs=48271;const prn=()=>(prs=prs*48271%2147483647)/2147483647;// a stream of its own: nobody who was placed before has moved
 /* Everybody on foot, walking or standing, is made here and has the same fields in the same order, each with one kind of value from the beginning (a fraction where fractions come: NaN stands for "not known").
    A browser writes its fast code for one shape of object; with the first of another shape, or the first fraction where only whole numbers were, that code is thrown away in the middle of a ride. */
-const PSN=o=>{const p={ev:0,a:0,ad:0,am:0,bk:0,tw:null,yd:null,ym:.5,sc:.5,w:null,wm:null,team:undefined,c:'',cm:'',lk:'',ck:'',pr:0,pm:0,ax:0,axm:0,bd:.5,le:.5,sw:.5,ag:.5,ao:.5,st:.5,v0:.5,v:.5,ls:.5,ph:.5,wp:.5,r:.5,hs:.5,
-  l:null,ll:null,L:.5,hw:.5,s:.5,o:.5,n:.5,d:0,b:false,ld:null,go:.5,sd:.5,wi:0,od:.5,om:.5,nom:0,keep:false,fol:0,jog:0,dog:null,bug:0,
-  k:0,gr:null,gi:0,cx:undefined,cn:undefined,mo:0,kr:.5,hv:0,out:0,sit:0,inside:0,yy:undefined,y0:undefined,tb:null,fx:null,of:undefined,cam:0,cv:.5,ct:undefined,up:undefined,way:null,
-  x:.5,y_:.5,gx:.5,gn:.5,gy:.5,vx:.5,vn:.5,va:.5,vl:.5,yaw:.5,pa:.5,d0:.5,vis:0,gt:0,ex:.5,en:.5,hy:.5,halt:false,re:0,rd:.5,rt:.5,rx:.5,rn:.5,rs:0,rv:.5,ww:.5,ws:.5,sS:0,sT:.5,stk:.5,nx:.5,hu:.5,look:.5,bt:.5,bs:0,
-  rtk:0,rto:.5,rtd:.5,rtt:-99.5,rts:-99.5,rsv:0,rnr:0,rnw:0,rcl:0,lane:null,lm:.5,sl:0,lj:.5,lq:.5,lqS:.5,lqT:.5,lv:0,lf:.5,lo_:0,vf:0,nq:1,pz:0,tt:.5,fo:0,fl:0,sg:null,sf:null,sm:false,bad:0,wp0:.5,foot0:.5,mvd:0,rk:0,kd:0,ht:.5,tip:.5,an:0,as:0,aE:.5,aN:.5,ofx:.5,ofn:.5,wo:0,nw:0,wt:0,wd:0,nr:0,wk:undefined,mf:null/* dressed for the match; null: not dressed yet */,rp:0,hm:false,ho:false,aw:false/* gone in from the rain */};
+/* With so many fields it has to be a class that names every one of them in its constructor: only then does Chrome keep them inside the object. An object written as {...} with more than 128 of them
+   becomes a table in which every single p.x is looked up by name, and every fraction written makes a new object to be cleared away. All of them were such tables. A new field belongs in here; 250 is the limit.
+   mf: dressed for the match; null: not dressed yet. aw: gone in from the rain */
+class PERSON{constructor(){
+ this.ev=0;this.a=0;this.ad=0;this.am=0;this.bk=0;this.tw=null;this.yd=null;this.ym=.5;this.sc=.5;this.w=null;this.wm=null;this.team=undefined;this.c='';this.cm='';this.lk='';this.ck='';this.pr=0;this.pm=0;this.ax=0;this.axm=0;
+  this.bd=.5;this.le=.5;this.sw=.5;this.ag=.5;this.ao=.5;this.st=.5;this.v0=.5;this.v=.5;this.ls=.5;this.ph=.5;this.wp=.5;this.r=.5;this.hs=.5;this.l=null;this.ll=null;this.L=.5;this.hw=.5;this.s=.5;this.o=.5;this.n=.5;this.d=0;
+  this.b=false;this.ld=null;this.go=.5;this.sd=.5;this.wi=0;this.od=.5;this.om=.5;this.nom=0;this.keep=false;this.fol=0;this.jog=0;this.dog=null;this.bug=0;this.k=0;this.gr=null;this.gi=0;this.cx=undefined;this.cn=undefined;
+  this.mo=0;this.kr=.5;this.hv=0;this.out=0;this.sit=0;this.inside=0;this.yy=undefined;this.y0=undefined;this.tb=null;this.fx=null;this.of=undefined;this.cam=0;this.cv=.5;this.ct=undefined;this.up=undefined;this.way=null;
+  this.x=.5;this.y_=.5;this.gx=.5;this.gn=.5;this.gy=.5;this.vx=.5;this.vn=.5;this.va=.5;this.vl=.5;this.yaw=.5;this.pa=.5;this.d0=.5;this.vis=0;this.gt=0;this.ex=.5;this.en=.5;this.hy=.5;this.halt=false;this.re=0;this.rd=.5;
+  this.rt=.5;this.rx=.5;this.rn=.5;this.rs=0;this.rv=.5;this.ww=.5;this.ws=.5;this.sS=0;this.sT=.5;this.stk=.5;this.nx=.5;this.hu=.5;this.look=.5;this.bt=.5;this.bs=0;this.rtk=0;this.rto=.5;this.rtd=.5;this.rtt=-99.5;
+  this.rts=-99.5;this.rsv=0;this.rnr=0;this.rnw=0;this.rcl=0;this.lane=null;this.lm=.5;this.sl=0;this.lj=.5;this.lq=.5;this.lqS=.5;this.lqT=.5;this.lv=0;this.lf=.5;this.lo_=0;this.vf=0;this.nq=1;this.pz=0;this.tt=.5;this.fo=0;
+  this.fl=0;this.sg=null;this.sf=null;this.sm=false;this.bad=0;this.wp0=.5;this.foot0=.5;this.mvd=0;this.rk=0;this.kd=0;this.ht=.5;this.tip=.5;this.an=0;this.as=0;this.aE=.5;this.aN=.5;this.ofx=.5;this.ofn=.5;this.wo=0;this.nw=0;
+  this.wt=0;this.wd=0;this.nr=0;this.wk=undefined;this.mf=null;this.rp=0;this.hm=false;this.ho=false;this.aw=false;this.wv=undefined;this.asd=0;this.fu=0;this.fist=false;this.wh=0;this.esc=0;this.vt=0;this.mvx=.001;this.mvn=.001;
+  this.o0=.001;this.gT=0;this.gX=.001;this.gN=.001;this.gR=.001;this.gS=1;this.gQ=0;this.gK=0;this.sk=0;this.th=0;this.hid=0;this.nq2=0;this.qm=0;this.sv=0;this.qx=.001;this.qn=.001;this.qw=.001;this.bT=0;this.bS=1;this.bH=0;
+  this.nT=0;this.nX=0;this.nN=0;this.eT=-.5;this.eS=1;this.eM=.5;this.ey=0;this.hR=0;this.hL=0;this.hW=.001;this.nd=.001;this.cw=.001;this.em=.001;this.eg=.001;this.se=0;this.dl=0;this.av=0;this.dk=0;this.mn=false;this.wn=null;
+  this.we=null;this.du=0;this.yon=undefined;this.qu=undefined;this.sP=undefined;
+}}
+const PSN=o=>{const p=new PERSON();
  p.L=p.hw=p.s=p.n=p.go=p.yaw=p.ww=p.kr=NaN;p.x=p.cv=p.ofx=p.ofn=p.hs=p.tip=0;p.ht=-9;return Object.assign(p,o)};
 /* What hangs from a hand: [kind, colour, size, a second one and its colour]. Of plain paper, cloth and leather, nothing written on them. A deck for women and one for men, dealt in turn (bags), so the next one along carries something else */
 const BAGS=[[6,0,1],[6,0,1,6,2],[3,1,.92],[2,3,.78],[6,2,.95],[3,4,.95],[2,5,.74],[6,6,.9],[3,7,.9],[7,5,1],[5,5,1],[5,8,1.02],[7,3,1],[6,2,1.02,3,1],[3,9,.88]],BAGW=[0,2,3,4,5,1,8,6,7,14,13],BAGM=[4,10,0,9,11,13,7,14],BAGO=[9,12];

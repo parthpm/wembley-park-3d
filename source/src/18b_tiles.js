@@ -7,7 +7,7 @@ function pool(m,cell,maxD=0,minD=0,shD=1){// cells are stored back to back, so s
  let o=0;for(const c of cells){c.st=o;o+=c.n;c.n=0}
  for(let i=0;i<n;i++){const c=cells[of[i]],b=c.b,p=i*16,q=(c.st+c.n)*16;for(let k=0;k<16;k++)M[q+k]=e[p+k];if(ic){const a=(c.st+c.n)*3;Cc[a]=ic[i*3];Cc[a+1]=ic[i*3+1];Cc[a+2]=ic[i*3+2]}c.n++;
   const x=e[p+12],y=e[p+13],z=e[p+14];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(y<b[2])b[2]=y;if(y>b[3])b[3]=y;if(z<b[4])b[4]=z;if(z>b[5])b[5]=z;for(let k=0;k<12;k+=4){const s=e[p+k]*e[p+k]+e[p+k+1]*e[p+k+1]+e[p+k+2]*e[p+k+2];if(s>b[6])b[6]=s}}
- for(const c of cells){const b=c.b;c.x=(b[0]+b[1])/2;c.y=(b[2]+b[3])/2;c.z=(b[4]+b[5])/2;c.r=Math.sqrt((b[1]-b[0])**2+(b[3]-b[2])**2+(b[5]-b[4])**2)/2+gr*Math.sqrt(b[6]);delete c.b}
+ for(const c of cells){const b=c.b;c.x=(b[0]+b[1])/2;c.y=(b[2]+b[3])/2;c.z=(b[4]+b[5])/2;c.r=Math.sqrt((b[1]-b[0])**2+(b[3]-b[2])**2+(b[5]-b[4])**2)/2+gr*Math.sqrt(b[6]);c.b=null/* not delete: see visible in 00_imports.js */}
  const mk=cast=>{const q=new THREE.InstancedMesh(m.geometry,m.material,n);if(ic)q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.customDepthMaterial=m.customDepthMaterial;q.castShadow=cast&&m.castShadow;q.receiveShadow=m.receiveShadow;q.renderOrder=m.renderOrder;q.userData={...m.userData,tile:0};q.frustumCulled=false;q.count=0;scene.add(q);return q};
  m.geometry.userData.many=n>300;/* 01f_fewer_corners.js */
  POOLS.push({M,Cc,cells,maxD:maxD||1e9,minD,near:mk(true),far:m.castShadow&&(maxD===0||maxD>140)?mk(false):null,h:-1});scene.remove(m);m.dispose()}

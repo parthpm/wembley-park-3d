@@ -53,7 +53,7 @@ if(OUT_PASS){
   const x=axis.X(u,-d),n=axis.N(u,-d);
   stand(k,x,n,a+r,hP(x,n));
  };
- const red=KM('#bf192c','cloth'),rib=KM('#b4ada3','steel'),dark=KM('#222327','paint'),seat=KM('#b01f30','paint');
+ const red=KM('#bf192c','cloth'),rib=KM('#b4ada3','steel'),dark=KM('#222327','paint'),seat=KM('#ef1430','paint');
  const valance=PRINT.add('slim-menu',672,42,(g,w,h)=>{
   g.fillStyle='#ae1428';g.fillRect(0,0,w,h);g.fillStyle='#ffefe5';
   g.font='bold 22px Georgia, serif';g.textAlign='center';
@@ -85,11 +85,13 @@ if(OUT_PASS){
  // seat, facing the centre of its own table.
  const chair=proto('slimChair',(f,near)=>{
   (near?f.bev:f.box)(0,0,.442,.394,.403,.026,seat,0,.004);
-  f.box(0,-.183,.717,.408,.025,.082,seat);
-  for(const v of[-.16,.16]){
-   const leg=(x,h)=>f.box(v,x,-.018,.027,.024,h,seat);
-   leg(.148,.47);leg(-.183,.79);
-   if(near)f.box(v*.56,-.183,.465,.026,.025,.264,seat);
+  // The red back flares out slightly at shoulder height.
+  f.quad([-.178,-.179,.514],[.178,-.179,.514],[.208,-.225,.799],[-.208,-.225,.799],seat);
+  if(near)f.box(0,-.225,.785,.414,.024,.014,seat);
+  for(const v of[-.171,.171]){
+   f.rod(v,.158,-.015,v,.158,.45,.016,seat,4);
+   f.rod(v,-.16,-.015,v,-.161,.471,.017,seat,4);
+   f.rod(v,-.161,.461,v*1.15,-.224,.796,.016,seat,4);
   }
  },90,18);
  for(const u of[5.42,7.61,11.12,13.33]){
@@ -103,19 +105,40 @@ if(OUT_PASS){
  }
  for(const greggs of[0,1]){
   const cloth=PRINT.add(greggs?'greggs-screen':'slim-screen',250,96,(g,w,h)=>{
-   g.fillStyle=greggs?'#00599c':'#2e3031';g.fillRect(0,0,w,h);
-   g.fillStyle=greggs?'#f8fbff':'#e9dfd2';g.font=greggs?'900 27px Arial':'bold 29px Georgia, serif';
-   g.textAlign='center';g.fillText(greggs?'GREGGS':'SLIM CHICKENS',greggs?139:w/2,58,209);
-   if(greggs){g.fillStyle='#ffb928';for(let k=0;k<4;k++)g.fillRect(56+k%2*11,38+11*(k>>1),9,9)}
-   else{g.fillStyle='#c82233';g.fillRect(65,64,120,4)}
+   g.fillStyle=greggs?'#00599c':'#1e1f20';g.fillRect(0,0,w,h);
+   g.fillStyle=greggs?'#f8fbff':'#e9dfd2';g.font=greggs?'900 27px Arial':'900 75px Arial';
+   g.textAlign='center';
+   if(greggs){
+    g.fillText('GREGGS',139,58,209);g.fillStyle='#ffb928';
+    for(let k=0;k<4;k++)g.fillRect(56+k%2*11,38+11*(k>>1),9,9);
+   }else{
+    g.fillText('SLIM CHICKENS',w/2,75,239);
+    // The white ink follows the same perforations as the steel.
+    g.fillStyle='rgba(22,23,24,.48)';
+    for(let i=0;i<h;i+=8)for(let j=i%16?2:0;j<w;j+=4)g.fillRect(j,i,1.8,4);
+   }
   });
-  const screen=proto(greggs?'greggsScreen':'slimScreen',f=>{
+  const screen=proto(greggs?'greggsScreen':'slimScreen',(f,near)=>{
    for(const x of[-.714,.714]){
     f.rod(x,0,-.07,x,0,1.03,.027,dark,6);
     f.box(x,0,-.047,.08,.37,.08,dark);
    }
-   f.print(0,-.009,.155,1.402,.777,cloth);
-   f.print(0,.009,.155,1.402,.777,cloth,1);
+   if(greggs){
+    f.print(0,-.009,.155,1.402,.777,cloth);
+    f.print(0,.009,.155,1.402,.777,cloth,1);
+   }else{
+    // Woven steel above and below the wordmark. These apertures
+    // reveal the actual terrace and chairs behind the fence.
+    const wire=KM('#242223','mesh');
+    for(const y of[.161,.904])f.box(0,0,y,1.407,.039,.034,dark);
+    for(const [b,t]of[[.194,.429],[.663,.905]])
+     f.quad([-.70,0,b],[.70,0,b],[.70,0,t],[-.70,0,t],wire,[0,0,2.25,1.60]);
+    for(const a of[-1,1])
+     f.quad([.578*a,0,.429],[.70*a,0,.429],[.70*a,0,.663],[.578*a,0,.663],wire,[0,0,.20,1.60]);
+    f.print(0,-.004,.429,1.156,.234,cloth);
+    f.print(0,.004,.429,1.156,.234,cloth,1);
+    if(near)for(const x of[-.575,.575])f.rod(x,0,.177,x,0,.923,.005,dark,4);
+   }
   },87,14);
   for(const u of greggs?[.86,4.35]:[5.89,7.39,10.22,11.73,13.24])at(screen,u,3.91);
  }

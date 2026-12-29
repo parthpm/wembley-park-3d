@@ -17,8 +17,15 @@ const RSG=new RAtlas(2048,2048);
 const rTxt=(g,s,x,y,px,col='#fff',al='center',max)=>{g.fillStyle=col;g.font=px+'px '+RHAM;g.textAlign=al;g.textBaseline='alphabetic';max?g.fillText(s,x,y,max):g.fillText(s,x,y)};
 const rRoundel=(g,x,y,r,bar,k=1)=>{g.lineWidth=r*.34;g.strokeStyle='#dc241f';g.beginPath();g.arc(x,y,r*.83,0,7);g.stroke();g.fillStyle='#1c3f94';g.fillRect(x-r*1.23,y-r*.2,r*2.46,r*.4);if(bar)rTxt(g,bar,x,y+r*.115*k,r*.33*k,'#fff','center',r*2.3)};
 const RSGN={ // wording checked against photographs of this station and TfL's sign manual
- station:RSG.add(1500,62,(g,w,h)=>{g.fillStyle='#14307f';g.fillRect(0,0,w,h);rTxt(g,'WEMBLEY PARK STATION',w/2,h*.70,40)}),
- letters:Object.fromEntries([...'WEMBLYPARK'].map(c=>[c,RSG.add(c==='W'||c==='M'?150:118,140,(g,w,h)=>{rTxt(g,c,w/2,h*.93,176,'#e6e9ea')})])),
+ station:RSG.add(1500,62,(g,w,h)=>{g.fillStyle='#0e2050';g.fillRect(0,0,w,h);rTxt(g,'WEMBLEY PARK STATION',w/2,h*.70,40)}),
+ letters:Object.fromEntries([...'WEMBLYPARK'].map(c=>[c,RSG.add(c==='W'||c==='M'?150:118,140,(g,w,h)=>{
+  // The folded metal edge survives bright sun against a cloudy sky.
+  g.font='176px '+RHAM;g.textAlign='center';g.textBaseline='alphabetic';
+  g.strokeStyle='#3d3936';g.lineWidth=8;g.lineJoin='round';
+  g.strokeText(c,w/2,h*.93);
+  const face=g.createLinearGradient(0,0,0,h);
+  face.addColorStop(0,'#e3e4df');face.addColorStop(.52,'#c7c5be');face.addColorStop(1,'#bdbab1');
+  rTxt(g,c,w/2,h*.93,176,face)})])),
  under:RSG.add(360,300,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(w/2,h/2,118,0,7);g.fill();rRoundel(g,w/2,h/2,142,'UNDERGROUND')}),
  name:RSG.add(360,300,(g,w,h)=>{g.fillStyle='#f4f5f3';g.fillRect(0,0,w,h);rRoundel(g,w/2,h/2,130,'WEMBLEY PARK')}),
  jub:RSG.add(420,110,(g,w,h)=>{g.fillStyle='#f4f5f3';g.fillRect(0,0,w,h);g.fillStyle='#a0a5a9';g.fillRect(0,0,14,h);rTxt(g,'Jubilee line',w-16,42,34,'#14307f','right');rTxt(g,'via Central London',w-16,86,28,'#14307f','right')}),

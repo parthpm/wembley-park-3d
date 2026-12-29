@@ -294,6 +294,37 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
     
     const float R_=${ST_R.toFixed(6)},T_=${((SN0-SN1-3*ST_L)/44).toFixed(6)};ostep=true;dk=.7;dv=.85;bool tr=abs(N.y)>.45;float y=(vW.y-${ST0})/R_,k=floor(tr?y+.5:y+.98),t=mod(${SN0}+vW.z,T_*11.+${ST_L.toFixed(2)}),l=t-T_*11.;
     if(tr&&l>0.&&abs(abs(l-${(ST_L/2).toFixed(2)})-${(ST_L/2-.45).toFixed(2)})<.2)cord(vec2(vW.x,l+.05),l);else{kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));l0=tr?vec3(.405,.40,.385):vec3(.335,.325,.305);l1=vec3(vW.x+5.85+.93*mod(k,2.),tr?l>0.?l:mod(t,T_):fract(y+.02)*R_,k);lB=tr?1.:0.;lA=l;lM=T_;}}
+   else if(uPv>.5&&uPv<1.5&&vW.z< -763.2&&vW.z> -781.&&abs(vW.x+33.95)<11.36&&vW.y>2.14&&vW.y<9.21){
+    ${/* The station's 42 steps. Lay the stones across the stair axis.
+        Dark runoff is concentrated on the face, under the worn lip. */''}
+    const float R_=${STN.RI.toFixed(7)},T_=${(STN.run/14).toFixed(7)};
+    vec2 p=vW.xz-vec2(-33.4,-764.);
+    float s=dot(p,vec2(.99768,-.06816)),t=dot(p,vec2(-.06816,-.99768));
+    float y=(vW.y-2.15)/R_,k=ceil(y-.032),l=mod(t+.001,14.*T_+1.6);
+    bool tread=abs(N.y)>.45;
+    kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));
+    l0=tint*(tread?.65:.78);
+    if(!tread){
+     ${/* Geograph 7991766. The darkest marks run down a small part
+         of a joint, with a ragged edge in the exposed aggregate. */''}
+     ${/* Use the fixed stair axis for the size of a pixel on a riser.
+         Differentiating the projected normal a second time is undefined.
+         The resulting widths can expand a joint across a whole slab. */''}
+     vec2 stairX=vec2(.99768,-.06816);
+     gFw.x=length(vec2(dot(gX2,stairX),dot(gY2,stairX)));
+     float footprint=clamp(gFw.x,.001,.050);
+     float tile=(s*1.52+.93*mod(k,2.))/1.86+.5;
+     vec2 at=vec2(floor(tile),k);
+     float which=hi(at),u=fract(tile)-.5;
+     float grain=vn(vec2(s*67.,y*9.)),coarse=vn(vec2(s*19.,y*2.));
+     float width=.008+.067*which*which;
+     float d=abs(u+.016*(grain-.5))+.015*(1.-fract(y));
+     float streak=(1.-smoothstep(width,width+.009+footprint,d))*smoothstep(.22,.58,which);
+     float close=1.-smoothstep(.011,.049,footprint);
+     l0*=(1.-.69*streak)*(.86+.28*coarse+.44*(grain-.5)*close);
+    }
+    l1=vec3(s*1.52+.93*mod(k,2.),tread?mod(l,T_):fract(y)*R_,k);
+    lB=tread?1.:0.;lA=l-13.*T_;lM=T_;dk=.77;dv=.87;}
    else if(uPv<1.5&&uPv>.5&&abs(N.y)>.9&&tint.r>.1${/* not the dark strips in the nosings; this mesh is tinted beige as a whole */''}&&abs(vW.x+137.5)<26.5&&abs(vW.z+227.)<30.&&vW.y<7.8&&abs((vW.x+158.25)*.7975+(vW.z+202.56)*.6033-1.)<8.1&&min((vW.x+158.25)*.6033-(vW.z+202.56)*.7975-64.05,(vW.x+116.6)*.9907-(vW.z+252.6)*.1369)<0.){${/* the stair of Arena Square: pale grey granite, a course to a tread; the short flights along the arena have theirs square to its wall */''}
     fa=rot(vec2(vW.x+158.25,-vW.z-202.56),vec2(.6033,.7975));if(vW.x<-149.&&fa.y>-5.2&&vW.y>5.2+max(floor(-fa.y/.371)+1.,0.)/6.)fa=vec2(vW.x+163.9,(vW.z+206.5)*1.1242);granite(fa,vec2(1.5,.371),vec3(.222,.220,.214));}
    else if(uPv<1.5&&uPv>.5&&tint.b>tint.r*1.3&&abs(N.y)>.9&&vW.z<-85.&&vW.z>-205.&&abs(vW.x)<152.){${/* the landings of the Spanish Steps: small blue-grey setts, 230 x 120, their long side along the steps (photograph of March 2016). 08s asks for them with a blue tint */''}
@@ -322,13 +353,13 @@ const paveRep=body=>({'color_fragment':'#include <color_fragment>\n'+body+G_OUT,
   // ninth strip is at the other edge. The black inserts stay dark.
   float rail=abs(fract((vW.x-(${STRIP.toFixed(2)}))/4.52+.5)-.5)*4.52;
   float d=max(0.,rail-.29);
-  float wash=.49+.37/(1.+d*d*3.);
+  float wash=.425+.402/(1.+d*d*3.);
   float row=(vW.y-${ST0})/${ST_R.toFixed(6)};
   float lip=fract(row+.005);
   float face=mix(1.10,.84,smoothstep(.2,.85,abs(fN.y)));
   // Slightly less light at the back where two stones meet.
   float seam=1.-.18*(1.-smoothstep(.01,.22,lip))*(1.-abs(fN.y));
-  lightOnStone=.13*lightOnStone+vec3(1.,.47,.137)*wash*face*seam*(1.-.15*uWet);
+  lightOnStone=.13*lightOnStone+vec3(1.,.455,.116)*wash*face*seam*(1.-.15*uWet);
  }
  totalEmissiveRadiance+=diffuseColor.rgb*lightOnStone*uNight;`,
  'opaque_fragment':(PHONE?`if(uDeck<.5){${GREYSHINE('outgoingLight')}}`:'')+`if((uWet>.5${PHONE?'':'||uSK.w>.5&&uNight<.5&&uDeck<.5'})&&dist<240.){vec3 V0=normalize(cameraPosition-vW);vec2 dh=-normalize(V0.xz+1e-4);float nv=clamp(V0.y,0.,1.),e0=V0.y/max(length(V0.xz),.05);

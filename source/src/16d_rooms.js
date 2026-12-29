@@ -19,24 +19,60 @@ if(RO.L.length)(()=>{
  const uRm={value:dT},uA={value:null},uS={value:null},uRo={value:new THREE.Vector4(RO.NEAR,RO.FAR,0,0)};RO.uA=uA;RO.uS=uS;
  const RD=`uniform highp sampler2D uRm;vec4 rm(int i,int k){return texelFetch(uRm,ivec2(k,i),0);}`;
  /* --- the glass --- */
- {const p=[],q=[],e=[];for(const r of RO.L)for(const[u0,u1,h0,h1,d]of r.P)for(const[u,h]of[[u0,h0],[u1,h0],[u1,h1],[u0,h0],[u1,h1],[u0,h1]]){p.push(r.x+r.rx*u+r.ox*d,r.y+h,-(r.n+r.rn*u+r.on*d));q.push(u,h,r.s.mall?1:0);e.push(r.i)}
+ {const p=[],q=[],e=[];
+  // The metal screen sits above the glazed shop window.
+  // Only the real aperture belongs to the room and its depth mask.
+  for(const r of RO.L){
+   const profile=r.s.mall?1:r.s.glassProfile||0;
+   const panes=r.s.spandrel?[...r.P,r.s.spandrel]:r.P;
+   for(const[u0,u1,h0,h1,d,k=profile]of panes){
+    for(const[u,h]of[[u0,h0],[u1,h0],[u1,h1],[u0,h0],[u1,h1],[u0,h1]]){
+     p.push(r.x+r.rx*u+r.ox*d,r.y+h,-(r.n+r.rn*u+r.on*d));
+     q.push(u,h,k);e.push(r.i);
+    }
+   }
+  }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aP',new THREE.Float32BufferAttribute(q,3));g.setAttribute('aR',new THREE.Float32BufferAttribute(e,1));
   // (2) the lid
-  const hm=new THREE.ShaderMaterial({uniforms:{uRm,uRo},colorWrite:false,vertexShader:RD+`attribute float aR;uniform vec4 uRo;void main(){int i=int(aR+.5);vec4 o=rm(i,0),a=rm(i,1);bool on=rm(i,2).w>.0&&distance(o.xz,cameraPosition.xz)<uRo.y;gl_Position=on?projectionMatrix*viewMatrix*vec4(position-vec3(a.z,0.,a.w)*(.010+distance(position,cameraPosition)*.0006),1.):vec4(2.,2.,2.,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});
+  const hm=new THREE.ShaderMaterial({uniforms:{uRm,uRo},colorWrite:false,vertexShader:RD+`attribute float aR;attribute vec3 aP;uniform vec4 uRo;void main(){int i=int(aR+.5);vec4 o=rm(i,0),a=rm(i,1);bool on=aP.z> -3.5&&rm(i,2).w>.0&&distance(o.xz,cameraPosition.xz)<uRo.y;gl_Position=on?projectionMatrix*viewMatrix*vec4(position-vec3(a.z,0.,a.w)*(.010+distance(position,cameraPosition)*.0006),1.):vec4(2.,2.,2.,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});
   const lid=new THREE.Mesh(g,hm);lid.renderOrder=-7;lid.userData.x='room0';lid.frustumCulled=false;lid.raycast=()=>{};scene.add(lid);RO.hole=lid;
   // (3) the pane: what it mirrors, plus its own dirt. The room shows through by what is left
-  const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});m.userData.u={uRm,uRo};
-  const vd='varying vec2 vP;flat varying float vCovered;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
-  patch(m,RD+'attribute vec3 aP;attribute float aR;'+vd,'vP=aP.xy;vCovered=aP.z;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG+GREF,{'opaque_fragment':`float gA;{
+  const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});m.userData.u={uRm,uRo,uSprays:{value:natT.leaf}};
+  const vd='varying vec2 vP;flat varying float vProfile;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
+  patch(m,RD+'attribute vec3 aP;attribute float aR;'+vd,'vP=aP.xy;vProfile=aP.z;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;uniform sampler2D uSprays;'+LMG+GREF,{'opaque_fragment':`float gA;{
    vec3 N=vNw,rd=vW-cameraPosition;float dist=length(rd);rd/=dist;vec3 Tg=vec3(N.z,0.,-N.x);vec4 a2=rm(vI,2),a3=rm(vI,3);float sd=h21(vec2(float(vI),3.7));
    ${/* sheets of glass are never quite flat, and each hangs at its own slight angle */''}
-   float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
-   float nv=max(-dot(rd,Ng),0.),F=.085+.915*pow(1.-nv,5.);
+   float pane=floor(vProfile< -3.5?(vP.x+10.3)*(42./20.6):(vP.x+20.)/1.75);
+   // Individual sheets are set at very slightly different angles. The
+   // smaller bow within each one is lost a few dozen metres away.
+   vec2 lean=vec2((h21(vec2(pane,sd*9.))-.5)*.008,0.);
+   if(dist<68.)lean+=(vec2(vn(vP*.9+sd*31.),vn(vP.yx*.8+sd*17.))-.5)*(.010*(1.-smoothstep(35.,68.,dist)));
+   vec3 Ng=normalize(N+Tg*lean.x+vec3(0.,lean.y,0.)),R=reflect(rd,Ng);
+   float nv=clamp(-dot(rd,Ng),0.,1.),F=.085+.915*pow(1.-nv,5.);
+   if(vProfile< -3.5){
+    // East End. Sky and blue-backed steel show through a dark diamond
+    // mesh. The photograph at full resolution shows about five diamonds
+    // across a narrow bay. Resolve their mean coverage beyond a pixel.
+    float t=h21(vec2(pane,44.));
+    float lit=smoothstep(-7.6,-4.35,vP.x+6.4*dot(R,Tg)+6.3*R.y);
+    vec3 sky=skyWhite(skyCol(R));
+    vec3 refl=mix(uAmb*.27,sky,.17+.79*lit);
+    vec3 coat=mix(vec3(.55,.83,1.08),vec3(.77,.95,1.14),t);
+    float dose=(.78+.42*t)*mix(.9,1.1,smoothstep(7.,10.6,vP.y));
+    vec3 behind=F*dose*coat*refl*2.43+uAmb*vec3(.010,.014,.021);
+    vec2 q=vec2(vP.x*10.5+vP.y*16.,vP.x*10.5-vP.y*16.);
+    vec2 spread=max(fwidth(q),vec2(.0001));
+    vec2 d=abs(fract(q+.5)-.5);
+    vec2 holes=mix(smoothstep(vec2(.119)-spread*.5,vec2(.119)+spread*.5,d),vec2(.762),smoothstep(.32,.93,spread));
+    vec3 metal=uAmb*vec3(.033,.042,.051)+refl*.016;
+    outgoingLight=mix(metal,behind,holes.x*holes.y)*(1.-.50*uNight);
+    gA=1.;
+   }else{
    vec3 rf=dist<260.?glassRef(vW+N*1.2,R,dist):skyCol(R)*.7;rf*=1.-.5*uNight;
    // Tinted transom panes reflect the outside much more strongly than
    // the clear entrance glass. Keep the occupied ground floor readable.
    float transom=smoothstep(2.31,2.87,vP.y)*(1.-uNight);
-   if(vCovered>.5){
+   if(vProfile>.5&&vProfile<1.5){
     // Level 1 is covered. A reflected ray first meets the opposite
     // frontage, the floor, or the soffit. Only the two open ends have
     // the bright exterior reflection of an ordinary street window.
@@ -64,18 +100,121 @@ if(RO.L.length)(()=>{
      transom*=.32;
     }else rf*=.53;
    }
+   // Clear food hall with daylight beyond it, coated bakery windows,
+   // and darker solar-control glass on the Civic Centre grocery.
+   float transmit=.94;
+   if(vProfile<-.5||vProfile>1.5){
+    float day=1.-uNight;
+    if(vProfile> -2.5){
+     // The east-facing Civic shop sees the row across the Splay. The
+     // city height texture carries a solid crown. Resolve its open
+     // underside, trunk and sprays here. Rays farther north meet the
+     // next two trees, nine metres behind the row. The near kerb and
+     // the bollards are projected independently at their actual depth.
+     // The bakery looks back onto the opposite line of trees on
+     // Olympic Way. Its raised glass faces a different street.
+     bool bakery=vProfile< -1.5,terrace=vProfile>1.5;
+     float incidence=terrace?nv:R.x;
+     if(day>.02&&incidence>.35&&dist<(terrace?42.:28.)){
+      float radius=terrace?1.5:1.;
+      float gain=(1.-smoothstep(16.*radius,28.*radius,dist))*day*smoothstep(.35,.58,incidence);
+      vec3 sky=uAmb*.85+uSunC*.28;
+      float centre;
+      vec2 q;
+      if(terrace){
+       // Along and perpendicular to the play park's diagonal corner.
+       // Four plane trees on the opposite walk are staggered in depth.
+       vec3 org=vec3(-202.2,8.13,-92.3);
+       vec3 ray=R/incidence;
+       vec3 point=vW-org-ray*dot(vW-org,N);
+       float strip=dot(point+ray*22.,Tg);
+       vec2 row=strip< -12.35?vec2(-15.87,18.86):strip< -6.01?vec2(-8.81,21.95):
+                strip<.085?vec2(-3.21,22.76):vec2(3.38,26.56);
+       centre=row.x;
+       point+=ray*row.y;
+       q=vec2(dot(point,Tg)-centre,point.y*(row.y<19.?1.02:row.y<23.?1.46:1.08));
+      }else{
+       vec3 P=vW+R*(((bakery?-22.9:-50.3)-vW.x)/R.x);
+       float n=-P.z;
+       if(!bakery&&n>346.75){P+=R*(7.2/R.x);n=-P.z;}
+       centre=n>356.15?358.4:n>349.?353.9:n>339.35?341.3:n>335.25?337.4:n>330.?333.1:327.;
+       if(bakery)centre=n<387.25?381.:n>399.5?405.5:393.5;
+       q=vec2(n-centre,P.y-(bakery?2.85:3.67));
+      }
+      vec3 view=rf;
+      float ground=1.-smoothstep(-.15,.25,q.y);
+      float road=1.-smoothstep(-.124,-.062,R.y);
+      vec3 pavement=mix(vec3(.41,.392,.34),vec3(.166,.163,.157),road);
+      view=mix(view,sky*pavement,ground);
+      float trunk=1.-smoothstep(.075,.16,abs(q.x+.009*q.y));
+      view=mix(view,sky*vec3(.17,.134,.109),trunk*smoothstep(0.,.2,q.y)*(1.-smoothstep(4.,5.,q.y)));
+      vec2 rel=(q-vec2(0.,5.3))*vec2(.36,.302);
+      float outside=dot(rel,rel);
+      if(outside<1.55){
+       // The same CC0 leaf sprays as the trees. Two scales of
+       // branchwork, in different directions, break up the silhouette.
+       vec2 uv=q*.906+vec2(.52,centre*.813);
+       float level=max(.5,log2((dist+37.)*.113));
+       vec4 a=textureLod(uSprays,vec2(.506,.256)+fract(uv)*.238,level);
+       vec4 b=textureLod(uSprays,vec2(.756,.256)+fract(mat2(.69,-.38,.38,.69)*uv)*.238,level);
+       float shade=smoothstep(.064,1.32,a.a+b.a*.96);
+       float leaf=(.29+.66*shade)*(1.-smoothstep(.32,1.54,outside+.37-.37*shade));
+       vec3 green=vec3(.115,.143,.091)+mix(b.rgb,a.rgb,a.a)*.82;
+       view=mix(view,sky*green*(.76+.63*shade),leaf);
+      }
+      if(bakery||terrace)rf=mix(rf,view,gain);
+      else{
+       vec3 kerb=vW+R*((-81.32-vW.x)/R.x);
+       float y=kerb.y-4.92,d=1.55*(fract((kerb.z+341.46)/1.55+.5)-.5);
+       float steel=(1.-smoothstep(.057,.093,abs(d)))*smoothstep(-.03,.03,y)*(1.-smoothstep(.977,1.021,y));
+       vec3 post=sky*(.29+.37*smoothstep(-.08,.065,d)+.33*(1.-smoothstep(.018,.041,abs(y-.885))));
+       rf=mix(rf,mix(view,post,steel),gain);
+      }
+     }
+    }
+    if(vProfile>1.5){
+     // Recessed shop glazing under the dark metal louvre.
+     // The pane over the kitchen is particularly dark by day.
+     bool kitchen=vProfile>2.5;
+     transmit=mix(.69,kitchen?.146:.203,day);
+     F+=.205*day*(1.-F);
+     transom*=.49;
+     rf*=kitchen?vec3(.218,.284,.356):vec3(.408,.565,.624);
+    }else if(vProfile> -1.5){
+     float side=step(.995,abs(vP.x));
+     transmit=.65-day*(.18+.09*side);
+     F+=(.061+.205*side)*day*(1.-F);
+     rf*=vec3(.87,1.,.96);
+    }else if(vProfile> -2.5){
+     transmit=.88;
+     transom*=.62;
+     F+=.087*day*(1.-F);
+     rf*=vec3(.88,1.,.96);
+    }else{
+     // The transom picks up the skylights in the gap between each
+     // pair of roof ribs. The iron canopy shades the entrance below.
+     float high=smoothstep(3.62,4.76,vP.y)*day;
+     rf+=uAmb*vec3(.184,.225,.279)*high*nv;
+     transom*=.85;
+    }
+   }
    F=mix(F,.31+.69*F,transom);
    rf*=mix(vec3(1.),vec3(.95,1.06,1.11),transom);
    ${/* breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door */''}
-   float h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-pow((vP.y-1.15)*2.2,2.));
+   float hand=(vP.y-1.15)*2.2,h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.016;
+   if(dist<66.){
+    float smears=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-hand*hand);
+    dt=mix(smears,dt,smoothstep(35.,66.,dist));
+   }
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);
    float gvis=texture2D(uVis,gUV(vW.xz+N.xz*1.4)).r;vec3 dirt=(uAmb*.42*gvis+uSunC*.30*max(dot(N,uSunD),0.)*a2.z+lampAt(vW.xz+N.xz)*uNight*.25);
    ${/* rain: beads and slow runs on the outside */''}
-   if(uWet>.5&&dist<14.&&vCovered<.5){vec2 c=vP*vec2(38.,26.);vec2 ci=floor(c);float hh=h21(ci+sd*50.);vec2 f=fract(c)-.5-(vec2(h21(ci+3.),h21(ci+5.))-.5)*.5;float b=smoothstep(.20*hh+.04,.0,length(f*vec2(1.,.8)))*step(.55,hh)*smoothstep(14.,6.,dist);rf=mix(rf,skyCol(normalize(vec3(rd.x+f.x*2.,f.y*2.5+.2,rd.z)))*.8,b);F=mix(F,.40,b);}
-   gA=1.-(1.-F)*(1.-dt)*.94;outgoingLight=rf*F+dirt*dt;
+   if(uWet>.5&&dist<14.&&vProfile!=1.){vec2 c=vP*vec2(38.,26.);vec2 ci=floor(c);float hh=h21(ci+sd*50.);vec2 f=fract(c)-.5-(vec2(h21(ci+3.),h21(ci+5.))-.5)*.5;float b=(1.-smoothstep(0.,.20*hh+.04,length(f*vec2(1.,.8))))*step(.55,hh)*(1.-smoothstep(6.,14.,dist));rf=mix(rf,skyCol(normalize(vec3(rd.x+f.x*2.,f.y*2.5+.2,rd.z)))*.8,b);F=mix(F,.40,b);}
+   gA=1.-(1.-F)*(1.-dt)*transmit;outgoingLight=rf*F+dirt*dt;
    ${/* out of reach (or not furnished yet): the room as one tone, the average of what it would show */''}
    float far=max(smoothstep(uRo.y-45.,uRo.y-8.,distance(rm(vI,0).xz,cameraPosition.xz)),1.-a2.w);
    if(far>0.){vec4 L=rm(vI,4),b=rm(vI,5);vec3 rm_=b.rgb*L.rgb*L.w*(.30+.24*h+.10*vn(vP*vec2(1.3,2.1)+sd*60.))*mix(.62,1.15,uNight)+b.rgb*uAmb*.05;outgoingLight+=rm_*(1.-gA)*far;gA=mix(gA,1.,far);}
+   }
    }
    #include <opaque_fragment>
    gl_FragColor=vec4(outgoingLight,gA);`,'fog_fragment':'gl_FragColor.rgb/=max(gA,1e-3);\n#include <fog_fragment>\ngl_FragColor.rgb*=gA;'});

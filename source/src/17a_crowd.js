@@ -416,14 +416,14 @@ shoppers();
 /* things people carry, and the soft dark under their feet */
 /* A rucksack, drawn on two plain rounded shapes: q runs along its length, side and depth. A zip over the top, piping where the panels meet, a pocket with its own zip, net pockets and a strap at the sides,
    and the creases of something half full. packH: how high the cloth stands, in metres */
-const PACKGL=`float packH(vec3 p){float s=step(.105,abs(p.z)),y=p.y+.095,f=vn(vec2(p.z*13.+p.x*9.,y*24.+p.z*6.)),g=vn(vec2(p.z*7.-y*5.,y*11.+p.x*17.)+3.);float h=(1.-abs(2.*f-1.))*(1.-abs(2.*f-1.))*.0030*(.35+.65*smoothstep(.02,.16,abs(y-.02)))+g*.0045;h-=.0016*smoothstep(.006,.001,abs(p.x+.235-.02*sin(y*6.)))*step(-.27,p.x);h+=.0012*smoothstep(.013,.010,abs(y-.075))*s;return h;}
-void packC(inout vec3 c,float px){vec3 p=vL;float y=p.y+.095,az=abs(p.z),s=smoothstep(.104,.112,az),fz=smoothstep(.006,.0015,px),e=px+.0006;float zp=abs(p.x+.235-.02*sin(y*6.));float pk=step(p.x,-.262)*step(y,.008);
- c*=.90+.16*vn(vec2(p.z*9.,y*13.)+p.x*8.);c*=1.-.34*smoothstep(-.10,-.215,y)*.8;/* grubby at the foot */
- if(pk<.5){c*=1.-.55*smoothstep(.0045+e,.0030-e*.5,zp)*step(-.16,y);c=mix(c,vec3(.30),fz*smoothstep(.0014+e,.0006,zp)*step(.5,fract((y+p.z)*230.))*.7*step(-.16,y));/* zip */c*=1.-.28*smoothstep(.003+e,.001,abs(p.x+.165))*s;
-  float net=s*step(y,-.055-.25*(p.x+.205));c=mix(c,c*.45+.012*step(.5,fract((p.x+y)*210.))*fz,net*.8);c*=1.-.6*smoothstep(.006+e,.004,abs(y+.055+.25*(p.x+.205)))*s;
-  float st=s*smoothstep(.0125+e,.0115-e,abs(y-.075));c=mix(c,vec3(.022),st);c=mix(c,vec3(.05),st*smoothstep(.016,.014,abs(p.x+.200)));}
- else{float ed=max(abs(p.z)/.098,abs(y+.100)/.092);c*=1.-.35*smoothstep(.035,.0,abs(ed-.97));float z2=abs(y+.022+p.z*p.z*1.6);c*=1.-.6*smoothstep(.0042+e,.0028,z2)*step(az,.088);c=mix(c,vec3(.32),fz*smoothstep(.0013+e,.0006,z2)*step(.5,fract(p.z*230.))*step(az,.086)*.7);}
- c*=1.-.25*smoothstep(.02,.0,abs(y-.008))*step(p.x,-.255);/* the shade above the pocket */}
+const PACKGL=`float packH(vec3 p){float s=step(.105,abs(p.z)),y=p.y+.095,f=vn(vec2(p.z*13.+p.x*9.,y*24.+p.z*6.)),g=vn(vec2(p.z*7.-y*5.,y*11.+p.x*17.)+3.);float h=(1.-abs(2.*f-1.))*(1.-abs(2.*f-1.))*.0030*(.35+.65*smoothstep(.02,.16,abs(y-.02)))+g*.0045;h-=.0016*(1.-smoothstep(.001,.006,abs(p.x+.235-.02*sin(y*6.))))*step(-.27,p.x);h+=.0012*(1.-smoothstep(.010,.013,abs(y-.075)))*s;return h;}
+void packC(inout vec3 c,float px){vec3 p=vL;float y=p.y+.095,az=abs(p.z),s=smoothstep(.104,.112,az),fz=(1.-smoothstep(.0015,.006,px)),e=px+.0006;float zp=abs(p.x+.235-.02*sin(y*6.));float pk=step(p.x,-.262)*step(y,.008);
+ c*=.90+.16*vn(vec2(p.z*9.,y*13.)+p.x*8.);c*=1.-.34*(1.-smoothstep(-.215,-.10,y))*.8;/* grubby at the foot */
+ if(pk<.5){c*=1.-.55*(1.-smoothstep(.0030-e*.5,.0045+e,zp))*step(-.16,y);c=mix(c,vec3(.30),fz*(1.-smoothstep(.0006,.0014+e,zp))*step(.5,fract((y+p.z)*230.))*.7*step(-.16,y));/* zip */c*=1.-.28*(1.-smoothstep(.001,.003+e,abs(p.x+.165)))*s;
+  float net=s*step(y,-.055-.25*(p.x+.205));c=mix(c,c*.45+.012*step(.5,fract((p.x+y)*210.))*fz,net*.8);c*=1.-.6*(1.-smoothstep(.004,.006+e,abs(y+.055+.25*(p.x+.205))))*s;
+  float st=s*(1.-smoothstep(.0115-e,.0125+e,abs(y-.075)));c=mix(c,vec3(.022),st);c=mix(c,vec3(.05),st*(1.-smoothstep(.014,.016,abs(p.x+.200))));}
+ else{float ed=max(abs(p.z)/.098,abs(y+.100)/.092);c*=1.-.35*(1.-smoothstep(.0,.035,abs(ed-.97)));float z2=abs(y+.022+p.z*p.z*1.6);c*=1.-.6*(1.-smoothstep(.0028,.0042+e,z2))*step(az,.088);c=mix(c,vec3(.32),fz*(1.-smoothstep(.0006,.0013+e,z2))*step(.5,fract(p.z*230.))*step(az,.086)*.7);}
+ c*=1.-.25*(1.-smoothstep(.0,.02,abs(y-.008)))*step(p.x,-.255);/* the shade above the pocket */}
 `;
 const KIT=(()=>{
  // A rounded box comes as one separate vertex per triangle corner, mainly for
@@ -461,6 +461,24 @@ const KIT=(()=>{
   {add(0,7,sag(new RoundedBoxGeometry(.070,.285,.385,3,.022),(p,i)=>{p[i]*=1-.12*Math.cos(p[i+2]*8)*(p[i]>0?1:.4)}),0,-.225,0,1);add(0,7,new RoundedBoxGeometry(.020,.17,.31,2,.009),.036,-.262,0,.86);for(const e of[-1,1])add(0,7,new THREE.TorusGeometry(.055,.0065,5,10,Math.PI).rotateY(Math.PI/2).scale(1,1.45,1),e*.016,-.084,0,.7)}
   /* 8 something to eat, half out of its paper */
   add(0,8,sag(new THREE.CylinderGeometry(.031,.022,.095,10,3),(p,i)=>{const a=Math.atan2(p[i+2],p[i]);if(p[i+1]>.04)p[i+1]+=.008*Math.sin(a*3+1);p[i]*=1+.06*Math.sin(a*5+p[i+1]*60)}),0,-.012,0,2);add(0,8,sag(new THREE.SphereGeometry(.029,10,6),(p,i)=>{p[i+1]=p[i+1]*1.25-Math.max(0,p[i+1]-.012)*.9*(1+Math.sin(p[i]*160)*.35)}),0,.042,0,(p,i)=>p[i+1]>.058?.62:1.02);
+ if(!mobile){
+  // A folded knit between the two palms, with short ends hanging
+  // freely. Each gathered grip lies at z = +/- .5 in this frame.
+  const g=new THREE.PlaneGeometry(1.6,.126,32,5),q=g.attributes.position.array;
+  add(0,9,g,0,0,0,1,-7);
+  const k=g.attributes.aK.array;
+  for(let i=0;i<q.length;i+=3){
+   const u=q[i],a=Math.abs(u),v=q[i+1],edge=v/.063;
+   const end=Math.max(0,a-.5),middle=Math.max(0,1-4*a*a);
+   const width=.34+.66*Math.min(1,Math.abs(a-.5)*8);
+   const fold=Math.sin(2.7*edge+u*8)*.008+.004*Math.sin(edge*6-u*11);
+   q[i]=width*fold+.011*middle*Math.cos(19*u)+end*.11;
+   q[i+1]=width*v*(end?.23:1)-middle*.085-end*.75;
+   q[i+2]=end?Math.sign(u)*(.5+.077*(1-Math.exp(-end*17))+width*v*.72):u;
+   k[i+1]=.92+.08*edge;k[i+2]=-7+u
+  }
+  g.computeVertexNormals()
+ }
  // Most of these pieces used to have two or three times as many
  // triangles as the person wearing them. Keep their construction, colours
  // and animation at both resolutions. Beyond an arm's reach fewer edges
@@ -616,14 +634,19 @@ const KIT=(()=>{
 // A scarf swings at its free end. The lower lip of a hood moves less and lies against the coat.
 const KIT_V=`vec3 transformed=position;vK=vec3(aQ,aK.yz);vL=position;
  if(aK.z<-9.5&&aK.z>-11.){
-  float h=smoothstep(-.035,-.23,position.y);
+  float h=(1.-smoothstep(-.23,-.035,position.y));
   transformed.y+=h*(.21*position.z*(fract(aQ*31.)-.5)+.018*sin(position.z*22.+aQ*17.));
   transformed+=h*vec3(.005*sin(uTime*2.6+aQ*34.),.003*cos(uTime*2.7+aQ*42.),.006*sin(uTime*3.7+aQ*64.));
- }else if(aK.z<-2.5&&aK.z>-8.){
+ }${mobile?'':`else if(aK.z<-6.&&aK.z>-8.){
+  float u=aK.z+7.,s=uTime*3.2+aQ*11.;
+  float a=max(0.,1.-4.*u*u),b=max(0.,abs(u)-.5);
+  transformed.x+=a*.008*sin(7.*u-s)+b*.105*sin(4.*u+s);
+  transformed.y+=a*(.014*sin(11.*u+s)-.049*max(0.,.72-length(instanceMatrix[2].xyz)));
+ }`}else if(aK.z<-2.5&&aK.z>-8.){
   float h=clamp((.018-position.y)/(-aK.z-3.),0.,1.),t=uTime*(3.5+fract(aQ*7.1))+aQ*32.+h*2.;
   float side=aK.z< -3.40?-1.:1.,k=fract(aQ*87.);
   transformed+=h*h*vec3(.011*(1.+sin(t)),.005*cos(t),.017*sin(t+2.+position.z*3.));
-  transformed.y+=h*(.012+.195*(k-.39)*side)+.008*sin(h*7.+side+24.*aQ);
+  transformed.y+=h*(.006+.201*(k-.39)*side+.119*(fract(aQ*43.)-.5))+.008*sin(h*7.+side+24.*aQ);
   transformed.z+=h*(.048*(fract(aQ*23.)-.5)+side*.043*(fract(aQ*67.)-.58));
   transformed.z+=.014*side*sin(h*4.+aQ*15.)*h;
   transformed.x+=.013*h*cos(h*5.+aQ*34.+side);
@@ -640,43 +663,64 @@ const KIT_COLOUR=`#include <color_fragment>
    // The six panels of a baseball cap meet at taped seams. Eyelets and two
    // rows of stitching along the visor remain visible only at arm's length.
    float a=atan(vL.z,vL.x)/1.0472+.5,sm=min(abs(fract(a)-.5)*2.,1.);
-   float d=(1.-sm)*1.0472*.5*length(vL.xz),fine=smoothstep(.042,.009,px);
-   diffuseColor.rgb*=1.-.31*smoothstep(.033+px,.010,d)*step(.05,vL.y);
+   float d=(1.-sm)*1.0472*.5*length(vL.xz),fine=(1.-smoothstep(.009,.042,px));
+   diffuseColor.rgb*=1.-.31*(1.-smoothstep(.010,.033+px,d))*step(.05,vL.y);
    float vent=abs(length(vec2(fract(a)-.5,vL.y-.58))-.033);
-   diffuseColor.rgb*=1.-.72*fine*smoothstep(.022+px,.004,vent);
+   diffuseColor.rgb*=1.-.72*fine*(1.-smoothstep(.004,.022+px,vent));
    if(vK.z< -1.15){
     float h=vL.y;
-    diffuseColor.rgb*=1.-.24*smoothstep(.014+px,.003,abs(h-.145));
-    if(h<.0)diffuseColor.rgb*=1.-.26*fine*step(.53,fract(a*53.))*smoothstep(.31,.07,abs(fract(h*13.)-.5));
+    diffuseColor.rgb*=1.-.24*(1.-smoothstep(.003,.014+px,abs(h-.145)));
+    if(h<.0)diffuseColor.rgb*=1.-.26*fine*step(.53,fract(a*53.))*(1.-smoothstep(.07,.31,abs(fract(h*13.)-.5)));
    }else if(vL.y<-.04){
     float r=length(vL.xz),z_=vL.z/max(.01,r),ed=1.62-.36*z_*z_-r;
     float seam=min(abs(ed-.061),abs(ed-.136));
-    diffuseColor.rgb*=1.-.35*fine*smoothstep(.018+px,.006,seam)*step(.42,fract(a*41.));
+    diffuseColor.rgb*=1.-.35*fine*(1.-smoothstep(.006,.018+px,seam))*step(.42,fract(a*41.));
    }
    if(vL.x>.71&&fract(sd*31.)<.43){
     vec2 q=vec2(vL.z,vL.y-.28);
-    float badge=smoothstep(.038+px,.012,abs(q.y-abs(q.x)*.66))*smoothstep(.124+px,.105,abs(q.x));
+    float badge=(1.-smoothstep(.012,.038+px,abs(q.y-abs(q.x)*.66)))*(1.-smoothstep(.105,.124+px,abs(q.x)));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.32,.29),.77*badge);
    }
    diffuseColor.rgb*=.93+.10*step(.5,fract((vL.x+vL.y)*46.))*fine;
-  }else if(vK.z>-8.){
+  }${mobile?'':`else if(vK.z<-6.&&vK.z>-8.){
+   float u=abs(vK.z+7.),edge=(vK.y-.92)*12.5,bar=abs(fract(u*5.6)-.5),w=px*6.;
+   vec3 pale=vec3(.65,.64,.61),navy=vec3(.008,.013,.027);
+   diffuseColor.rgb=mix(diffuseColor.rgb,navy,smoothstep(.80-w,.84+w,abs(edge)));
+   diffuseColor.rgb=mix(diffuseColor.rgb,pale,1.-smoothstep(.125-w,.125+w,bar));
+   diffuseColor.rgb*=.85+.15*step(0.,sin(edge*44.));
+   if(u>.761){diffuseColor.rgb=pale;if(px<.004&&fract(edge*8.)>.68)discard;}
+  }`}else if(vK.z>-8.){
    float v=vK.z>-2.5?atan(vL.z,vL.x)*.080:.018-vL.y,u=vK.z>-2.5?vL.y:vL.z;
    v+=.12*u+.006*sin(v*21.+sd*37.+u*36.);
-   float e=px*1.2+.0004,style=fract(sd*73.),period=style<.34?.058:style<.67?.098:.077;
+   float e=px*1.2+.0004,style=fract(sd*73.),period=style<.24?.064:style<.48?.098:.083;
    float b=abs(fract(v/period)-.5)*period;
-   vec3 wt=vec3(.62,.61,.58)*(.90+.10*vn(vL.yz*260.));
-   float printBar=style<.34?smoothstep(-e,e,b-.0155):
-    style<.67?smoothstep(-e,e,b-.043):smoothstep(-e,e,b-.031)+smoothstep(.002+e,.002-e,abs(b-.024));
-   diffuseColor.rgb=mix(diffuseColor.rgb,wt,min(1.,printBar)*.94);
+   vec3 wt=vec3(.62,.61,.58)*(.90+.10*vn(vL.yz*260.)),ink=vec3(.008,.012,.032);
+   // Wide two-colour bars, narrow trim, navy with double club stripes,
+   // reverse stripe on oatmeal, or a block of club colour with dark ends.
+   float bar=smoothstep(-e,e,b-(style<.24?.0155:.043));
+   float seam=1.-smoothstep(.003-e,.003+e,abs(b-.024));
+   vec3 team=diffuseColor.rgb;
+   if(style<.48)diffuseColor.rgb=mix(team,wt,.94*bar);
+   else if(style<.67){
+    diffuseColor.rgb=mix(ink,team,1.-smoothstep(.013-e,.013+e,b));
+    diffuseColor.rgb=mix(diffuseColor.rgb,wt,seam);
+   }else if(style<.81){
+    diffuseColor.rgb=mix(wt,team,1.-smoothstep(.014-e,.014+e,b));
+    diffuseColor.rgb=mix(diffuseColor.rgb,ink,seam);
+   }else if(vK.z<-2.5){
+    float end=-vK.z-3.-(.018-vL.y);
+    diffuseColor.rgb=mix(team,ink,1.-smoothstep(.086-e,.086+e,end));
+    diffuseColor.rgb=mix(diffuseColor.rgb,wt,1.-smoothstep(.004-e,.004+e,abs(end-.100)));
+   }
    if(vK.z<-2.5){
     float en=-vK.z-3.-(.018-vL.y)-.0035*vn(vL.yz*240.);
     diffuseColor.rgb*=.94+.09*vn(vL.yz*vec2(65.,2.))-.29*smoothstep(-.056,.01,vL.y);
     if(en<.039){
-     diffuseColor.rgb=wt*.95;
+     diffuseColor.rgb=style>.81?ink:style>.48&&style<.67?team:wt*.95;
      if(en<.03&&px<.004&&fract(vL.z*150.+sin(v*90.)*.25)>.62)discard;
     }
    }
-   float rb=smoothstep(.0033,.0011,px);
+   float rb=(1.-smoothstep(.0011,.0033,px));
    diffuseColor.rgb*=1.-rb*.38*pow(abs(sin(u*510.+v*9.)),3.);
    diffuseColor.rgb*=1.-rb*.16*step(.5,fract(v*330.+step(0.,sin(u*640.))*.5));
   }else if(vK.z<-13.){
@@ -684,15 +728,15 @@ const KIT_COLOUR=`#include <color_fragment>
    float fold=smoothstep(.25,.29,h),ridge=.5+.5*cos(a*96.+1.2*fold+h*3.);
    float rib=mix(.68+.60*ridge,1.,smoothstep(.011,.070,px));
    rib*=1.+(vn(vec2(a*17.,h*70.)+sd*8.)-.5)*.27;
-   diffuseColor.rgb*=rib*(1.-.24*smoothstep(.09+px,.0,abs(h-.286)));
+   diffuseColor.rgb*=rib*(1.-.24*(1.-smoothstep(.0,.09+px,abs(h-.286))));
    float f=fract(sd*71.);
    if(f<.31){
     float edge=abs(h-.155);
-    diffuseColor.rgb*=1.-.29*smoothstep(.05+px,.042-px,edge);
-    diffuseColor.rgb+=vec3(.25,.23,.20)*smoothstep(.015+px,.009-px,abs(edge-.05));
+    diffuseColor.rgb*=1.-.29*(1.-smoothstep(.042-px,.05+px,edge));
+    diffuseColor.rgb+=vec3(.25,.23,.20)*(1.-smoothstep(.009-px,.015+px,abs(edge-.05)));
    }else if(f>.69){
     float badge=max(abs(a+.32)-.088,abs(h-.092)-.088);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.082,.044),smoothstep(px,-px,badge)*.83);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.082,.044),(1.-smoothstep(-px,px,badge))*.83);
    }
   }else if(vK.z<-11.){
    // Stitching along the ribs and a narrow folded hem. A few canopies have
@@ -700,15 +744,15 @@ const KIT_COLOUR=`#include <color_fragment>
    float a=atan(vL.z,vL.x)*1.27324,r=length(vL.xz),edge=pow(abs(cos(a*3.14159)),4.);
    float seam=(.5-abs(fract(a)-.5))*.7854*r,e=.0008+px;
    float hem=.495*(1.-.093*(1.-edge))-r;
-   float trim=max(smoothstep(.002+e,.002-e,seam),smoothstep(.006+e,.006-e,hem));
+   float trim=max((1.-smoothstep(.002-e,.002+e,seam)),(1.-smoothstep(.006-e,.006+e,hem)));
    float f=fract(sd*53.);
-   diffuseColor.rgb*=1.+.16*smoothstep(.07,.0,seam)-.36*trim;
+   diffuseColor.rgb*=1.+.16*(1.-smoothstep(.0,.07,seam))-.36*trim;
    if(f<.23)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.089,.111,.148),.49*mod(floor(a),2.)*(1.-trim));
-   if(f>.7)diffuseColor.rgb+=vec3(.056,.061,.066)*smoothstep(.002+e,.002-e,abs(hem-.018));
+   if(f>.7)diffuseColor.rgb+=vec3(.056,.061,.066)*(1.-smoothstep(.002-e,.002+e,abs(hem-.018)));
   }else if(vK.z<-9.5){
    float seam=abs(vL.z+vL.y*.034),e=.0007+px*.7;
-   diffuseColor.rgb*=1.-.26*smoothstep(.003+e,.003-e,seam);
-   diffuseColor.rgb*=1.+.14*smoothstep(e,0.,abs(seam-.005))*step(.36,fract(vL.y*230.));
+   diffuseColor.rgb*=1.-.26*(1.-smoothstep(.003-e,.003+e,seam));
+   diffuseColor.rgb*=1.+.14*(1.-smoothstep(0.,e,abs(seam-.005)))*step(.36,fract(vL.y*230.));
   }else packC(diffuseColor.rgb,px);
  }`;
 /* one mesh for each kind of thing: only what somebody holds is sent */
@@ -759,9 +803,30 @@ function umbrellaArm(f,h){
 }
 // -1 denotes a raised umbrella. It must not also turn on every shoulder prop.
 const shoulderGear=(p,pr)=>pr<0?p?Math.max(0,p.mf?p.pm:p.pr):0:pr;
+const _grip=new V3();
+function heldScarf(A,p,x,y,n,c,s,sc,h){
+ // Use the same sampled hands and pose interpolation as the body.
+ for(let side=0;side<2;side++){
+  jointL(A,3+side);
+  const H=A.hb[side];
+  _kp.add(_kv.copy(H.d).multiplyScalar(.083*A.lv.k).addScaledVector(H.n0,.024).applyQuaternion(_kq));
+  toWorld(x,y,n,c,s,sc);
+  if(!side)_grip.copy(_kp)
+ }
+ _kv.subVectors(_kp,_grip);
+ const width=_kv.length();
+ if(width<.09)return;
+ _kv.multiplyScalar(1/width);
+ _kp.add(_grip).multiplyScalar(.5);
+ _grip.crossVectors(_ky,_kv).normalize();
+ _ks.crossVectors(_kv,_grip);
+ _kq.setFromRotationMatrix(_kb.makeBasis(_grip,_ks,_kv));
+ kit(0,9,KIT.tm[p.team||0],sc,sc,width,h)
+}
 function carry(A,f,pr,x,y,n,yaw,sc,w,p){const c=Math.cos(yaw),s=Math.sin(yaw),h=w[7],gear=shoulderGear(p,pr);_kr.setFromAxisAngle(_ky,yaw+PST.tw);
  /* what is carried follows the hand and the back as they are drawn, also while one pose turns into another */if(gear&PR_.PACK){jointL(A,0);_kv.set(A.hg.bx*(1+.07*(p&&p.bd||0))-.002-A.hd[9]+(A.g==='f'&&A!==AV[AX.Female_Adult_06]?.148/* a back that curves more: measured over every clip, no air left between it and the sack */:.118),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.premultiply(_kr);kit(1,0,KIT.pc[h*997%8|0],sc)}
- if(gear&PR_.SCARF){jointL(A,1);_ks.copy(_kp);jointL(A,0);_kp.copy(_ks);/* goes along softly from one pose into the next, or it would sink into the chest of whoever gets up. Wound no tighter behind, but clear of the chest and the stomach in front */const sx=1+(CHEST[A.n]||30)/209;_kv.set(.078*(sx-1),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.multiply(_jr.setFromAxisAngle(_jz,.05+.13*Math.max(0,p.bd||0)));_kq.premultiply(_kr);kit(0,4,KIT.tm[p.team||0],sc*sx,sc,sc,h)}
+ if(!mobile&&p&&(p.cm==='xr'||p.cm==='xk')&&gear&PR_.SCARF)heldScarf(A,p,x,y,n,c,s,sc,h);
+ else if(gear&PR_.SCARF){jointL(A,1);_ks.copy(_kp);jointL(A,0);_kp.copy(_ks);/* goes along softly from one pose into the next, or it would sink into the chest of whoever gets up. Wound no tighter behind, but clear of the chest and the stomach in front */const sx=1+(CHEST[A.n]||30)/209;_kv.set(.078*(sx-1),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.multiply(_jr.setFromAxisAngle(_jz,.05+.13*Math.max(0,p.bd||0)));_kq.premultiply(_kr);kit(0,4,KIT.tm[p.team||0],sc*sx,sc,sc,h)}
  if(pr&(PR_.PHONE|PR_.CUP|PR_.BAG|PR_.TOTE)||pr<0){const H=A.hb[1];jointL(A,4);handUp(A,f);handIn(A,f);_kp.z+=PST.h;_kv.copy(H.d).multiplyScalar(.085).addScaledVector(H.n,pr&PR_.PHONE?.028:.034).applyQuaternion(_kq);_kp.add(_kv);const fw=_kp.x;toWorld(x,y,n,c,s,sc);
   if(pr<0){
    // Point the shaft from the actual grip to a spot slightly forward of
@@ -1151,7 +1216,8 @@ const behind=(p,y,d2)=>{
  return p.ls*.7236068%1<rate*(1-sst(.022,.062,(MV.cy-y)/d))
 };
 /* both fists in the air, for a goal, on phones (17g_match_stage.js): how far the arms are lifted, and they pump, each in a beat of their own */
-const fistUp=p=>{const u=p.fu||0;return u>.01?u*u*(3-2*u)*(2.72+.16*Math.sin(T*(8+p.sd*3)+p.sd*40)):0};
+const leftCheer=(p,f)=>f*(p.salute===2?.32:p.salute===3?.91:.94);
+const fistUp=p=>{const u=p.fu||0;return u>.01?u*u*(3-2*u)*((p.salute===3?1.94:2.72)+.15*Math.sin(T*(8+p.sd*3)+p.sd*40)):0};
 // An unseen walker can still cast a shadow onto the scene. Bound the projected
 // shadow by a sphere extending from the shoes to the tip of a raised umbrella.
 // Low sun and steps allow extra length. The cinematic camera plans its own cuts.
@@ -1180,7 +1246,7 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2
   {const u=1-PST.W;if(PST.L)aL=aL*u+.035*PST.W*Math.sin(T*.9+p.ls);if(PST.R)aR=aR*u+.03*PST.W*Math.sin(T*.8+p.ls*3);
    if(PST.R===PB.FK+7)aR+=PST.W*(.06+.13*Math.sin(T*5.5+p.ls*9)*(.58+.42*Math.sin(T*2.4+p.ls)))}
   if(linked>0)aR=0;else if(linked<0)aL=0;
-  PST.A=0;if(p.fu>.01){aR=fistUp(p);aL=aR*.94}else if(p.cv>.01&&d2<1000&&!p.sit){const e=p.cv*p.cv*(3-2*p.cv)*q_(d2);PST.A=aR=(p.cam===2?1.86:1.50)*e;aL=p.cam===2?.12*e:1.40*e}else if(pr<0&&!p.act&&!p.sit&&d2<1000){
+  PST.A=0;if(p.fu>.01){aR=fistUp(p);aL=leftCheer(p,aR)}else if(p.cv>.01&&d2<1000&&!p.sit){const e=p.cv*p.cv*(3-2*p.cv)*q_(d2);PST.A=aR=(p.cam===2?1.86:1.50)*e;aL=p.cam===2?.12*e:1.40*e}else if(pr<0&&!p.act&&!p.sit&&d2<1000){
    aR=umbrellaArm(q_(d2),w[7])
   }}else PST.l=PST.I=PST.h=PST.A=0;
  if(d2<729&&!shadow)soleGrade(p,x,y,n,yaw,d2);else PST.grade=0;
@@ -1204,7 +1270,7 @@ const DOGS=(()=>{const cap=10,P=[],add=(g,part,sh)=>{const n=g.index?g.toNonInde
  {const p=DOGM.p,n=Float32Array.from(new Int8Array(PK.bin(DOGM.m).buffer),v=>v/127),g=new THREE.BufferGeometry(),q=new Float32Array(p.length);for(let i=0;i<p.length;i+=3){const x=p[i],y=p[i+1],z=p[i+2];q[i]=y<.345&&Math.abs(z)>.012?(x>0?(z>0?2:1):(z>0?4:3)):x<-.275?5:0;q[i+1]=x>.525&&y<.60?.10:x>.33&&x<.40&&Math.abs(z)>.052?.72:1;q[i+2]=y}g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('aD',new THREE.BufferAttribute(q,3));g.setIndex(new THREE.BufferAttribute(DOGM.i,1));P.push(g.toNonIndexed())}
  for(const s of[-1,1])add(new THREE.SphereGeometry(.0095,7,5).translate(.440,.622,s*.034),0,.03);add(new THREE.SphereGeometry(.015,7,5).translate(.537,.580,0),0,.05);
  add(new THREE.TorusGeometry(.066,.009,6,16).rotateY(Math.PI/2).rotateZ(-.72).translate(.292,.535,0),0,-1);
- const g=mergeGeometries(P);g.setAttribute('aG',new THREE.InstancedBufferAttribute(new Float32Array(cap*2),2));const vs=s=>{s.vertexShader='attribute vec3 aD;attribute vec2 aG;varying vec3 vD,vO;varying float vG;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vD=aD;vO=position;vG=aG.y;if(aD.x>.5&&aD.x<4.5){float hp=aD.x>2.5?1.:0.,sd=mod(aD.x,2.);float a=sin(aG.x*6.2832+(hp+sd)*3.1416+hp*.5)*.42;vec2 pv=vec2(hp>.5?-.20:.18,.36);vec2 q=transformed.xy-pv;float k=smoothstep(.0,-.12,q.y);a*=k;transformed.xy=pv+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a));}else if(aD.x>4.5){float w=(-.275-position.x)*sin(aG.x*14.)*.9;transformed.z+=w;}transformed.y+=abs(sin(aG.x*6.2832))*.012;')},m=M(0xffffff,.92);m.customProgramCacheKey=()=>'dog';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);vs(s);s.fragmentShader='varying vec3 vD,vO;varying float vG;\n'+LMG+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float f=vn(vO.xz*vec2(90.,160.)+vO.y*70.)*.35+.8;vec3 c=vG<.5?vec3(.42,.25,.11):vG<1.5?vec3(.035,.03,.028):vec3(.62,.56,.46);float pt=vG<.5?0.:smoothstep(.52,.6,vn(vO.xy*7.+vG*3.));if(vG>.5)c=mix(c,vec3(.78,.75,.70),max(pt*.8,smoothstep(.12,.06,vD.z)));else c=mix(c,vec3(.68,.52,.34),smoothstep(.36,.16,vO.y)*.35);diffuseColor.rgb=vD.y<0.?vec3(.35,.03,.03):c*f*vD.y;}').replace('#include <aomap_fragment>','float gvis=.8;'+VIS)};const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.onBeforeCompile=vs;d.customProgramCacheKey=()=>'dogD';const q=new THREE.InstancedMesh(g,m,cap);q.customDepthMaterial=d;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.userData.live=1;q.count=0;scene.add(q);return{m:q,n:0,cap,a:g.attributes.aG}})();
+ const g=mergeGeometries(P);g.setAttribute('aG',new THREE.InstancedBufferAttribute(new Float32Array(cap*2),2));const vs=s=>{s.vertexShader='attribute vec3 aD;attribute vec2 aG;varying vec3 vD,vO;varying float vG;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vD=aD;vO=position;vG=aG.y;if(aD.x>.5&&aD.x<4.5){float hp=aD.x>2.5?1.:0.,sd=mod(aD.x,2.);float a=sin(aG.x*6.2832+(hp+sd)*3.1416+hp*.5)*.42;vec2 pv=vec2(hp>.5?-.20:.18,.36);vec2 q=transformed.xy-pv;float k=(1.-smoothstep(-.12,.0,q.y));a*=k;transformed.xy=pv+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a));}else if(aD.x>4.5){float w=(-.275-position.x)*sin(aG.x*14.)*.9;transformed.z+=w;}transformed.y+=abs(sin(aG.x*6.2832))*.012;')},m=M(0xffffff,.92);m.customProgramCacheKey=()=>'dog';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);vs(s);s.fragmentShader='varying vec3 vD,vO;varying float vG;\n'+LMG+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float f=vn(vO.xz*vec2(90.,160.)+vO.y*70.)*.35+.8;vec3 c=vG<.5?vec3(.42,.25,.11):vG<1.5?vec3(.035,.03,.028):vec3(.62,.56,.46);float pt=vG<.5?0.:smoothstep(.52,.6,vn(vO.xy*7.+vG*3.));if(vG>.5)c=mix(c,vec3(.78,.75,.70),max(pt*.8,(1.-smoothstep(.06,.12,vD.z))));else c=mix(c,vec3(.68,.52,.34),(1.-smoothstep(.16,.36,vO.y))*.35);diffuseColor.rgb=vD.y<0.?vec3(.35,.03,.03):c*f*vD.y;}').replace('#include <aomap_fragment>','float gvis=.8;'+VIS)};const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.onBeforeCompile=vs;d.customProgramCacheKey=()=>'dogD';const q=new THREE.InstancedMesh(g,m,cap);q.customDepthMaterial=d;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.userData.live=1;q.count=0;scene.add(q);return{m:q,n:0,cap,a:g.attributes.aG}})();
 const LEAD=K('#7c1d22');
 function walkDog(p,x,y,n,yaw,f,dt,sc){sway(p,p.mf?p.wm:p.w);PST.l=p.le;PST.I=0;PST.S=AV[p.a].hg.S;const d=p.dog,c=Math.cos(yaw),s=Math.sin(yaw),tx=x+c*1.05+s*.42,tn=n+s*1.05-c*.42;if(d.yw==null||hyp2(tx-d.x,tn-d.n)>4){d.x=tx;d.n=tn;d.yw=yaw}const wob=Math.sin(T*.7+d.k*2)*.3,ax=tx-s*wob-d.x,an=tn+c*wob-d.n,L=hyp2(ax,an),sp=Math.min(L*2.4,3);if(L>.02){d.x+=ax/L*sp*dt;d.n+=an/L*sp*dt;let q=(L>.12?Math.atan2(an,ax):yaw)-d.yw;q=Math.atan2(Math.sin(q),Math.cos(q));d.yw+=q*Math.min(1,dt*4)}d.ph+=(sp+.15)*dt/.62;if(DOGS.n>=DOGS.cap)return;const i=DOGS.n++,g=hP(d.x,d.n),k=[.92,.82,.70][d.k%3];_kp.set(d.x,g,-d.n);_kq.setFromAxisAngle(_ky,d.yw);_ks.setScalar(k);_km.compose(_kp,_kq,_ks);DOGS.m.setMatrixAt(i,_km);DOGS.a.array[i*2]=d.ph;DOGS.a.array[i*2+1]=d.k%3;
  // the lead, from hand to collar
@@ -1756,7 +1822,15 @@ function walker(p,i){if(p.th>3)thinned(p,i);
 function standing(p,dq){const dt=MV.dt,wet=MV.wet,bell=MV.bell;if(dq<150&&!p.hv)notices(p,T,dq);let k=p.mf?p.cm:p.c,pr=p.mf?p.pm:p.pr,mt=0;p.eg=0;if(dq<3600&&!p.sit&&!p.re){const g=p.gr;if(g&&g.length>1){/* one speaks, the others listen and look; then it is somebody else's turn */const u=T/5.5+Math.abs(p.cx*3.7),i=u|0,h=Math.sin(i*12.9898+p.cn)*43758.5453,who=(h-Math.floor(h))*g.length|0,w=T*.12+p.ls*1.7,/* now and then to somebody else in the round, each at a moment of their own */j=who===p.gi?(who+1+i%(g.length-1))%g.length:g.length>2&&w%1<.24?(p.gi+1+(w|0)%(g.length-1))%g.length:who,q=g[j];/* and one sees it in their faces: who tells moves the mouth, one listener in three smiles, and now and then they all laugh */{const l_=h*7.31-Math.floor(h*7.31)<.24&&u-i>.45;p.eg=l_?.30+.10*(p.ls%1):who===p.gi?-.30:(p.ls*3.1+i*.37)%1<.34?.17:0}if(TALK[k])k=who===p.gi?(i&1?'t1':'t2'):LSTN[(T/(8+p.ls%4)+p.ls*7.3|0)%3];/* and another way of standing */if(q){mt=Math.atan2(q.gn-p.gn,q.gx-p.gx)-p.yaw;mt=clamp(Math.atan2(Math.sin(mt),Math.cos(mt)),-1,1)}}else if(p.k===1&&(k==='i1'||k==='i2'||k==='tx')&&!p.hv){const h=Math.sin((T/16+p.ls|0)*7.13+p.ls)*4375.85,v=h-Math.floor(h);k=v<.45?'tx':v<.75?'i1':'i2';pr=k==='tx'?pr|PR_.PHONE:pr&~PR_.PHONE}}if(p.du===1&&!p.re&&!wet&&dq<3600){/* two look into one telephone; now and then the one who was called over looks up */const q=p.gr[0],v=(T/(9+p.ls%4)+p.ls)%1;let nd=0;if(p.gi===0){k='tx';pr|=PR_.PHONE;mt=0}else{const up=p.gi>1||v<.2,X=q.gx+(up?0:Math.cos(q.yaw)*.42),N=q.gn+(up?0:Math.sin(q.yaw)*.42);k=p.gi>1?'ls':'i1';pr&=~PR_.PHONE;mt=Math.atan2(N-p.gn,X-p.gx)-p.yaw;mt=clamp(Math.atan2(Math.sin(mt),Math.cos(mt)),-1,1);nd=up?0:.30}p.eg=(T/(7+p.gr[0].ls%5)+p.gr[0].ls)%1<.35?.24+.12*(p.ls%1):0;p.nd+=(nd-p.nd)*Math.min(1,dt*4)}else if(p.k){const c=p.cam===2?p:p.fx&&p.fx.cam===2?p.fx:null,w=c&&c.cv>.3?-.15:0;if(c)p.eg=c.cv>.3?.33+.07*(p.ls*7%1):.18;/* who takes a selfie looks into it and laughs */if(w||p.nd*p.nd>4e-6)p.nd+=(w-p.nd)*Math.min(1,dt*5)}
   if(p.cam&&(p.mf||p.du)&&!wet){/* up to frame it, and down again to see how it came out */p.ct??=T-1.5;const u=(T-p.ct)%(p.cam===2?17:13);p.cv=clamp((p.cv||0)+(u<(p.cam===2?11:6.5)&&!p.re?1:-1)*(HOLD.on?1/* no time passes behind the opening film: up at once, as its last picture shows it */:u<(p.cam===2?11:6.5)&&!p.re?dt*1.7:dt*2.2),0,1);k=p.cv>.04?'i1':'tx';pr|=PR_.PHONE;mt=0}
   else if(p.fx&&p.fx.cv>.3&&!p.re){const q=p.fx,a_=q.yaw-.30,x=q.gx+Math.cos(a_)*.68,n=q.gn+Math.sin(a_)*.68;k='i1';mt=clamp(Math.atan2(Math.sin(Math.atan2(n-p.gn,x-p.gx)-p.yaw),Math.cos(Math.atan2(n-p.gn,x-p.gx)-p.yaw)),-1.1,1.1)}
-  if(p.sit){const A=AV[p.a].cl[k];VF.put(p.a,p.x,p.yy,p.n,p.yaw,p.sc,k,p.wp+T/A.dur*p.r,p.mf?p.wm:p.w,dq,dq<900?glance(p,p.x,p.n,p.yaw,dt,T,p.hs)*.55/* seated, the recording turns the head by itself as well */:0,pr,p);return}
+  if(p.sit){
+   // The voice follows the delayed reaction of the person, including
+   // the breath between shouts. Let arms() ease the expression in and out.
+   if(p.kl&&dq<144&&!p.A){
+    if(p.kl==='G'||p.kl==='H')p.eg=.305+.069*p.ph+.061*Math.sin(T*(4.1+p.sd*2.7)+p.wp*5);
+    else if(p.kl==='J')p.eg=p.sd<.47?-.31:.22+.11*p.ph;
+    else if(p.kl==='U'&&p.sd<.43)p.eg=-.28
+   }
+   const A=AV[p.a].cl[k];VF.put(p.a,p.x,p.yy,p.n,p.yaw,p.sc,k,p.wp+T/A.dur*p.r,p.mf?p.wm:p.w,dq,dq<900?glance(p,p.x,p.n,p.yaw,dt,T,p.hs)*.55/* seated, the recording turns the head by itself as well */:0,pr,p);return}
   if(wet&&p.kd!==1&&(p.ls*7|0)%9<(p.gi?3:5)){k='dr';pr=-1}p.y0??=p.yaw;let ph=p.wp+T/AV[p.a].cl[k].dur*p.r,go=0;
   if(BW.mv&&dq<1600){bikeLine(p.gx,p.gn);heed(p,T);if(!p.re){if(threat(p.gx,p.gn,0,0)){if(!p.rd)p.rd=T+.05+(p.ls*5%1)*.22;else if(T>=p.rd){react(p,0,0,T);p.rd=0}}else p.rd=0;
     if(!p.re&&bell){bikeLine(p.gx,p.gn);if(PPL_BL.f>1&&PPL_BL.f<14&&Math.abs(PPL_BL.l)<1.15){p.look=T+1.4;const w=T-bk.bell;if(w>.35+(p.ls*3%1)*.8&&Math.abs(PPL_BL.l)<.95){const s=PPL_BL.l>=0?1:-1;p.re=1;p.rs=s;p.rx=-Math.sin(bk.a)*s;p.rn=Math.cos(bk.a)*s;p.rv=.8;p.rt=T+1.5}}}}}

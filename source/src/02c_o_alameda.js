@@ -3,7 +3,7 @@
    Heights, storeys and window spacing measured on photograph p141 (April 2026) through its solved camera: a storey is 2.72 m in the wing and 2.82 m in the tower,
    one balcony and two windows repeat every 9.64 m, seven times. The outline on the ground stays the surveyed one, so nothing changes for whoever walks or rides round it.
    Split here, after the ground has been levelled, because the paving belongs to both. */
-const ALAM=(()=>{const b=D.B.find(b=>b.i===12935229);if(!b)return null;const f0=b.f0??b.b,PALE='#d6c9b7',DARK='#3c3532',
+const ALAM=(()=>{const b=D.B.find(b=>b.i===12935229);if(!b)return null;const f0=b.f0??b.b,PALE='#cbbeb1',DARK='#3c3532',
  // along the bend, a blank metre and a half before the first balcony: put in as corners of the outline, too short to carry a window
  J=[-82.7,250.7],I=[-124.2,197.5],at=t=>[lerp(J[0],I[0],t/67.47),lerp(J[1],I[1],t/67.47)],
  tower={...b,h:[],p:[-68.1,251.5,-68.5,269.7,-50.7,270.2,-49.4,220.1,-67.2,219.6],_q:undefined,_s:{t:8,x:0,c:PALE,c2:'#3b4144',bw:3,fh:2.82,ww:.8,wh:.8,gf:10.7-f0,bal:null,pal:null,wk:0,nd:1}};
@@ -21,7 +21,7 @@ const ALAM=(()=>{const b=D.B.find(b=>b.i===12935229);if(!b)return null;const f0=
    The outlines, ground floor entrances and surveyed roof heights stay in place. */
 for(const b of [ALAM,D.B.find(v=>v.i===852502942)])if(b){
  const mad=b!==ALAM,st0=styleOf(b),baseY=b.f0??b.b;
- if(mad)b._s={...st0,t:8,x:0,c:'#d2c4b0',c2:'#2e2a27',gf:5.95,fh:(b.t-baseY-7.05)/15,
+ if(mad)b._s={...st0,t:8,x:0,c:'#c8b9ab',c2:'#2e2a27',gf:5.95,fh:(b.t-baseY-7.05)/15,
   ww:.8,wh:.86,wk:1,bal:null,lg:0,lb:null,fin:null,nd:2};
  b.recess=[];
  b.skin=(p,q,base,st,f0,Hf)=>{
@@ -40,7 +40,8 @@ for(const b of [ALAM,D.B.find(v=>v.i===852502942)])if(b){
    cheek=(u,d,e,y,h,s,c)=>{const a=s>0?e:d,z=s>0?d:e;
     F.part([P(u,a,y),P(u,z,y),P(u,z,h),P(u,a,h)],[ux*s,0,un*s],8,c,c,e-d,h-y,{x:0,seed:st.seed,H:99})},
    tray=(a,z,d,e,y,c)=>{const[x,,n]=P((a+z)*.5,d,y);
-    b.recess.push([x,y,n,Math.atan2(un,ux),z-a-.035,'#abc1c5',1,e-d,c])};
+    // The blades close both sides, so only the street face needs glass.
+    b.recess.push([x,y,n,Math.atan2(un,ux),z-a-.035,'#abc1c5',1,e-d,c,1])};
   if(!shared){
    // Keep exactly one full-height wall in the route and reflection maps.
    F.wall(p.x,p.y,q.x,q.y,base,Y,mad?{...st,c:shadow_,x:2,bw:3.8,shop:1}:st,base-f0,Hf);
@@ -104,6 +105,15 @@ for(const b of [ALAM,D.B.find(v=>v.i===852502942)])if(b){
    // Five deeply divided bays under a common coping. The frame projects
    // beyond the brickwork but ends one storey below the tops of the blades.
    slot(4.95);slot(8.12);slot(11.30);
+   // Light horizontal courses cross the three deep slots at the
+   // joints in the glazing, visible in Olympic Way Matchnight. Give
+   // the exposed lower edge the full depth of the recessed reveals.
+   for(let j=4;j<=12;j+=4){
+    const h=Y+st.fh*j,a=.06,b=14.94,c=K('#ded2c1');
+    F.part([P(a,.027,h-.07),P(b,.027,h-.07),P(b,.027,h+.105),P(a,.027,h+.105)],[nx,0,nn],9,c,c,b-a,.175);
+    edge(a,b,-.193,.027,h-.07,-1,K('#6d625b'));
+    edge(a,b,-.193,.027,h+.105,1,c);
+   }
    const a=15.15,w=.52,pitch=5.57,out=1.25;
    for(let k=0;k<=5;k++){
     const m=a+k*pitch;

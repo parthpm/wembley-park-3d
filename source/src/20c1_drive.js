@@ -12,12 +12,15 @@ const DRIVE=(()=>{
   b.gear=b.roadAssist?3:1;b.shift=b.drive=b.pow=b.skid=b.fLoad=b.sideG=b.yawRate=0;
   b.loose=b.setts=b.lawn=b.fork=b.forkSpeed=b.seat=b.seatSpeed=b.headTurn=b.steerAim=0;
   b.frontJoint=b.backJoint=null;b.bottleX=.586;b.bottleV=b.knocks=0;
-  b.grip=7.85;b.spinR=b.spinF=null;b.frontWheel=b.wheel;
+  b.turnGrip=b.grip=7.85;b.spinR=b.spinF=null;b.frontWheel=b.wheel;
   b.gf=b.gx=b.gv=b.lc=b.as_=b.asT=b.ah=b.hdY=b.gz=b.b0=b.bump=0;
+  b.guard=b.brakeAid=b.leftLever=b.rightLever=0;
   b.pt=0;b.ht=b.hk=-9;b.gs=b.rv=undefined;
  }
  function push(b,i,dt,slope,road,rain){
-  const v=b.v,s=Math.abs(v),atRoad=b.air<=0,f=i.brake?0:Math.max(0,i.f),push=f>0;
+  const v=b.v,s=Math.abs(v),atRoad=b.air<=0;
+  const aid=i.f>0&&!i.hard&&!i.brake&&v>.72?b.brakeAid:0;
+  const f=i.brake||aid?0:Math.max(0,i.f),push=f>0;
   // The same masks as the ground and the sound. Blend as a tyre crosses an
   // edge. The blue channel on Olympic Way means paving joints, elsewhere grit.
   const t=1-Math.exp(-dt*14);
@@ -35,15 +38,18 @@ const DRIVE=(()=>{
   b.shift=Math.max(0,b.shift-dt);
   // The two brake controls squeeze the same levers. The brake switch always
   // cuts the motor, including on a steep incline and at a standing start.
-  const brake=i.brake?1:i.f<0&&v>.15?-i.f:0;
+  const brake=i.brake?1:i.f<0&&v>.15?-i.f:aid/6.4;
   b.brk+=(brake-b.brk)*(1-Math.exp(-dt*(brake?20:16)));
   b.pd+=(f-b.pd)*(1-Math.exp(-dt*(push?20:14)));
-  let a=-.0036*v*s,force=0,motor=0; // air drag (CdA about .56 m²)
+  let a=-.0036*v*s,force=0,motor=0,walking=false; // air drag (CdA about .56 m²)
   if(atRoad){
    a-=g*Math.sin(slope);
    if(s>.03)a-=Math.sign(v)*(.055+.014*b.setts+.45*b.lawn*Math.min(1,s)+.018*rain);
    // A tyre has one grip budget. Cornering leaves less for braking or driving.
-   const side=Math.min(Math.abs(b.sideG),grip*.84);
+   // Leave room for the change in side force between this contact
+   // and the next. Full throttle cannot lock the bars on wet grass.
+   const rise=Math.max(Math.abs(i.s||0),Math.abs(b.as_||0),Math.min(1,Math.abs(b.si||0)*12));
+   const side=Math.min(Math.abs(b.sideG)+rise*dt*28,grip*.84,4.5);
    const along=Math.sqrt(grip*grip-side*side);
    if(push){
     // A small push on a stick permits riding at walking pace. Two power
@@ -72,18 +78,22 @@ const DRIVE=(()=>{
     force=Math.min(force,along);
     // Walk a bank too steep for the motor. This is deliberately confined to
     // low speed so that neither the brake nor a half-pressed stick is fought.
-    if(slope>.10&&v<((b.cr||0)>.27?2.6:1.5)*f&&v>-.6)force=Math.max(force,1.6*f-a);
+    if(slope>.10&&v<((b.cr||0)>.27?2.6:1.5)*f&&v>-.6){
+     walking=true;force=Math.max(force,1.6*f-a)
+    }
    }else if(brake){
-    // Loading the front unloads the rear by F h / wheelbase. A rider who
-    // braces on the bars and slides back can brake up to the lift-off limit.
+    // Dry-road braking scale: SAE 2020-01-0876. Load transfer limits
+    // braking before the rear wheel lifts. Cornering uses grip as well.
     const limit=g*(base-.41)/.97;
-    const effort=Math.min(limit,i.brake?6.0+.14*s:5.4+.15*s)*b.brk;
+    const effort=Math.min(limit,i.brake||aid?6.4:5.7)*b.brk;
     force=-Math.sign(v)*Math.min(along,effort);
    }else if(i.f<0){
     if(v>-1.1)force=1.1*i.f;
    }else if(s>.03)force=-Math.sign(v)*((s<1.6?.9:0)+(i.ease?1.1:0));
   }
   b.drive=push&&atRoad?b.pd:0;b.pow=motor;
+  // At a walk the rider can also push against the ground with a foot.
+  b.turnGrip=walking?grip:Math.sqrt(Math.max(0,grip*grip-force*force));
   let nv=v+(a+force)*dt;
   if(atRoad){
    if(brake&&(v*nv<=0||s<.05))nv=0;
@@ -91,6 +101,12 @@ const DRIVE=(()=>{
   }
   b.v=clamp(nv,-1.4,18.5);
   b.fLoad=atRoad?clamp((.41-.97*force/g)/base,0,1):0;
+  // Left lever first for a gentle reduction, then the right (front)
+  // lever. The rear alone can transmit at most a = grip*(1-frontLoad).
+  const rearOnly=grip*(base-.41)/(base+grip*.97/g);
+  const effort=b.brk*(i.brake||aid?6.4:5.7);
+  b.leftLever=Math.min(1,effort/(1.2*rearOnly));
+  b.rightLever=clamp((effort-.87*rearOnly)/(6.4-.87*rearOnly),0,1);
   // The lightly loaded rear tyre can lock while the front is still rolling.
   const slip=brake&&atRoad?sst(.55,1,b.brk)*sst(3,7,s)*sst(.42,.88,b.fLoad+rain*.17):0;
   b.skid+=(slip-b.skid)*(1-Math.exp(-dt*(slip>b.skid?19:12)));
@@ -108,7 +124,10 @@ const DRIVE=(()=>{
   // bank, then steers into it. The same action lifts the bike on release.
   // Ease this out at walking speed. See Sheldon Brown, Countersteering.
   const counter=b.roadAssist&&hand&&b.air<=0?(b.si-b.steerAim)*.82*sst(3.6,6,s):0;
-  b.steer=b.steerAim-counter;
+  // Rolling faster during a turn shortens the available steering
+  // range. Apply that limit after the bar and hand response too.
+  const max=Math.atan(Math.min(cap,b.turnGrip)*base/Math.max(.18,s*s));
+  b.steer=clamp(b.steerAim-counter,-max,max);
   b.yawRate=b.air>0?0:b.v*Math.tan(b.steer)/base;
   b.a-=b.yawRate*dt;
   b.sideG=b.v*b.yawRate;
@@ -178,7 +197,93 @@ const DRIVE=(()=>{
   b.ft+=(ft-b.ft)*(1-Math.exp(-dt*(ft?5.2:7.5)));
   if(ft&&b.cad<.3){let q=(-.1056-b.crank)%1;q-=Math.round(q);b.crank+=q*(1-Math.exp(-dt*4))}
  }
- return{reset,push,turn,position,spin}
+ // Does the tyre meet anyone before the rider can slow? Follow the sweep
+ // of the leading edge of the bicycle, including the sideways motion of
+ // the bars about the rear contact. A straight run needs just one segment.
+ const path=new Float64Array(4*18);
+ function preview(b,v,own,grid,cell){
+  const front=.84,ahead=rear+front,grip=Math.max(1,Math.min(6.4,b.grip*.95));
+  const far=own?v*.55+.30:Math.min(36,Math.max(1.7,v*1.24+.36,v*v/(1.60*grip)+v*.29+.35));
+  const k=Math.tan(b.steer)/base;
+  // At most 25 mm between an arc and the chord by which we test it.
+  const m=Math.min(18,Math.max(1,Math.ceil(far*Math.sqrt(Math.abs(k)*6.6))));
+  const ds=far/m,dt=ds/v,turn=-ds*k,c=Math.cos(turn),s=Math.sin(turn);
+  const scale=ds*(Math.abs(turn)>.0001?Math.tan(turn*.5)/turn:.5);
+  let dx=Math.cos(b.a),dn=Math.sin(b.a),x=b.x+front*dx,n=b.n+front*dn;
+  let west=x,east=x,south=n,north=n;
+  for(let i=0;i<4*m;i+=4){
+   const tx=dx*c-dn*s,tn=dn*c+dx*s;
+   path[i]=x;path[i+1]=n;
+   x+=path[i+2]=(dx+tx)*scale+ahead*(tx-dx);
+   n+=path[i+3]=(dn+tn)*scale+ahead*(tn-dn);
+   west=Math.min(west,x);east=Math.max(east,x);
+   south=Math.min(south,n);north=Math.max(north,n);
+   dx=tx;dn=tn
+  }
+  // Test continuous relative motion. A person crossing while the rear
+  // wheel is still approaching can already be at the front tyre.
+  const X=(west+east)*.5,N=(south+north)*.5,pad=3.6;
+  const nx=Math.ceil((east-west+2*pad)*.25),nn=Math.ceil((north-south+2*pad)*.25);
+  // On Road give a less predictable walker a wider berth. A supporter
+  // can check a step or turn back into the line before the next scan.
+  const headingX=Math.cos(b.a),headingN=Math.sin(b.a);
+  const cautious=b.roadAssist&&!own,margin=cautious?.125*sst(1,5,v):0;
+  let risk=0,pressure=0;
+  for(let i=-nx;i<=nx;i++)for(let j=-nn;j<=nn;j++){
+   for(let q=grid.H[cell(X+i*2,N+j*2)];q>=0;q=grid.N[q]){
+    const p=grid.P[q];
+    if(p.sit||p.gx<west-pad||p.gx>east+pad||p.gn<south-pad||p.gn>north+pad||Math.abs((p.foot0??p.gy??b.y)-b.y)>1.6)continue;
+    const vx=p.halt?0:p.vx||0,vn=p.halt?0:p.vn||0;
+    const cross=Math.abs(vx*headingN-vn*headingX);
+    const radius=own?.43:cautious?.615+margin*(1+(p.re?1:sst(.17,.82,cross)*.72)):.615,r2=radius*radius;
+    for(let tip=p.bug&&Number.isFinite(p.yaw)?1:0;tip>=0;tip--){
+     let px=p.gx+(tip?.74*Math.cos(p.yaw):0),pn=p.gn+(tip?.74*Math.sin(p.yaw):0);
+     for(let u=0;u<4*m;u+=4){
+      const a=path[u]-px,h=path[u+1]-pn;
+      const A=path[u+2]-vx*dt,B=path[u+3]-vn*dt;
+      px+=vx*dt;pn+=vn*dt;
+      const dot=-(a*A+h*B);
+      if(dot<=0)continue;
+      const vv=A*A+B*B,f=Math.min(1,dot/vv),r=a+A*f,t=h+B*f;
+      if(r*r+t*t>r2)continue;
+      const entry=Math.max(0,(dot-Math.sqrt(Math.max(0,dot*dot-vv*(a*a+h*h-r2))))/vv);
+      const seconds=(u*.25+entry)*dt;
+      const centre=r*r+t*t;
+      const chance=clamp(1-seconds*v/far,.12,own?.5:1)*sst(0,.078,r2-centre);
+      risk=Math.max(risk,chance);
+      if(!own){
+       // A gentle squeeze of the rear brake, then both levers when the
+       // remaining distance demands it. Allow for sensing and lever travel.
+       const lead=(vx*path[u+2]+vn*path[u+3])/ds;
+       const goal=clamp(lead-.2,.52,v);
+       const clear=Math.max(.08,v*(seconds-.13));
+       const required=(v*v-goal*goal)/(2*clear);
+       pressure=Math.max(pressure,Math.min(6.4,required)*sst(.02,.37,chance))
+      }
+      break
+     }
+    }
+   }
+  }
+  // Let the brake out over two scans if someone is still turning.
+  if(cautious&&b.guard>3.2){
+   pressure=Math.max(pressure,b.guard-3.2);risk=Math.max(risk,.1)
+  }
+  b.ah=risk;b.guard=pressure
+ }
+ return{reset,push,turn,position,spin,preview}
 })();
-bk.roadAssist=Q.get('assist')==='road';
+// Start at hire-bike pace. A shared route can choose the faster game
+// setting for one visit. Only a rider's deliberate switch is saved.
+const assistance=(()=>{
+ const key='wpu-bike-assist';
+ function road(){
+  const mode=Q.get('assist');
+  if(mode==='game'||mode==='road')return mode==='road';
+  try{return localStorage.getItem(key)!=='game'}catch{return true}
+ }
+ function save(road){try{localStorage.setItem(key,road?'road':'game')}catch{}}
+ return {road,save}
+})();
+bk.roadAssist=assistance.road();
 DRIVE.reset(bk);

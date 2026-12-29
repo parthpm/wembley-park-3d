@@ -12,6 +12,7 @@ function streetLight(view,colour,depth,heights,light){
  const nearShade=!mobile&&Q.get('ao')!=='0';
  const water=!Q.has('dryglass');
  const taps=small?8:12;
+ const shadeTaps=small?6:10;
  const out=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});
  const u={src:{value:colour},dep:{value:depth},land:heights,wc:{value:view.matrixWorld},
   lens:{value:new THREE.Vector2()},clipD:{value:new THREE.Vector2()},
@@ -62,16 +63,20 @@ float localShade(vec2 uv,vec3 p,vec3 N){
  vec2 footprint=vec2(min(.105,range/z)*.5)/lens;
  float phi=6.283185*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  vec2 dir=vec2(cos(phi),sin(phi));
+ // Limit the depth of that disk as well as the projected radius.
+ // At arm's length a coat 40 cm behind an elbow cannot cast a
+ // contact shadow on it.
+ float reach=min(range,.134+.102*z);
  float sum=0.;
- for(int i=0;i<${taps};i++){
-  float t=(float(i)+.85)/${taps}.;
+ for(int i=0;i<${shadeTaps};i++){
+  float t=(float(i)+.80)/${shadeTaps}.;
   vec2 a=snap(uv+dir*footprint*(.07+.93*t*t));
   dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
   vec3 v=at(a,zAt(a))-p;
   float d2=dot(v,v),vis=max(0.,dot(N,v)*inversesqrt(max(.00001,d2))-.095);
-  sum+=vis*max(0.,1.-d2/(range*range));
+  sum+=vis*max(0.,1.-d2/(reach*reach));
  }
- return min(.62,sum*(2.6/${taps}.))*(1.-smoothstep(45.,95.,z));
+ return min(.59,sum*(2.6/${shadeTaps}.))*(1.-smoothstep(45.,95.,z));
 }
 // In screen space a straight ray traverses equal intervals in reciprocal
 // depth. Start with short strides near the shoe, then take larger ones
@@ -157,11 +162,16 @@ void main(){
  vec3 up=vec3(wc[0].y,wc[1].y,wc[2].y);
  vec4 m=vec4(0.);
  ${water?'if(wet>.5&&dot(up,N)>.91)m=mirrorOf(uv,p,up,(wc*vec4(p,1.)).xyz);':''}
- ${nearShade?'if(shade>0.)m.a+=(1.-m.a)*shade*localShade(uv,p,N);':''}
+ ${nearShade?`if(shade>0.){
+  m.a+=(1.-m.a)*shade*localShade(uv,p,N);
+  // With no reflection the unused red channel can carry reciprocal
+  // depth. Keep the same units as the camera pass, even in seat mode.
+  if(wet<=.5)m.r=max(0.,1.-clipD.y+clipD.x/z)+1e-7;
+ }`:''}
  gl_FragColor=m;
 }`});
  const quad=new FullScreenQuad(mat);
- return{enabled:true,needsSwap:false,clear:false,texture:out.texture,active:false,
+ return{enabled:true,needsSwap:false,clear:false,texture:out.texture,active:false,dry:false,
   setSize(w,h){
    const ratio=Math.min(small?.40:.5,Math.sqrt((small?220000:540000)/(w*h)));
    out.setSize(Math.max(1,Math.ceil(w*ratio)),Math.max(1,Math.ceil(h*ratio)));
@@ -169,6 +179,7 @@ void main(){
   render(r){
    u.shade.value=nearShade&&!(ao&&ao.enabled)?1:0;
    this.active=!!(u.shade.value||water&&u.wet.value>.5);
+   this.dry=!!u.shade.value&&u.wet.value<=.5;
    if(!this.active)return;
    const p=view.projectionMatrix.elements,k=view.far/(view.far-view.near);
    u.lens.value.set(1/p[0],1/p[5]);u.clipD.value.set(view.near*k,k);

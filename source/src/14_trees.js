@@ -1,6 +1,7 @@
 /* ---------- trees: grown branch by branch, dressed with sprays of scanned leaves ----------
    Every species and variant lives in one float texture, and one instanced draw per level of detail reads its vertices from there:
    sixteen different trees cost the same number of draw calls as one. */
+const inMarketSquare=(x,n)=>x>=-74&&x<=-54&&n>=300&&n<=335;
 tick('Planting the trees…');
 await SLO.file('data/nature.js');
 // packed data: base64 to bytes, then inflated. Many at once, and the loops that unpack them are plain functions, so the engine compiles them once
@@ -97,7 +98,13 @@ leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2
   'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.35)*vLp;'},'vMapUv=a2.xy;',LEAFV,LEAFP);return Q.has('leafold')?m:crownLight(m)},
 leafDepth=vt=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:natT.leaf,alphaTest:.42,side:2});return vtPatch(m,vt,'',{},'vMapUv=a2.xy;')},
 barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;uniform highp sampler2DArray tBk;'+LMG,{'color_fragment':`#include <color_fragment>
- float ly=floor(vB.w+.5);vec3 bk=pow(texture(tBk,vec3(vB.xy,min(ly,3.))).rgb,vec3(2.2));float bl=dot(bk,vec3(.33));
+ float ly=floor(vB.w+.5);bool cherry=ly>2.5&&ly<3.5;
+ // Market Square's Prunus avium 'Plena'. The grain wraps across the stem.
+ // Use whole turns at the seam. The second coordinate is length in metres.
+ vec2 stem=vec2(vB.z,vB.y*(1./.42))+fract(vI.y*vec2(3.71,9.24));
+ vec2 grain=cherry?stem.yx*vec2(1.88,1.):vB.xy;
+ vec3 rawBark=texture(tBk,vec3(grain,min(ly,3.))).rgb;
+ vec3 bk=pow(rawBark,vec3(2.2));float bl=dot(rawBark,vec3(.33));
  float bkH=0.;
  if(ly>3.5){/* birch: pale skin peeling in thin rings, short dark dashes across, a few scars, rough and dark at the foot */vec2 m=vec2(vB.x*.48,vB.y*2.38);float fa=clamp(1.5-fwidth(m.y)*90.,0.,1.),lo=smoothstep(.95,.05,vT.y-vI.w+.35*vn(m*vec2(14.,3.))),pe=vn(vec2(m.x*5.+vn(m*9.)*.8,m.y*42.)),pt=vn(m*vec2(7.,11.)+vI.y*31.);
   bk=mix(vec3(.50,.475,.43),vec3(.34,.315,.285),smoothstep(.45,.80,pt));bk=mix(bk,vec3(.44,.375,.32),smoothstep(.55,.8,vn(m*vec2(9.,26.)+7.))*.6);bk*=mix(.93,.80+.24*pe,fa);bkH=.0022*pe;
@@ -106,11 +113,42 @@ barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;unifo
   float fi=vn(m*vec2(34.,9.)+3.);bk=mix(bk,mix(vec3(.075,.066,.056),vec3(.235,.215,.185),smoothstep(.30,.75,fi)),lo*smoothstep(.30,.55,vn(m*vec2(11.,5.))+lo*.45));bkH+=.006*fi*lo;}
  else if(ly<.5){/* plane: thin plates fall off and show younger skin, olive to cream, each a little deeper than the last */vec2 q=vB.xy*vec2(9.,17.)+vI.y*vec2(9.,31.);q+=vec2(vn(q*1.7+3.),vn(q*1.9+17.))*.9;float a_=vn(q),b_=vn(q*1.45+21.),c_=vn(q*2.3+47.),lo=smoothstep(2.6,.3,vT.y-vI.w),tx=dot(bk,vec3(.33))/.16,p1=smoothstep(.55,.60,a_-.10*lo),p2=smoothstep(.57,.62,b_-.05*lo),p3=smoothstep(.60,.65,c_+.10*lo);vec3 sk=mix(vec3(.225,.215,.160),vec3(.165,.160,.130),b_);
   sk=mix(sk,vec3(.305,.288,.212),p1*.8);sk=mix(sk,vec3(.235,.235,.165),p2*.7);sk=mix(sk,vec3(.150,.132,.106),p3*.7);bk=sk*(.80+.30*clamp(tx,.3,1.6));bk*=1.-.16*smoothstep(.035,.0,abs(a_-.10*lo-.565));bk*=.82+.36*vn(vB.xy*vec2(30.,17.));bkH=-.0035*p1-.0025*p2+.002*p3;}
- float gr=smoothstep(.55,.0,vT.y-vI.w);bk*=mix(vec3(1.),vec3(.62,.66,.50),gr*.6);bk=mix(bk,vec3(.055,.075,.03),.55*smoothstep(.55,.75,vn(vB.xy*vec2(1.7,1.1)+11.))*smoothstep(-.2,.7,normalize(vNormal).y*.3+vn(vB.xy*3.))*step(.5,ly));
- /* city bark is grey-brown and dusty: never orange */{float g=dot(bk,vec3(.30,.55,.15));bk=mix(vec3(g)*vec3(1.05,1.,.92),bk,.36);bk=min(bk,vec3(.42,.40,.36))*(ly<.5?1.:.85);}
+ else if(cherry){
+  // Smooth grey bloom over reddish layers. On young bark the lenticels
+  // are short dark slits with pale ragged lips. They run in rings,
+  // almost horizontal, typically a few millimetres high. Compare
+  // https://www.treesandshrubsonline.org/articles/prunus/prunus-avium/
+  float age=vn(vec2(stem.y*2.7,vI.y*23.))+bl-.44;
+  bk=mix(vec3(.163,.093,.067),vec3(.268,.231,.202),smoothstep(.19,.79,age));
+  bk*=.64+.82*bl;
+  vec2 cell=stem*vec2(13.,61.);
+  float filterWidth=max(.026,fwidth(cell.y)*.52);
+  float resolved=1.-smoothstep(.32,1.22,filterWidth);
+  if(resolved>.0){
+   cell.y+=.76*(bl-.44)+.32*vn(vec2(stem.y*7.,vI.y*19.));
+   cell.x+=h21(vec2(floor(cell.y),6.))*13.;
+   vec2 c=floor(cell),p=fract(cell)-.5;
+   c.x=mod(c.x,13.);
+   float r=h21(c+4.),w=h21(c+19.);
+   p.y+=(w-.5)*.37+(r-.5)*.17*p.x;
+   float extent=.081+.34*w;
+   float rim=.056+.104*r;
+   float d=length(p*vec2(rim/extent,1.))-rim;
+   float raised=step(.16,r)*(1.-smoothstep(-filterWidth,filterWidth,d))*resolved;
+   float slit=1.-smoothstep(-filterWidth,filterWidth,d+rim*.41);
+   vec3 edge=mix(vec3(.21,.126,.060),vec3(.45,.367,.235),smoothstep(.29,.61,bl));
+   bk=mix(bk,mix(edge,vec3(.064,.039,.026),slit*.90),raised);
+   bkH=raised*(.0026+.003*(bl-.44)-.0022*slit);
+  }
+ }
+ float gr=1.-smoothstep(.0,.55,vT.y-vI.w);bk*=mix(vec3(1.),vec3(.62,.66,.50),gr*.6);
+ vec2 mossUV=cherry?vec2(stem.y,dot(vT.xz,vec2(1.4,1.2))):vB.xy;
+ bk=mix(bk,vec3(.055,.075,.03),.55*smoothstep(.55,.75,vn(mossUV*vec2(1.7,1.1)+11.))*smoothstep(-.2,.7,normalize(vNormal).y*.3+vn(mossUV*3.))*step(.5,ly));
+ /* city bark is grey-brown and dusty: never orange */{float g=dot(bk,vec3(.30,.55,.15));bk=mix(vec3(g)*vec3(1.05,1.,.92),bk,cherry?.68:.36);bk=min(bk,vec3(.42,.40,.36))*(ly<.5?1.:.85);}
  diffuseColor.rgb*=bk*mix(.45,1.,vSh)*(1.-.35*uWet);`,
- 'normal_fragment_maps':`{float hh=dot(texture(tBk,vec3(vB.xy,min(ly,3.))).rgb,vec3(.33))*step(ly,3.5)*(ly<.5?.010:.030)+bkH;vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),clamp(1.3-length(vViewPosition)*.05,0.,1.)));}`,
- 'aomap_fragment':'float gvis=texture2D(uVis,gUV(vT.xz)).r;'+VIS,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vT.xz)*uNight*.30*smoothstep(12.,0.,vT.y-vI.w);'},'float iH=length(instanceMatrix[1].xyz);vB=vec4(a2.x*iH*1.1,a2.y*iH*.42,0.,0.);vB.w=floor(iV.x*.5)<.5?0.:floor(iV.x*.5)<1.5?4.:floor(iV.x*.5)<4.5&&floor(iV.x*.5)>3.5?3.:floor(iV.x*.5)<5.5&&floor(iV.x*.5)>4.5?2.:1.;');
+ 'roughnessmap_fragment':'float roughnessFactor=cherry?mix(.65,.39,uWet):roughness;',
+ 'normal_fragment_maps':`{float hh=bl*step(ly,3.5)*(cherry?.0045:ly<.5?.010:.030)+bkH;vec3 vp=-vViewPosition;vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gg=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(mix(normal,normalize(abs(dt)*normal-gg),clamp(1.3-length(vViewPosition)*.05,0.,1.)));}`,
+ 'aomap_fragment':'float gvis=texture2D(uVis,gUV(vT.xz)).r;'+VIS,'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vT.xz)*uNight*.30*smoothstep(12.,0.,vT.y-vI.w);'},'float iH=length(instanceMatrix[1].xyz);vB=vec4(a2.x*iH*1.1,a2.y*iH*.42,a2.x*8.,0.);vB.w=floor(iV.x*.5)<.5?0.:floor(iV.x*.5)<1.5?4.:floor(iV.x*.5)<4.5&&floor(iV.x*.5)>3.5?3.:floor(iV.x*.5)<5.5&&floor(iV.x*.5)>4.5?2.:1.;');
 const barkFix=m=>{const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader='varying vec4 vB;varying vec2 vB2;'+s.vertexShader};return m};
 /* species: [clear stem, limbs, limb length, steep at base, steep at top, crown shape, droop, spray cell, far cell, spray size, sprays bend down, trunk radius] */
 const SPEC=[
@@ -282,7 +320,6 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
  // cherry leaf scan and its spreading habit. Still draw the old dice for
  // colour so the planting beyond the square keeps its original seed.
  // https://wembleypark.greentalk.eco/story/countdown-to-market-square-cherry-blossom
- const inMarketSquare=(x,n)=>x>=-74&&x<=-54&&n>=300&&n<=335;
  const items=TREES.map(([x,n,h,yy])=>{const k0=kind(x,n,h,yy),k=inMarketSquare(x,n)?4:n<190&&BLV.some(p=>segD(p,x,n)<16)?0:k0,b=nu(.80,1.14),w=nu(-.09,.09),q=HU[k];return{x,n,h,y:(yy===undefined?hT(x,n):yy)-.04,w:h*(k===5?1:.92)*nu(.86,1.12)*(h<5?.95:1),r:nr()*6.283,v:k*2+(nr()<.5?1:0),s:nr(),lx:nu(-.03,.03),lz:nu(-.03,.03),k,c:(k0<5||k0===8)&&nr()<.13?[1.12*b,1.08*b,.80*b]:[q[0]*b*(1+w),q[1]*b,q[2]*b*(1-w)]}});/* no two trees of a row are quite the same green: some stand warmer, some cooler, paler or darker (photographs 2b, 3a, 6b: from yellow-green to blue-green) */for(const t of items){const e=(t.s*7.31)%1-.5,f=1+.34*((t.s*13.7)%1-.5);t.c=[t.c[0]*f*(1.05+.56*e),t.c[1]*f*(1+.04*e),t.c[2]*f*(.95-.24*e)]}TREES.forEach((t,i)=>{t.k=items[i].k;items[i].lost=t.lost});TREES=TREES.filter(t=>!t.lost);
  for(const t of items)if(t.k===8)avenueTree(t);
  const LV0={only:HAS||undefined,d0:0,b0:0,d1:mobile?16:26,b1:4,parts:[leafP(0),woodP(0)]},GV=new Grove(items.filter(t=>!t.lost),[LV0,{d0:mobile?16:26,b0:4,d1:mobile?60:92,b1:9,parts:[leafP(1),woodP(1)]},{d0:mobile?60:92,b0:9,d1:260,b1:20,parts:[leafP(2),woodP(2)]},{d0:260,b0:20,d1:4000,b1:1,parts:[leafP(3),woodP(2,true)]}]);

@@ -16,7 +16,8 @@ FINISH.add('arena',{col:'gvis=wallVis(vW+vNw,vNw);float au=vW.x+vW.z,ag=max(vW.y
 // Powder coat wears at the base and on the seam. In a low sun the
 // streaks run down the shaft, while scuffs run across the finish.
 FINISH.add('mast',{col:`
- float lower=step(1.5,vE),h=(vE-2.*lower)*13.5;
+ float lower=step(1.5,vE),h=min(1.,vE-2.*lower)*13.5;
+ if(vE>3.5)diffuseColor.rgb*=vE>5.5?vec3(.19,.22,.34):vec3(.53,.52,.47);
  float near=1.-smoothstep(5.,21.,distance(cameraPosition,vW));
  float rim=1.-smoothstep(.075,.210,h),soil=1.-smoothstep(.08,1.2,h);
  diffuseColor.rgb*=mix(vec3(.96,.953,.94),vec3(.62,.55,.50),uNight*lower);
@@ -34,7 +35,19 @@ FINISH.add('mast',{col:`
   diffuseColor.rgb*=1.-near*(dirt+.22*seam);
   fR+=near*(dirt*.39-.14*seam);
  }
- `,rough:'roughnessFactor=clamp(fR-.145*uWet,.14,.74);',emis:'float m2=step(1.5,vE),mh=vE-2.*m2;totalEmissiveRadiance+=diffuseColor.rgb*uNight*(vec3(1.,.68,.33)*(mix(.02,.004,m2)+mix(.26,.055,m2)*smoothstep(mix(.10,.45,m2),.93,mh)*(1.-smoothstep(.95,1.,mh)))*mix(.55-.45*vNw.x*sign(vW.x+13.),.45-.55*vNw.z,m2)+lampAt(vW.xz)*mix(.05,.012,m2));'});
+ `,rough:'roughnessFactor=clamp(fR-.145*uWet,.14,.74);',emis:`
+ // The lens resolves into 26 recessed modules up close. Integrate
+ // their dark joins before they get small enough to flicker.
+ float s=(vE-4.)*26.,w=max(.0001,fwidth(s));
+ if(vE>5.5)totalEmissiveRadiance+=vec3(.26,.53,6.)*uNight;
+ else if(vE>3.5){
+  float seam=abs(fract(s+.5)-.5);
+  float edge=1.-smoothstep(.024,.058+w*.5,seam);
+  float line=mix(1.-.78*edge,.935,smoothstep(.07,.54,w));
+  totalEmissiveRadiance+=vec3(5.25,2.14,.315)*uNight*line;
+ }else{
+ float m2=step(1.5,vE),mh=vE-2.*m2;totalEmissiveRadiance+=diffuseColor.rgb*uNight*(vec3(1.,.68,.33)*(mix(.02,.004,m2)+mix(.26,.055,m2)*smoothstep(mix(.10,.45,m2),.93,mh)*(1.-smoothstep(.95,1.,mh)))*mix(.55-.45*vNw.x*sign(vW.x+13.),.45-.55*vNw.z,m2)+lampAt(vW.xz)*mix(.05,.012,m2));}
+ `});
 FINISH.add('column',{col:'float ka=atan(vNw.z,vNw.x),kj=smoothstep(.030,.012,abs(vE-3.55)),kn=clamp(1.4-length(vW-cameraPosition)*.12,0.,1.);vec2 kp=vec2(ka*24.,vE*53.);kp.x+=.5*step(.5,fract(kp.y*.5));fR=mix(.5,smoothstep(.36,.26,length(fract(kp)-.5)),kn);diffuseColor.rgb*=(vE>7.55?.58:.92)*(1.-.6*kj)*(1.-.40*(fR-.5));',emis:'if(uNight>.01){float ka=atan(vNw.z,vNw.x),kj=smoothstep(.030,.012,abs(vE-3.55)),kq=abs(fract(ka*.6366+.5)-.5)*1.5708;if(vE<7.55)totalEmissiveRadiance+=vec3(.024,.0003,.115)*uNight*(.30+.70*exp(-(vE-1.9)*.30))*(1.-.8*kj)*(.70+.30*smoothstep(.10,.32,kq))*(.86+.28*fR)*smoothstep(7.55,7.40,vE);else{vec2 kl=vec2((abs(fract(ka*.47746)-.5))*.942,vE-8.15);totalEmissiveRadiance+=vec3(1.,.80,.52)*uNight*(2.2*smoothstep(.075,.045,length(kl))+.10*exp(-dot(kl,kl)*9.));}}'});
 FINISH.add('steel',{vis:1,col:'gvis=roofed();float gd=fbm(vW.xz*.9+vW.y*1.7),gs=vn(vec2(dot(vW.xz,vec2(1.,.8))*3.,vW.y*.35));fR=gd;diffuseColor.rgb*=(.80+.34*gd)*(1.-.20*smoothstep(.55,.9,gs));',rough:'roughnessFactor=clamp(.40+.42*fR-.2*uWet,.1,1.);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
 FINISH.add('inside',{vis:1,col:'gvis=roofed();float ig=fbm(vW.xz*.6+vW.y);diffuseColor.rgb*=.86+.24*ig;vec3 il=abs(vNw.y)>.7?vec3(abs(fract(vW.x/2.4+vW.z*.02)-.5),abs(fract(vW.z/2.4)-.5),0.):vec3(0.);diffuseColor.rgb*=1.-.30*step(.492,max(il.x,il.y))*step(length(vW-cameraPosition),60.);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*((uAmb*.42+uSunC*.022)*sqrt(gvis)+vec3(1.,.9,.72)*uNight*.075);'});
@@ -57,14 +70,61 @@ FINISH.add('panels',{vis:1,col:`gvis=roofed();vec3 cn=normalize(vNw);
  if(terrace){
   float base=2.15+.036*(-vW.z-764.);
   diffuseColor.rgb*=1.-nearPanel*(.25*smoothstep(.39+.22*drip,.0,vW.y-base)+.20*smoothstep(.12,0.,vW.y-base));}`,rough:'roughnessFactor=mix(.78,.4,uWet);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.30;'});
-FINISH.add('greenglass',{vis:1,col:'gvis=roofed();diffuseColor.rgb*=.62+.3*vn(vW.xz*.4+vW.y*.5);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.7)*uNight*.55*(.4+.6*vn(vW.xz*.7+vW.y));',out:'vec3 gv=normalize(vW-cameraPosition),gn=normalize(vNw);if(dot(gn,gv)>0.)gn=-gn;vec3 gr=reflect(gv,normalize(gn+.02*(vec3(vn(vW.xz*.9),vn(vW.zy*1.1),vn(vW.xy))-.5)));float gf=.10+.75*pow(1.-max(dot(-gv,gn),0.),4.);if(abs(gn.y)<.5&&length(vW-cameraPosition)<260.)outgoingLight=mix(outgoingLight,envRay(vW+gn*.6,gr,.5),gf);'});
+FINISH.add('greenglass',{vis:1,col:'gvis=roofed();diffuseColor.rgb*=.62+.3*vn(vW.xz*.4+vW.y*.5);',emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.7)*uNight*.55*(.4+.6*vn(vW.xz*.7+vW.y));',out:`vec3 gv=normalize(vW-cameraPosition),gn=normalize(vNw);
+ if(dot(gn,gv)>0.)gn=-gn;
+ vec3 gr=reflect(gv,normalize(gn+.02*(vec3(vn(vW.xz*.9),vn(vW.zy*1.1),vn(vW.xy))-.5)));
+ float gf=.10+.75*pow(1.-max(dot(-gv,gn),0.),4.);
+ if(abs(gn.y)<.5&&length(vW-cameraPosition)<260.){
+  vec3 ray=envRay(vW+gn*.6,gr,.5);
+  ${/* West stair window in the shadow of the station canopy. The sky
+       seen in the top panes is screened by the roof and adjacent tower. */''}
+  if(vW.x< -45.12&&vW.x> -51.3&&abs(vW.z+776.82)<.38&&vW.y>8.69&&vW.y<11.61){
+   float screen=smoothstep(-.14,.33,gr.y);
+   vec3 tint=vec3(.56,.77,.73);
+   ray*=tint*mix(.48,.052,screen);
+   outgoingLight*=tint*.46;
+   outgoingLight+=uAmb*vec3(.012,.022,.02)*(.75+.4*vn(vW.xy*.88));
+  }else if(vW.z< -762.9&&vW.z> -781.&&abs(abs(dot(vW.xz-vec2(-33.4,-764.),vec2(.99768,-.06816)))-10.92)<.08){
+   ${/* Green laminated glass up both stair returns. From a glancing
+       angle its reflection falls across the dark edge and the joints. */''}
+   float along=dot(vW.xz-vec2(-33.4,-764.),vec2(-.06816,-.99768));
+   const float span=${STN.run.toFixed(6)};
+   float part=mod(along,span+1.60);
+   float joint=min(abs(part-span),part);
+   if(part<span)joint=min(joint,abs(fract(part*4./span+.5)-.5)*span*.25);
+   float edge=1.-smoothstep(.014,.028,joint);
+   ray*=vec3(.11,.29,.23)*(1.-.45*edge);
+   outgoingLight*=vec3(.58,.79,.73)*(1.-.56*edge);
+   outgoingLight+=uAmb*vec3(.008,.018,.016)*(.72+.35*vn(vW.zy*1.43));
+  }
+  outgoingLight=mix(outgoingLight,ray,gf);
+ }`});
 // shop fronts: joinery, and the signs on it
 FINISH.add('shopfront',{col:'gvis=skyAt(vW+vNw*1.3,0.);diffuseColor.rgb*=.90+.16*fbm(vW.xz*1.3+vW.y*1.7);',vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz+vNw.xz)*uNight*.10+vec3(1.,.86,.64)*max(vE,0.)*(uNight*.62+.05);',rough:'if(vE<-.5)roughnessFactor=1.;'});
 FINISH.add('shopsign',{col:'gvis=skyAt(vW+vNw*1.3,0.);if(vE<-.5)diffuseColor.rgb*=.88;',rough:'if(vE<-.5)roughnessFactor=1.;',vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*((vE>9.?(vE-9.)*2.*(1.-uNight*(vE<9.5?.8:.55)):max(vE,0.)*(uNight*.40+.05))+lampAt(vW.xz+vNw.xz)*uNight*.10);'});
 // track ballast, stone by stone
 FINISH.add('ballast',{col:'vec2 q=mod(vW.xz,vec2(24.))*20.;vec2 ip=floor(q);float md=9.,hv=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=ip+vec2(i,j);vec2 c=o+vec2(h21(o),h21(o+7.))-q;float d=dot(c,c);if(d<md){md=d;hv=h21(o+3.);}}float fd=clamp(1.3-length(cameraPosition-vW)*.03,0.,1.);diffuseColor.rgb*=mix(1.,mix(.35,1.55,hv)*smoothstep(.75,.1,md),fd)*(.8+.4*fbm(vW.xz*.4));'});
 // the glass light panels of the Olympic Steps (08): speckled glass, jointed, lit from inside after dark. aE is the way up the slope in metres; the way across follows from the place, every 4.52 m one
-FINISH.add('steplight',{col:'vec2 pg=vec2(vW.x+24.35-4.52*floor((vW.x+23.93)/4.52+.5),vE);float gd=length(cameraPosition-vW),nk=clamp(1.4-gd*.045,0.,1.);fR=vn(pg*170.)*.6+vn(pg*390.)*.4;diffuseColor.rgb*=mix(.86,.60+.62*fR,nk);diffuseColor.rgb*=.86+.2*fbm(vW.xz*1.7);float jn=abs(fract(pg.y/1.52)-.5);diffuseColor.rgb*=1.-.55*smoothstep(.494-fwidth(pg.y)*.3,.5,jn);',emis:'float ex=vW.x+24.35-4.52*floor((vW.x+23.93)/4.52+.5),edge=smoothstep(0.,.09,min(ex,.84-ex));float hue=.5+.5*sin(vW.x*.09+uTime*.12);totalEmissiveRadiance+=mix(vec3(1.,.93,.80),vec3(.62,.86,1.),hue)*uNight*(.22+.78*edge)*(.35+.65*fR)*(.75+.35*vn(vec2(vE*.8,vW.x)))*.21;'});
+FINISH.add('steplight',{col:`
+ vec2 pg=vec2(vW.x+24.35-4.52*floor((vW.x+23.93)/4.52+.5),vE);
+ float gd=length(cameraPosition-vW),nk=clamp(1.4-gd*.045,0.,1.);
+ float ft=max(fwidth(pg.x),fwidth(pg.y));
+ float grain=vn(pg*170.)*.6+vn(pg*390.)*.4;
+ fR=mix(grain,.50,smoothstep(.001,.008,ft));
+ diffuseColor.rgb*=mix(.86,.60+.62*fR,nk);
+ diffuseColor.rgb*=.86+.20*fbm(vW.xz*1.7);
+ float jn=abs(fract(pg.y/1.52)-.5);
+ diffuseColor.rgb*=1.-.55*smoothstep(.494-fwidth(pg.y)*.3,.5,jn);
+`,emis:`
+ float ex=vW.x+24.35-4.52*floor((vW.x+23.93)/4.52+.5);
+ float edge=smoothstep(0.,.09,min(ex,.84-ex));
+ float h=abs(ex-.42)-.29;
+ float seam=abs(fract(vE/1.52)-.5);
+ float panel=1.-.45*smoothstep(.491-.25*fwidth(vE),.5,seam);
+ float bounce=.039+.14/(1.+64.*h*h);
+ vec3 warm=vec3(1.,.51,.18)*bounce+vec3(.013,.017,.021);
+ totalEmissiveRadiance+=warm*uNight*panel*(.24+.76*edge)*(.46+1.03*fR)*(.75+.35*vn(vec2(vE*.8,vW.x)));
+`});
 /* finishM(k, colour, roughness, metalness, o): a surface of the family. All pieces are written out once, on first use */
 const finishM=(k,c=0xffffff,r=.8,mt=0,o={})=>{const m=M(c,r,mt,{side:2,vertexColors:true,map:WHITE1,...o}),pick=(key,f)=>FINISH.list.map((e,i)=>e[key]?`if(uKd==${i}){${f?f(e):e[key]}}\n`:'').join('');m.userData.k='finish';m.userData.u={uKd:{value:FINISH[k]}};
  if(!finishM.f)finishM.f={'color_fragment':'#include <color_fragment>\nfloat gvis=1.,fR=0.;\n'+pick('col'),'roughnessmap_fragment':'float roughnessFactor=roughness;\n'+pick('rough'),'aomap_fragment':`if(${FINISH.list.map((e,i)=>e.vis?'uKd=='+i:'').filter(Boolean).join('||')}){${VIS}}${/* the arena's white keeps its shape by day: how steeply the sun meets a wall shows, and what it does not reach is darker with sky blue in it (photograph 5a: 202/209/220 beside 240); near white the camera curve would press that together */''}if(uKd==${FINISH.arena}){vec3 pk=vec3(.3,.6,.1);float pw=smoothstep(.50,.70,dot(diffuseColor.rgb,pk))*(1.-uNight)*(1.-.6*uSK.w),pl=smoothstep(.10,.85,dot(reflectedLight.directDiffuse,pk)/(dot(diffuseColor.rgb*uSunC,pk)*.318+1e-4));reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.34,.42,.54),vec3(.88),pl),pw);reflectedLight.directDiffuse*=mix(1.,mix(.45,.84,pl),pw);}`,'emissivemap_fragment':pick('emis'),'opaque_fragment':pick('out')+'#include <opaque_fragment>'};
@@ -178,17 +238,35 @@ float pxOf(vec3 p){return max(length(dFdx(p)),length(dFdy(p)));}`,
  vec2 a=abs(vL.xz);bool fr=vL.z<0.;vec3 L=fr?vec3(.205,.012,.150):vec3(.185,-.012,.175);float lamp=smoothstep(.0030,.0010,abs(vL.y-(L.y-.0125)))*step(length(a-L.xz),.0245)*step(.0166,length(a-L.xz));float bl=fr?1.:.12+.88*step(.86,fract(uTime*.9));gE+=lamp*(fr?vec3(2.6,.10,.05):vec3(.10,2.8,.42))*bl;}`;
  ['glove','skin','sleeve','tyre','lap','drone','screen'].forEach((k,i)=>PKIND[k]=i+1);const on=(k,s)=>`if(uPk==${PKIND[k]}){${s}}\n`,near=s=>'#ifndef USE_INSTANCING\n'+s+'#endif\n',noise=LMG.slice(LMG.indexOf('float h21'),LMG.indexOf('float vn('))+VNOWN+'\n';if(!/float fbm/.test(noise))console.error('noise not found');
  PLAIN.u.uRideWet=U.uWet;
+ PLAIN.u.uBr.value=new THREE.Vector2();
  PLAIN.u.uReach={value:Array.from({length:4},()=>new THREE.Matrix4())};
- const reach=`if((uPk==${PKIND.skin}||uPk==${PKIND.sleeve})&&aG.w>.001){
-  int k=position.z<0.?0:2;float f=aG.w*2.;
-  mat4 bone=uReach[k];
-  if(f>1.)bone=bone*(2.-f)+uReach[k+1]*(f-1.);
-  else bone=mat4(1.)*(1.-f)+bone*f;
+ // Bend at the wrist in the flexible knit of the glove. Its edge and
+ // the forearm have precisely the same transform. The fingers stay on
+ // the grips. At the other end of the sleeve the shoulder stays back.
+ // The knit rests along its local wrist axis. Use the positions,
+ // which have 0.05 mm precision, for the bend. The quantised fabric
+ // pattern alone is too coarse on the small triangles at the join.
+ const reach=`if(uPk==${PKIND.glove}&&aG.w<.96){
+  mat4 bone=uReach[position.z<0.?0:2];
+  vec3 axis=vec3(.9360,.3333,position.z<0. ? .1135 : -.1135);
+  vec3 along=position-vec3(.150,1.110,position.z<0.?-.299:.299);
+  float x=clamp((dot(axis,along)-.002)/.070,0.,1.),t=x*x*(3.-2.*x);
+  vec3 q=(bone*vec4(position,1.)).xyz;
+  transformed=mix(q,position,t);
+  // The cloth also stretches across the bend. Transform its normal
+  // by the cofactor of the derivative, including the weight gradient.
+  mat3 J=mat3(bone)*(1.-t)+mat3(t)+outerProduct(position-q,axis*(85.714*x*(1.-x)));
+  vec3 n=cross(J[1],J[2])*normal.x+cross(J[2],J[0])*normal.y+cross(J[0],J[1])*normal.z;
+  vNormal=normalize(normalMatrix*n);
+ }else if((uPk==${PKIND.skin}||uPk==${PKIND.sleeve})&&aG.w>.001){
+  int k=position.z<0.?0:2;
+  float t=uPk==${PKIND.skin}?0.:max(0.,aG.w*2.-1.);
+  mat4 bone=uReach[k]*(1.-t)+uReach[k+1]*t;
   transformed=(bone*vec4(position,1.)).xyz;
   vNormal=normalize(normalMatrix*mat3(bone)*normal);
  }`;
  const head='uniform int uPk;varying vec3 vL;varying vec4 vG;\n',
-  VH=head+near('attribute vec4 aG;uniform mat4 uReach[4];uniform float uBr;uniform vec3 uLg[6];\n'),VB='#include <begin_vertex>\nvL=position;vG=vec4(0.);\n'+near('vG=aG;'+reach+/* a leg in its trousers: position is metres down from the hip, forward of the bone, to the side. uLg: hip, knee and ankle, left and right. The bone runs round the knee in a curve, not a corner */on('lap',`if(aG.x>.25){int li=aG.x>.75?3:0;vec3 H=uLg[li],K=uLg[li+1],T_=normalize(K-H),S_=normalize(uLg[li+2]-K);float u=position.x-length(K-H),w=.095,cb=dot(T_,S_),bd=clamp((1.-cb)*.75,0.,1.);vec3 c=u<0.?K+T_*u:K+S_*u,ax=u<0.?T_:S_;if(abs(u)<w){float t=(u+w)/(2.*w);c=mix(mix(K-T_*w,K,t),mix(K,K+S_*w,t),t);ax=normalize(mix(T_,S_,t));}vec3 F_=normalize(cross(vec3(0.,0.,1.),ax)),Z_=cross(ax,F_);float g=exp(-u*u*140.)*bd,a_=position.y*(1.+g*(position.y>0.?.20:-.42));transformed=c+F_*(a_+g*.020)+Z_*position.z*(1.+.05*g);vG.z=bd;vNormal=normalize(normalMatrix*(ax*normal.x+F_*normal.y+Z_*normal.z));}`)+on('glove','/* the index finger goes with the blade it pulls: 8 mm, its middle joint rising a little */float f=uBr*aG.z;transformed.x-=.0080*f;transformed.y+=.012*f*(1.-aG.z);')),
+  VH=head+near('attribute vec4 aG;uniform mat4 uReach[4];uniform vec2 uBr;uniform vec3 uLg[6];\n'),VB='#include <begin_vertex>\nvL=position;vG=vec4(0.);\n'+near('vG=aG;'+reach+/* a leg in its trousers: position is metres down from the hip, forward of the bone, to the side. uLg: hip, knee and ankle, left and right. The bone runs round the knee in a curve, not a corner */on('lap',`if(aG.x>.25){int li=aG.x>.75?3:0;vec3 H=uLg[li],K=uLg[li+1],T_=normalize(K-H),S_=normalize(uLg[li+2]-K);float u=position.x-length(K-H),w=.095,cb=dot(T_,S_),bd=clamp((1.-cb)*.75,0.,1.);vec3 c=u<0.?K+T_*u:K+S_*u,ax=u<0.?T_:S_;if(abs(u)<w){float t=(u+w)/(2.*w);c=mix(mix(K-T_*w,K,t),mix(K,K+S_*w,t),t);ax=normalize(mix(T_,S_,t));}vec3 F_=normalize(cross(vec3(0.,0.,1.),ax)),Z_=cross(ax,F_);float g=exp(-u*u*140.)*bd,a_=position.y*(1.+g*(position.y>0.?.20:-.42));transformed=c+F_*(a_+g*.020)+Z_*position.z*(1.+.05*g);vG.z=bd;vNormal=normalize(normalMatrix*(ax*normal.x+F_*normal.y+Z_*normal.z));}`)+on('glove','/* the index finger goes with the blade it pulls: 8 mm, its middle joint rising a little */float f=(position.z<0.?uBr.x:uBr.y)*aG.z;transformed.x-=.0080*f;transformed.y+=.012*f*(1.-aG.z);')),
   FH=head+'uniform float uTime,uNight,uRideWet;\n'+(LITE?near('uniform vec4 uDl;\n'):'')+noise+BUMP+'\n',
   common='#include <color_fragment>\nfloat gH=0.,gR=roughness,gM=metalness;vec3 gE=vec3(0.);\n'+on('tyre',TYRE),
   R={color_fragment:common+on('glove',GLOVE)+on('skin',SKIN)+on('sleeve',SLEEVE)+on('lap',LAP_)+on('drone',DRONE),
@@ -203,8 +281,8 @@ float pxOf(vec3 p){return max(length(dFdx(p)),length(dFdy(p)));}`,
   normal_fragment_maps:'#include <normal_fragment_maps>\n'+on('tyre','normal=bumpH(-vViewPosition,normal,gH);')};
  PLAIN.f=function(s){Object.assign(s.uniforms,{uTime:U.uTime,uNight:U.uNight},PLAIN.u,{uPk:{value:this.userData.pk||0},uVc:{value:this._vc?1:0}});
   // The same program also shades plain materials around town. Upload the
-  // four arm matrices only for the two materials which actually use them.
-  if(this.userData.pk!==PKIND.skin&&this.userData.pk!==PKIND.sleeve)s.uniforms.uReach={value:PLAIN.u.uReach.value,needsUpdate:false};
+  // four arm matrices only for the materials which actually use them.
+  if(this.userData.pk!==PKIND.skin&&this.userData.pk!==PKIND.sleeve&&this.userData.pk!==PKIND.glove)s.uniforms.uReach={value:PLAIN.u.uReach.value,needsUpdate:false};
   const rep=s.instancing?far:R;
   s.vertexShader='uniform float uVc;\n'+VH+s.vertexShader.replace('#include <begin_vertex>',VB).replace('#include <color_vertex>',THREE.ShaderChunk.color_vertex.replace('vColor *= color;','if(uVc>.5)vColor*=color;'));s.fragmentShader=FH+s.fragmentShader;for(const k in rep)s.fragmentShader=s.fragmentShader.replace(`#include <${k}>`,rep[k])}}
 /* cards, sheets and small things with a picture that has holes: also one program. kv says which: 0 street furniture and stalls (12b), 1 what is painted on walls and stands on them as letters (09f), 2 the fence along the railway (15d).
@@ -219,8 +297,41 @@ const cardM=(kv,map,hole,o={})=>{const m=M(0xffffff,1,0,{vertexColors:true,side:
    }
    #endif`,
   'color_fragment':`#include <color_fragment>
-  float gvis=1.,gm=.45,kn=0.;vec3 kw=vec3(0.);if(uKv>1.5)diffuseColor.rgb*=.7+.5*fbm(vW.xz*.7+vW.y);else if(uKv>.5){kw=normalize((vec4(vNormal,0.)*viewMatrix).xyz);gvis=wallVis(vW+kw,kw);diffuseColor.rgb*=1.-.18*uWet;}else{
-  float kd=length(cameraPosition-vW),kn_=clamp(1.25-kd*.03,0.,1.);kn=kn_;gm=fbm(vec2(vW.x+vW.z*.31,vW.z*.95-vW.x*.2)*1.3+vec2(vW.y*.9,vW.y*1.7));diffuseColor.rgb*=1.-.13*smoothstep(.45,.8,gm)*(1.-vM.z)*smoothstep(.15,.5,vM.x);diffuseColor.rgb*=1.+(vn(vW.xz*61.+vW.y*83.)-.5)*.14*kn*(1.-vM.z);gvis=skyAt(vW,.35);}`,
+  float gvis=1.,gm=.45,kn=0.;vec3 kw=vec3(0.),tilt=vec3(0.);if(uKv>1.5)diffuseColor.rgb*=.7+.5*fbm(vW.xz*.7+vW.y);else if(uKv>.5){kw=normalize((vec4(vNormal,0.)*viewMatrix).xyz);gvis=wallVis(vW+kw,kw);diffuseColor.rgb*=1.-.18*uWet;}else{
+  float kd=length(cameraPosition-vW),kn_=clamp(1.25-kd*.03,0.,1.);kn=kn_;gm=fbm(vec2(vW.x+vW.z*.31,vW.z*.95-vW.x*.2)*1.3+vec2(vW.y*.9,vW.y*1.7));diffuseColor.rgb*=1.-.13*smoothstep(.45,.8,gm)*(1.-vM.z)*smoothstep(.15,.5,vM.x);if(kn>0.)diffuseColor.rgb*=1.+(vn(vW.xz*61.+vW.y*83.)-.5)*.14*kn*(1.-vM.z);gvis=skyAt(vW,.35);
+   // The exposed aggregate on the two lines of barriers is 1–4 mm
+   // across. Here vM.w stores minus two less the foot of the block.
+   if(vM.w< -1.5&&kd<24.){
+    vec3 N=normalize((vec4(vNormal,0.)*viewMatrix).xyz);
+    vec3 T=abs(N.x)>.80?vec3(0.,0.,1.):vec3(1.,0.,0.);
+    vec3 B=abs(N.y)>.80?vec3(0.,0.,1.):vec3(0.,1.,0.);
+    vec2 uv=vec2(dot(vW,T),dot(vW,B));
+    float h=vW.y+vM.w+2.,fac=1.-smoothstep(14.,24.,kd);
+    // A skewed grain, in a plane independent of the casting mould.
+    // Keep each chip within its own cell even at the eased corners.
+    vec2 p=mat2(124.,46.,-46.,124.)*uv;
+    float px=max(.01,max(length(dFdx(p)),length(dFdy(p))));
+    vec3 st=textureLod(tA,vec3(uv*.58,${LY.conc}.),max(0.,log2(px*3.))).rgb;
+    float s=dot(st,vec3(.30,.55,.15));
+    float base=1.+.82*(clamp(s,.2,.8)-.5);
+    gm=mix(gm,s,.5);
+    if(px<1.15){
+     vec2 id=floor(p);float a=h21(id),b=h21(id+11.3);
+     vec2 d=fract(p)-.5+(vec2(a,b)-.5)*.31;
+     d.y*=.91+.40*fract(b*7.);
+     float r=.066+.181*fract(a*11.+b*3.);
+     float chip=(1.-smoothstep(r-.46*px,r+.54*px,length(d)))*(1.-smoothstep(.40,.94,px));
+     float stone=fract(b*19.+a*7.);
+     base*=1.+chip*(stone<.58?-.46+.425*stone:.51*stone);
+     vec2 grain=mat2(.938,-.348,.348,.938)*d;
+     tilt=(T*grain.x+B*grain.y)*chip*.33;
+    }
+    base*=1.-.32*exp(-max(h,0.)*8.)-.19*smoothstep(.51,.80,gm);
+    diffuseColor.rgb*=mix(1.,base*(1.-uWet*.17),fac);
+   }
+  }`,
+  'normal_fragment_maps':`#include <normal_fragment_maps>
+  if(uKv<.5&&vM.w< -1.5)normal=normalize(normal+mat3(viewMatrix)*tilt);`,
   'roughnessmap_fragment':'float roughnessFactor=mix(vM.x,vM.x*.55,uWet*(1.-vM.y));roughnessFactor=uKv>.5?vM.x:clamp(roughnessFactor+(gm-.45)*.18*kn,.06,1.);','metalnessmap_fragment':'float metalnessFactor=vM.y;',
   'aomap_fragment':'if(uKv<1.5){'+VIS+'}if(uKv<.5&&uWet>.01){float up=(vec4(normal,0.)*viewMatrix).y;up*=up;reflectedLight.indirectSpecular*=1.-.85*uWet*smoothstep(.8,.97,up);}','emissivemap_fragment':/* metal lying in the paving takes less lamp light when wet, as the paving round it does */'float lk=.5;if(uKv<.5&&uWet>.01&&vM.y>.5){float up=(vec4(normal,0.)*viewMatrix).y;lk*=1.-.66*uWet*step(.8,up*up);}if(uKv<1.5)totalEmissiveRadiance+=diffuseColor.rgb*(uKv>.5?uNight*(lampAt(vW.xz+kw.xz*2.)*.5+vM.z*1.4):vM.z*(.18+uNight*1.5)+lampAt(vW.xz)*uNight*lk);'})};
 const cardOn=(g,r,mt=0,glow=null)=>{const n=g.attributes.position.count,a=new Float32Array(n*4),c=new Float32Array(n*3).fill(1);for(let i=0;i<n;i++){a[i*4]=r;a[i*4+1]=mt;a[i*4+2]=glow?glow[i]:0}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('aM',new THREE.BufferAttribute(a,4));return g};

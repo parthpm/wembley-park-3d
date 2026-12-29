@@ -6,7 +6,7 @@ const PKC=[];// parked: matrix, wheel matrices, model, colour, sheet row
   PKC.push({m:o.matrix.clone(),W,mod,...D_,x:o.position.x,y:o.position.y,z:o.position.z,a:p[2]})}}
 /* how large the body is, is asked for once here: the taxi is made here and brings no box with it. When the drone comes near (flyPush) its corners have long been let go of, a box round nothing is not a number, and the drone was nowhere from then on */
 const fleetMesh=q=>{if(!q.body.boundingBox)q.body.computeBoundingBox();q.ok=q.near?0:1;q.nr??={value:0};const n=VT.filter(c=>c.mod===q).length+PKC.filter(c=>c.mod===q).length,near=Math.min(n,70),mk=(g,k,lit,mat=q.mat)=>{const h=new THREE.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);if(g.index)h.setIndex(g.index);const m=new THREE.InstancedMesh(h,mat,Math.max(1,k));if(lit){m.lit=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,k)*3),3);h.setAttribute('aB',m.lit);m.lit.setUsage(THREE.DynamicDrawUsage)}m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;for(let i=0;i<k;i++)m.setColorAt(i,K('#ffffff'));m.userData.live=1;scene.add(m);return lit?shMesh(m,[m.lit]):m};
- q.cap=near;q.mb=mk(q.body,near,1);q.ml=mk(q.lod,n,1);
+ q.cap=near;q.mb=mk(q.body,near,1);q.ml=mk(q.lod,n,1);if(q.near)q.ml.geometry.userData.carLod=1;
  // Rigid poses with the origin at the axles. Include their offset from
  // the geometric centre and a margin for the light fittings.
  if(!q.lod.boundingSphere)q.lod.computeBoundingSphere();

@@ -18,11 +18,18 @@ const STREETKIT=(()=>{const S=2048,[c,g]=canv(S,S);let x=16,y=8,rh=0;g.fillStyle
  const geo=(k,f)=>cache[k]||(cache[k]=(()=>{let q=f();if(q.index)q=q.toNonIndexed();return{p:q.attributes.position.array,n:q.attributes.normal.array,u:q.attributes.uv?.array}})());
  // a frame standing on the ground at (x,n): local x runs along the thing, y up, z towards whoever stands in front of it
  const at=(kit,x,n,r=0,y=hP(x,n))=>{const c_=Math.cos(r),s_=Math.sin(r),T=(a,b,d)=>[x+a*c_+d*s_,y+b,-n-a*s_+d*c_],R=(a,b,d)=>[a*c_+d*s_,b,-a*s_+d*c_];const f={x,n,y,r,
-  q(a,b,c,d,col,mt,uv){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],z=d[0]===a[0]&&d[1]===a[1]&&d[2]===a[2]?c:d,h=[z[0]-a[0],z[1]-a[1],z[2]-a[2]];let N=[e[1]*h[2]-e[2]*h[1],e[2]*h[0]-e[0]*h[2],e[0]*h[1]-e[1]*h[0]];const L=Math.hypot(...N)||1;N=R(N[0]/L,N[1]/L,N[2]/L);const P=[a,b,c,d].map(p=>T(...p)),Q=uv?WU.map(([i,j])=>[uv[0]+(uv[2]-uv[0])*i,uv[1]+(uv[3]-uv[1])*j]):[W0,W0,W0,W0];for(const t of[[0,1,2],[0,2,3]])kit.tri(t.map(i=>P[i]),[N,N,N],t.map(i=>Q[i]),col,mt);return f},
+  q(a,b,c,d,col,mt,uv){const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],z=d[0]===a[0]&&d[1]===a[1]&&d[2]===a[2]?c:d,h=[z[0]-a[0],z[1]-a[1],z[2]-a[2]];let N=[e[1]*h[2]-e[2]*h[1],e[2]*h[0]-e[0]*h[2],e[0]*h[1]-e[1]*h[0]];const L=Math.hypot(...N)||1;N=R(N[0]/L,N[1]/L,N[2]/L);const P=[a,b,c,d].map(p=>T(...p)),Q=uv?WU.map(([i,j])=>[uv[0]+(uv[2]-uv[0])*i,uv[1]+(uv[3]-uv[1])*j]):[W0,W0,W0,W0];for(const t of(d===a?[[0,1,2]]:[[0,1,2],[0,2,3]]))kit.tri(t.map(i=>P[i]),[N,N,N],t.map(i=>Q[i]),col,mt);return f},
   // box: centred in x and z, sitting on y0; o.b bevel, o.a turn, o.t tilt, o.uv picture on the front, o.top picture on top
   box(cx,y0,cz,w,h,d,col,mt=SK_PAINT,o={}){const b=o.b||0,W=w/2,D=d/2,ca=Math.cos(o.a||0),sa=Math.sin(o.a||0),tl=o.t||0,P=(a,y,z)=>{const y2=y*Math.cos(tl)-z*Math.sin(tl),z2=y*Math.sin(tl)+z*Math.cos(tl);return[cx+a*ca+z2*sa,y0+y2,cz-a*sa+z2*ca]},w1=W-b,d1=D-b;
    f.q(P(-w1,b,D),P(w1,b,D),P(w1,h-b,D),P(-w1,h-b,D),col,mt,o.uv);f.q(P(w1,b,-D),P(-w1,b,-D),P(-w1,h-b,-D),P(w1,h-b,-D),col,mt,o.uv2);f.q(P(W,b,d1),P(W,b,-d1),P(W,h-b,-d1),P(W,h-b,d1),col,mt);f.q(P(-W,b,-d1),P(-W,b,d1),P(-W,h-b,d1),P(-W,h-b,-d1),col,mt);f.q(P(-w1,h,d1),P(w1,h,d1),P(w1,h,-d1),P(-w1,h,-d1),col,mt,o.top);if(y0+(o.t?1:0)>.3)f.q(P(-w1,0,-d1),P(w1,0,-d1),P(w1,0,d1),P(-w1,0,d1),col,mt);
-   if(b){for(const s of[1,-1]){f.q(P(s*w1,b,s*D),P(s*W,b,s*d1),P(s*W,h-b,s*d1),P(s*w1,h-b,s*D),col,mt);f.q(P(s*W,b,-s*d1),P(s*w1,b,-s*D),P(s*w1,h-b,-s*D),P(s*W,h-b,-s*d1),col,mt);f.q(P(-s*w1,h-b,s*D),P(s*w1,h-b,s*D),P(s*w1,h,s*d1),P(-s*w1,h,s*d1),col,mt);f.q(P(s*W,h-b,s*d1),P(s*W,h-b,-s*d1),P(s*w1,h,-s*d1),P(s*w1,h,s*d1),col,mt)}}return f},
+   if(b){for(const s of[1,-1]){f.q(P(s*w1,b,s*D),P(s*W,b,s*d1),P(s*W,h-b,s*d1),P(s*w1,h-b,s*D),col,mt);f.q(P(s*W,b,-s*d1),P(s*w1,b,-s*D),P(s*w1,h-b,-s*D),P(s*W,h-b,-s*d1),col,mt);f.q(P(-s*w1,h-b,s*D),P(s*w1,h-b,s*D),P(s*w1,h,s*d1),P(-s*w1,h,s*d1),col,mt);f.q(P(s*W,h-b,s*d1),P(s*W,h-b,-s*d1),P(s*w1,h,-s*d1),P(s*w1,h,s*d1),col,mt);
+    // A chamfer meets the two end bevels at a triangle. Leaving it out
+    // exposes the back of the block at eye height beside the crossing.
+    if(o.cap)for(const t of[1,-1]){
+     const A=P(s*w1,h-b,t*D),B=P(s*W,h-b,t*d1),C=P(s*w1,h,t*d1);
+     f.q(A,s===t?B:C,s===t?C:B,A,col,mt);
+    }
+   }}return f},
   geo(k,mk,M4,col,mt,uv){const e=geo(k,mk),A=M4.elements,NM=new THREE.Matrix3().getNormalMatrix(M4).elements,L=e.p.length/3;for(let i=0;i<L;i+=3){const P=[],N=[],Q=[];for(let j=i;j<i+3;j++){const a=e.p[j*3],b=e.p[j*3+1],d=e.p[j*3+2],u=e.n[j*3],v_=e.n[j*3+1],w=e.n[j*3+2];P.push(T(A[0]*a+A[4]*b+A[8]*d+A[12],A[1]*a+A[5]*b+A[9]*d+A[13],A[2]*a+A[6]*b+A[10]*d+A[14]));const nx=NM[0]*u+NM[3]*v_+NM[6]*w,ny=NM[1]*u+NM[4]*v_+NM[7]*w,nz=NM[2]*u+NM[5]*v_+NM[8]*w,l=Math.hypot(nx,ny,nz)||1;N.push(R(nx/l,ny/l,nz/l));Q.push(uv&&e.u?[uv[0]+(uv[2]-uv[0])*e.u[j*2],uv[1]+(uv[3]-uv[1])*e.u[j*2+1]]:W0)}kit.tri(P,N,Q,col,mt)}return f},
   cyl(a,b,r0,col,mt=SK_PAINT,o={}){const p=new V3(...a),q=new V3(...b),d=q.clone().sub(p),L=d.length(),sg=o.s||8,tp=o.r1===undefined?1:o.r1/r0,M4=new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.divideScalar(L||1)),new V3(r0,L,r0));return f.geo('c'+sg+'_'+tp.toFixed(3)+(o.o?'o':''),()=>new THREE.CylinderGeometry(tp,1,1,sg,1,!!o.o),M4,col,mt,o.uv)},
   ball(a,rx,ry,rz,col,mt=SK_PAINT,s=8,uv){return f.geo('s'+s,()=>new THREE.SphereGeometry(1,s,Math.max(4,s*.7|0)),new THREE.Matrix4().compose(new V3(...a),new THREE.Quaternion(),new V3(rx,ry,rz)),col,mt,uv)},
@@ -196,7 +203,11 @@ const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS
  }
  for(const[x,n]of HVM){
   const f=at(KA,x,n,0);
-  f.box(0,-.055,0,.76,1.045,1.45,K('#b7b0a7'),[.86,0,0,0],{b:.016});
+  // Geograph 8166086. Shoulders either side of the raised, exposed
+  // aggregate end face. The foot, plaque and collision extents stay put.
+  const cast=[.89,0,0,-2-f.y],stone=K('#c0bcb3').multiplyScalar(.93+.12*hash(x+'hvm'+n));
+  f.box(0,-.086,.027,.76,1.064,1.396,stone,cast,{b:.009,cap:1});
+  f.box(0,-.086,-.688,.736,1.076,.074,stone,cast,{b:.004,cap:1});
   f.box(0,.38,-.73,.625,.56,.021,K('#cbc7c2'),[.74,.16,0,0],{b:.005});
   if(n<290)f.pic(0,.776,-.748,.666,.156,A.street,SK_WHITE,SK_PAINT,Math.PI);
   f.ob([0,-.39,.39],[0,.39,.39]);

@@ -76,9 +76,71 @@ const BONEK={KB:[3,4,5,9,13,16,20],NK:10,links:5},bodies=(P,u8,LITE,KB,NK,links=
    }
   }
   }
- PD.av.forEach((a,ai)=>{const A=PD.an[a.g],B=new Float32Array(bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=KB,bp=new Float32Array(ROW*K.length*7),bs=new Float32Array(ROW*4),bz=new Float32Array(ROW*2),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
-  for(let f_=LITE?-1:0;f_<F;f_++){const fist=f_<0/* first the extra hand (A.X): only its fingers are kept */,f=fist?A.c.find(c=>c[0]==='i1')[1]:f_,gy_=Y[f]/1e4,first=LITE&&(fist||at0.has(f)),m=LITE&&!first?NB:BN;if(first)ci=fist?NC-1:at0.get(f);for(let b=0;b<m;b++){const o=fist?b*4:(f*BN+b)*4,w=fist?A.X:A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
+ // A seated wrist needs the surface of this lap. In the recordings
+ // the hands came to rest inside the thigh after retargeting, particularly
+ // with skirts. Solve once in the loading worker, in skeleton coordinates.
+ const lap={};
+ for(const g in PD.an){
+  const a=lap[g]=new Uint8Array(F);
+  for(const [k,o,n] of PD.an[g].c){
+   const tag=k==='s1'?1:k==='s2'?2:k==='sd'?3:k==='sp'?4:k==='st'?5:k==='sb'||k==='sr'||k==='sl'?6:0;
+   if(tag)a.fill(tag,o,o+n)
+  }
+ }
+ // In the skirted figure's seated takes, the narrow stance of the
+ // original skeleton put one shoe inside the other. Open the ankles
+ // and rotate each shin, retaining its length. Leave the supporting
+ // heel on the ground and let the other settle down beside it.
+ function restHeel(b,P,S,row){
+  const a=b*3,i=a-3,j=(b-1)*4,k=row+(b-1)*8,left=b===16;
+  const x=P[a]-P[i],y=P[a+1]-P[i+1],z=P[a+2]-P[i+2];
+  const Z=P[2]+(left?-.071:.082)-P[i+2],extra=z*z-Z*Z;
+  if(extra<=0)return;
+  const X=left?Math.sign(x)*Math.sqrt(x*x+extra):x,Y=left?y:-Math.sqrt(y*y+extra);
+  const u=y*Z-z*Y,v=z*X-x*Z,w=x*Y-y*X,r=x*(x+X)+y*(y+Y)+z*(z+Z),m=1/Math.sqrt(u*u+v*v+w*w+r*r);
+  mul(S,u*m,v*m,w*m,r*m,S[j],S[j+1],S[j+2],S[j+3],j);
+  for(let q=0;q<4;q++)TB_[k+q]=hf(S[j+q]);
+  P[a]=P[i]+X;P[a+1]=P[i+1]+Y;P[a+2]=P[i+2]+Z;
+ }
+ function restArm(b,P,S,row,c,fem,h){
+  // A cup stays upright in front of the body. Leave the hand at the
+  // ear alone. Retain the small gesture within each of the lap takes.
+  const right=b===13,drink=right&&c===3,read=right&&c===5,relaxed=c===1||c===4,side=right?1:-1;
+  const a=b*3-6,e=a+3,w=e+3;
+  const x=drink?.211:read?.245:relaxed?(right?.201:.185):right?fem?.218:.180:.231,
+        y=drink?.248:read?.265:relaxed?(fem?right?.087:.113:right?.079:.098):fem?right?.092:.105:right?.051:.090,
+        z=drink?.153:read?.082:relaxed?.126:right?.116:.152;
+  const sx=P[a],sy=P[a+1],sz=P[a+2];
+  let dx=P[0]+x*h-sx,dy=P[1]+y*h-sy,dz=P[2]+side*z*h-sz;
+  // Keep some of the measured lean and wrist motion as the shoulders turn.
+  dx+=.16*(P[w]-P[0]-h*(fem?relaxed?.041:.110:.161));
+  dy+=.18*(P[w+1]-P[1]-.038*h);
+  dz+=.24*(P[w+2]-P[2]-.137*h*side);
+  const ax=P[e]-sx,ay=P[e+1]-sy,az=P[e+2]-sz,bx=P[w]-P[e],by=P[w+1]-P[e+1],bz=P[w+2]-P[e+2];
+  const ll=ax*ax+ay*ay+az*az,mm=bx*bx+by*by+bz*bz,d=Math.sqrt(dx*dx+dy*dy+dz*dz),
+        r=Math.min(d,.998*(Math.sqrt(ll)+Math.sqrt(mm))),along=(ll-mm+r*r)/(2*r);
+  dx/=d;dy/=d;dz/=d;
+  const px=ax-.04,py=ay-.09,pz=az+side*.192,t=dx*px+dy*py+dz*pz;
+  const ux=px-t*dx,uy=py-t*dy,uz=pz-t*dz,k=Math.sqrt(Math.max(0,ll-along*along)/Math.max(1e-9,ux*ux+uy*uy+uz*uz));
+  const xx=dx*along+k*ux,yy=dy*along+k*uy,zz=dz*along+k*uz;
+  P[e]=sx+xx;P[e+1]=sy+yy;P[e+2]=sz+zz;
+  P[w]=sx+dx*r;P[w+1]=sy+dy*r;P[w+2]=sz+dz*r;
+  // Rotate each bone onto its new direction. Keep the wrist's world
+  // orientation so props and fingers follow it unchanged on both rigs.
+  for(let j=b-2;j<b;j++){
+   const l=j===b-2,X=l?ax:bx,Y=l?ay:by,Z=l?az:bz,U=l?xx:dx*r-xx,V=l?yy:dy*r-yy,H=l?zz:dz*r-zz;
+   const u=Y*H-Z*V,v=Z*U-X*H,q=X*V-Y*U,s=(l?ll:mm)+X*U+Y*V+Z*H;
+   const m=1/Math.sqrt(u*u+v*v+q*q+s*s),i=j*4,o=row+j*8;
+   mul(S,u*m,v*m,q*m,s*m,S[i],S[i+1],S[i+2],S[i+3],i);
+   for(let t=0;t<4;t++)TB_[o+t]=hf(S[i+t]);
+   if(!l){TB_[o+4]=hf(P[e]);TB_[o+5]=hf(P[e+1]-.9);TB_[o+6]=hf(P[e+2])}
+  }
+ }
+ PD.av.forEach((a,ai)=>{const A=PD.an[a.g],lapPose=lap[a.g],B=new Float32Array(bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=KB,bp=new Float32Array(ROW*K.length*7),bs=new Float32Array(ROW*4),bz=new Float32Array(ROW*2),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
+  for(let f_=LITE?-1:0;f_<F;f_++){const fist=f_<0/* first the extra hand (A.X): only its fingers are kept */,f=fist?A.c.find(c=>c[0]==='i1')[1]:f_,gy_=Y[f]/1e4,seat=lapPose[f],first=LITE&&(fist||at0.has(f)),m=LITE&&!first?NB:BN;if(first)ci=fist?NC-1:at0.get(f);for(let b=0;b<m;b++){const o=fist?b*4:(f*BN+b)*4,w=fist?A.X:A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
     if(!b){P[0]=A.H[f*3]/1e4*sc;P[1]=A.H[f*3+1]/1e4*sc-gy_;P[2]=A.H[f*3+2]/1e4*sc}else{const p=PAR[b],x=Hd[b*3]-Hd[p*3],y=Hd[b*3+1]-Hd[p*3+1],z=Hd[b*3+2]-Hd[p*3+2],qx=S[p*4],qy=S[p*4+1],qz=S[p*4+2],qw=S[p*4+3],tx=2*(qy*z-qz*y),ty=2*(qz*x-qx*z),tz=2*(qx*y-qy*x);P[b*3]=P[p*3]+x+qw*tx+qy*tz-qz*ty;P[b*3+1]=P[p*3+1]+y+qw*ty+qz*tx-qx*tz;P[b*3+2]=P[p*3+2]+z+qw*tz+qx*ty-qy*tx}
+    if(seat&&(b===16||b===20)&&a.n==='Female_Adult_02')restHeel(b,P,S,((Y0+f)*W+X)*4);
+    if(seat&&seat!==6&&(b===9&&seat!==5||b===13&&seat!==4))restArm(b,P,S,((Y0+f)*W+X)*4,seat,a.g==='f',Hd[1]/(a.g==='f'?.923:.895));
     if(b>=TB){/* a finger as the hand sees it: turn, then shift */const k=b-NB,h=k<15?9:13,t=((Y0+F+1+ci*2+(k/15|0))*W+X+k%15*2)*4,a=-S[h*4],c=-S[h*4+1],d=-S[h*4+2],w=S[h*4+3],turn=(a,c,d,w,x,y,z)=>{const u=2*(c*z-d*y),v=2*(d*x-a*z),r=2*(a*y-c*x);return[x+w*u+c*r-d*v,y+w*v+d*u-a*r,z+w*r+a*v-c*u]};
      mul(R,a,c,d,w,S[b*4],S[b*4+1],S[b*4+2],S[b*4+3],0);const p=turn(a,c,d,w,P[b*3]-P[h*3],P[b*3+1]-P[h*3+1],P[b*3+2]-P[h*3+2]),r=turn(...R,Hd[b*3],Hd[b*3+1],Hd[b*3+2]);for(let q=0;q<4;q++)TB_[t+q]=hf(R[q]);for(let q=0;q<3;q++)TB_[t+4+q]=hf(p[q]-r[q]+Hd[h*3+q]);continue}
     if(fist)continue;const t=((Y0+f)*W+X+b*2)*4;if(LITE&&(b===9||b===13))TB_[t+7]=hf(ci);for(let q=0;q<4;q++)TB_[t+q]=hf(S[b*4+q]);TB_[t+4]=hf(P[b*3]);TB_[t+5]=hf(P[b*3+1]-.9);TB_[t+6]=hf(P[b*3+2])}
@@ -109,7 +171,7 @@ const HAND_={n:0,J:new Map(),end(){for(const w of window.HANDS||[])w.terminate()
    if(!HAND_.left.size&&!HAND_.J.size)HAND_.end()
   };w.onerror=w.onmessageerror=e=>{e.preventDefault?.();HAND_.end()};
   try{w.postMessage([i,''+fn,''+give,args])}catch(e){HAND_.J.delete(i);no(e)}}),
- bodyJob=(P,u)=>beside(bodies,[{par:P.par,an:P.an,av:P.av.map(({g,b,h,y})=>({g,b,h,y}))},u,LITE,BONEK.KB,BONEK.NK,BONEK.links],r=>{const B=[r.TB.buffer,...r.pics.map(a=>a.buffer)];for(const o of[...Object.values(r.an),...r.av])for(const k in o)if(o[k].buffer)B.push(o[k].buffer);return B},1);
+ bodyJob=(P,u)=>beside(bodies,[{par:P.par,an:P.an,av:P.av.map(({g,b,h,y,n})=>({g,b,h,y,n}))},u,LITE,BONEK.KB,BONEK.NK,BONEK.links],r=>{const B=[r.TB.buffer,...r.pics.map(a=>a.buffer)];for(const o of[...Object.values(r.an),...r.av])for(const k in o)if(o[k].buffer)B.push(o[k].buffer);return B},1);
 /* poured paint: folded ribbons of dark and bright red with veins of white, as on the tunnel walls at the 2026 final (pour in 07_led_content.js). L: sheets to paint, [width, height, seed, how much white]; each comes back at no
    more than 420 points a side. Nothing but arithmetic, so the helper has them ready (SWIRL) before the screens and banners are drawn */
 const swirls=L=>{

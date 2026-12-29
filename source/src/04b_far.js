@@ -21,10 +21,7 @@ function indexCrown(g){
 await SLO.file('data/far.js');await tick('Drawing London to the horizon…');
 /* Heavy loops stand in plain functions, called round by round from the top of the file. The top of the file is one long paused function that the browser
    never compiles fully: a number stored there is an object on the heap, so a million-round loop there made hundreds of megabytes of litter. */
-const nums=(T=Float64Array,n=4096)=>{const o={a:new T(n),n:0,room(k){if(o.n+k>o.a.length){const b=new T(Math.max(o.a.length*2,o.n+k));b.set(o.a.subarray(0,o.n));o.a=b}return o.a}};return o},
- /* as BufferGeometry.computeVertexNormals for an indexed sheet, number for number, in a tenth of the time */
- sheetNormals=g=>{const p=g.attributes.position.array,x=g.index.array,m=new Float32Array(p.length);for(let i=0;i<x.length;i+=3){const a=x[i]*3,b=x[i+1]*3,c=x[i+2]*3,X=p[c]-p[b],Y=p[c+1]-p[b+1],Z=p[c+2]-p[b+2],U=p[a]-p[b],V=p[a+1]-p[b+1],W=p[a+2]-p[b+2],nx=Y*W-Z*V,ny=Z*U-X*W,nz=X*V-Y*U;m[a]+=nx;m[a+1]+=ny;m[a+2]+=nz;m[b]+=nx;m[b+1]+=ny;m[b+2]+=nz;m[c]+=nx;m[c+1]+=ny;m[c+2]+=nz}
-  for(let i=0;i<m.length;i+=3){const k=1/(Math.sqrt(m[i]*m[i]+m[i+1]*m[i+1]+m[i+2]*m[i+2])||1);m[i]*=k;m[i+1]*=k;m[i+2]*=k}g.setAttribute('normal',new THREE.BufferAttribute(m,3))};
+const nums=(T=Float64Array,n=4096)=>{const o={a:new T(n),n:0,room(k){if(o.n+k>o.a.length){const b=new T(Math.max(o.a.length*2,o.n+k));b.set(o.a.subarray(0,o.n));o.a=b}return o.a}};return o};
 const FARU=[],FARR=[];let farD;// houses and streets, reused by 18c_far_life.js
 /* the lists of houses, streets and trees as the loops below read them, put together again from their fields. A record: `head` numbers, four more where the low byte of the second is not 0 (houses with a pitched roof),
    then as many corners as the first one says */
@@ -68,21 +65,68 @@ const farList=(get,head,size)=>{const sum=a=>{let v=0;for(let i=0;i<a.length;i++
   const q_=s.mesh(M(0xffffff,.95,0,{vertexColors:true,side:2}));q_.castShadow=q_.receiveShadow=false;scene.add(q_);
   const[c,cg]=canv(700,700);cg.drawImage(iO,0,0,700,700);/* read at once, the page stands still until the card has unpacked, painted and handed it back (20 to 75 ms): so a copy is asked for first, which the card makes in its own time. Not a canvas off the card: it scales a little differently, and the far woods would stand elsewhere */if(SLO.on)try{const b=await createImageBitmap(c);await frames(2);b.close()}catch{}const d=cg.getImageData(0,0,700,700).data;W.clump=[];let r_=11;const R1=()=>(r_=(r_*16807)%2147483647)/2147483647;const wood_=()=>{const x=O.x0+R1()*L,n=O.n0-R1()*L;if(x>xa&&x<xb&&n>na&&n<nb||Math.hypot(x,n)>7000)return;const k=((O.n0-n)/L*700|0)*2800+((x-O.x0)/L*700|0)*4,wood=d[k+1]>d[k]+4&&d[k+1]<96;if(!wood&&R1()>.05)return;W.clump.push(x,n,(wood?15:10)+R1()*8,oh(x,n))},woods=i=>{for(const e=i+500;i<e&&W.clump.length<4*2300;i++)wood_()};for(let i=0;i<60000;i+=500)woods(i);c.width=c.height=0;iO=null}
  // buildings. aW = metres (or houses) along, metres up; aK = kind, seed
- const V_=nums(Float64Array,1<<21),I=nums(Uint32Array,1<<20);let k=0,un=0;// V_: place 3, normal 3, aW 2, aK 2 for each corner
- const vert=(x,y,z,a,b,c,u,v,kd,sd)=>{const d=V_.room(10),i=V_.n;d[i]=x;d[i+1]=y;d[i+2]=z;d[i+3]=a;d[i+4]=b;d[i+5]=c;d[i+6]=u;d[i+7]=v;d[i+8]=kd;d[i+9]=sd;V_.n=i+10},tri3=(a,b,c)=>{const d=I.room(3),i=I.n;d[i]=a;d[i+1]=b;d[i+2]=c;I.n=i+3};
- const poly=(q,n,uv,kd,sd)=>{const o=V_.n/10;for(let i=0;i<q.length;i++){const e=q[i];vert(e[0],e[1],-e[2],n[0],n[1],n[2],uv[i][0],uv[i][1],kd,sd)}for(let i=2;i<q.length;i++)tri3(o,o+i-1,o+i)};
+ // GPU attributes need Float32 precision. Choose the exact square
+ // before rounding the position, and carry its key as a separate value.
+ // Reserve for 773k corners and 1.19M indices on this survey. Both
+ // lists can still grow if a future survey needs more room.
+ const V_=nums(Float32Array,B.length*20),I=nums(Uint32Array,B.length*3);let k=0,un=0;// V_: place 3, normal 3, aW 2, aK 2 for each corner
+ const vert=(x,y,z,a,b,c,u,v,kd,sd)=>{const d=V_.room(11),i=V_.n;d[i]=x;d[i+1]=y;d[i+2]=z;d[i+3]=a;d[i+4]=b;d[i+5]=c;d[i+6]=u;d[i+7]=v;d[i+8]=kd;d[i+9]=sd;d[i+10]=Math.floor(x/900)*4096+Math.floor(z/900);V_.n=i+11},tri3=(a,b,c)=>{const d=I.room(3),i=I.n;d[i]=a;d[i+1]=b;d[i+2]=c;I.n=i+3};
+ // Like the walls, each sloping roof is a triangle fan.
+ const rake=(z,c,s,nx,ny,nz,ev,sl,l,kd,sd,nu,u0,cw,vm,hw)=>{
+  const o=V_.n/11;
+  for(let i=0;i<z.length;i++){
+   const e=z[i],h=hw-Math.abs(e[1]-vm),u=nu?(e[0]-u0)/cw:e[0]/6.5;
+   vert(e[0]*c-e[1]*s,ev+h*sl,-(e[0]*s+e[1]*c),nx,ny,nz,u,h*l,kd,sd)
+  }
+  for(let i=2;i<z.length;i++)tri3(o,o+i-1,o+i)
+ };
+ const hip=(z,c,s,nx,ny,nz,ev,sl,l,sd,start,v0,hw,um,hl)=>{
+  const o=V_.n/11;
+  for(let i=0;i<z.length;i++){
+   const e=z[i],h=hl-Math.abs(e[0]-um),u=start+.2+.5*(e[1]-v0)/hw/2;
+   vert(e[0]*c-e[1]*s,ev+h*sl,-(e[0]*s+e[1]*c),nx,ny,nz,u,h*l,1,sd)
+  }
+  for(let i=2;i<z.length;i++)tri3(o,o+i-1,o+i)
+ };
  const clip=(q,f)=>{const o=[];for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if(fa>=0!==fb>=0){const t=fa/(fa-fb);o.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}}return o};
+ // A wall is a strip of four corners. Work out each endpoint once.
+ const wall=(g,h,y,Y,u,v,c,s,gr,dx,dz,kd,sd)=>{
+  const x=g[0]*c-g[1]*s,z=-(g[0]*s+g[1]*c),X=h[0]*c-h[1]*s,Z=-(h[0]*s+h[1]*c),o=V_.n/11;
+  vert(x,gr-2,z,dx,0,dz,u,-2,kd,sd);vert(X,gr-2,Z,dx,0,dz,v,-2,kd,sd);
+  vert(X,Y,Z,dx,0,dz,v,Y-gr,kd,sd);vert(x,y,z,dx,0,dz,u,y-gr,kd,sd);
+  tri3(o,o+1,o+2);tri3(o,o+2,o+3)
+ };
  const house_=()=>{const n=B[k]&255,ty=B[k]>>8,fl=B[k+1],nu=fl&255,core=fl>>9&1,sg=fl>>8&1?1:-1,gr=B[k+2]/10,ev=B[k+3]/10+gr,rg=B[k+4]/10+gr,a=B[k+5]/1e4;k+=6;const c=Math.cos(a),s=Math.sin(a);
-  if(nu){const cx=B[k]/10,cn=B[k+1]/10,L=B[k+2]/10,hw=B[k+3]/100,uw=L/nu;k+=4;for(let i=0;i<nu;i++){const t=((i+.5)/nu-.5)*L;FARU.push([cx+c*t,cn+s*t,Math.atan2(c*sg,-s*sg),uw,hw,GD[un*2]/6,GD[un*2+1]/6,gr,ev,rg,ty,i===0,i===nu-1,core]);un++}}
-  const q=[];for(let i=0;i<n;i++){const x=B[k+i*2]/10,m=B[k+i*2+1]/10;q.push([x*c+m*s,-x*s+m*c])}k+=n*2;if(core)return;if(ty>1){/* one outline of the far map also covers buildings drawn in detail on Fourth Way */let c_=false;const wx=700*c+165*s,wn=-700*s+165*c;for(let i=0,j=n-1;i<n;j=i++)if((q[i][1]>wn)!==(q[j][1]>wn)&&wx<(q[j][0]-q[i][0])*(wn-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c_=!c_;if(c_)return}let ar=0;for(let i=0;i<n;i++){const e=q[i],f=q[(i+1)%n];ar+=e[0]*f[1]-f[0]*e[1]}if(ar<0)q.reverse();
+  if(nu){const cx=B[k]/10,cn=B[k+1]/10,L=B[k+2]/10,hw=B[k+3]/100,uw=L/nu,az=Math.atan2(c*sg,-s*sg);k+=4;for(let i=0;i<nu;i++){const t=((i+.5)/nu-.5)*L;FARU.push([cx+c*t,cn+s*t,az,uw,hw,GD[un*2]/6,GD[un*2+1]/6,gr,ev,rg,ty,i===0,i===nu-1,core]);un++}}
+  if(core){k+=n*2;return}
+  const q=[];for(let i=0;i<n;i++){const x=B[k+i*2]/10,m=B[k+i*2+1]/10;q.push([x*c+m*s,-x*s+m*c])}k+=n*2;if(ty>1){/* one outline of the far map also covers buildings drawn in detail on Fourth Way */let c_=false;const wx=700*c+165*s,wn=-700*s+165*c;for(let i=0,j=n-1;i<n;j=i++)if((q[i][1]>wn)!==(q[j][1]>wn)&&wx<(q[j][0]-q[i][0])*(wn-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c_=!c_;if(c_)return}let ar=0;for(let i=0;i<n;i++){const e=q[i],f=q[(i+1)%n];ar+=e[0]*f[1]-f[0]*e[1]}if(ar<0)q.reverse();
   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const e of q){u0=Math.min(u0,e[0]);u1=Math.max(u1,e[0]);v0=Math.min(v0,e[1]);v1=Math.max(v1,e[1])}const um=(u0+u1)/2,vm=(v0+v1)/2,hl=(u1-u0)/2||1,hw=(v1-v0)/2||1,rise=rg-ev,sd=hash(k*7+n),cw=nu?(u1-u0)/nu:1e9,w=(e,y)=>[e[0]*c-e[1]*s,y,e[0]*s+e[1]*c],house=ty<2;
   const top=e=>ty===0?ev+rise*(1-Math.abs(e[1]-vm)/hw):ev;
-  for(let i=0;i<n;i++){const e=q[i],f=q[(i+1)%n],L=Math.hypot(f[0]-e[0],f[1]-e[1]);if(L<.3)continue;const nx=(f[1]-e[1])/L,nv=-(f[0]-e[0])/L,nn=[nx*c-nv*s,0,-(nx*s+nv*c)],al=Math.abs(nv)>.6&&nu,kd=house?(al?0:6):ty===2?2:ty===3?3:4,U_=x=>al?(x[0]-u0)/cw:Math.hypot(x[0]-e[0],x[1]-e[1])+(kd===6?0:sd*40|0);
-   const seg=[e];if(ty===0&&(e[1]-vm)*(f[1]-vm)<-.01){const t=(vm-e[1])/(f[1]-e[1]);seg.push([lerp(e[0],f[0],t),vm])}seg.push(f);for(let j=1;j<seg.length;j++){const g=seg[j-1],h=seg[j];poly([w(g,gr-2),w(h,gr-2),w(h,top(h)),w(g,top(g))],nn,[[U_(g),-2],[U_(h),-2],[U_(h),top(h)-gr],[U_(g),top(g)-gr]],kd,sd)}}
-  if(house||ty===2){const ex=q.map(e=>[um+(e[0]-um)*(1+(house?.3:.1)/hl),vm+(e[1]-vm)*(1+(house?.38:.1)/hw)]),dv=e=>hw-Math.abs(e[1]-vm),de=e=>hl-Math.abs(e[0]-um),hp=ty===1;
-   for(const g of[1,-1]){let z=clip(ex,e=>(e[1]-vm)*g);if(hp)for(const t of[1,-1])z=clip(z,e=>hl-(e[0]-um)*t-(hw-(e[1]-vm)*g));if(z.length>2){const sl=rise/hw,l=Math.hypot(1,sl),nv=g*sl/l,U_=e=>nu?(e[0]-u0)/cw:e[0]/6.5;poly(z.map(e=>w(e,ev+dv(e)*sl)),[-nv*s,1/l,-nv*c],z.map(e=>[U_(e),dv(e)*l]),house?1:5,sd)}
-    if(hp){z=clip(ex,e=>(e[0]-um)*g);for(const t of[1,-1])z=clip(z,e=>hw-(e[1]-vm)*t-(hl-(e[0]-um)*g));if(z.length>2){const sl=rise/hw,l=Math.hypot(1,sl),nu_=g*sl/l;poly(z.map(e=>w(e,ev+de(e)*sl)),[nu_*c,1/l,-nu_*s],z.map(e=>[(g>0?Math.max(0,nu-1):0)+.2+.5*(e[1]-v0)/hw/2,de(e)*l]),1,sd)}}}}
-  else{const V=q.map(e=>new THREE.Vector2(e[0],e[1])),tr=THREE.ShapeUtils.triangulateShape(V,[]),z=V_.n/10;for(const e of q){const g=w(e,ev);vert(g[0],g[1],-g[2],0,1,0,e[0],e[1],ty===4?7:5,sd)}for(const t of tr)tri3(z+t[0],z+t[1],z+t[2])}};
+  for(let i=0;i<n;i++){const e=q[i],f=q[(i+1)%n],L=Math.hypot(f[0]-e[0],f[1]-e[1]);if(L<.3)continue;const nx=(f[1]-e[1])/L,nv=-(f[0]-e[0])/L,dx=nx*c-nv*s,dz=-(nx*s+nv*c),
+    al=Math.abs(nv)>.6&&nu,kd=house?(al?0:6):ty===2?2:ty===3?3:4,
+    offset=kd===6?0:sd*40|0,u=al?(e[0]-u0)/cw:offset,v=al?(f[0]-u0)/cw:L+offset;
+   if(ty===0&&(e[1]-vm)*(f[1]-vm)<-.01){
+    const t=(vm-e[1])/(f[1]-e[1]),mid=[lerp(e[0],f[0],t),vm],ym=top(mid),
+     m=al?(mid[0]-u0)/cw:Math.hypot(mid[0]-e[0],mid[1]-e[1])+offset;
+    wall(e,mid,top(e),ym,u,m,c,s,gr,dx,dz,kd,sd);wall(mid,f,ym,top(f),m,v,c,s,gr,dx,dz,kd,sd)
+   }else wall(e,f,top(e),top(f),u,v,c,s,gr,dx,dz,kd,sd)
+  }
+  if(house||ty===2){
+   const ex=q.map(e=>[um+(e[0]-um)*(1+(house?.3:.1)/hl),vm+(e[1]-vm)*(1+(house?.38:.1)/hw)]),
+    sl=rise/hw,l=Math.hypot(1,sl),hp=ty===1;
+   for(const g of[1,-1]){
+    const nv=g*sl/l;
+    let z=clip(ex,e=>(e[1]-vm)*g);
+    if(hp)for(const t of[1,-1])z=clip(z,e=>hl-(e[0]-um)*t-(hw-(e[1]-vm)*g));
+    if(z.length>2)rake(z,c,s,-nv*s,1/l,-nv*c,ev,sl,l,house?1:5,sd,nu,u0,cw,vm,hw);
+    if(hp){
+     z=clip(ex,e=>(e[0]-um)*g);
+     for(const t of[1,-1])z=clip(z,e=>hw-(e[1]-vm)*t-(hl-(e[0]-um)*g));
+     if(z.length>2)hip(z,c,s,nv*c,1/l,-nv*s,ev,sl,l,sd,g>0?Math.max(0,nu-1):0,v0,hw,um,hl)
+    }
+   }
+  }
+  else{const V=q.map(e=>new THREE.Vector2(e[0],e[1])),tr=THREE.ShapeUtils.triangulateShape(V,[]),z=V_.n/11;for(const e of q){const g=w(e,ev);vert(g[0],g[1],-g[2],0,1,0,e[0],e[1],ty===4?7:5,sd)}for(const t of tr)tri3(z+t[0],z+t[1],z+t[2])}};
  while(k<B.length)house_();
  const fm=patch(M(0xffffff,.9,0,{side:2}),'attribute vec2 aW,aK;varying vec2 vQ,vK;varying vec3 vW,vNw;','vQ=aW;vK=aK;vW=transformed;vNw=normal;','varying vec2 vQ,vK;varying vec3 vW,vNw;'+LMG,{'color_fragment':`
  float kd=floor(vK.x+.5),sd=vK.y,dist=length(cameraPosition-vW),v=vQ.y,win=0.,sky=0.;vec2 fw=fwidth(vQ)+1e-4;vec3 c=vec3(.3);float nr=clamp(1.25-dist*.0022,0.,1.),id=floor(vQ.x);if(kd==6.)id=0.;float h=h21(vec2(id,sd*91.)),h2=h21(vec2(id+7.,sd*37.)),lit=0.;
@@ -103,12 +147,21 @@ const farList=(get,head,size)=>{const sum=a=>{let v=0;for(let i=0;i<a.length;i++
  diffuseColor.rgb=mix(c,vec3(.035,.042,.05),win)*(1.-.25*uWet);float on=win*step(1.-lit,h21(vec2(id*3.+floor(v/2.8),sd*13.)));`,
   'roughnessmap_fragment':'float roughnessFactor=mix(kd==1.||kd==5.?mix(.86,.45,uWet):.88,.10,max(win,sky));',
   'emissivemap_fragment':'totalEmissiveRadiance+=on*mix(vec3(1.,.62,.32),vec3(1.,.85,.62),h2)*uNight*.62;if(kd!=1.&&kd!=5.)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.36)*uNight*.10*exp(-max(v,0.)*.25);'});
- {const P=V_.a,X=I.a,nt=I.n/3,tl=new Int32Array(nt),cn=[],ky=new Map(),seen=new Int32Array(V_.n/10).fill(-1),own=new Int32Array(V_.n/10);// one mesh for each square of 900 m
-  const sort=(i,e)=>{for(;i<e;i++){const v=X[i*3]*10,k=Math.floor(P[v]/900)*4096+Math.floor(P[v+2]/900);let t=ky.get(k);if(t===undefined){ky.set(k,t=cn.length);cn.push(0)}tl[i]=t;cn[t]++}};
+ {const P=V_.a,X=I.a,nt=I.n/3,tl=new Int32Array(nt),cn=[],ky=new Map(),seen=new Int32Array(V_.n/11).fill(-1),own=new Int32Array(V_.n/11);// one mesh for each square of 900 m
+  const sort=(i,e)=>{for(;i<e;i++){const k=P[X[i*3]*11+10];let t=ky.get(k);if(t===undefined){ky.set(k,t=cn.length);cn.push(0)}tl[i]=t;cn[t]++}};
   for(let i=0;i<nt;i+=20000)sort(i,Math.min(nt,i+20000));
   const st=[0];for(const c of cn)st.push(st.at(-1)+c);const ord=new Int32Array(nt),at=st.slice();(()=>{for(let i=0;i<nt;i++)ord[at[tl[i]]++]=i})();
   const square=t=>{const n=cn[t]*3,ix=new Uint32Array(n),ks=new Int32Array(n);let c=0;for(let i=0;i<n;i++){const q=X[ord[st[t]+(i/3|0)]*3+i%3];if(own[q]!==t+1){own[q]=t+1;seen[q]=c;ks[c++]=q}ix[i]=seen[q]}
-   const g=new THREE.BufferGeometry(),part=(nm,w,o)=>{const d=new Float32Array(c*w);for(let i=0;i<c;i++)for(let e=0;e<w;e++)d[i*w+e]=P[ks[i]*10+o+e];g.setAttribute(nm,new THREE.BufferAttribute(d,w))};part('position',3,0);part('normal',3,3);part('aW',2,6);part('aK',2,8);g.setIndex(new THREE.BufferAttribute(c>65535?ix:new Uint16Array(ix),1));const m=new THREE.Mesh(g,fm);m.userData.x='far';scene.add(m)};
+   const g=new THREE.BufferGeometry(),p=new Float32Array(c*3),nm=new Float32Array(c*3),w=new Float32Array(c*2),s=new Float32Array(c*2);
+   for(let i=0;i<c;i++){
+    const r=ks[i]*11,h=i*3,j=i*2;
+    p[h]=P[r];p[h+1]=P[r+1];p[h+2]=P[r+2];
+    nm[h]=P[r+3];nm[h+1]=P[r+4];nm[h+2]=P[r+5];
+    w[j]=P[r+6];w[j+1]=P[r+7];s[j]=P[r+8];s[j+1]=P[r+9]
+   }
+   g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nm,3));
+   g.setAttribute('aW',new THREE.BufferAttribute(w,2));g.setAttribute('aK',new THREE.BufferAttribute(s,2));
+   g.setIndex(new THREE.BufferAttribute(c>65535?ix:new Uint16Array(ix),1));const m=new THREE.Mesh(g,fm);m.userData.x='far';scene.add(m)};
   for(let t=0;t<cn.length;t++)square(t);V_.a=I.a=null}
  for(let i=0;i<RD.length;){const n=RD[i],w=RD[i+1]/10,q=[];i+=2;for(let j=0;j<n;j++)q.push([RD[i+j*2]/10,RD[i+j*2+1]/10]);i+=n*2;FARR.push({w,q})}
  // trees: every laser-surveyed crown, then garden and street trees between them, then woods on the skyline

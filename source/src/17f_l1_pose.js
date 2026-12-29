@@ -76,7 +76,7 @@ const LPOSE=LDATA?await(async()=>{
  // how low a running body comes, so that it can leave the ground between steps
  function runLow(A,c){let v=A.lv.run[c.k];if(v===undefined){v=9;for(let i=0;i<c.n;i++){sample(c,i/c.n,W2,h2,FL2,A.hd[1]);W.set(W2.subarray(0,88));toS(A.lv.Bi);P[0]=h2[0];P[1]=h2[1];P[2]=h2[2];joints(A.hd);soles(A);v=Math.min(v,SO[0],SO[2])}A.lv.run[c.k]=v}return v}
  const newFoot=()=>({on:0,pw:NaN,mh:NaN,pt:0,px:0,pn:0,pyaw:0,dx:0,dn:0,dy:0,st:0,d0x:0,d0n:0,d0y:0,gy:0,lift:0,wx:0,wn:0,sl:0});
- const newHand=()=>({w:0,tw:0,rt:4,fr:0,x:0,y:0,z:0,or:0,d:[1,0,0],n:[0,-1,0],g:0,ga:0,q:[0,0,0,1],ex:0,ey:-1,ez:0,ew:.6,lx:0,ly:0,lz:0,kx:0,ky:0,kz:0,off:.085});
+ const newHand=()=>({salute:0,w:0,tw:0,rt:4,fr:0,x:0,y:0,z:0,or:0,d:[1,0,0],n:[0,-1,0],g:0,ga:0,q:[0,0,0,1],ex:0,ey:-1,ez:0,ew:.6,lx:0,ly:0,lz:0,kx:0,ky:0,kz:0,off:.085});
  /* one person. a.x a.n a.y a.yaw say where they are; the rest is read off the fields set by the scenes */
  // A visible actor normally has the same column and slot on successive
  // frames. The GPU pose, attachment joints and fingertip data are all still
@@ -165,7 +165,39 @@ const LPOSE=LDATA?await(async()=>{
    // the hand's own turn in the terms of the recording
    const B0=-L.Bi[b],B1=-L.Bi[b+1],B2=-L.Bi[b+2],B3=L.Bi[b+3];mul(W,b,S[b],S[b+1],S[b+2],S[b+3],B0,B1,B2,B3);
    for(let f=0;f<5;f++)for(let k=0;k<3;k++){const i=22+s*15+f*3+k,o=i*4,pr=PAR[i]*4,l=(i-22)*4;mul(W,o,W[pr],W[pr+1],W[pr+2],W[pr+3],FL[l],FL[l+1],FL[l+2],FL[l+3]);mul(S,o,W[o],W[o+1],W[o+2],W[o+3],L.Bi[o],L.Bi[o+1],L.Bi[o+2],L.Bi[o+3]);
-    if(h.gq>0){const an=f?(k===0?1.15:k===1?2.35:3.1)*g:(k===0?.25:k===1?.7:1.1)*g,ax=f?H.fx:H.tx,sn=Math.sin(an/2),cs=Math.cos(an/2);mul(q4,0,S[b],S[b+1],S[b+2],S[b+3],ax.x*sn,ax.y*sn,ax.z*sn,cs);const w=h.gq,q=S[o]*q4[0]+S[o+1]*q4[1]+S[o+2]*q4[2]+S[o+3]*q4[3]<0?-w:w,u=1-w,X_=S[o]*u+q4[0]*q,Y=S[o+1]*u+q4[1]*q,Z=S[o+2]*u+q4[2]*q,V=S[o+3]*u+q4[3]*q,m=1/Math.hypot(X_,Y,Z,V);S[o]=X_*m;S[o+1]=Y*m;S[o+2]=Z*m;S[o+3]=V*m}}}
+    if(h.gq>0){
+     // A fist closes around the base of the fingers. Curving all four
+     // by the same amount left a hole, as if each fan still held a cup.
+     // Keep the thumb outside the index and middle fingers.
+     const fan=h.salute,point=fan===2&&f===1,open=fan===3;
+     let an=f?(k===0?1.15:k===1?2.35:3.1)*g:(k===0?.25:k===1?.7:1.1)*g;
+     if(fan){
+      if(f)an=point?.045+.022*k:open?(.055+.052*k)*(.52+f*.28):
+        (k===0?1.39:k===1?3.04:4.19)*(.982+.01*f);
+      else if(open)an=.075+.045*k;
+     }
+     const ax=f?H.fx:H.tx,sn=Math.sin(an/2),cs=Math.cos(an/2);
+     mul(q4,0,S[b],S[b+1],S[b+2],S[b+3],ax.x*sn,ax.y*sn,ax.z*sn,cs);
+     if(fan&&!f&&!open){
+      // Opposition at the base of the thumb, then flex across the
+      // closed fingers. A curl about the same axis as the other digits
+      // would turn it outwards, well clear of the index knuckle.
+      if(!H.fist){
+       H.fist=[[.65,.68,.34],[.62,.45,-.62],[.41,.049,-.91]].map(([d,n,u],j)=>{
+        const r=(22+s*15+Math.min(j,1))*3;
+        const bind=new V3(hd[r+3]-hd[r],hd[r+4]-hd[r+1],hd[r+5]-hd[r+2]).normalize();
+        const aim=H.d.clone().multiplyScalar(d).addScaledVector(H.n0,n).addScaledVector(H.ac,u).normalize();
+        return new THREE.Quaternion().setFromUnitVectors(bind,aim)
+       })
+      }
+      const t=H.fist[k];
+      mul(q4,0,S[b],S[b+1],S[b+2],S[b+3],t.x,t.y,t.z,t.w)
+     }else if(open){
+      const spread=(f?(f-2.45)*.176:-.22)*(s?1:-1);
+      const v=H.n0,s0=Math.sin(spread*.5);
+      mul(q4,0,q4[0],q4[1],q4[2],q4[3],v.x*s0,v.y*s0,v.z*s0,Math.cos(spread*.5));
+     }
+     const w=h.gq,q=S[o]*q4[0]+S[o+1]*q4[1]+S[o+2]*q4[2]+S[o+3]*q4[3]<0?-w:w,u=1-w,X_=S[o]*u+q4[0]*q,Y=S[o+1]*u+q4[1]*q,Z=S[o+2]*u+q4[2]*q,V=S[o+3]*u+q4[3]*q,m=1/Math.hypot(X_,Y,Z,V);S[o]=X_*m;S[o+1]=Y*m;S[o+2]=Z*m;S[o+3]=V*m}}}
   for(let b=NB;b<BN;b++){const p=PAR[b]*3,j=b*3;rot(t3,S,PAR[b]*4,hd[j]-hd[p],hd[j+1]-hd[p+1],hd[j+2]-hd[p+2]);P[j]=P[p]+t3[0];P[j+1]=P[p+1]+t3[1];P[j+2]=P[p+2]+t3[2]}
   // where the hands ended up, for whatever they carry: palm centre and its turn, in the world
   for(let s=0;s<2;s++){const h=a.hd[s],b=9+s*4,H=A.hb[s];rot(t3,S,b*4,H.d.x*.085*L.k+H.n0.x*.034,H.d.y*.085*L.k+H.n0.y*.034,H.d.z*.085*L.k+H.n0.z*.034);const x=(P[b*3]+t3[0])*sc,z=(P[b*3+2]+t3[2])*sc;h.kx=a.x+x*cy+z*sy;h.kn=a.n+x*sy-z*cy;h.ky=a.y+(P[b*3+1]+t3[1])*sc;const o=b*4,q=Math.sin(a.yaw/2),c=Math.cos(a.yaw/2);mul(h.q,0,0,q,0,c,S[o],S[o+1],S[o+2],S[o+3])}
@@ -178,7 +210,17 @@ const LPOSE=LDATA?await(async()=>{
  const fu=new Int32Array(COL);let f0_=1e9,f1_=-1;
  function bake(ai,o){const L=AV[ai].lv,u=used[L.col],q=fu[L.col];if(u>=ROWS||q>=FIX)return-1;const hd=[0,1].map(s=>{const h=newHand(),v=o.hd&&o.hd[s];if(v)Object.assign(h,{w:1,tw:1,fr:2,or:1,ew:1,hard:1,ga:v.g||0,gq:v.g?1:0},v);return h});
   const a={a:ai,sc:1,x:0,n:0,y:0,gy:0,yaw:0,c:CL[AV[ai].g][o.c],cp:o.p,c2:null,c2w:0,c2p:0,u:null,uw:0,bt:0,lW:new Float32Array(88),lF:new Float32Array(120),lH:[0,0,0,0],lf_:null,free:true,flat:1,fix:1,spd:0,busy:0,stT:.36,ft:[newFoot(),newFoot()],fT:[0,1].map(()=>({w:0})),hx_:0,hy_:0,hip:[0,0,0],hipW:0,pp:0,pr_:0,ln:o.ln||0,sd_:o.sd||0,tw:o.tw||0,nod:o.nod||0,hd,lp:new Float32Array(9)};
-  if(!solve(a,.001))return-1;used[L.col]=u;fu[L.col]++;const X=L.col*BN*8,w=BN*8,R=H0+ROWS+q,s=u*TW*4+X;big.set(LIVE.subarray(s,s+w),R*TW*4+X);const A=AV[ai],fa=R-L.off;A.bp.copyWithin(fa*49,a.fa*49,a.fa*49+49);if(A.bs)A.bs.copyWithin(fa*4,a.fa*4,a.fa*4+4);f0_=Math.min(f0_,R);f1_=Math.max(f1_,R);return fa}
+  if(!solve(a,.001))return-1;used[L.col]=u;fu[L.col]++;const X=L.col*BN*8,w=BN*8,R=H0+ROWS+q,s=u*TW*4+X;const dst=R*TW*4+X;
+  big.set(LIVE.subarray(s,s+w),dst);
+  // The small figures interpolate adjacent frames with the texture
+  // filter. Match the quaternion signs across each gesture, as for
+  // the recorded poses. The loop seam is handled in the shader.
+  if(o.p>0)for(let b=0;b<BN;b++){
+   const t=dst+b*8,prev=t-TW*4;let d=0;
+   for(let j=0;j<4;j++)d+=S[b*4+j]*THREE.DataUtils.fromHalfFloat(big[prev+j]);
+   if(d<0)for(let j=0;j<4;j++)big[t+j]^=32768
+  }
+  const A=AV[ai],fa=R-L.off;A.bp.copyWithin(fa*49,a.fa*49,a.fa*49+49);if(A.bs)A.bs.copyWithin(fa*4,a.fa*4,a.fa*4+4);f0_=Math.min(f0_,R);f1_=Math.max(f1_,R);return fa}
  function sendFix(){if(f1_<0)return;const t=renderer.properties.get(tex).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,8);gl.texSubImage2D(gl.TEXTURE_2D,0,0,f0_,TW,f1_-f0_+1,gl.RGBA,gl.HALF_FLOAT,big,f0_*TW*4);f0_=1e9;f1_=-1}
  // which way fingers and thumb close
  for(const A of AV)for(const H of A.hb){H.fx=new V3().crossVectors(H.d,H.n0).normalize();H.tx=new V3().copy(H.fx).multiplyScalar(.5).addScaledVector(H.d,A.hb.indexOf(H)?-.5:.5).normalize()}

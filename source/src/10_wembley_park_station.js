@@ -26,11 +26,47 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
  /* the steps (p045, p048, p055 to p057): pale weathered stone with a crisp light edge, three flights with two landings; ten polished double rails 2.27 m apart, each flight's own,
     joined by a bow at both ends and carried on single posts; stepped glass balustrades with a steel rail */
  /* wound so that every face looks outwards: the shadow is looked up a little way along the normal, and a normal pointing into the stone makes it shade itself in ripples */
- {const DQ=(a,b,c,d,k)=>DK.quad(d,c,b,a,k);let py=2.15;const tr=['#d3d0cb','#cac7c2','#dbd8d3'].map(K),ri=K('#c2bfb9'),nos=new C(1.1,1.09,1.06)/* the deck finish darkens by two thirds */,{run,LAND,RI,T:TT}=STN;for(let k=0,i=0;k<3;k++){const o=k*(run+LAND);for(let q=0;q<14;q++,i++){const t0=o+q/14*run,t1=q===13&&k<2?o+run+LAND:o+(q+1)/14*run,y=2.15+RI*(i+1);DQ(V(W,t0,py),V(-W,t0,py),V(-W,t0,y-.03),V(W,t0,y-.03),ri);DQ(V(W,t0,y-.03),V(-W,t0,y-.03),V(-W,t0,y),V(W,t0,y),nos);DQ(V(W,t0,y),V(-W,t0,y),V(-W,t1,y),V(W,t1,y),tr[i%3]);DQ(V(W,t0+.005,y+.004),V(-W,t0+.005,y+.004),V(-W,t0+.055,y+.004),V(W,t0+.055,y+.004),nos);py=y}}
+ {const DQ=(a,b,c,d,k)=>DK.quad(d,c,b,a,k);let py=2.15;const tr=['#d3d0cb','#cac7c2','#dbd8d3'].map(K),ri=K('#c2bfb9'),nos=new C(1.1,1.09,1.06)/* the deck finish darkens by two thirds */,{run,LAND,RI,T:TT}=STN;for(let k=0,i=0;k<3;k++){const o=k*(run+LAND);for(let q=0;q<14;q++,i++){const t0=o+q/14*run,t1=q===13&&k<2?o+run+LAND:o+(q+1)/14*run,y=2.15+RI*(i+1);DQ(V(W,t0,py),V(-W,t0,py),V(-W,t0,y-.011),V(W,t0,y-.011),ri);DQ(V(W,t0,y-.011),V(-W,t0,y-.011),V(-W,t0,y),V(W,t0,y),nos);DQ(V(W,t0,y),V(-W,t0,y),V(-W,t1,y),V(W,t1,y),tr[i%3]);DQ(V(W,t0+.005,y+.004),V(-W,t0+.005,y+.004),V(-W,t0+.055,y+.004),V(W,t0+.055,y+.004),nos);py=y}}
  decks.push({o:[[1,0],[1,1],[-1,1],[-1,0]].map(([s,t])=>new THREE.Vector2(a[0]+dx*t+px*W*s,a[1]+dn*t+pn*W*s)),y:(x,n)=>STN.y(x,n),s:1,on:[1]/* its head: a wall there would hold up everyone on their way down */},{o:[[-W,L-.05],[W,L-.05],[W,L+4],[-W,L+4]].map(([s,t])=>new THREE.Vector2(...SP(s,t))),y:()=>HALL_Y,s:1,on:[0,2]}/* on to the hall */);
- const yS=t=>STN.h(t);for(let i=0;i<10;i++){const s=-9.68+i*2.151;for(let k=0;k<3;k++){const t0=k*(run+LAND)+.12,t1=t0+run+.1,e=.15,h=.96;for(const o of[-e,e])tube(T3(s+o,t0,yS(t0)+h),T3(s+o,t1,yS(t1)+h),.024);tube(T3(s-e,t0,yS(t0)+h),T3(s+e,t0,yS(t0)+h),.024);tube(T3(s-e,t1,yS(t1)+h),T3(s+e,t1,yS(t1)+h),.024);
-   for(let j=0;j<3;j++){const t=lerp(t0+.12,t1-.12,j/2);tube(T3(s,t,yS(t)-.1),T3(s,t,yS(t)+h-.06),.032);tube(T3(s-e,t,yS(t)+h),T3(s+e,t,yS(t)+h-.05),.016)}const p=SP(s,t0),q=SP(s,t1);rSolid(p[0],p[1],q[0],q[1],.2)}}
-  flushTint('#aeb2b4');
+ const yS=t=>STN.h(t);
+  // Geograph 7991764 and 7991766 show the level returns, short bends
+  // and shadowed fork beneath each pair. The rake stops at the last
+  // tread. The two ends project over the landings.
+  const railFront=()=>{
+   const e=.15,r=.062,ext=.205,span=run+.10,rise=14*RI,h=.96;
+   const P=[],arc=PHONE?2:4;
+   const add=(s,t,y)=>P.push(new V3(px*s+ux*t,y,-pn*s-un*t));
+   for(const end of [1,-1]){
+    const y=h+(end>0?rise:0),t=end>0?span:0;
+    add(-end*e,t,y);
+    for(const side of [-1,1]){
+     for(let i=0;i<=arc;i++){
+      const th=side<0?i*Math.PI/(2*arc):(arc-i)*Math.PI/(2*arc);
+      add(side*end*(e-r+r*Math.cos(th)),t+end*(ext-r+r*Math.sin(th)),y);
+     }
+    }
+    add(end*e,t,y);
+   }
+   const rails=new THREE.InstancedMesh(railSweep(P,.024),archMat,30);
+   const tr=new THREE.Matrix4();
+   for(let i=0;i<10;i++){
+    const s=-9.68+i*2.151;
+    for(let k=0;k<3;k++){
+     const base=k*(run+LAND),t0=base+.035,t1=t0+span;
+     const p=SP(s,t0),q=SP(s,t1),y0=yS(base);
+     rails.setMatrixAt(i*3+k,tr.makeTranslation(p[0],y0,-p[1]));
+     for(let j=0;j<3;j++){
+      const t=lerp(t0,t1,j/2),y=y0+h+rise*j/2;
+      tube(T3(s,t,yS(t)-.09),T3(s,t,y-.076),.044);
+      for(const side of [-1,1])tube(T3(s,t,y-.094),T3(s+side*e,t,y-.018),.023);
+     }
+     rSolid(p[0],p[1],q[0],q[1],.2);
+    }
+   }
+   rails.renderOrder=-2;rails.castShadow=rails.receiveShadow=true;scene.add(rails);
+   flushTint('#777a79');
+  };
+  railFront();
   for(const s of[-W-.12,W+.12]){const g_=K('#2f6a5c');for(let i=0;i<5;i++){const t0=TT[i],t1=TT[i+1],m=i&1?1:4;for(let j=0;j<m;j++){const u=lerp(t0,t1,j/m),w=lerp(t0,t1,(j+1)/m);RGRN.quad(V(s,u,yS(u)+.14),V(s,w,yS(w)+.14),V(s,w,yS(w)+1.08),V(s,u,yS(u)+1.08),g_);tube(T3(s,u,yS(u)-.2),T3(s,u,yS(u)+1.14),.03)}tube(T3(s,t0,yS(t0)+1.12),T3(s,t1,yS(t1)+1.12),.032);tube(T3(s,t0,yS(t0)+.1),T3(s,t1,yS(t1)+.1),.03);
     const y0=i?yS(t0):2.2;RCLD.quad(V(s,t0-(i?0:.2),.8),V(s,t1,.8),V(s,t1,yS(t1)),V(s,t0-(i?0:.2),y0),terra)}const p=SP(s,0),q=SP(s,L);rSolid(p[0],p[1],q[0],q[1],.3)}
   flushTint('#8b9290')}
@@ -75,7 +111,11 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
   tube(T3(W+12,15.6,hT(...SP(W+12,15.6))-.2),T3(W+12,15.6,14.8),.11);
   flushTint('#dfe2e2')}
  // blue name beam on white posts at the head of the steps, gate line and ticket hall behind it
- {bx(RSTL,-1,17.9,12.1,23.6,.5,.66,K('#14307f'));bx(RSTL,-1,17.9,12.76,23.6,.3,.12,K('#3a3d3e'));bx(RSTL,-1,17.9,12.0,23.6,.54,.1,K('#a9aaa6'));const p=SP(-1.6,17.62);RSG.put(RSGN.station,p[0],12.13,p[1],A,14.4,.6);for(const s of[-12.2,-6.6,-1,4.6,10.2]){bx(RSTL,s,18.3,HALL_Y,.62,.62,4.2,K('#d3d4d1'));const q=SP(s,18.3);PLOB.push([q[0],q[1],.42])}
+ {bx(RSTL,-1,17.9,12.1,23.6,.5,.66,K('#0e2050'));bx(RSTL,-1,17.9,12.76,23.6,.3,.12,K('#3a3d3e'));bx(RSTL,-1,17.9,12.0,23.6,.54,.1,K('#a9aaa6'));const p=SP(-1.6,17.62);RSG.put(RSGN.station,p[0],12.13,p[1],A,14.4,.6);for(const s of[-12.2,-6.6,-1,4.6,10.2]){bx(RSTL,s,18.3,HALL_Y,.62,.62,4.2,K('#d3d4d1'));const q=SP(s,18.3);PLOB.push([q[0],q[1],.42]);
+   // Small enamel instruction plates facing the stair, below the name beam.
+   bx(RSTL,s,17.97,10.38,.295,.045,.55,K('#d1d2ca'));
+   bx(RSTL,s,17.94,10.69,.265,.02,.22,K('#a93436'));
+   bx(RSTL,s,17.94,10.43,.265,.02,.22,K('#21558c'))}
   // Camera housings and their short brackets on the posts below the blue beam.
   for(const s of[-12.2,10.2]){
    bx(RSTL,s,17.86,11.45,.12,.42,.10,K('#363b40'));bx(RSTL,s,17.65,11.47,.24,.39,.19,K('#c2c1bb'));

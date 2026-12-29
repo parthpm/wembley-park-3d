@@ -70,7 +70,10 @@ K.sweep=async()=>{if(!on)return;try{const s=await store();if(!s)return;
  const keys=await s.keys();if(prior().at(-1)!==REL)return;
  const L=new Set(Object.keys(H).map(f=>new URL(K.url(f),location).href));for(const q of keys)if(!L.has(q.url))await s.delete(q)}catch{}};
 /* the first files, all asked for at once by this page itself: the town and its code before everything else, the rest as soon as those are here */
-K.first=['tex','rider','nature','kit','people','cars','car-suv','car-van','car-fiat','wheels','shops'];if(K.rooms)K.first.push('rooms');if(K.plainCars)K.first=K.first.filter(f=>!f.startsWith('car-'));
+// cars.js covers every model. The detailed body files depend on
+// the chosen starting point, parking layout and moving traffic.
+// Let CARS0 request the actual models before the first live frame.
+K.first=['tex','rider','nature','kit','people','cars','wheels','shops'];if(K.rooms)K.first.push('rooms');
 if(H['app.js']){const A=['app.js','data/data.js','data/styles.js','data/street.js','data/places.js','data/renderer.js'];if(on)Promise.all(A.map(f=>K.get(f,1))).then(()=>{K.first.forEach(f=>K.ahead('data/'+f+'.js'));/* the picture in front, out of what the browser has just shown */if(mark()!==K.url(PIC))setTimeout(async()=>{if(await K.hold(PIC,{cache:'force-cache'}))mark(K.url(PIC))},3000)});
  K.app=async M=>{const no=()=>{throw Error('The town did not arrive. Is there a connection?')},p=K.run('app.js');await Promise.all(A.slice(1).map(async f=>{await K.run(f)||no();window.LP?.()}));await p||no();const f=window.WPAPP;delete window.WPAPP;return f(...M)}}
 return K})();

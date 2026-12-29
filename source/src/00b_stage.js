@@ -200,8 +200,8 @@ SLO.hall=async()=>{const q=window.WSND?.roar,a=window.EAR||SLO.device();if(!q||!
  /* swells once the device runs, not before: the touch is answered by the crowd */const up=()=>{if(a.state==='running'&&!SLO.crowd.gone)g.gain.setTargetAtTime(.34,a.currentTime,.45)};SLO.crowd={gone:0,end(){if(this.gone)return;this.gone=1;a.removeEventListener('statechange',up);const t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.55);setTimeout(()=>{try{s.stop();g.disconnect()}catch{}},4000)}};up();a.addEventListener('statechange',up)}catch(e){console.warn('sound of the hall',e.message)}};
 SLO.device=()=>{if(!SLO.full)try{return SLO.sound=window.EAR||(window.EAR=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'}))}catch{}return null};
 // needed before the ride: keep them coming while the ground and the walls are made
-/* The first cars are prefetched, but only those actually in sight need
-   running (CARS0). A slow one must not delay the film or its sound. */
+// Full vehicle bodies have their own visibility queue and must
+// never hold up the entrance or its sound.
 Promise.all(KEEP.first.map(f=>f.startsWith('car-')?null:SLO.file('data/'+f+'.js'))).then(async()=>{
  window.ENT?.start('files are here');/* on a slow line the opening film waits for these */
  if(!SLO.full){
@@ -237,3 +237,8 @@ class Grow{constructor(n=1024,T=Float32Array){this.a=new T(n);this.n=0}
  // corner numbers for setIndex: 16 bit while they fit
  index(corners){return new THREE.BufferAttribute(corners<=65535?Uint16Array.from(this.a.subarray(0,this.n)):this.out(),1)}
  [Symbol.iterator](){return this.a.subarray(0,this.n)[Symbol.iterator]()}}
+
+/* Indexed terrain and stands use the same area-weighted normals.
+   Accumulate into Float32 in triangle order, like computeVertexNormals. */
+const sheetNormals=g=>{const p=g.attributes.position.array,x=g.index.array,m=new Float32Array(p.length);for(let i=0;i<x.length;i+=3){const a=x[i]*3,b=x[i+1]*3,c=x[i+2]*3,X=p[c]-p[b],Y=p[c+1]-p[b+1],Z=p[c+2]-p[b+2],U=p[a]-p[b],V=p[a+1]-p[b+1],W=p[a+2]-p[b+2],nx=Y*W-Z*V,ny=Z*U-X*W,nz=X*V-Y*U;m[a]+=nx;m[a+1]+=ny;m[a+2]+=nz;m[b]+=nx;m[b+1]+=ny;m[b+2]+=nz;m[c]+=nx;m[c+1]+=ny;m[c+2]+=nz}
+  for(let i=0;i<m.length;i+=3){const k=1/(Math.sqrt(m[i]*m[i]+m[i+1]*m[i+1]+m[i+2]*m[i+2])||1);m[i]*=k;m[i+1]*=k;m[i+2]*=k}g.setAttribute('normal',new THREE.BufferAttribute(m,3))};

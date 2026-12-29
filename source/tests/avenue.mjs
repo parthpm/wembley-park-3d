@@ -25,8 +25,10 @@ for(let i=0;i<48;i+=2){
   assert(p.h>7&&p.h<9);assert(p.w>6.5&&p.w<10)
  }
 }
+const entranceTree=trees.find(t=>t.x===-25.6&&t.n===492.8);
+assert.ok(entranceTree&&entranceTree.w/entranceTree.h<.81&&entranceTree.h>8);
 const src=load('../src/14_trees.js');
-const market=Function(src.slice(src.indexOf('const inMarketSquare='),src.indexOf('const items=TREES.map('))+'return inMarketSquare')();
+const market=Function(src.match(/const inMarketSquare=[^;]+;/)[0]+'return inMarketSquare')();
 let cherries=0;
 for(let i=0;i<T.length;i+=3)if(market(T[i],T[i+1]))cherries++;
 assert.equal(cherries,19);
@@ -63,6 +65,17 @@ for(const phone of [true,false]){
  // to send every bough after the first in a different direction.
  for(const [spec,id] of kinds){
   const a=high[id].tw,b=grown(spec,id,1).tw;
+  if(spec.n==='cherry'){
+   // Exactly one full turn of the grain, including the duplicated
+   // end of each ring, after the phone's half-float transport.
+   for(const [t,n]of [[high[id],9],[grown(spec,id,1),5]]){
+    const x=j=>t.Wd[j*12+8];
+    const turn=(x(n)-x(0))*8;
+    assert.equal(turn,1);
+    assert.equal(fromHalfFloat(toHalfFloat(turn)),1);
+    for(let i=1;i<=n;i++)assert(x(i)>x(i-1))
+   }
+  }
   const positions=tw=>tw.flatMap(([line])=>line.flatMap(v=>[v.x,v.y,v.z]));
   assert.deepEqual(positions(a),positions(b),spec.n+' medium twig positions')
  }

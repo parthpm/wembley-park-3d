@@ -13,7 +13,7 @@ function treeStakes(){proto('stake',(f,hi)=>{for(const w of[-.42,.42])f.rod(0,w,
 const nearTown=(x,n)=>NEARBY(x,n)||Math.abs(x+20)<260&&n>120&&n<900;
 /* the grille at the foot of a tree in paving, and the leaves under it (May: seven in ten are gone) */
 async function dressTrees(){for(const[cx,cn,L]of cells(TREES.filter(t=>t[3]===undefined&&nearTown(t[0],t[1])),t=>t[0],t=>t[1]))await cellAt(cx,cn,()=>{const gr=GRATE(),O=[];let ng=0;
- for(const t of L){const[x,n,h]=t,c=groundCls(x,n),grass=c[1]>120;if(!grass&&c[0]<200&&c[1]<60&&!(n>305&&n<726&&Math.abs(x-owX(n))<16)){gr.add(x,n,Math.abs(x-owX(n))<30?0:hash(x+'r')*1.57);ng++}
+ for(const t of L){const[x,n,h]=t,c=groundCls(x,n),grass=c[1]>120;if(!grass&&c[0]<200&&c[1]<60&&!inMarketSquare(x,n)&&!(n>305&&n<726&&Math.abs(x-owX(n))<16)){gr.add(x,n,Math.abs(x-owX(n))<30?0:hash(x+'r')*1.57);ng++}
   const N=Math.min(190,(grass?12:80)+h*(t.k===0?8:4))*nu(.5,1.2)*(mobile?.4:1)*.3,R=h*.42;for(let i=0;i<N;i++){const a=nr()*6.283,r=R*Math.sqrt(nr())*nu(.5,1.9),X=x+Math.cos(a)*r,Z=n+Math.sin(a)*r;if(bldTop(X,Z)>-90||inWater(X,Z))continue;const g=groundCls(X,Z)[1]>120;O.push([X,Z,hP(X,Z)+(g?.022:.008),LKND[nr()*13|0],t.k===0?nu(.10,.17):nu(.05,.10),g?.35:.12])}}
  if(ng)CSEE.push([gr.end(),cx,cn,190]);litterMesh(O,cx,cn)})}
 /* mallards: a lofted body, a head that looks about, and a slow paddle round their own patch of pond */

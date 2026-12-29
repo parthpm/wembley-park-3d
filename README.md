@@ -35,7 +35,7 @@ The game adjusts the drawing resolution and effects to the device. On a slow gra
 | W / S | Pedal / slow down, then reverse | Forwards / back |
 | Q | Brake and hold | |
 | A / D or mouse | Steer | Turn |
-| Shift | 39 mph instead of 28 | Faster |
+| Shift | Pedal harder | Faster |
 | B | Switch between game and road assistance | |
 | Space | Hop | Up |
 | C | Hold to look round | Down |
@@ -48,7 +48,7 @@ Open the map and select **Live weather** to use the time in London, the position
 
 <kbd>V</kbd> changes the view, <kbd>N</kbd> turns sound on or off, <kbd>H</kbd> hides the buttons. <kbd>M</kbd> opens the map; click a place to go there.
 
-For a London hire-bike pace, press <kbd>B</kbd> while riding or [start with road assistance](https://parthpm.github.io/wembley-park-3d/?assist=road). The motor tapers off at 15.5 mph. You can still pedal harder or coast downhill. The default keeps the original game speeds.
+Your first ride starts with a 250 W motor that tapers off at 15.5 mph. You can still pedal harder or coast downhill. Press <kbd>B</kbd> to switch to the original game speeds of about 28 mph or 39 mph in a sprint. The browser remembers your choice. You can also open a link with [road assistance](https://parthpm.github.io/wembley-park-3d/?assist=road) or [game assistance](https://parthpm.github.io/wembley-park-3d/?assist=game) for one visit.
 
 On a phone, steer with your thumb. Hold **Bike** to change assistance, or tap it to switch views. The match is shown from the television gantry.
 

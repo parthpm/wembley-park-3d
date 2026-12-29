@@ -17,9 +17,20 @@ const GOV={on:!!PHONE&&!Q.has('px'),lv:0,due:null,slow:false,pace:1/60,scr:1/60,
   // nobody rides, steers or looks round: 30 is plenty, and the phone cools
   const idle=HAND.covered()||now-GOV.still>PHONE.idle*1000&&HAND.standing()&&!SLO.on&&!SLO.film;GOV.pace=Math.max(GOV.slow||idle?1/30:1/60,GOV.scr*Math.max(1,Math.round((1/62)/GOV.scr)));GOV.idle=idle;return gap<GOV.pace-GOV.scr*.45},
  mark(){if(GOV.busy||GOV.k++%20)return;const gl=renderer.getContext(),y=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!y)return;gl.flush();const t=performance.now(),c=GOV.mc||(GOV.mc=new MessageChannel());GOV.busy=true;c.port1.onmessage=()=>{const d=performance.now()-t,s=gl.clientWaitSync(y,0,0);if(s===gl.TIMEOUT_EXPIRED&&d<60){if(d<4||(GOV.w=!GOV.w))c.port2.postMessage(0);else setTimeout(()=>c.port2.postMessage(0),1);return}gl.deleteSync(y);GOV.busy=false;if(s===gl.WAIT_FAILED)return;GOV.C.push(d);if(GOV.C.length>5)GOV.C.shift();GOV.card=GOV.C.slice().sort((a,b)=>a-b)[GOV.C.length>>1]};c.port2.postMessage(0)},k:0,
+ // Keep isolated pauses out of the pacing history. On a weak phone
+ // *every* frame can take over a quarter second. Discarding them all
+ // freezes the governor at the most expensive level indefinitely.
+ stalls:0,
+ accept(gap,busy){
+  if(gap<=.25){GOV.stalls=0;return true}
+  if(!GOV.on||busy||!window.READY||GOV.idle||TUNE.fixed||document.hidden||HAND.covered()){
+   GOV.stalls=0;return false
+  }
+  return ++GOV.stalls>=4
+ },
  // after every picture. build: the town is still being made beside the ride, so a late picture says nothing about the card
  look(raw,now,build){if(!GOV.on||TUNE.fixed||document.hidden||HAND.covered())return;GOV.mark();/* the crowd comes and goes one by one, not all at once */const s=GOV.step(),e=Math.min(1,raw*.5);GOV.folk+=(s.folk-GOV.folk)*e;GOV.crowd=GOV.crowd>900&&s.crowd<900?400:GOV.crowd+(s.crowd-GOV.crowd)*e;
-  if(raw>.24)return;/* building sends shapes and pictures to the card all the time: that is not what riding costs. Two steps down at most meanwhile, and when it is over a fresh start */if(!GOV.fresh&&window.READY&&!build){GOV.fresh=true;/* once only: places built on the way later are part of riding */GOV.t0=now+1600;/* by then the screen's own beat is known */GOV.C.length=0;GOV.n=GOV.late=GOV.sum=GOV.page=0;GOV.wait=Math.min(GOV.wait,3000);GOV.trial=null;GOV.up=-1e9;GOV.set(GOV.lv,false);GOV.due=GOV.lv0||0;GOV.calm=GOV.t=now;return}
+  /* building sends shapes and pictures to the card all the time: that is not what riding costs. Two steps down at most meanwhile, and when it is over a fresh start */if(!GOV.fresh&&window.READY&&!build){GOV.fresh=true;/* once only: places built on the way later are part of riding */GOV.t0=now+1600;/* by then the screen's own beat is known */GOV.C.length=0;GOV.n=GOV.late=GOV.sum=GOV.page=0;GOV.wait=Math.min(GOV.wait,3000);GOV.trial=null;GOV.up=-1e9;GOV.set(GOV.lv,false);GOV.due=GOV.lv0||0;GOV.calm=GOV.t=now;return}
   /* a larger picture only when nobody is on the move: new memory for it is a stop of its own */const still=SLO.calm()&&!SLO.win&&SLO.rested(700);if(GOV.due!=null&&(still||GOV.lv<=GOV.due)){GOV.set(GOV.due);GOV.due=null;GOV.calm=GOV.t=now;return}const tgt=GOV.pace*1000;GOV.n++;GOV.sum+=raw*1000;GOV.page+=APP.ms[0]+APP.ms[1];if(!build&&raw*1000>Math.max(tgt*1.5,24))GOV.late++;
   if(GOV.sum<750||GOV.n<12)return;const n=GOV.n,late=GOV.late/n,page=GOV.page/n,full=GOV.C.length>=3,c=full?GOV.card:0,since=now-GOV.t;GOV.n=GOV.late=GOV.sum=GOV.page=0;if(GOV.idle)return;if(!GOV.t0)GOV.t0=now+1500;/* the first pictures of a ride are never even */if(now<GOV.t0)return;
   /* 30 a second: is it Low Power Mode, or does the card just miss the 60? A short try two steps lower tells. If nothing changes it is the phone's own wish: back to the better picture, and leave it alone */

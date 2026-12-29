@@ -3,6 +3,25 @@ await tick('Laying the Olympic Steps…');
 // brushed stainless: fine lines along the grain, finger marks, a dull bloom low down
 const inox=patch(M(0xc3c6c8,.24,1),'varying vec3 vW;','vW=(modelMatrix*vec4(transformed,1.)).xyz;\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#endif','varying vec3 vW;'+LMG,{'color_fragment':`#include <color_fragment>
  float md=length(cameraPosition-vW),mk=clamp(1.3-md*.09,0.,1.);float gr=vn(vec2(vW.y*260.,(vW.x+vW.z)*5.))-.5,sm=fbm(vW.xz*2.3+vW.y*3.1);diffuseColor.rgb*=1.+gr*.05*mk;diffuseColor.rgb*=.84+.26*sm;`,'roughnessmap_fragment':'float roughnessFactor=clamp(roughness*(.8+.7*sm)+gr*.04*mk,.12,.8);','emissivemap_fragment':'/* a polished bar mirrors the sky on top and the dark steps underneath */{float nu=dot(normal,viewMatrix[1].xyz);/* and an upright one shows a bright line down its length between dark flanks */diffuseColor.rgb*=vec3(1.,.985,.955)*(mix(.13,.50,smoothstep(-.6,.45,nu))+.95*smoothstep(.45,.92,nu)+.75*(1.-smoothstep(.35,.7,abs(nu)))*smoothstep(.30,.04,abs(normal.x+.32)));}/* polished steel mirrors the white lamp above it, not the orange light on the ground */vec3 lp=lampAt(vW.xz);lp=mix(lp,dot(lp,vec3(.4,.5,.1))*vec3(1.05,1.,.86),smoothstep(.24,.12,lp.b/max(lp.r,.001)));totalEmissiveRadiance+=diffuseColor.rgb*lp*uNight*.17;'});
+// Closed stainless tube with an explicit centre line. Keep the spine
+// in local space so copies can share the same sweep at different heights.
+class RailLoop extends THREE.Curve{constructor(P){super();this.P=P}at_(u){const n=this.P.length;return this.P[((Math.round(u*n)%n)+n)%n]}getPointAt(u,o=new V3()){return o.copy(this.at_(u))}getPoint(u,o){return this.getPointAt(u,o)}getTangentAt(u,o=new V3()){const n=this.P.length,i=Math.round(u*n)%n,a=this.P[(i-1+n)%n],b=this.P[(i+1)%n],c=this.P[i];return o.copy(b).sub(c).normalize().add(c.clone().sub(a).normalize()).normalize()}}
+function railSweep(P,radius){
+ const sides=PHONE?6:8,bar=new THREE.TubeGeometry(new RailLoop(P),P.length,radius,sides,true);
+ // Reuse the eight bytes per vertex formerly taken by unused UVs.
+ bar.deleteAttribute('uv');
+ const spine=new Int16Array(bar.attributes.position.count*4);
+ for(let j=0;j<=P.length;j++){
+  const t=bar.tangents[j];
+  for(let z=0;z<=sides;z++){
+   const i=4*(j*(sides+1)+z);
+   spine[i]=t.x*32767;spine[i+1]=t.y*32767;spine[i+2]=t.z*32767;
+   spine[i+3]=Math.round(radius*32767);
+  }
+ }
+ bar.setAttribute('aSpine',new THREE.BufferAttribute(spine,4,true));
+ return bar
+}
 let STEPBAGS;
 /* a tint that asks the paving for small blue-grey setts (the landings of the Spanish Steps): 03_textures_ground.js */const SETT_=(()=>{const q=K('#5a5f78'),d=K('#9a948a');return new C(q.r/d.r,q.g/d.g,q.b/d.b)})();/* and one dark enough for its asphalt */const TARM_=new C(.2,.2,.2);
 /* t: metres along the Spanish Steps from their foot; the ramp begins behind their last step */const headT=(x,n)=>(x+131.04)*.8009-(n-188.14)*.5988;
@@ -38,24 +57,10 @@ const STEP_LANES=Array.from({length:16},(_,k)=>[STRIP+.28+k*2.26,STRIP+1.98+k*2.
  // paired stainless rails with looped ends: one pair on every strip, one down the middle of every flight
  const railGeo=[],loops=[],box_=(x0,y0,n0,x1,y1,n1,t,w)=>{const L=Math.hypot(x1-x0,y1-y0),g=new THREE.BoxGeometry(L,t,w);g.rotateZ(Math.atan2(y1-y0,x1-x0));g.translate((x0+x1)/2,(y0+y1)/2,-(n0+n1)/2);railGeo.push(g)};
  // a rail is two straight runs joined by half-circle returns, swept from an exact list of points
- class Loop extends THREE.Curve{constructor(P){super();this.P=P}at_(u){const n=this.P.length;return this.P[((Math.round(u*n)%n)+n)%n]}getPointAt(u,o=new V3()){return o.copy(this.at_(u))}getPoint(u,o){return this.getPointAt(u,o)}getTangentAt(u,o=new V3()){const n=this.P.length,i=Math.round(u*n)%n,a=this.P[(i-1+n)%n],b=this.P[(i+1)%n],c=this.P[i];return o.copy(b).sub(c).normalize().add(c.clone().sub(a).normalize()).normalize()}}
  for(let k=0;k<17;k++){const x=STRIP+k*2.26;for(let f=0;f<4;f++){const a=stair[f*12],b=stair[f*12+11],n0=a[0]+(k===8&&!f?-.30:.62)/* behind the mast */,n1=b[0]-.50,y0=a[1]+.80,y1=b[1]+.92,w=k&1?.17:.29/* close together in the middle of a flight, wider on the strips (p007) */,P=[],bend=.22,_=(()=>{for(let n=n1;n<=n0+.01;n+=.7)PLOB.push([x,n,.25]);PLOB.push([x,n0,.25])})(),sl=Math.abs((y1-y0)/(n1-n0)),q=PHONE?6:12;
    // n falls as the steps climb: low end at n0, high end at n1
    for(let i=0;i<=q;i++){const t=Math.PI*i/q;P.push(v(x-Math.cos(t)*w,y1,n1-Math.sin(t)*w))}P.push(v(x+w,y1-sl*bend*.7,n1+bend),v(x+w,y0+sl*bend*.7,n0-bend));for(let i=0;i<=q;i++){const t=Math.PI*i/q;P.push(v(x+Math.cos(t)*w,y0,n0+Math.sin(t)*w))}P.push(v(x-w,y0+sl*bend*.7,n0-bend),v(x-w,y1-sl*bend*.7,n1+bend));
-   const sides=PHONE?6:8,bar=new THREE.TubeGeometry(new Loop(P),P.length,.0255,sides,true);
-   // Reuse the eight bytes per vertex formerly taken by unused UVs.
-   bar.deleteAttribute('uv');
-   const spine=new Int16Array(bar.attributes.position.count*4);
-   for(let j=0;j<=P.length;j++){
-    const t=bar.tangents[j];
-    for(let z=0;z<=sides;z++){
-     const i=4*(j*(sides+1)+z);
-     spine[i]=t.x*32767;spine[i+1]=t.y*32767;spine[i+2]=t.z*32767;
-     spine[i+3]=Math.round(.0255*32767);
-    }
-   }
-   bar.setAttribute('aSpine',new THREE.BufferAttribute(spine,4,true));
-   loops.push(bar);
+   loops.push(railSweep(P,.0255));
    for(let i=0;i<4;i++){const lo=i===0,hi=i===3,n=lo?n0+w-.07:hi?n1-w+.07:lerp(n0-.1,n1+.1,i/3),y=lo?y0:hi?y1:lerp(y0,y1,(n-n0)/(n1-n0)),g=n>SN0?ST0:stepY(n);tube(v(x,g-.03,n),v(x,y-.075,n),.041);tube(v(x,g-.02,n),v(x,g+.012,n),.075);for(const s of[-1,1])box_(x+s*.02,y-.10,n,x+s*(lo||hi?w*.72:w-.01),y-.022,n,.035,lo||hi?.12:.07)/* flat plates */}}}
  // clear sacks for litter hang from the lowest rail posts (p002, p003)
  {const bags=[];for(const k of[1,3,5,9,11,13,15]){const x=STRIP+k*2.26,n=stair[0][0]+.62+.27,g=new THREE.LatheGeometry([[.02,0],[.15,.03],[.21,.14],[.20,.32],[.13,.52],[.09,.62],[.12,.68]].map(p=>new THREE.Vector2(...p)),9);const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),r=1+.13*Math.sin(a*4+p.getY(i)*9+k);p.setXYZ(i,p.getX(i)*r,p.getY(i),p.getZ(i)*r*.8)}g.computeVertexNormals();g.translate(x,ST0+.06,-n-.12);bags.push(g)}const m=new THREE.Mesh(whiteOn(mergeGeometries(bags)),M(0xdfe3e2,.32,0,{side:2,vertexColors:true}));m.castShadow=m.receiveShadow=true;scene.add(m);STEPBAGS=m}
@@ -68,7 +73,32 @@ const STEP_LANES=Array.from({length:16},(_,k)=>[STRIP+.28+k*2.26,STRIP+1.98+k*2.
   m.castShadow=m.receiveShadow=true;scene.add(m)}
  latticeRuns(true);/* the masts are not polished like the rails: pale, dull grey */
  for(const[x,n,h,y]of STAIRM){PLOB.push([x,n,h*.017,h]);for(let q=0;q<13;q++){const Y=y+h*(.62+q*.028);tube(v(x-h*.017,Y,n),v(x+h*.017,Y,n),.03)}}/* their lamps: 12_olympic_way_furniture.js */
- {/* the shafts: one piece of the family of surfaces (03b); 2 and more in aE: dark warm steel after dark, lit only up where its lamps are */const ms=new THREE.Mesh(mergeGeometries(STAIRM.map(([x,n,h,y])=>{const g=new THREE.CylinderGeometry(h*.0077,h*.0167,h,PHONE?10:16,1,true).translate(0,h/2,0),P=g.attributes.position,c=new Float32Array(P.count*3).fill(1),e=new Float32Array(P.count);for(let i=0;i<P.count;i++)e[i]=2+P.getY(i)/h;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('aE',new THREE.BufferAttribute(e,1));return g.translate(x,y,-n)})),finishM('mast',0xc9cdce,.55,.15));ms.castShadow=ms.receiveShadow=true;scene.add(ms)}
+ // The continuous vertical lens follows the taper exactly. Model its
+ // casing too, so the glow cannot pass through the column when viewed
+ // from behind. Each lamp is part of the same mesh as its shaft.
+ {
+  const stairMast=([x,n,h,y])=>{
+   const parts=[];
+   function clad(g,tag){
+    const {position:P,normal:N}=g.attributes;
+    const c=new Float32Array(P.count*3).fill(1),e=new Float32Array(P.count);
+    for(let i=0;i<P.count;i++)e[i]=tag(P.getY(i)/h,N.getZ(i));
+    g.setAttribute('color',new THREE.BufferAttribute(c,3));
+    g.setAttribute('aE',new THREE.BufferAttribute(e,1));
+    parts.push(g.translate(x,y,-n));
+   }
+   clad(new THREE.CylinderGeometry(h*.0077,h*.0167,h,PHONE?10:16,1,false).translate(0,h/2,0),t=>2+t);
+   const strip=new THREE.BoxGeometry(.108,h*.376,.05).translate(0,h*.798,-.019);
+   const p=strip.attributes.position;
+   for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)-h*.0167+.009*p.getY(i));
+   strip.computeVertexNormals();
+   clad(strip,(t,z)=>z<-.9?4+(t-.61)/.376:2+t);
+   clad(new THREE.SphereGeometry(.092,8,4,0,Math.PI*2,0,Math.PI*.5).translate(0,h,0),()=>6);
+   return parts
+  };
+  const ms=new THREE.Mesh(mergeGeometries(STAIRM.flatMap(stairMast)),finishM('mast',0xc9cdce,.55,.15));
+  ms.castShadow=ms.receiveShadow=true;scene.add(ms)
+ }
  railGlow=[];for(let k=0;k<=8;k++){const x=STRIP+k*4.52;/* light under the handrails of the strips, flight by flight, as the rails run */for(let f=0;f<4;f++){const a=stair[f*12],b=stair[f*12+11],n0=a[0]+(k===4&&!f?-.30:.62)-.22,n1=b[0]-.28;for(const s of[-.29,.29])railGlow.push([v(x+s,a[1]+.755,n0),v(x+s,b[1]+.875,n1)])}}}
 flushTubes(M(0xc9cdce,.55,.15),10);
 

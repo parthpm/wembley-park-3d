@@ -16,6 +16,28 @@ const road=[255,0,0],paving=[0,0,255],grass=[0,255,0];
 const round=x=>+x.toFixed(4),mph=x=>x*2.236936,rev=x=>x*30/Math.PI;
 const between=(v,a,b,name)=>assert(v>=a&&v<=b,[name,round(v),'outside',a,b].join(' '));
 
+// Pin the profile only for an explicit user selection. A link should
+// override the preference once. Private browsing still needs a default.
+{
+ const saved=new Map();
+ const localStorage={setItem:(k,v)=>saved.set(k,v),getItem:k=>saved.get(k)};
+ const choice=(query='',store=localStorage)=>runInNewContext(source+'\nassistance',{
+  bk:{},Q:new URLSearchParams(query),localStorage:store
+ });
+ assert(choice().road());
+ assert(!choice('assist=game').road());
+ assert(choice().road());
+ choice().save(false);
+ assert(!choice().road());
+ assert(choice('assist=road').road());
+ assert(!choice('assist=broken').road());
+ const denied={getItem(){throw Error('read')},setItem(){throw Error('write')}};
+ assert(choice('',denied).road());
+ choice('',denied).save(false);
+ choice().save(true);
+ assert(choice().road())
+}
+
 function rig(v=0,{wet=0,surface=road,slope=0,hz=60,roadAssist=false}={}){
  const b={x:0,n:0,a:0,v,roadAssist,air:0,wh:0,odo:0,si:0,li:0,steer:0,lean:0,wheel:0,crank:0,ft:0,brk:0,pd:0,cad:0};
  drive.reset(b);
@@ -172,4 +194,93 @@ for(const sign of [-1,1]){
  i.f=0;ride(1.2);
  assert(b.v<speed&&b.v>speed-1,'release should coast');
  assert(b.cad<.01&&b.wheel>wheel+20,'freewheel must let the pedals stop')
+}
+
+// Pedalling and braking use one set of tyres. For the braking scale
+// compare eight dry asphalt stop tests at 11–21 mph with the modeled
+// bike at 18.6 mph, first rear only and then both brakes.
+// https://doi.org/10.4271/2020-01-0876
+for(const [f,brake] of [[-.45,false],[-1,false],[1,true]]){
+ const {b,i,ride}=rig(8.3,{roadAssist:true});
+ i.f=f;i.brake=brake;
+ let t=0,v=b.v,left=0,right=0,peak=0,stopped=false;
+ ride(4,dt=>{
+  if(stopped)return;
+  t+=dt;
+  peak=Math.max(peak,(v-b.v)/(9.81*dt));
+  left=Math.max(left,b.leftLever);right=Math.max(right,b.rightLever);
+  v=b.v;stopped=v<=.16;
+  assert.equal(b.pow,0,'brake must cut assistance')
+ });
+ assert(stopped&&left>.5);
+ const g=(8.3-v)/(9.81*t);
+ if(f===-.45){
+  assert.equal(right,0,'a light squeeze uses the rear brake only');
+  between(g,.25,.37,'rear brake deceleration in g')
+ }else{
+  assert(right>.7,'both levers contribute to a quick stop');
+  between(g,.40,.71,'combined braking in g')
+ }
+ console.log('braking',{f,brake,g:round(g),peak:round(peak),left:round(left),right:round(right)})
+}
+
+// Predict relative motion at the front tyre. The street simulation
+// owns the walkers and handles any actual contacts independently.
+{
+ const {b}=rig(6.5),H=new Int32Array(16384),N=new Int32Array(4);
+ const cell=(x,n)=>((x>>1)&127)|(((n>>1)&127)<<7);
+ b.y=0;
+ function predict(people,{steer=0,hand=false}={}){
+  H.fill(-1);b.steer=steer;
+  for(const [i,p] of people.entries()){
+   const k=cell(p.gx,p.gn);N[i]=H[k];H[k]=i
+  }
+  drive.preview(b,b.v,hand,{H,P:people,N},cell);
+  assert(Number.isFinite(b.ah+b.guard));
+  return b.guard
+ }
+ const crossing={gx:5,gn:1,vn:-1.6};
+ assert(predict([crossing])>1,'somebody entering the line');
+ assert.equal(predict([{...crossing,vn:1.6}]),0,'already moving away');
+ assert.equal(predict([{gx:5,gn:0,gy:6}]),0,'walking on the deck above');
+ assert.equal(predict([{gx:5,gn:1}]),0,'room to pass');
+ assert(predict([{gx:5,gn:1,yaw:-Math.PI/2,bug:true}])>1,'pushchair ahead of walker');
+ assert.equal(predict([{gx:2,gn:0}],{hand:true}),0,'manual steering');
+ assert(predict([{gx:2,gn:0}])>5,'unobstructed brake controls');
+ for(const sign of [-1,1]){
+  const p={gx:6.29,gn:-sign*2.43};
+  assert.equal(predict([p]),0);
+  assert(predict([p],{steer:sign*.11})>0,'front tyre turns into the walker');
+  assert.equal(predict([p],{steer:-sign*.11}),0)
+ }
+ // A supporter coming the other way has just begun to turn aside.
+ // At this instant the projected gap at the wheel is around 68 cm.
+ // Road allows room for that step to be checked or reversed.
+ const turning={gx:7.56,gn:-.54,vx:-.69,vn:-.14,re:1};
+ b.v=6.15;
+ assert.equal(predict([turning]),0,'clear of the front tyre in Game');
+ b.roadAssist=true;
+ assert(predict([turning])>1,'more room for a turning supporter in Road');
+ assert.equal(predict([turning],{hand:true}),0,'the rider has the bars');
+ b.guard=6.4;
+ assert.equal(predict([]),3.2,'release over two scans after a hard stop');
+ assert.equal(predict([]),0)
+}
+
+// Enter a tight turn from rest and brake while still turning. Rapid
+// acceleration used to leave more steering angle than the tyres could
+// hold as speed rose. Check the combined contact force on each substep.
+for(const roadAssist of [false,true])for(const wet of [0,1])for(const surface of [road,grass]){
+ const {b,i,ride}=rig(.1,{roadAssist,wet,surface});
+ i.f=1;i.s=1;i.hard=true;
+ let lateral=0;
+ function grip(){
+  const longitudinal=(.41-1.15*b.fLoad)*9.81/.97;
+  assert(Math.hypot(b.sideG,longitudinal)<=b.grip+.00001,'turn exceeds tyre grip');
+  lateral=Math.max(lateral,Math.abs(b.sideG))
+ }
+ ride(5,grip);
+ assert(lateral>1.9&&lateral<=4.50001,'turning force in m/s²');
+ i.brake=true;ride(6,grip);
+ assert.equal(b.v,0,'did not stop in the turn')
 }

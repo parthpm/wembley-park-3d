@@ -195,7 +195,11 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  // The sales desks and the inner lobby are a different depth of room.
  if(k0){
   float litBay=smoothstep(.72,.99,rm);
-  float lobby=mix(.151,.33,uMatch)+.23*litBay;
+  // Light from the two flanking displays is carried into the
+  // darkened galleries by the pale ceilings just behind the glass.
+  float past=abs(vU.x-${(BA*144).toFixed(2)})-57.37;
+  float spill=(1.-smoothstep(1.,35.,abs(past)))*smoothstep(27.,34.,vU.y);
+  float lobby=mix(.175,.33,uMatch)+.19*litBay+.085*spill*(1.-litBay);
   nb*=vec3(.72,.94,1.16)*lobby*(.78+.32*ph);
  }
  bg+=uNight*(nb+vec3(1.,.94,.80)*(smoothstep(.13+lw,.05,length(l1))*1.5+smoothstep(.10+lw,.04,length(l2))*.7)*lk*(.4+.6*rm));}if(!k3)bg=bg*mix(1.,.25+.5*ph,dy)+uAmb*.07*dy*step(.86,h21(pi+17.));
@@ -317,7 +321,7 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
     if(swept){
      ax=aSpine.xyz;
      off=normal*aSpine.w;
-     p=position-off;
+     p=position-off+instanceMatrix[3].xyz;
     }else{
      ax=normalize(instanceMatrix[1].xyz);
      p=instanceMatrix[3].xyz+instanceMatrix[1].xyz*position.y;
@@ -373,7 +377,9 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
      float stripe=mix(pow(hi,96.),pow(broad,38.)*.133,thin);
      light=vec3(.94,.96,1.)*uAmb*(.088+.93*dome);
      light+=uSunC*(.016*sun+.66*stripe);
-     light+=vec3(.13,.117,.095)*uNight*(.15+dome);
+     // The narrow gold stripe is the stair in the lower hemisphere
+     // of the brushed steel. Above the horizon it reflects the sky.
+     light+=vec3(.137,.074,.025)*uNight*(.28+1.03*(1.-dome));
     }else{
      // The dark side of each overcast tube is silhouetted against
      // high cloud. Counter the loss of contrast when blending partial

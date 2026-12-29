@@ -40,6 +40,11 @@ function plantAvenue(a){
   if(!slot)return;
   const [habit,width]=slot;
   t.v=16+habit;t.w=t.h*width;
+  // BOXPARK East End. In the spring photograph the near tree's
+  // leader reaches into the letters. Its narrow side branches leave
+  // the outer letters legible. Keep the surveyed trunk and height.
+  const eastEnd=t.x===-25.6&&t.n===492.8;
+  if(eastEnd)t.w*=.80;
   // Keep the trunk vertical where the avenue is hemmed in by paving.
   // A young tree is staked from both sides, with its asymmetry above.
   t.lx*=.42;t.lz*=.42;

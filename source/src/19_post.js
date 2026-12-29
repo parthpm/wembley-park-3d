@@ -89,17 +89,37 @@ void main(){vec2 d=vUv-.5;W=vUv;${PHONE||!Q.has('between')?'':'G=vec2(0.);if(wp>
  vec2 gu=vG.xy/max(vG.z,1e-4)*.5+.5;vec3 b=texture2D(tB,gu).rgb,hl=texture2D(tH,gu).rgb;float z=.12/(1.-texture2D(tZ,W).r+1e-7),nz=1.-smoothstep(120.,600.,z);float e=ex*texture2D(tE,vec2(.5)).r;if(kA>0.){float a=mix(1.,texture2D(tA,W).r,kA*nz),su=smoothstep(.20,.75,l0*e);c*=mix(a,mix(a,1.,.6),su);} // corners darken in shade, much less where the sun reaches
  if(kF>0.){
   vec4 f=texture2D(tF,W);
-  if(kF>1.&&z<24.&&f.a>0.){
-   // Wet stone has a wider lobe along the reflection. Keep outlines
-   // sharp where a foot or tyre first leaves the surface.
-   vec2 d=vec2(.64,.97)/vec2(textureSize(tF,0));
-   vec4 a=texture2D(tF,W+d)+texture2D(tF,W-d)+texture2D(tF,W+vec2(-d.x,d.y))+texture2D(tF,W+vec2(d.x,-d.y));
-   f=mix(f,a*.25,smoothstep(2.,11.,z)*.78);
+  ${mobile?'':`if(kF<1.5){
+   // A half-resolution visibility sample estimates only a handful of
+   // directions. Combine the neighbouring estimates on this surface
+   // before darkening it. Ignore samples on the next person, or the sky.
+   float dep=z/.12;
+   float centre=1.-smoothstep(.046,.22,abs(f.r*dep-1.));
+   if(z<32.&&f.a>.003){
+    vec2 d=vec2(.77,.86)/vec2(textureSize(tF,0)),h=vec2(d.x,-d.y);
+    vec4 u=texture2D(tF,W+d),v=texture2D(tF,W-d),s=texture2D(tF,W+h),t_=texture2D(tF,W-h);
+    vec4 dz=vec4(u.r,v.r,s.r,t_.r)*dep-1.;
+    vec4 wt=max(vec4(0.),1.-dz*dz*70.);
+    float w=dot(wt,vec4(1.));
+    float den=.87*centre+w;
+    float a=(.87*centre*f.a+dot(wt,vec4(u.a,v.a,s.a,t_.a)))/max(.42,den);
+    f.a=mix(a,f.a*centre,smoothstep(20.,32.,z));
+   }else f.a*=centre;
+   c*=1.-f.a;
+  }else`}{
+   if(z<24.&&f.a>0.){
+    // Keep the first reflection of a shoe sharp where it meets the stone.
+    vec2 d=vec2(.64,.97)/vec2(textureSize(tF,0));
+    vec4 a=texture2D(tF,W+d)+texture2D(tF,W-d)+texture2D(tF,W+vec2(-d.x,d.y))+texture2D(tF,W+vec2(d.x,-d.y));
+    float blur=smoothstep(2.,11.,z)*.78;
+    ${mobile?'':'if(f.r+f.g+f.b<.00001)blur=.78;'}
+    f=mix(f,a*.25,blur);
+   }
+   c=c*(1.-f.a)+f.rgb;
   }
-  c=c*(1.-f.a)+f.rgb;
  }
  c=mix(c,b,kb);{float lb=dot(b,LW),q=max(lb*e-.24,0.);c+=b/max(lb,1e-5)*q*q/(q+.5)/e*(1.-dy)*.22;}/* after dark a lamp glares: its light spreads in the lens */c+=max(hl*e-1.4,0.)/e*vec3(.055,.016,.006); // halation: film base scatters red round the brightest things
  c*=wb*e*mix(1.,1.46,dy)*(1.-g0.w*smoothstep(.10,.55,r2)*1.6);c=film(c);{float l=dot(c,LW);vec3 q=c-l;float m=max(max(abs(q.r),abs(q.g)),abs(q.b));c=l+q/(1.+m*m*1.0);float g=c.g-max(c.r,c.b);c.g-=max(g,0.)*.36;c.r+=max(g,0.)*.05;c.b+=max(g,0.)*.05;}
- float l=dot(c,LW);c=mix(vec3(l),c,g0.y);c=(c-.42)*(g0.x+.13*dy)+.42+.02*dy;l=clamp(l,0.,1.);c+=sh*(1.-l)*(1.-l)+hi*l;c=c*(1.-lift)+lift;c*=1.-.28*min(dy*1.6,1.)*exp(-pow(dot(c,LW),2.)*17.4);/* by day the deepest shade goes on down, as a camera has it; nothing above a third is touched */c+=(h(vUv*res+fract(t)*91.)-.5)*g0.z*(1.2-l);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`.replace('FS','1.08').replace('FP','1.28').replace('FT','1.10')});comp.addPass(grade);gradeOn=true;grade.uniforms.wb.value.copy(_wb);{const o=grade.render.bind(grade);grade.render=(...z)=>{const u=grade.uniforms;{/* half a frame's shutter at 60; none after a cut */const P=MBL.p,V=MBL.v.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),T=T_(),dt=T-MBL.t,far=MBL.c.distanceToSquared(cam.position)>9;u.iVP.value.copy(V).invert();u.gB.value.multiplyMatrices(VPB,u.iVP.value);u.dy.value=(1-U.uNight.value)*(wx==='rain'?.55:wx==='cloud'?.75:1)*clamp((U.uSunD.value.y-.02)/.26,.12,1);u.pVP.value.copy(P);u.sj.value.set(bk.x,bk.y,-bk.n,mode==='ride'&&bk.view?1.45:0);/* only in the film: on the bike it drew the paving into a hatch and made the ride soft, where a real eye follows the ground */u.mb.value=far||!(dt>.002&&dt<.12)||mode!=='cine'||mobile?0:.62*Math.min(1.6,.0167/dt);if(dt>0){P.copy(V);MBL.t=T;MBL.c.copy(cam.position)}}u.ex.value=renderer.toneMappingExposure;u.tS.value=dof.enabled?z[2].texture:gRT.texture;u.tZ.value=depthTex;u.tF.value=footLight.enabled&&footLight.active?footLight.texture:null;u.kF.value=u.tF.value?(wx==='rain'?2:1):0;u.kA.value=ao&&ao.enabled?(wx==='clear'?.80:.95):0;u.tA.value=ao?ao.pdRenderTarget.texture:null;o(...(grade.was=z))};/* the last pass once more, over what is there */grade.again=()=>{if(grade.was)o(...grade.was)}}
+ float l=dot(c,LW);c=mix(vec3(l),c,g0.y);c=(c-.42)*(g0.x+.13*dy)+.42+.02*dy;l=clamp(l,0.,1.);c+=sh*(1.-l)*(1.-l)+hi*l;c=c*(1.-lift)+lift;c*=1.-.28*min(dy*1.6,1.)*exp(-pow(dot(c,LW),2.)*17.4);/* by day the deepest shade goes on down, as a camera has it; nothing above a third is touched */c+=(h(vUv*res+fract(t)*91.)-.5)*g0.z*(1.2-l);gl_FragColor=vec4(clamp(c,0.,1.),1.);}`.replace('FS','1.08').replace('FP','1.28').replace('FT','1.10')});comp.addPass(grade);gradeOn=true;grade.uniforms.wb.value.copy(_wb);{const o=grade.render.bind(grade);grade.render=(...z)=>{const u=grade.uniforms;{/* half a frame's shutter at 60; none after a cut */const P=MBL.p,V=MBL.v.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),T=T_(),dt=T-MBL.t,far=MBL.c.distanceToSquared(cam.position)>9;u.iVP.value.copy(V).invert();u.gB.value.multiplyMatrices(VPB,u.iVP.value);u.dy.value=(1-U.uNight.value)*(wx==='rain'?.55:wx==='cloud'?.75:1)*clamp((U.uSunD.value.y-.02)/.26,.12,1);u.pVP.value.copy(P);u.sj.value.set(bk.x,bk.y,-bk.n,mode==='ride'&&bk.view?1.45:0);/* only in the film: on the bike it drew the paving into a hatch and made the ride soft, where a real eye follows the ground */u.mb.value=far||!(dt>.002&&dt<.12)||mode!=='cine'||mobile?0:.62*Math.min(1.6,.0167/dt);if(dt>0){P.copy(V);MBL.t=T;MBL.c.copy(cam.position)}}u.ex.value=renderer.toneMappingExposure;u.tS.value=dof.enabled?z[2].texture:gRT.texture;u.tZ.value=depthTex;u.tF.value=footLight.enabled&&footLight.active?footLight.texture:null;u.kF.value=u.tF.value?(footLight.dry?1:2):0;u.kA.value=ao&&ao.enabled?(wx==='clear'?.80:.95):0;u.tA.value=ao?ao.pdRenderTarget.texture:null;o(...(grade.was=z))};/* the last pass once more, over what is there */grade.again=()=>{if(grade.was)o(...grade.was)}}
 const look={ev:1};function setLook(n){const L=LOOKS[n],u=grade.uniforms;u.g0.value.set(L[0],L[1],L[4],L[5]);u.sh.value.set(...L[2]);u.hi.value.set(...L[3]);u.lift.value=L[6]}setLook('Natural');
 let baseFov=52;const el_=renderer.domElement;function size(){const w=PHONE&&el_.clientWidth||innerWidth,h=PHONE&&el_.clientHeight||innerHeight;/* as an app from the home screen a phone may say it is less high than what it shows */{const p=renderer.getPixelRatio(),e=renderer.domElement;if(!TOWNR.on||e.width!==Math.floor(w*p)||e.height!==Math.floor(h*p))renderer.setSize(w,h,false)}SLO.sized=true;/* the canvas is empty now: the very next refresh has to draw (21_loop.js) */comp.setPixelRatio(TOWNR.r||renderer.getPixelRatio());comp.setSize(w,h);const p=renderer.getPixelRatio();for(const q of[grade,dof])q.uniforms.res.value.set(w*p,h*p);cam.aspect=w/h;cam.updateProjectionMatrix()}if(!PHONE)addEventListener('resize',size);/* phones: 20y_in_the_hand.js */size();

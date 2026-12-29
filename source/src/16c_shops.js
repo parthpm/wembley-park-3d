@@ -55,7 +55,7 @@ const B={
 'Tesco Express':{bg:'#f7f7f5',w:[X(3.05,(g,h)=>{txt(g,'TESCO','serif',h*.76,h*1.5,h*.38,'#e51c23');for(let i=0;i<5;i++)pl(g,'#00539f',h*(.12+i*.56),h*.80,h*(.52+i*.56),h*.80,h*(.44+i*.56),h*.98,h*(.02+i*.56),h*.98)}),SP(.25),T('express','hel','#00539f',{k:.62,y:.04})],q:[X(1,(g,h)=>{txt(g,'TESCO','serif',h*.29,h*.5,h*.42,'#e51c23');for(let i=0;i<5;i++)pl(g,'#00539f',h*(.06+i*.18),h*.62,h*(.20+i*.18),h*.62,h*(.17+i*.18),h*.70,h*(.02+i*.18),h*.70)})],qb:'#f7f7f5'},
 // Sign panels above the door and the adjoining pane at the Civic Centre
 // (wembleypark.com/shops-markets/sainsburys-local-wembley-park).
-'Civic Local':{lines:2,bg:'#3c393f',fr:'#303032',np:1,w:[X(2.14,(g,h,w)=>{
+'Civic Local':{lines:2,bg:'#5d5560',fr:'#303032',np:1,w:[X(2.14,(g,h,w)=>{
  txt(g,"Sainsbury’s",'hel',h*.42,w*.024,h*.265,'#ffac24','left',w*.955);
  txt(g,'Local','helr',h*.426,w*.024,h*.704,'#faf9f6','left');
 })],q:[T('S','hel',Wt)]},
@@ -301,7 +301,20 @@ const DRK_={office:'film',travel:'film',deposit:'film',print:'film',doctors:'fil
 /* --- geometry --- */
 const P3=(s,u,h,d)=>[s.x+s.rx*u+s.ox*d,s.y+h,-(s.n+s.rn*u+s.on*d)];
 const face=(a,b,c,d,n,col,e=0)=>{if(DRY)return;const{fp,fn,fc,fe}=BUF,r=col.r,g=col.g,q=col.b,x=n[0],y=n[1],z=n[2];fp.vec3(a);fp.vec3(b);fp.vec3(c);fp.vec3(a);fp.vec3(c);fp.vec3(d);for(let i=0;i<6;i++){fn.add3(x,y,z);fc.add3(r,g,q);fe.add1(e)}};
-const lampK=K('#fff3dc'),bx=(s,u0,u1,h0,h1,d0,d1,col,e=0,ue)=>{if(!RE)stands(s.x,s.n,s.rx,s.rn,s.ox,s.on,u0,u1,d0,d1,s.y+h0,s.y+h1,true);if(DRY)return;const P=(u,h,d)=>P3(s,u,h,d),N=[s.ox,0,-s.on],R=[s.rx,0,-s.rn];face(P(u0,h0,d1),P(u1,h0,d1),P(u1,h1,d1),P(u0,h1,d1),N,col,e);face(P(u1,h0,d1),P(u1,h0,d0),P(u1,h1,d0),P(u1,h1,d1),R,col,e);face(P(u0,h0,d0),P(u0,h0,d1),P(u0,h1,d1),P(u0,h1,d0),[-R[0],0,-R[2]],col,e);face(P(u0,h1,d1),P(u1,h1,d1),P(u1,h1,d0),P(u0,h1,d0),[0,1,0],col,e);face(P(u0,h0,d0),P(u1,h0,d0),P(u1,h0,d1),P(u0,h0,d1),[0,-1,0],ue===undefined?col:lampK,ue??e)};
+const lampK=K('#fff3dc'),bx=(s,u0,u1,h0,h1,d0,d1,col,e=0,ue,capped=true)=>{
+ if(!RE)stands(s.x,s.n,s.rx,s.rn,s.ox,s.on,u0,u1,d0,d1,s.y+h0,s.y+h1,true);
+ if(DRY)return;
+ const P=(u,h,d)=>P3(s,u,h,d),N=[s.ox,0,-s.on],R=[s.rx,0,-s.rn];
+ face(P(u0,h0,d1),P(u1,h0,d1),P(u1,h1,d1),P(u0,h1,d1),N,col,e);
+ face(P(u1,h0,d1),P(u1,h0,d0),P(u1,h1,d0),P(u1,h1,d1),R,col,e);
+ face(P(u0,h0,d0),P(u0,h0,d1),P(u0,h1,d1),P(u0,h1,d0),[-R[0],0,-R[2]],col,e);
+ if(!capped)return;
+ face(P(u0,h1,d1),P(u1,h1,d1),P(u1,h1,d0),P(u0,h1,d0),[0,1,0],col,e);
+ face(P(u0,h0,d0),P(u1,h0,d0),P(u1,h0,d1),P(u0,h0,d1),[0,-1,0],ue===undefined?col:lampK,ue??e);
+};
+// A vertical member which joins horizontal rails has no exposed ends.
+// The rolled face and both sides can be seen from the pavement.
+const upright=(s,u,y0,y1,w,d0,d1,col)=>bx(s,u-w*.5,u+w*.5,y0,y1,d0,d1,col,0,undefined,false);
 const slope=(s,u0,u1,h0,d0,h1,d1,col,e=0)=>{if(DRY)return;const a=P3(s,u0,h1,d1),b=P3(s,u1,h1,d1),c=P3(s,u1,h0,d0),d=P3(s,u0,h0,d0),q=Math.hypot(h0-h1,d1-d0),k=(h0-h1)/q,m=(d1-d0)/q;face(a,b,c,d,[s.ox*k,m,-s.on*k],col,e)};
 // decal: lower-left, lower-right, upper-right, upper-left as the reader sees them
 const dec=(a,b,c,d,n,r,col=[1,1,1],e=0)=>{if(DRY)return;const{dp,dn,du,dc,de}=BUF;const uv=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]],q=[a,b,c,d];for(const i of[0,1,2,0,2,3]){dp.vec3(q[i]);dn.vec3(n);du.add2(uv[i][0],uv[i][1]);dc.vec3(col);de.add1(e)}};
@@ -409,7 +422,7 @@ if(OUT_PASS){
    f.lw=chicken?3.95:3.63;
    f.ly=chicken?11.98:12.07;f.top=12.78;f.hb=chicken?11.34:11.50;
    f.letterX=chicken?-.47:0;
-   f.playPark=chicken?2:1;q[7]=f;
+   f.playPark=chicken?2:1;f.glassProfile=chicken?3:2;q[7]=f;
   }
   if(q[0]==='Amorino'){
    const f=frame(OUT_PASS.east[1],[-234.6,93],3.56,6.0,5.68);
@@ -460,7 +473,7 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
   if(s.playPark===1){
    // The two coloured lines continue down the display glass.
    for(const [u,col] of [[-2.53,'#b31c22'],[-1.17,'#1639b4'],[1.97,'#183ba6'],[2.23,'#aa1726']]){
-    bx(s,u-.018,u+.018,riser+.04,Ht-.075,.204,.218,K(col),0,1.5);
+    bx(s,u-.025,u+.025,riser+.04,Ht-.075,.204,.218,K(col),0,1.65);
    }
   }
   if(s.playPark===3){
@@ -473,7 +486,7 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
    const film=cell(96,72,(g,w,h)=>{g.fillStyle='rgba(51,105,102,.72)';g.fillRect(0,0,w,h)});
    dfront(s,0,Hg+(Ht-Hg)*.5,W-.44,Ht-Hg-.08,.214,film,[1,1,1]);
   }
-  if(panel)bx(s,s.letterX-span,s.letterX+span,Hg+.06,Ht-.14,.23,.44,bg,0,.54);
+  if(panel)bx(s,s.letterX-span,s.letterX+span,Hg+.06,Ht-.14,.23,.44,K('#990826'),0,.45);
   for(let i=-1;i<2;i++){
    const u=i*W/3;
    bx(s,u-.024,u+.024,Hg-.05,Ht,.17,.28,fr);
@@ -486,7 +499,7 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
  if(b.str)for(let i=0;i<W/.25-1;i+=2)bx(s,-h2+i*.25,-h2+i*.25+.25,Hg-.34,Hg-.05,.38,.44,K('#f4f1ea'));
  // glazing and doors
  const dw=W>8?2.0:W>5.6?1.7:1.0,ds=(sd*7%1)<.4?-1:(sd*7%1)<.6?0:1,du0=bread||civic||s.mall||s.playPark===1?0:s.playPark===2?-1.74:clamp(ds*(h2-pw-dw/2-(W>9?1.4:.12)),-h2+pw+dw/2,h2-pw-dw/2),dt=2.3,seed=sd*37;
- const g0=-h2+pw,g1=h2-pw;Object.assign(s,{ty,ty2,Hg,Ht,riser,b,sd,g0,g1,du0,dw,dt,ds,food,shop,grocer});if(!(b.shut||s.par?.o.shut)){glass(s,g0,g1,riser,bread||s.playPark||s.gelato?Ht-.04:Hg-.05,G);glass(s,du0-dw/2,du0+dw/2,.03,riser+.001,G+.075)}
+ const g0=-h2+pw,g1=h2-pw;Object.assign(s,{ty,ty2,Hg,Ht,riser,b,sd,g0,g1,du0,dw,dt,ds,food,shop,grocer});if(civic||bread)s.glassProfile=civic?-1:-2;if(!(b.shut||s.par?.o.shut)){glass(s,g0,g1,riser,bread||s.playPark||s.gelato?Ht-.04:Hg-.05,G);glass(s,du0-dw/2,du0+dw/2,.03,riser+.001,G+.075)}
  const post=(u,h0,h1,wd=.06,d=.29)=>bx(s,u-wd/2,u+wd/2,h0,bread&&h1>3?Ht-.07:h1,G-.02,d,fr),rail=(u0,u1,h,ht=.06,d=.29)=>bx(s,u0,u1,h-ht/2,h+ht/2,G-.02,d,fr);
  for(const[a,e]of[[g0,du0-dw/2],[du0+dw/2,g1]]){if(e-a<.25)continue;const k=Math.max(1,Math.round((e-a)/1.75));for(let i=1;i<k;i++)post(lerp(a,e,i/k),riser,Hg-.05)}
  if(Hg>3)rail(g0,g1,dt+.05);rail(g0,g1,riser+.02,.05,.31);
@@ -510,25 +523,31 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
  }else if(civic){
   // Three adjacent bays: the cash point, entrance, and Argos collection.
   for(const u of[-2.70,-1.04,1.04,2.96])bx(s,u-.019,u+.019,Hg,Ht,.427,.457,dk);
-  dfront(s,0,Hg+.59,1.91,.927,.464,A.w,[1,1,1],2.8);
+  // Both are lit cabinets even in daylight under the library eaves.
+  // Use the same daylight and night response as the large displays.
+  dfront(s,0,Hg+.59,1.997,.955,.464,A.w,[1,1,1],10.10);
   const panel=cell(176,76,(g,w,h)=>{
    box(g,0,0,w,h,'#ed382c');g.save();g.transform(1,0,-.21,1,6,0);
    txt(g,'Argos','hel',36,w*.5,h*.36,'#fff','center',w*.86);g.restore();
    g.fillStyle=Wt;g.beginPath();g.moveTo(42,48);g.bezierCurveTo(65,60,104,60,132,48);
    g.bezierCurveTo(110,66,69,69,42,48);g.fill();
   });
-  bx(s,1.10,2.88,Hg+.25,Ht-.082,.44,.474,fr);
-  dfront(s,1.99,Hg+.649,1.755,.776,.477,panel,[1,1,1],1.42);
+  bx(s,1.14,2.84,Hg+.265,Ht-.096,.44,.474,fr);
+  dfront(s,1.99,Hg+.657,1.662,.733,.477,panel,[1,1,1],9.69);
   // Automatic doors with a high sensor and a white entrance arrow on
-  // the left hand leaf. This store has no vertical pull handles.
+  // the right hand gate. This store has no vertical pull handles.
   bx(s,-.112,.112,2.291,2.359,.321,.406,dk);
   const entry=cell(112,43,(g,w,h)=>{
-   box(g,0,0,w,h,'#edf0ed');txt(g,'ENTER','hel',17,8,h*.51,'#313532','left',58);
+   box(g,0,0,w,h,'#edf0ed');txt(g,'ENTRY','hel',17,8,h*.51,'#313532','left',58);
    box(g,82,13,7,23,'#167052');
    g.fillStyle='#167052';g.beginPath();g.moveTo(70,20);g.lineTo(85.5,4);g.lineTo(101,20);g.fill();
   });
-  dfront(s,-dw*.25,1.05,.55,.21,G+.009,entry,[1,1,1],.34);
-  const u=-1.87,orange=K('#f99314');
+  // Stainless entry gate and card on the right of the centre stile.
+  for(const h of[.606,.876])bx(s,.02,.79,h,h+.016,G+.043,G+.068,steel_);
+  for(const u of[.045,.78])bx(s,u-.011,u+.011,.606,.88,G+.043,G+.068,steel_);
+  bx(s,.398,.419,.05,.607,G+.043,G+.068,steel_);
+  dfront(s,.394,.75,.372,.143,G+.071,entry,[1,1,1],.34);
+  const u=-1.87,orange=K('#ffb436');
   bx(s,-2.695,-1.05,-.16,Hg-.01,.19,.40,orange);
   const bank=cell(138,94,(g,w,h)=>{
    for(const[i,t]of["Sainsbury’s",'Bank','Free cash withdrawals'].entries())
@@ -744,7 +763,7 @@ for(const[f,k]of[[at_(-29.6,480,0),'E'],[at_(-40,461,1),'S'],[at_(-40,528,1),'N'
   const c={...f};c.x=f.w[0];c.n=f.w[1];if((f.w[2]-f.w[0])*f.rx+(f.w[3]-f.w[1])*f.rn<0){c.x=f.w[2];c.n=f.w[3]}const L=f.L;c.y=Math.min(hP(c.x+c.ox,c.n+c.on),hP(c.x+c.rx*L+c.ox,c.n+c.rn*L+c.on));const top=f.w[5]-c.y,foot=5.5-c.y,HB=3.8;
   // the glazed stretch: from, to
   /* main opening 20.6 m; to Fulton Road glass from 13.5 to 31.7 m, taken through the vanishing point of the wall from the screen's known 7.68 m (destinationwembley.com, looked at only) */const G=k==='E'?[18.4,39]:k==='S'?[L-22.2,L-9.7]:[13.5,31.7],runs=G?[[0,G[0]],[G[1],L]]:[[0,L]],KI=k==='E'?[[40.4,45.1],[46.4,51.1]]:[];
-  for(const[a,b]of runs){bx(c,a,b,-.8,top+.02,0,.16,bk);bx(c,a,b,foot,foot+.07,.16,.23,K('#2a2b2e'));bx(c,a,b,-.8,.10,.16,.22,jt);const n=Math.round((b-a)/.3);for(let i=0;i<n;i++){const u=a+(i+.25)*(b-a)/n;if(KI.some(q=>u>q[0]-.35&&u<q[1]+.2))continue;bx(c,u,u+.15,.10,foot,.16,.215,bk2)}}
+  for(const[a,b]of runs){bx(c,a,b,-.8,top+.02,0,.16,bk);bx(c,a,b,foot,foot+.07,.16,.23,K('#2a2b2e'));bx(c,a,b,-.8,.10,.16,.22,jt);const n=Math.round((b-a)/.3);for(let i=0;i<n;i++){const u=a+(i+.25)*(b-a)/n;if(KI.some(q=>u>q[0]-.35&&u<q[1]+.2))continue;upright(c,u+.075,.10,foot,.15,.16,.215,bk2)}}
   for(const[a,b]of runs){const n=Math.max(1,Math.round((b-a)/3.2));for(let i=0;i<=n;i++){const u=clamp(a+i*(b-a)/n,a+.02,b-.02);bx(c,u-.012,u+.012,foot+.07,top,.155,.166,jt)}bx(c,a,b,top-1.24,top-1.22,.155,.166,jt)}
   const m0=foot+.12;if(k==='E'){mural(c,0,1,m0,HB);mural(c,PW,1,m0,HB,1);mural(c,2*PW,1,m0,HB);led(c,L-6.58,L,foot,top,1);
    const N=[c.ox,0,-c.on],h0=m0,h1=m0+HB,lo=39.3,hi=L-6.6;for(let i=-1;i<14;i++){const b0=40.2+i*2.03;let Q=[[b0,h0],[b0+1.05,h0],[b0+3.45,h1],[b0+2.40,h1]];Q=cut(cut(Q,1,0,-lo),-1,0,hi);if(Q.length<3)continue;Q=Q.map(p=>P3(c,p[0],p[1],.175));for(let j=1;j+1<Q.length;j+=2)face(Q[0],Q[j],Q[j+1],Q[Math.min(j+2,Q.length-1)],N,wh)}
@@ -757,19 +776,20 @@ for(const[f,k]of[[at_(-29.6,480,0),'E'],[at_(-40,461,1),'S'],[at_(-40,528,1),'N'
    // black benches and tables between the hall and the Way
    {const q={...c,y:0};for(const[x,n]of[[-27.3,498.4],[-27.3,500.9],[-27.3,503.4],[-25.0,499.4],[-25.0,501.9]]){if(!free(x,n,.8)||MASTS.some(m=>Math.hypot(m[0]-x,m[1]-n)<1.5)||TREES.some(t=>Math.hypot(t[0]-x,t[1]-n)<1.5))continue;const u=(x-c.x)*c.rx+(n-c.n)*c.rn,d=(x-c.x)*c.ox+(n-c.n)*c.on;picnicSet(q,u,d,hP(x,n),K('#1d1e20'))}}}else if(k==='N'){led(c,0,7.68,foot,top,0);mural(c,7.85,1,m0,HB);mural(c,32,1,m0,HB)}else if(k==='S'){mural(c,L,-1,m0,HB);dfront(c,L-8.3,m0+HB*.5,2.35,2.6,.176,EDP,[1,1,1],.5);mural(c,L-23.4-PW,1,m0,HB)}
   if(G){const W=G[1]-G[0],mid=(G[0]+G[1])/2,g_={...c};g_.x=c.x+c.rx*mid;g_.n=c.n+c.rn*mid;g_.y=hP(g_.x+c.ox,g_.n+c.on);const y1=f.w[5]-g_.y,Hg=y1-3.6;
-   bx(c,G[0],G[1],top-3.6,top+.02,0,.3,bk);const E=k!=='S',O=k==='E',NM=E?once('bxl',()=>cell(760,140,(g,w,h)=>{g.save();g.font=FN.osw.replace('$',100);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#f4f7f2';const m=g.measureText('BOXPARK');g.translate(6,h-6);g.scale((w-12)/m.width,(h-12)/m.actualBoundingBoxAscent);g.fillText('BOXPARK',0,0);g.restore()})):art('BOXPARK').w,SW=E?12.5:2.35*NM[4],SH=E?2.3:2.35,su=O?493.2-c.n:k==='N'?22:G[0]+W*.5;for(let i=0;i<5;i++){const t=(i===4?1:.42)*(k==='N'?.62:1);dfront(c,su,top-1.8,SW,SH,.32+i*.03,NM,[t,t,t],i===4&&k!=='N'?(O?9.47:2.6):.1)}
+   bx(c,G[0],G[1],top-3.6,top+.02,0,.3,bk);const E=k!=='S',O=k==='E',NM=E?once('bxl',()=>cell(760,140,(g,w,h)=>{g.save();g.font=FN.osw.replace('$',100);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#f4f7f2';const m=g.measureText('BOXPARK');g.translate(6,h-6);g.scale((w-12)/m.width,(h-12)/m.actualBoundingBoxAscent);g.fillText('BOXPARK',0,0);g.restore()})):art('BOXPARK').w,SW=E?12.88:2.35*NM[4],SH=E?2.42:2.35,su=O?493.2-c.n:k==='N'?22:G[0]+W*.5;for(let i=0;i<5;i++){const t=(i===4?1:.42)*(k==='N'?.62:1);dfront(c,su,top-1.8,SW,SH,(O?.385:.32)+i*.03,NM,[t,t,t],i===4&&k!=='N'?(O?9.47:2.6):.1)}
    if(O){
-    // The lettering sits in front of a bank of small dark panes and
-    // narrow steel glazing bars. See the East End photograph published
-    // at wembleypark.com/attractions/boxpark-wembley.
-    const h=top-3.6;
-    for(let i=0;i<31;i++){
-     const a=G[0]+i*W/31,b=a+W/31-.047;
-     const q=K(i%7===2?'#304154':'#38485d').multiplyScalar(.54+.41*hash('box'+i));
-     const P=(u,v)=>P3(c,u,v,.306);
-     face(P(a,h+.2),P(b,h+.2),P(b,top-.04),P(a,top-.04),[c.ox,0,-c.on],q);
+    // Six bays of seven panels. The last 40 px at the right of the 1000 px
+    // East End photograph are masked by a pole and banner. The diamond
+    // screen has its own light response behind the dark steel bars.
+    g_.glassProfile=-3;g_.spandrel=[-W/2,W/2,Hg+.086,y1-.063,.321,-4];
+    if(!DRY){
+     for(let i=0;i<=42;i++)
+      upright(g_,W*(i/42-.5),Hg+.07,y1-.05,i%7?.078:.164,.298,.366,bk);
+     for(const y of[Hg+.41,Hg+1.07,Hg+2.23])
+      bx(g_,-W/2,W/2,y,y+.093,.30,.374,bk);
+     bx(g_,-W/2,W/2,Hg+.004,Hg+.125,.30,.383,bk2);
+     bx(g_,-W/2,W/2,y1-.075,y1+.028,.26,.395,bk2);
     }
-    for(const y of[h+.38,h+1.26,h+2.47])bx(c,G[0],G[1],y,y+.056,.30,.314,bk);
    }
    // glazed food hall front under the name, warm inside, with the traders' names by the doors
    Object.assign(g_,{nm:'BOXPARK hall'+(O?'':k==='S'?' south':' north'),ty:'hall',ty2:'hall',W,b:{bg:'#141414'},du0:0,dw:3,...(k==='N'?{few:0}:{})/* nobody drawn behind the side front: the hall's people stand behind the main one */});glass(g_,-W/2,W/2,.1,Hg,.2);bx(g_,-W/2,W/2,-.8,.12,0,.34,bk);const nm=Math.round(W/2);for(let i=0;i<=nm;i++){const u=-W/2+i*W/nm;bx(g_,u-.05,u+.05,0,Hg,.18,i%3?.32:.42,bk2)}for(const h of[2.45,Hg-.03])bx(g_,-W/2,W/2,h-.05,h+.05,.18,.34,bk2);
@@ -779,7 +799,10 @@ for(const[f,k]of[[at_(-29.6,480,0),'E'],[at_(-40,461,1),'S'],[at_(-40,528,1),'N'
    for(const u of O?[-9,9]:k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
    /* over the doors a black fascia with EAST END, on it the balcony with its thin black rail; beside the doors a lit poster box each side, here with the screen's picture (tagvenue and Wembley Park's own pages, looked at only) */
    if(k==='N'){const bk_=K('#0f1012');dfront(g_,0,2.62,3.0,.42,.45,cell(330,46,(g,w,h)=>txt(g,'NORTH END','osw',44,w/2,h*.54,'#f2f2ef','center',w-6)),[1,1,1],.6);bx(g_,-W/2,W/2,3.02,3.12,.18,.36,bk2);for(const u of[-W/2+.95,W/2-.95]){bx(g_,u-.85,u+.85,.1,2.95,.2,.3,bk_);dfront(g_,u,1.5,1.35,1.49,.305,EDP,[.9,.9,.9],.1)}}
-   if(O){bx(g_,-W/2,W/2,2.72,3.3,.18,.5,bk);for(const h of[3.42,4.42])bx(g_,-W/2,W/2,h,h+(h>4?.06:.03),.44,.49,bk2);for(let i=0;i<=130;i++){const u=-W/2+i*W/130;bx(g_,u-.01,u+.01,3.3,4.42,.455,i%10?.475:.5,bk2)}
+   if(O){bx(g_,-W/2,W/2,2.72,3.3,.18,.5,bk);for(const h of[3.42,4.42])bx(g_,-W/2,W/2,h,h+(h>4?.06:.03),.44,.49,bk2);if(!DRY)for(let i=0;i<=130;i++){
+     const post=i%10===0;
+     upright(g_,-W/2+i*W/130,3.3,4.42,post?.044:.019,.438,post?.506:.47,bk2);
+    }
     bx(g_,-W/2,W/2,Hg-1.34,Hg-1.25,.18,.355,bk2);
     dfront(g_,su-mid,3.0,2.2,.42,.51,cell(300,57,(g,w,h)=>txt(g,'EAST END','osw',50,w/2,h*.54,'#fff','center',w-8)),[1,1,1],10);
     for(const u of[-6.9,7.3].map(pane)){bx(g_,u-.6,u+.6,.45,2.3,.2,.34,bk);const q=(PIC[2]-PIC[0])*.17;dfront(g_,u,1.375,1.08,1.7,.345,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3)}}

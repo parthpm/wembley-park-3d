@@ -39,16 +39,25 @@ const handRig=g=>{const p=g.attributes.position,n=g.attributes.normal;p.live=n.l
   if(Math.abs(bell-G_.bell)>.004||bell!==G_.bell&&!bell){G_.bell=bell;for(let j=0;j<3;j++){d.copy(R0[j]).lerp(D1[j],bell).normalize();qq[j].setFromUnitVectors(R0[j],d);J[j+1].copy(J[j]).addScaledVector(d,LN[j])}const P=p.array,N=n.array;
    for(const[i,k,s,m]of th){const o=i*3;v.set(P0[o],P0[o+1],P0[o+2]+GZ);/* the left hand is the right one in the mirror: worked out there */v.z=-v.z;q.copy(qq[k]);if(s>.65&&k<2)q.slerp(qq[k+1],(s-.65)/.7);else if(s<.35&&k)q.slerp(qq[k-1],(.35-s)/.7);w.copy(v).sub(T0[k]).applyQuaternion(q).add(J[k]);v.lerp(w,m);P[o]=v.x;P[o+1]=v.y;P[o+2]=-v.z-GZ;d.set(N0[o],N0[o+1],-N0[o+2]).applyQuaternion(q);N[o]=d.x;N[o+1]=d.y;N[o+2]=-d.z}p.needsUpdate=n.needsUpdate=true}}};return G_};
 // The forearm, cuff and upper sleeve were sculpted separately. Fit them
-// around a single elbow. aG.w encodes the two tapered joins, wrist to
-// forearm in [0,.5] and forearm to shoulder in [.5,1]. The torso keeps zero.
+// around a single elbow. The forearm is rigid right up to the wrist.
+// The knit end of the glove follows it. Sleeve weights blend between
+// forearm and shoulder in [.5,1]. The torso keeps zero.
 function bikeArm(g,sleeve){
  const {position:p,aG:a}=g.attributes;
  for(let i=0;i<p.count;i++){
   const u=a.getX(i),s=sleeve?.197+u*.5401:u*.45;
   const bend=sst(.085,.410,s),upper=sst(.421,.736,s);
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(!sleeve&&s<.095){
+   // Compress the hidden end of the forearm inside the glove. The
+   // first few mm fit the opening. Further inside, leave room for
+   // the fabric to fold back when the wrist bends sharply.
+   const d=.936*(x-.150)+.3333*(y-1.110)-.1135*(z-.014);
+   const t=.038*sst(.004,.022,d)+.14*sst(.021,.044,d);
+   x+=(.232-.922*s-x)*t;y+=(1.139-.332*s-y)*t;z+=(.004+.201*s-z)*t
+  }
   p.setXYZ(i,x+.024*bend-.036*upper,y+.055*bend-.089*upper,z-.032*bend-.036*upper);
-  const weight=sleeve?.5+.5*sst(.345,.487,s):.5*sst(.052,.094,s);
+  const weight=sleeve?.5+.5*sst(.345,.487,s):.5;
   a.setW(i,weight)
  }
  if(!sleeve){
@@ -68,7 +77,7 @@ const rideArms=(()=>{
  const R=PLAIN.u.uReach.value,grip=new THREE.Matrix4(),inv=new THREE.Matrix4(),q=new THREE.Quaternion();
  const W=new V3(),E=new V3(),S=new V3(),line=new V3(),pole=new V3(),v0=new V3(),v1=new V3();
  const rest=[-1,1].map(e=>{
-  const w=new V3(.152,1.111,e*.299),p=new V3(-.111,1.054,e*.371),s=new V3(-.396,1.263,e*.227);
+  const w=new V3(.174,1.118,e*.296),p=new V3(-.111,1.054,e*.371),s=new V3(-.396,1.263,e*.227);
   const d=w.clone().sub(s).normalize(),axis=p.clone().sub(s);
   axis.addScaledVector(d,-axis.dot(d)).normalize();
   return {w,p,s,axis,fore:p.distanceTo(w),upper:p.distanceTo(s)}
@@ -85,12 +94,25 @@ const rideArms=(()=>{
   for(let i=0;i<2;i++){
    const {w,p,s,axis,fore,upper}=rest[i];
    W.copy(w).applyMatrix4(grip);
-   S.copy(s);S.x+=clamp(-bk.gx*.006,-.012,.036);S.y+=bk.sus*.7+bk.seat;
+   const turn=bk.steer;
+   S.copy(s);S.x+=clamp(-bk.gx*.006,-.012,.036)-s.z*turn*.48;
+   S.z+=turn*.048;S.y+=bk.sus*.7+bk.seat;
    line.subVectors(W,S);let d=Math.max(.04,line.length());line.multiplyScalar(1/d);
-   const max=upper+fore-.003;
-   if(d>max){S.addScaledVector(line,d-max);d=max}
+   // The shoulder starts to come forward before the elbow can lock.
+   // Ease into full extension over the last 50 mm of reach.
+   const e=d-(upper+fore-.008);
+   if(e>-.025){
+    const reach=e>.025?e:(e+.025)*(e+.025)*10;
+    S.addScaledVector(line,reach);d-=reach
+   }
    const t=(upper*upper-fore*fore+d*d)/(2*d),h=Math.sqrt(Math.max(0,upper*upper-t*t));
    pole.copy(axis).addScaledVector(line,-axis.dot(line)).normalize();
+   // The elbow follows the grip round, taking some of the turn out
+   // of the wrist. Keep the elbow below the shoulder even
+   // when the straightest possible wrist would put it above the hand.
+   v1.copy(p).applyMatrix4(grip).sub(S);
+   v1.addScaledVector(line,-v1.dot(line));
+   if(v1.lengthSq()>.001) pole.lerp(v1.normalize(),.52).normalize();
    E.copy(S).addScaledVector(line,t).addScaledVector(pole,h);
    bone(R[i*2],p,w,W);bone(R[i*2+1],p,s,S)
   }

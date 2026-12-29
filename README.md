@@ -26,15 +26,17 @@ There are twelve places to find, eleven on a phone. White Horse Bridge answers w
 
 A [robot cyclist](source/tests/routes.mjs) tests the map. It rides every road, path, ramp and bridge with the game's own keys and lists each place where it got stuck, fell, sank into the ground or hit something invisible.
 
-On an M4 Pro the game runs at 120 frames a second in a normal window, and at 60 in 1512 × 860 at Retina sharpness.
+The game adjusts the drawing resolution and effects to the device. On a slow graphics chip, try the [lighter rendering preset](https://parthpm.github.io/wembley-park-3d/?eco). The controls, streets, stadium and places to find stay the same. See the [benchmark instructions](source/README.md) for measuring startup and a ride on your own browser.
 
 ## Controls
 
 | Key | Bike | Drone |
 | --- | --- | --- |
-| W / S | Pedal / brake | Forwards / back |
+| W / S | Pedal / slow down, then reverse | Forwards / back |
+| Q | Brake and hold | |
 | A / D or mouse | Steer | Turn |
 | Shift | 39 mph instead of 28 | Faster |
+| B | Switch between game and road assistance | |
 | Space | Hop | Up |
 | C | Hold to look round | Down |
 | Tab | Take off | Land |
@@ -42,13 +44,17 @@ On an M4 Pro the game runs at 120 frames a second in a normal window, and at 60 
 
 <kbd>1</kbd> to <kbd>5</kbd>: match day, ordinary day, golden hour, night, rain. <kbd>6</kbd> plays a film of ten shots, rendered live. In the stadium, <kbd>1</kbd> to <kbd>5</kbd> change your seat and <kbd>Shift</kbd> zooms in.
 
+Open the map and select **Live weather** to use the time in London, the position of the sun today and local conditions from [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). You can also start with `?live`. The game requests a model estimate for Wembley Park every 15 minutes while active. It never asks for your location. Precipitation is shown as rain. Press the weather button again to return to your previous light, or choose any scene.
+
 <kbd>V</kbd> changes the view, <kbd>N</kbd> turns sound on or off, <kbd>H</kbd> hides the buttons. <kbd>M</kbd> opens the map; click a place to go there.
 
-On a phone, steer with your thumb. The match is shown from the television gantry.
+For a London hire-bike pace, press <kbd>B</kbd> while riding or [start with road assistance](https://parthpm.github.io/wembley-park-3d/?assist=road). The motor tapers off at 15.5 mph. You can still pedal harder or coast downhill. The default keeps the original game speeds.
+
+On a phone, steer with your thumb. Hold **Bike** to change assistance, or tap it to switch views. The match is shown from the television gantry.
 
 ## Run it locally
 
-Download the repository and open `index.html` while online. No server is needed.
+Download the repository, keep `data/` next to `index.html` and open the page in a WebGL 2 browser. The Three.js renderer and its add-ons are included. If your browser blocks local files, run `python3 -m http.server 8000` in the project folder and open [localhost](http://localhost:8000/).
 
 The code is plain JavaScript and [three.js](https://threejs.org). Edit [source/src](source/src/), then rebuild with `bash source/check.sh` (needs Python 3 and Node.js). More in the [source notes](source/README.md).
 

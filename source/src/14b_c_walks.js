@@ -43,6 +43,46 @@ const parkAlong=(re,side,st,ok,skip=.3)=>{for(const l of D.lines){if(!(l.nm&&re.
 /* --- 2. Olympic Way: the middle stays open, as it does in life. What stands between the trees: litter bins, feeder pillars, covers, hire bikes at the ends, the two dark kiosks on the east side (aerial) --- */
 for(let n=312;n<712;n+=13.5){const i=Math.round((n-312)/13.5),c=owX(n);for(const s of[-1,1]){const x=c+s*13.4,q=(i*2+(s>0?1:0))%9;if(q===0)setDown('bin',x,n+6.2,0,{p:-9,r:-9});if(q===3)setDown('pillar',x+s*1.6,n+5.4,s>0?90:-90,{p:-9,r:-9});if(q===5)setDown('cover',x+s*2.2,n+4,90,{p:-9,r:-9,g:.2});if(q===7)group('covers',c+s*11.6,n+3,1.57,{p:-9,r:-9});if((q===2||q===6)&&!(s<0&&n>314&&n<352)/* the hedge by the lawn is there */)bedDown('corten',x+s*2.4,n+6.7,90,{p:-9,r:-9});if(q===4)setDown('cbench',x+s*2.0,n+6.7,90*s,{p:-9,r:-9});if(q===8)setDown('hydrant',x+s*2.6,n+2,-s*90,{p:-9,r:-9})}}
 setDown('totem',-27.45,671.6,0,{p:-9,r:-9,f:.2});// the pale map board by the coffee shop's far corner (p000, p009)
+/* Novotel forecourt. The London Travel Geek photo shows
+   paired Corten planters. Depth estimated from the paving and access road. */
+{
+ const box=PRINT.add('novotel-bed',296,218,(g,w,h)=>{
+  const a=g.createLinearGradient(0,0,w,h);
+  for(const[t,c]of[[0,'#71402c'],[.42,'#92492d'],[.66,'#9b5334'],[1,'#743921']])a.addColorStop(t,c);
+  g.fillStyle=a;g.fillRect(0,0,w,h);
+  for(let j=0;j<230;j++){
+   g.fillStyle=j%2?'rgba(210,144,85,.09)':'rgba(46,30,21,.10)';
+   g.fillRect(hash('nvx'+j)*w,-20,hash('nvw'+j)*4+1,hash('nvh'+j)*h*1.5);
+  }
+  g.fillStyle='#201818';
+  g.beginPath();g.moveTo(118,48);g.bezierCurveTo(146,48,162,41,182,24);
+  g.bezierCurveTo(174,36,151,56,118,48);g.fill();
+  g.font='600 34px Montserrat, sans-serif';g.textAlign='center';
+  if('letterSpacing'in g)g.letterSpacing='3px';g.fillText('NOVOTEL',w/2,97,w*.81);
+ });
+ const leaf=PRINT.add('novotel-hedge',256,48,(g,w,h)=>{
+  g.fillStyle='#192817';g.fillRect(0,0,w,h);
+  for(let j=0;j<950;j++){
+   const x=hash('lhx'+j)*w,y=hash('lhy'+j)*h;
+   const v=Math.round(24+hash('lhs'+j)*37+(1-y/h)*38);
+   g.fillStyle='rgb('+Math.round(v*.69)+','+v+','+Math.round(v*.46)+')';
+   g.fillRect(x,y,1+hash('lhp'+j)*4,1+hash('lhq'+j)*3);
+  }
+ });
+ proto('novBed',(f,hi)=>{
+  const steel=KM('#955438','corten'),green=KM('#34472a','soil');
+  f.box(0,0,0,1.68,.69,.08,GRPH);
+  (hi?f.bev:f.box)(0,0,.07,1.86,.84,1.27,steel,0,.014);
+  f.print(0,-.424,.075,1.855,1.26,box);
+  (hi?f.bev:f.box)(0,0,1.305,1.74,.74,.4,green,0,.047);
+  f.print(0,-.373,1.342,1.66,.326,leaf);
+  if(hi)for(let j=0;j<30;j++){
+   const u=1.62*hash('lh'+j)-.81,v=.58*hash('lv'+j)-.29;
+   f.box(u,v,1.68,.085,.06,.026*hash('lhh'+j)+.012,green,j*.72);
+  }
+ },104,18);
+ for(const[x,n]of[[-3.1,601.43],[-3.17,595.85]])setDown('novBed',x,n,-88.6,{p:-9,r:.15,g:1.14,d:1.3});
+}
 /* BOXPARK's corner at Fulton Road (12 August 2023 and 12 November 2025, two Commons pictures): a tall map board, a low post with the yellow push box, and a row of wrapped bollards on both kerbs, 1.4 m apart, .27 wide, 1.03 m high (the southern row read at its feet through the camera of the second picture; the northern one stands behind that camera).
    The patterns are ours, only their colours are after the pictures. Of the row's middle two stand here, on black cone feet; the two before them (x -11.4 and -12.8) are left out: whoever rides straight on from the start passes at x -11.8. The way through is 3.9 m wide. At the west end the signal already stands where the last one would */
 {const PT=KM('#ffffff','print'),W_=[['#efe0d4','#d9a08f','#a99ab8'],['#c9bf22','#d3215e','#b5184c'],['#dcdad6','#bfc3bd','#cbd8bd'],['#3f9c98','#dcc95c','#c8553c'],['#e6e4d4','#7fa858','#a9b89a'],['#2f7d3e','#ece6b4','#1d5a2d'],['#ecd6d4','#3f8a5a','#2b6a46']].map((c,i)=>PRINT.add('wrap'+i,160,160,(g,w,h)=>{g.fillStyle=c[0];g.fillRect(0,0,w,h);for(let a=0;a<8;a++)for(let b=0;b<7;b++){g.fillStyle=c[1+(a+b*(i&1))%2];g.beginPath();g.ellipse((a+b%2*.5)*20,30+b*21,i===5?6:9,i===5?6:5,(i*.7+b)*(a%2?1:-1),0,7);g.fill()}g.fillStyle='#dfe0de';g.fillRect(0,0,w,26);g.fillStyle='#8b9094';for(const x of[20,100]){g.fillRect(x,12,28,3);g.fillRect(x,18,20,2)}}));
@@ -134,7 +174,8 @@ const BLVN=n=>n>2&&n<108;street(/^Wembley Park Boulevard$/,['seat','hoops','pot'
 /* along the Outlet everything stands outside the pale bands: the roadway between them is clear (photograph of June 2019) */
 ['seat','bin','hoops','seat','pot','cabs','plant','seat','bin','hoops','seat','hire','pot','seat','cabs','bin','seat','plant','hoops','seat'].forEach((k,i)=>{const s=7+i*5.6,e=i&1?1:-1,d=4.15*e,x=-281.97+.606*s+.795*d,n=6+.795*s-.606*d;if(BLVN(n)&&!NER.in(x,n))group(k,x,n,Math.atan2(.795,.606)+(e<0?0:Math.PI),{r:.32,p:-9})});
 /* --- 8. Quintain Living west: The Robinson, Repton Gardens, Beton, Alameda and the Civic Centre's flanks (aerial x -300 to -130, n 290 to 470) --- */
-street(/^(Palace Arts Way|Engineers Way)$/,['hoops','cabs','covers','bin','seat','sign','bolls','hyd','covers','hire','plant'],{st:11});
+// At Olympic Way, two measured rows in 12 replace generic kerb furniture.
+street(/^(Palace Arts Way|Engineers Way)$/,['hoops','cabs','covers','bin','seat','sign','bolls','hyd','covers','hire','plant'],{st:11,in:(x,n)=>n<281||n>300||x< -31||x>12});
 for(const[k,x,n,d]of[['seatplanter',-262.4,440.4,-40],['cbench',-258,436.4,-40],['roundpot',-255.6,441.4,0],['roundpot',-264.6,433.8,0],['cbench',-251.2,443.8,50],['bin',-259.8,444.6,0],['picnic',-257.4,431.2,20],['cbench',-267,390.8,2],['roundpot',-271.2,391,0],['roundpot',-263.2,391,0],['cbench',-259.6,391,0],['bin',-255.4,391.2,0],['hoopb1',-276,391,90],['hoopb3',-277,391,90],['hoopb7',-278,391,90],['hoop',-279,391,90],['seatplanter',-262.2,405.8,90],['cbench',-259.2,399.6,90],['roundpot',-261,412.6,0],['noticeb',-257.6,416.6,90],['cbench',-168.4,398.6,60],['cbench',-164.8,430.6,-35],['bin',-160.2,414.4,0],['logseat',-155.4,420.6,30],['boulder',-149.4,415,0],['cbench',-176.2,384.6,0],['cbench',-158.6,384.4,0],['cbench',-141.2,384.2,0],['roundpot',-168.6,384.6,0],['roundpot',-150.4,384.4,0],['roundpot',-133.6,384.2,0],['bin',-146.2,384.4,0],['hoopb2',-128,384.2,90],['hoopb6',-127,384.2,90],['cbench',-109.6,378.6,0],['roundpot',-104.8,378.8,0],['roundpot',-114.4,378.6,0]])/planter|pot/.test(k)?bedDown(k,x,n,d,{p:.1}):setDown(k,x,n,d,{p:.1});
 // Paul Daisley Garden and the lawns west of it: benches on the path edges, bins, clipped hedging, stones (aerial)
 for(const[k,x,n,d]of[['bench',-216.4,352,90],['bench',-216.4,342,90],['bench',-208.6,347,-90],['bench',-208.6,337,-90],['bench',-216.4,322,90],['bench',-208.6,312,-90],['bin',-216.2,332,0],['noticeb',-219.6,361.6,0],['bench',-292.6,352.6,160],['bench',-279.4,345.8,-120],['bench',-300.6,331.8,60],['bin',-287.4,354.6,0],['picnic',-291.4,336.6,20],['picnic',-284.6,331.4,70],['logseat',-296.4,323.4,20],['boulder',-303.6,340.6,0],['kidslide',-281.2,322.2,40],['goal',-307.4,318.6,80],['picnic',-315.6,325.2,130],['bench',-318.8,339.4,90],['noticeb',-277.4,358.8,0],['bin',-321.6,350.8,0],['hoopb0',-271.6,362.4,90],['hoopb4',-272.6,362.4,90],['binstore',-268.6,345.4,90],['euro3',-268.2,338.8,90],['euro0',-268.4,336.8,92],['shelterb',-267.6,328.8,90],['vent',-268.2,319.4,90],['wheelie1',-268.4,313.4,90],['wheelie0',-268.5,312.6,92],['cbench',-268.2,306.6,90]])setDown(k,x,n,d,{p:.1,f:.4});

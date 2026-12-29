@@ -33,6 +33,11 @@ if(RO.L.length)(()=>{
    float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
    float nv=max(-dot(rd,Ng),0.),F=.085+.915*pow(1.-nv,5.);
    vec3 rf=dist<260.?glassRef(vW+N*1.2,R,dist):skyCol(R)*.7;rf*=1.-.5*uNight;
+   // Tinted transom panes reflect the outside much more strongly than
+   // the clear entrance glass. Keep the occupied ground floor readable.
+   float transom=smoothstep(2.31,2.87,vP.y)*(1.-uNight);
+   F=mix(F,.31+.69*F,transom);
+   rf*=mix(vec3(1.),vec3(.95,1.06,1.11),transom);
    ${/* breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door */''}
    float h=(vP.y-a3.z)/(a3.w-a3.z),ed=min(vP.x-a3.x,a3.y-vP.x);float dt=.012+.030*exp(-h*9.)+.020*exp(-ed*7.)+.016*smoothstep(.55,.95,vn(vec2(vP.x*9.+sd*40.,vP.y*.5)))*(1.-h)+.022*smoothstep(.62,.9,vn(vP*7.+sd*23.))*exp(-pow((vP.y-1.15)*2.2,2.));
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);
@@ -84,6 +89,7 @@ if(RO.L.length)(()=>{
   outgoingLight=col*mix(.80,1.02,uNight)*mix(1.,.72,uWet*(1.-uNight));}
  #include <opaque_fragment>`});
  const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-9;mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.userData.x='room';scene.add(mesh);RO.mesh=mesh;
+ const roomsInOrder=CUT.windows(mesh,2*N);
  /* --- the pen: every part is written through here, in metres: x across to the viewer's right, h up, z into the shop --- */
  const SV=VD_+VB,SP=new Int16Array(SV*4),ST_=new Int16Array(SV*4),SN=new Int8Array(SV*4),SC=new Uint8Array(SV*4),SE=new Uint8Array(SV*4),SI=new Uint32Array(ID_+IB);
  const B={nv:0,ni:0,room:0,x:0,y:0,z:0,c:1,s:0,lay:255,r:255,g:255,b:255,gl:40,em:0,fl:0,rep:1,R:[0,0,1,1],over:0,cap:VD_,capI:ID_};RO.B=B;B.SE=SE;
@@ -124,6 +130,8 @@ if(RO.L.length)(()=>{
  const SL=[],PV=new Uint8Array(NP_),PI2=new Uint8Array(NI_),find=(P,n)=>{let c=0;for(let i=0;i<P.length;i++){c=P[i]?0:c+1;if(c===n){const a=i-n+1;P.fill(1,a,i+1);return a}}return-1};
  const build=(r,k)=>{B.start(r.i,k?VD_:VB,k?ID_:IB);if(!r.plan)RO.plan(r);RO.furnish(r,k);const n=B.nv,nv=Math.ceil(n/PG),ni=Math.ceil(B.ni/PI_);let a=-1,c=-1;for(let t=0;t<40;t++){if(a<0)a=find(PV,nv);if(c<0)c=find(PI2,ni);if(a>=0&&c>=0)break;let w=null;for(const s of SL)if(s.r!==r&&(!w||s.r.d>w.r.d))w=s;if(!w||w.r.d<=r.d){if(a>=0)PV.fill(0,a,a+nv);if(c>=0)PI2.fill(0,c,c+ni);return false}drop(w)}if(a<0||c<0)return false;
   const best={v:a*PG,i:c*PI_,k,r,n:B.ni,pv:nv,pi:ni},o=best.v*4;aP.set(SP.subarray(0,n*4),o);aT.set(ST_.subarray(0,n*4),o);aN.set(SN.subarray(0,n*4),o);aC.set(SC.subarray(0,n*4),o);aE.set(SE.subarray(0,n*4),o);for(const q of AT)q.addUpdateRange(o,n*4),q.needsUpdate=true;
+  best.detail=!!k;best.protrudes=false;
+  for(let i=2;i<n*4;i+=4){if(SE[i]!==1)best.detail=false;if(SP[i]<-200)best.protrudes=true}
   for(let i=0;i<B.ni;i++)IX[best.i+i]=SI[i]+best.v;SL.push(best);r.sl[k]=best;if(B.over){RO.over=(RO.over||0)+1;if(RO.over<=128)(RO.ov??=[]).push([r.s.nm,k,B.over])}r.tri=r.tri||[0,0,0,0];r.tri[k]=B.ni/3;r.tri[k+2]=n;dirty=true;return true};
  const drop=s=>{s.r.sl[s.k]=null;if(!s.k){DT[(s.r.i*TW+2)*4+3]=0;row(s.r.i)}PV.fill(0,s.v/PG,s.v/PG+s.pv);PI2.fill(0,s.i/PI_,s.i/PI_+s.pi);SL.splice(SL.indexOf(s),1);s.r=null;s.n=0;dirty=true};let dirty=false;
  for(const r of RO.L){r.sl=[null,null];r.d=1e9;r.up=0}
@@ -142,7 +150,7 @@ if(RO.L.length)(()=>{
   for(const s of SL)if(!s.k){const o=(s.r.i*TW+2)*4+3;if(DT[o]<1){DT[o]=big?1:Math.min(1,DT[o]+.05);row(s.r.i)}}
   // rooms whose front faces away show nothing: they are left out of the draw list
   let h=0;for(const s of SL)if(s.r&&s.r.see)h=(h*31+s.r.i*2+s.k+7)|0;if(h!==sig[0])dirty=true;sig[0]=h;
-  if(dirty){dirty=false;const L=SL.filter(s=>s.r&&s.r.see).sort((a,b)=>a.r.d-b.r.d);let o=0;const A=ia.array;for(const s of L){if(o+s.n>A.length)break;A.set(IX.subarray(s.i,s.i+s.n),o);o+=s.n}ia.addUpdateRange(0,o);ia.needsUpdate=true;g.setDrawRange(0,o);RO.tris=o/3;RO.n=[L.filter(s=>!s.k).length,L.filter(s=>s.k).length]}
+  if(dirty){dirty=false;const L=SL.filter(s=>s.r&&s.r.see).sort((a,b)=>a.r.d-b.r.d);let o=0;const A=ia.array;roomsInOrder.length=0;for(const s of L){if(o+s.n>A.length)break;roomsInOrder.push(s);A.set(IX.subarray(s.i,s.i+s.n),o);o+=s.n}ia.addUpdateRange(0,o);ia.needsUpdate=true;g.setDrawRange(0,o);RO.tris=o/3;RO.n=[L.filter(s=>!s.k).length,L.filter(s=>s.k).length]}
   const e=performance.now()-t0;RO.ms=Math.max((RO.ms||0)*.98,e);return more};
  window.ROOMS=RO;
 })();

@@ -1,7 +1,20 @@
 /* ---------- city map for reflections: exact ground, distance to the nearest tall thing, and the nearest wall as a true plane ---------- */
 /* one row, one tree or one wall at a time: the build pauses between the calls, and each is a plain function the browser can compile */
 {const cv=U.uH.value.image,W=cv.width,H=cv.height,g0=cv.getContext('2d'),N=W*H,h=new Float32Array(N),ds=new Float32Array(N),pl=new Float32Array(N).fill(-1),off=new Float32Array(N),best=new Float32Array(N).fill(1e9),sx=GW/W,sn=GH/H;
- const first=j=>{const src=g0.getImageData(0,j,W,1).data;for(let i=0,k=j*W;i<W;i++,k++){const g=hT(TR.x0+(i+.5)*sx,TR.n0-(j+.5)*sn)-.6,c=src[i*4]/255*HMAX-10;h[k]=Math.abs(c-g)<1.2?g:c;ds[k]=c-g>2.2?0:60}};for(let j=0;j<H;j++)first(j);
+ // Reuse a narrow strip of the canvas. One read per scanline meant
+ // over 1,600 allocations and as many trips across the canvas boundary.
+ let strip;
+ const first=j=>{
+  const row=j%64;
+  if(!row)strip=g0.getImageData(0,j,W,Math.min(H-j,64)).data;
+  const n=TR.n0-(j+.5)*sn;
+  for(let i=0,k=j*W,p=row*W*4;i<W;i++,k++,p+=4){
+   const g=hT(TR.x0+(i+.5)*sx,n)-.6,c=strip[p]/255*HMAX-10;
+   h[k]=Math.abs(c-g)<1.2?g:c;ds[k]=c-g>2.2?0:60
+  }
+ };
+ for(let j=0;j<H;j++)first(j);
+ strip=null;
  // tree crowns are domes, not drums, so their reflections have a tree's outline
  const dome=q=>{const x=D.T[q],n=D.T[q+1],z=D.T[q+2],r=z*.3,g=hT(x,n);for(let j=Math.floor((TR.n0-n-r)/sn);j<=(TR.n0-n+r)/sn;j++)for(let i=Math.floor((x-r-TR.x0)/sx);i<=(x+r-TR.x0)/sx;i++){if(i<0||j<0||i>=W||j>=H)continue;const e=Math.hypot(TR.x0+(i+.5)*sx-x,TR.n0-(j+.5)*sn-n)/r,k=j*W+i;if(e<1&&h[k]<g+z*.75&&h[k]>g+.5){h[k]=g+z*(.42+.52*Math.sqrt(1-e*e));pl[k]=-20-(g+z*(.42-.12*Math.sqrt(1-e*e)))}}},some=(q,e)=>{for(;q<e;q+=3)dome(q)};for(let q=0;q<D.T.length;q+=300)some(q,Math.min(D.T.length,q+300));
  // two-sweep distance transform

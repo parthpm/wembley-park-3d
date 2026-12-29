@@ -4,6 +4,7 @@
    plane over its top edge. OCC.hid(ball): is it wholly inside one of these spaces? That is exact and errs only on the side of drawing, so nothing pops: whatever comes round a corner has been
    there for a while already. ?nohid switches it off. */
 const OCC={on:!Q.has('nohid'),bare:()=>false/* places from which the town's walls are not drawn, so they hide nothing: inside the ground (17d_a_bowl.js) */,n:0,MOST:LITE?6:10,P:new Float64Array(16*10),e:new V3(1e9,0,0),hid(x,y,z,r){const P=OCC.P;for(let k=0,j=0;k<OCC.n;k++,j+=16)if(P[j]*x+P[j+1]*z+P[j+2]>r&&P[j+3]*x+P[j+4]*z+P[j+5]>r&&P[j+6]*x+P[j+7]*z+P[j+8]>r&&P[j+9]*x+P[j+10]*y+P[j+11]*z+P[j+12]>r)return true;return false}};
+OCC.sky=Q.has('nohorizon')?null:streetHorizon();
 {const L=[];for(const b of D.B){if(b.rf||b.hm||b.k==='canopy'||b.k==='construction'||b.unit||b.low||b.h?.length||LMK.has(b.n)||/BOXPARK|Red Parking|Civic|Pixar|Depot/.test(b.n)||b.t-b.b<9)continue;const o=pts(b.dp||b.p),A=Math.abs(THREE.ShapeUtils.area(o));if(A<180)continue;const x=o.reduce((s,p)=>s+p.x,0)/o.length,n=o.reduce((s,p)=>s+p.y,0)/o.length;if(!(x>TR.x0+90&&x<TR.x0+GW-90&&n<TR.n0-90&&n>TR.n0-GH+90))continue;L.push({b,o,A,x,n,R:Math.max(...o.map(p=>Math.hypot(p.x-x,p.y-n))),c:undefined})}
  // the largest box in a building: a net of squares along its longest wall, the largest rectangle of squares that are all inside
  const box=q=>{const{o,b}=q;let c=1,s=0,m=0;for(let i=0;i<o.length;i++){const p=o[i],r=o[(i+1)%o.length],l=Math.hypot(r.x-p.x,r.y-p.y);if(l>m){m=l;c=(r.x-p.x)/l;s=(r.y-p.y)/l}}
@@ -16,8 +17,15 @@ const OCC={on:!Q.has('nohid'),bare:()=>false/* places from which the town's wall
  const S=[],W=[],byWeight=(a,b)=>b.weight-a.weight;let ready=0,early=14;
  OCC.L=L;OCC.set=(p,cut)=>{if(!OCC.on||OCC.bare(p)){OCC.n=ready=0;return}if(ready===OCC.MOST&&OCC.e.equals(p))return;OCC.n=0;OCC.e.copy(p);let make=window.PLAY||SLO.full?cut?40:1:early;early=0;S.length=W.length=0;const weigh=(q,d,top)=>q.R*Math.max(4,top-p.y+30)/Math.max(8,d+q.R*.5)**2;ready=OCC.MOST;for(const q of L){const d=Math.hypot(q.x-p.x,q.n+p.z)-q.R;if(d>420)continue;if(q.c===undefined){q.weight=weigh(q,d,q.b.t-1.2);W.push(q);continue}if(!q.c||d<-q.R*.9)continue;q.weight=weigh(q,d,q.c[8]);S.push(q)}
   if(W.length){if(make)W.sort(byWeight);for(const q of W){if(!make){ready=0;break}make--;q.c=box(q);if(q.c&&Math.hypot(q.x-p.x,q.n+p.z)>=q.R*.1)S.push(q)}}
-  S.sort(byWeight);const P=OCC.P,x=p.x,z=p.z,y=p.y;let n=0;for(let k=0;k<S.length&&n<OCC.MOST;k++){const c=S[k].c;/* the outermost corners as seen from the eye: every other corner lies between them */let l=-1,r=-1;for(let i=0;i<8;i+=2){let L_=true,R_=true;for(let j=0;j<8;j+=2){if(j===i)continue;const t=(c[i]-x)*(c[j+1]-z)-(c[i+1]-z)*(c[j]-x);if(t<0)L_=false;if(t>0)R_=false}if(L_)l=i;if(R_)r=i}if(l<0||r<0||l===r)continue;
-    const ax=c[l]-x,az=c[l+1]-z,bx=c[r]-x,bz=c[r+1]-z,la=Math.hypot(ax,az),lb=Math.hypot(bx,bz);if(la<1||lb<1)continue;const j=n*16;
+  S.sort(byWeight);const P=OCC.P,x=p.x,z=p.z,y=p.y;
+  const sky=OCC.sky;
+  if(sky)sky.reset(p);
+  let n=0;
+  for(let k=0;k<S.length&&(n<OCC.MOST||sky&&k<64);k++){const c=S[k].c;/* the outermost corners as seen from the eye: every other corner lies between them */let l=-1,r=-1;for(let i=0;i<8;i+=2){let L_=true,R_=true;for(let j=0;j<8;j+=2){if(j===i)continue;const t=(c[i]-x)*(c[j+1]-z)-(c[i+1]-z)*(c[j]-x);if(t<0)L_=false;if(t>0)R_=false}if(L_)l=i;if(R_)r=i}if(l<0||r<0||l===r)continue;
+    const ax=c[l]-x,az=c[l+1]-z,bx=c[r]-x,bz=c[r+1]-z,la=Math.hypot(ax,az),lb=Math.hypot(bx,bz);if(la<1||lb<1)continue;
+    if(sky)sky.insert(ax,az,bx,bz,c[8]);
+    if(n>=OCC.MOST)continue;
+    const j=n*16;
     // to the right of the left edge, to the left of the right edge
     P[j]=-az/la;P[j+1]=ax/la;P[j+2]=-(P[j]*x+P[j+1]*z);P[j+3]=bz/lb;P[j+4]=-bx/lb;P[j+5]=-(P[j+3]*x+P[j+4]*z);
     let nx=-(c[r+1]-c[l+1]),nz=c[r]-c[l];const ln=Math.hypot(nx,nz);nx/=ln;nz/=ln;let dd=(c[l]-x)*nx+(c[l+1]-z)*nz;if(dd<0){nx=-nx;nz=-nz;dd=-dd}if(dd<.5)continue;P[j+6]=nx;P[j+7]=nz;P[j+8]=-(nx*c[l]+nz*c[l+1]);

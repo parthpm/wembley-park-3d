@@ -25,14 +25,18 @@
    if(way){const c=.0675,E=[x0+nx*c,n0+nn*c],F_=[x1+nx*c,n1+nn*c],[a,b]=sg>0?[E,F_]:[F_,E],yt=y+2.4715+dh;sheet(a,b,y+2.415+dh,y+2.472+dh,nx,nn,u,L,0,3,-1);const T_=p=>[p[0]-nx*.135,p[1]-nn*.135];for(const p of[a,b,T_(b),a,T_(b),T_(a)]){P.push(p[0],yt,-p[1]);Nn.push(0,1,0);U_.push(0,.5);C_.push(3,-1);G_.push(0,1,0)}}}
   u+=L;id+=k}
  if(P.length){const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',P,3],['normal',Nn,3],['aU',U_,2],['aK',C_,2],['aG',G_,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));const m0=M(0xffffff,.62,0,{side:0});m0.userData.u={uArt:{value:at}};
-  const m=patch(m0,'attribute vec2 aU,aK;attribute vec3 aG;varying vec2 vU,vK;varying vec3 vG,vW,vNw;','vU=aU;vK=aK;vG=aG;vW=transformed;vNw=normal;','varying vec2 vU,vK;varying vec3 vG,vW,vNw;uniform sampler2D uArt;float hGl;vec3 hN;'+LMG,{'color_fragment':`#include <color_fragment>
+  const m=patch(m0,'attribute vec2 aU,aK;attribute vec3 aG;varying vec2 vU;flat varying vec2 vK;flat varying vec3 vG;varying vec3 vW,vNw;','vU=aU;vK=aK;vG=aG;vW=transformed;vNw=normal;','varying vec2 vU;flat varying vec2 vK;flat varying vec3 vG;varying vec3 vW,vNw;uniform sampler2D uArt;float hGl;vec3 hN;'+LMG,{'color_fragment':`#include <color_fragment>
    float x=vU.x,v=vU.y,W=vG.y,u=vG.x+x,px=fwidth(x)+1e-4,py=fwidth(v)+1e-4,ap=max(px,py),h=h21(vec2(vG.z,3.7)),h2=h21(vec2(vG.z,11.3)),h3=h21(vec2(vG.z,29.1)),jx=min(x,W-x),xc=x-W*.5;vec3 wr=texture(tA,vec3(u/8.+h*.4,-v/8.+h2*.3,${WEAR.wall}.)).rgb,nr_=texture(tA,vec3(vec2(u,v)/3.1,${WEAR.near}.)).rgb;float g=dot(texture(tA,vec3(vec2(v,u*.35)/1.3+h,3.)).rgb,vec3(.333));vec3 c;hGl=.6;
    if(vK.x<.5){c=mix(vec3(.022,.095,.235),vec3(.034,.118,.265),h);c=mix(c,vec3(.024,.080,.19),step(.86,h2));c*=.90+.20*vn(vec2(u*.6,v*1.3));
     vec2 rc=vec2(xc-.12*(h-.5),v-.75-1.0*h2);float ro=step(.70,h3)*smoothstep(.035,-.035,max(abs(rc.x)-.30-.012*vn(vec2(v*14.,h*9.)),abs(rc.y)-.24-.16*h-.016*vn(vec2(u*17.,h*7.))));c=mix(c,c*1.35+vec3(.012,.02,.03),ro*(.4+.4*vn(vec2(u*5.,v*2.))));
     ${/* filler, low down */''}
     float sc_=smoothstep(.60,.72,vn(vec2(u*1.1,v*1.9))*.62+vn(vec2(u*7.,v*5.))*.38)*smoothstep(1.0,.25,v);c=mix(c,vec3(.20,.20,.18),sc_*.28);}
    else if(vK.x<1.5){float st=fract((u-v*1.06)/1.72),e=ap*.5;c=mix(vec3(.020,.020,.022),vec3(.72,.71,.68),smoothstep(.5+e,.5-e,abs(st-.5)*2.));hGl=.8;}
-   else if(vK.x>3.5){c=texture2D(uArt,vec2((vK.y+x/W)*.1,clamp((v-.12)/2.4,.01,.99)*.49)).rgb;hGl=1.;}
+   else if(vK.x>3.5){
+    vec2 label=vec2((vK.y+x/W)*.1,(v-.12)/2.4*.49);
+    c=textureGrad(uArt,vec2(label.x,clamp(label.y,.0049,.4851)),dFdx(label),dFdy(label)).rgb;
+    hGl=1.;
+   }
    else if(vK.x>2.5){c=vec3(.03+.02*vn(vW.xz*5.));}
    else{c=mix(vec3(.34,.245,.15),vec3(.42,.31,.19),h)*(.75+.5*g);float bt=min(abs(v-.35),min(abs(v-1.2),abs(v-2.1)));c=mix(c,vec3(.36,.27,.17)*(.8+.4*h),smoothstep(.055,.045,bt));c*=1.-.35*smoothstep(.09,.05,bt)*smoothstep(.045,.055,bt);hGl=0.;}
    float bk=step(vK.x,2.5)+step(3.5,vK.x);
@@ -42,8 +46,15 @@
     float sf=smoothstep(.60,.80,vn(vec2(u*3.1,v*34.+h*20.)))*smoothstep(.48,.70,vn(vec2(u*.9,v*2.3)+5.))*smoothstep(1.5,.7,v)*step(.2,v);c=mix(c,mix(c*.5,c+.12,step(.5,h2)),sf*.55*(1.-smoothstep(.004,.02,py)));c*=1.-.5*nr_.r*smoothstep(1.4,.2,v);
     float ft=.12+.30*vn(vec2(u*1.6,2.))+.12*vn(vec2(u*7.,5.)),dt_=.72*smoothstep(ft+.26,ft*.4,v);c=mix(c,vec3(.17,.145,.11),dt_);hGl*=1.-dt_;hGl*=1.-.4*wr.r;}
    ${/* notices: square to the sheet, wholly inside it, held by four screws */''}
-   if(vK.x<.5&&vK.y>-.5){float k=vK.y;vec2 hs=k<.5?vec2(.42,.566):vec2(.32,.225),q=vec2(xc-(h2-.5)*.12,v-(k<.5?1.42:1.62));q=mat2(.9999,.0140*(h-.5),-.0140*(h-.5),.9999)*q;vec2 a=abs(q)-hs;float in_=smoothstep(ap*.6,-ap*.6,max(a.x,a.y));c*=1.-.35*smoothstep(.02,.0,max(a.x+.006,a.y-.012))*(1.-in_);
-    vec2 t=q/hs*.5+.5;vec4 rc=k<.5?vec4(0.,.5,.18555,1.):vec4(k*.25,.6484,k*.25+.25,1.);vec3 b=texture2D(uArt,mix(rc.xy+.001,rc.zw-.001,clamp(t,0.,1.))).rgb;b*=.80;b*=1.-wr.r*.45;b*=1.-.6*smoothstep(.007+ap,.004,length(abs(a)-vec2(.022)));c=mix(c,b,in_);hGl=mix(hGl,.8,in_);}
+   if(vK.x<.5&&vK.y>-.5){float k=vK.y;vec2 hs=k<.5?vec2(.42,.566):vec2(.32,.225),q=vec2(xc-(h2-.5)*.12,v-(k<.5?1.42:1.62));q=mat2(.9999,.0140*(h-.5),-.0140*(h-.5),.9999)*q;vec2 a=abs(q)-hs;float in_=smoothstep(0.,min(.015,ap*.65),-max(a.x,a.y));c*=1.-.35*smoothstep(.02,.0,max(a.x+.006,a.y-.012))*(1.-in_);
+    vec2 t=q/hs*.5+.5;vec4 rc=k<.5?vec4(0.,.5,.18555,1.):vec4(k*.25,.6484,k*.25+.25,1.);
+    // Evaluate the footprint before clipping to the print. Both derivatives
+    // would vanish at the corners, which produces NaNs on some GL drivers.
+    vec2 uv=mix(rc.xy+.001,rc.zw-.001,t),dx=dFdx(uv),dy=dFdy(uv);
+    if(in_>0.){
+     vec3 b=textureGrad(uArt,uv,dx,dy).rgb;b*=.80;b*=1.-wr.r*.45;b*=1.-.6*smoothstep(.007+ap,.004,length(abs(a)-vec2(.022)));c=mix(c,b,in_);hGl=mix(hGl,.8,in_);
+    }
+   }
    diffuseColor.rgb=c*(1.-.25*uWet);float gvis=texture2D(uVis,gUV(vW.xz+vNw.xz*1.3)).r;
    ${/* each sheet leans up to a third of a degree and bellies between its fixings */''}
    {vec3 T_=vec3(vNw.z,0.,-vNw.x);float ed=smoothstep(.03,.0,jx)*sign(xc)*.12;hN=normalize(vNw+T_*((h-.5)*.012+xc*(h2-.5)*.030-ed+(vn(vec2(u*1.3,v*.9))-.5)*.016)+vec3(0.,(h3-.5)*.012+(v-1.2)*(h-.5)*.016+(vn(vec2(u*1.1,v*1.4)+3.)-.5)*.016,0.));}`,

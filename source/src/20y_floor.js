@@ -7,8 +7,13 @@
    The eye sees brightness finely and colour coarsely. So brightness is kept at full size, one byte a point, and colour, roughness and holes in a second store of a quarter of the points each way:
    13 MB together instead of 40, and nobody can tell.
    In the rain the ground mirrors the town and needs its full program: then, and until the store is painted for the first time, everything is as before. */
-/* Computers have it as well, with finer and more points: on a fine screen the ground alone took 4 of 27 ms */const FLOOR={on:PHONE?!!PHONE.floor:!Q.has('nofloor'),st:{px:0,rects:0,full:0},ok:false,min:0};
-if(FLOOR.on){const[N,MM,L]=PHONE?PHONE.floor:[2048,2,11],T0=MM/1000,G=64,K=.46,LEAD=.32,
+/* Computers have it as well, with finer and more points: on a fine screen the ground alone took 4 of 27 ms */
+ // The full paving shader is already available in the first frame.
+ // CPU rasterisers can spend over a minute compiling the second copy
+ // for an array target. The browser can lose its GL context before it
+ // draws one pixel. Keep the full material for those devices.
+const FLOOR={on:(!SOFTWARE||Q.has('floor'))&&(PHONE?!!PHONE.floor:!Q.has('nofloor')),st:{px:0,rects:0,full:0},ok:false,min:0};
+if(FLOOR.on){const[N,MM,L]=PHONE?PHONE.floor:ECO?[1024,3,10]:[2048,2,11],T0=MM/1000,G=64,K=.46,LEAD=.32,
  Q4=4,rl=new THREE.WebGLArrayRenderTarget(N,N,L,{depthBuffer:false}),rc=new THREE.WebGLArrayRenderTarget(N/Q4,N/Q4,L,{depthBuffer:false}),
  F={uFl:{value:rl.texture},uFr:{value:rc.texture},uFc:{value:new THREE.Vector4()},uFn:{value:0}},
  R={uR:{value:new THREE.Vector4()},uTx:{value:T0},uFar:{value:6},uHole:{value:0},uDeck:{value:0},uPart:{value:0},uCore:{value:tCore},uBig:{value:tBig}},

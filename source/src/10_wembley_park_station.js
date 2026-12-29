@@ -55,7 +55,7 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
   for(const[s,t]of[[-13.3,9.9],[W+2,8.3]]){const p=SP(s,t),g=hT(p[0],p[1]),y=13.0;tube(T3(s,t,g-.2),T3(s,t,g+5),.16);tube(T3(s,t,g+5),T3(s,t,y),.12);for(let k=0;k<8;k++){const f=k/8*Math.PI*2,c=Math.cos(f)*(k&1?1.35:.95),q=Math.sin(f)*(k&1?1.05:.7),z=y+.1+.3*(k&1);tube(T3(s,t,y-.15),T3(s+c,t+q,z),.035);bx(RSTL,s+c,t+q,z,.46,.34,.17,K('#34383a'));bx(RAIL_LIT,s+c,t+q,z-.02,.36,.24,.02,K('#ffe9c4'))}PLOB.push([p[0],p[1],.24])}
   tube(T3(W+.75,L-.3,2.15),T3(W+.75,L-.3,14.4),.5)/* the concrete column under the mast */;flushTint('#a9adac')}
  /* the canopy (p045): a thin straight edge high over the head of the steps, level, about 14 m; dark beams fan out from the hall and white cloth hangs in soft folds between them. A light truss lies on top with the name standing free before it */
- {const S0=-18.1,S1=27,TB=23,F_=s=>[15.54-.0683*s,14.8],PT=(s,q,g=0)=>{const[t,y]=F_(s);return[s+.27*(25-s)*q,lerp(t,TB,q),y-1.35*q-g]},cA=K('#b0a28d'),cB=K('#8a7d6d'),BL=K('#2a2e31'),nb=9,m=8,VV=p=>V(p[0],p[1],p[2]);
+ {const S0=-18.1,S1=27,TB=23,F_=s=>[15.54-.0683*s,14.8],PT=(s,q,g=0)=>{const[t,y]=F_(s);return[s+.27*(25-s)*q,lerp(t,TB,q),y-1.35*q-g]},cA=K('#c5bca9'),cB=K('#a89e89'),BL=K('#2a2e31'),nb=9,m=8,VV=p=>V(p[0],p[1],p[2]);
   for(let k=0;k<nb;k++){const a0=lerp(S0,S1,k/nb),a1=lerp(S0,S1,(k+1)/nb),sg=(f,q)=>.42*Math.sin(f*Math.PI)*(.35+.65*q);for(let i=0;i<m;i++){const f0=i/m,f1=(i+1)/m,s0=lerp(a0,a1,f0),s1=lerp(a0,a1,f1),c=cA.clone().lerp(cB,.5-.5*Math.cos((f0+f1)*Math.PI*1)*(i<m/2?1:-.3));for(const[q0,q1]of[[0,.5],[.5,1]])RINT.quad(VV(PT(s1,q0,sg(f1,q0))),VV(PT(s0,q0,sg(f0,q0))),VV(PT(s0,q1,sg(f0,q1))),VV(PT(s1,q1,sg(f1,q1))),c)}}
   {const B1=PT(S1,1,-.3),B0=PT(S0,1,-.3),Q=STN.roof;R.poly(Q.map(q=>new THREE.Vector2(...q)),[],15.12,K('#b4b7b5'));for(let i=1;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length];RSTL.quad([p[0],13,-p[1]],[q[0],13,-q[1]],[q[0],15.12,-q[1]],[p[0],15.12,-p[1]],K('#8f9496'))}for(const[p,q,d]of[[PT(S0,0),PT(S1,0),0]]){RSTL.quad(V(p[0],p[1]-.06,p[2]-.02),V(q[0],q[1]-.06,q[2]-.02),V(q[0],q[1]-.06,q[2]+.3),V(p[0],p[1]-.06,p[2]+.3),K('#8f9496'));RSTL.quad(V(p[0],p[1]-.08,p[2]+.2),V(q[0],q[1]-.08,q[2]+.2),V(q[0],q[1]-.08,q[2]+.32),V(p[0],p[1]-.08,p[2]+.32),K('#dfe1df'))}
    // closed at the back, down from the ceiling of the hall
@@ -66,7 +66,12 @@ function sign(text,w,h,opt={}){const[c,g]=canv(1024,Math.round(1024*h/w));g.fill
   for(const[ch,m]of[['W',-10.6],['E',-8.55],['M',-6.7],['B',-4.75],['L',-3.1],['E',-1.6],['Y',.05],['P',2.95],['A',4.75],['R',6.75],['K',8.75]]){const s=8.45+(m-8.75)*.945,[t,y]=F_(s),r=RSGN.letters[ch],h=1.62,pw=h*r[2]/r[3];for(const o of[0,.05,.1]){const p=SP(s,t-.3+o);RSG.put(r,p[0],y+.05,p[1],A,pw,h,true)}for(const o of[-.3,.3])tube(T3(s+o,t-.18,y+.2),T3(s+o,t+.1,y+.2),.02)}
   const rs=17.2,[rt,ry]=F_(rs);{const p=SP(rs,rt+.1);RSG.put(RSGN.under,p[0],ry+.95,p[1],A,2.45,2.04,true);tube(T3(rs,rt+.2,ry+.3),T3(rs,rt+.2,ry+1.1),.05)}
   // concrete column at the head of the steps, the white mast on it, and the stays
-  const mx=W+.75,mt=L-.3,mast=T3(mx,mt,27);{const g=new THREE.CylinderGeometry(.07,.42,23.4,16).translate(0,11.7,0),m=new THREE.Mesh(g,white);m.position.set(...V(mx,mt,13));m.castShadow=true;scene.add(m);const p=SP(mx,mt);PLOB.push([p[0],p[1],.55]);}for(const s of[13.5,17,20.5,23.5,-3,2.5])tube(top(s),mast,.022);for(const q of[T3(4,38,14),T3(14,40,14)])tube(q,mast,.022);
+  const mx=W+.75,mt=L-.3,mast=T3(mx,mt,27);{const g=new THREE.CylinderGeometry(.07,.42,23.4,16).translate(0,11.7,0),m=new THREE.Mesh(g,white);m.position.set(...V(mx,mt,13));m.castShadow=true;scene.add(m);const p=SP(mx,mt);PLOB.push([p[0],p[1],.55]);}// Cables terminate on a collar below the tip of the station mast.
+  for(const y of[26.75,27.18])tube(T3(mx,mt,y),T3(mx,mt,y+.063),.277);
+  flushTint('#dfe2e2');
+  for(const s of[13.5,17,20.5,23.5,-3,2.5])tube(top(s),mast,.022);
+  for(const q of[T3(4,38,14),T3(14,40,14)])tube(q,mast,.022);
+  latticeRuns();
   tube(T3(W+12,15.6,hT(...SP(W+12,15.6))-.2),T3(W+12,15.6,14.8),.11);
   flushTint('#dfe2e2')}
  // blue name beam on white posts at the head of the steps, gate line and ticket hall behind it

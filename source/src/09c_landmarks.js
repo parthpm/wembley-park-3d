@@ -6,22 +6,25 @@
   /* Novotel. The front to Olympic Way panel by panel from an elevation (Geograph 5856114, 2018), sizes from the solved photograph of 15 April 2024 and one from the south of March 2025:
      32 columns of 1.985 m; nine storeys of 2.9 m in the north wing, seven under the notch, ten in the tall wing. Every column is boarded, and every second pair of storeys carries a wedge:
      a flat terracotta face that leaves the wall at its north edge, and the windows in the return, looking south. So one sees panels coming from the station and windows coming from the stadium */
-  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=5.3,B0=3.76,NC=32,TAN=['#ba8366','#b67e60','#be8668'].map(K),BRD=['#543529','#654334','#7d543f'].map(K),DK=K('#211d1c'),GRY=K('#4a4d50'),BAND=K('#44484c'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
+  // Novotel London Wembley, London Travel Geek. With a storey at
+  // 2.90 m, the lowest wedge is 7.36 m above the paving, and the lobby
+  // glass goes up about 4.9 m. Both heights include a shallow plinth.
+  const f0=nov.f0??nov.b,CW=1.985,FH=2.9,BT=7.10,B0=5.42,NC=32,TAN=['#ba8366','#b67e60','#be8668'].map(K),BRD=['#864f40','#975e49','#a5644d'].map(K),DK=K('#292833'),GRY=K('#4a4d50'),BAND=K('#424855'),STL=K('#69716f'),WHR=K('#d3d4d1'),RF=K('#8d8a84'),
    UN=16*CW,UT=22*CW,nw=[9.8,607.1],ne=[28,607.9],se=[28.5,560.2],sw=[11.4,542.3],W=frame(...nw,...sw,f0),L=W.L,nN=607.1-UN,nT=607.1-UT,tall=u=>37.7-(u-UT)*.04,top=c=>c<16?33.2:c<22?26.9:tall((c+.5)*CW),
-   strip=(g,u0,u1,y0,h0,h1,r,o=.03)=>{const c=BRD[r*3|0];F.part([g.P(u0+.035,o,y0),g.P(u1-.035,o,y0),g.P(u1-.035,o,h1),g.P(u0+.035,o,h0)],g.dir(0,1,0),9,c,c,u1-u0-.07,Math.max(h0,h1)-y0,{wk:1,seed:1+r*3%1,hl:h0-y0,hr:h1-y0})},
+   strip=(g,u0,u1,y0,h0,h1,r,o=.03)=>{const c=BRD[r*3|0];F.part([g.P(u0+.035,o,y0),g.P(u1-.035,o,y0),g.P(u1-.035,o,h1),g.P(u0+.035,o,h0)],g.dir(0,1,0),9,c,c,u1-u0-.07,Math.max(h0,h1)-y0,{wk:1,seed:1.01+r*.99,hl:h0-y0,hr:h1-y0})},
    sheet=(g,u0,u1,y0,h0,h1,c,o=0)=>F.part([g.P(u0,o,y0),g.P(u1,o,y0),g.P(u1,o,h1),g.P(u0,o,h0)],g.dir(0,1,0),9,c,c,u1-u0,Math.max(h0,h1)-y0,{hl:h0-y0,hr:h1-y0}),
    cope=(g,u0,u1,h0,h1,c=GRY)=>{F.part([g.P(u0,.12,h0-.12),g.P(u1,.12,h1-.12),g.P(u1,.12,h1+.12),g.P(u0,.12,h0+.12)],g.dir(0,1,0),9,c,c,u1-u0,.24);F.part([g.P(u0,.12,h0+.12),g.P(u1,.12,h1+.12),g.P(u1,-.45,h1+.12),g.P(u0,-.45,h0+.12)],[0,1,0],9,c,c,u1-u0,.57)};
   // ground floor: one grid of glass, slats over it, the grey band; the same foot all round
-  const glass=ST(8,2,'#34383b','#262b2e',{bw:CW,fh:B0-.7,ww:.95,wh:.93,wk:0,fc:0}),plain=ST(8,3,'#6c3a2b','#403a37',{bw:3.05,fh:FH,ww:.36,wh:.66,wk:4,fc:3});
+  const glass=ST(8,2,'#34383b','#262b2e',{bw:CW*.75,fh:B0-.7,ww:.95,wh:.93,wk:0,fc:0}),plain=ST(8,3,'#6c3a2b','#403a37',{bw:3.05,fh:FH,ww:.36,wh:.66,wk:4,fc:3});
   for(const[a,b]of[[nw,sw],[sw,se],[se,ne],[ne,nw]]){wall(...a,...b,f0-3,f0+.02,ST(8,1,'#6f6a62','#555',{ww:0}));{const k=WALLS.length;F.wall(...a,...b,f0,f0+B0-.7,glass,0,9);WALLS.length=k}const g=frame(...a,...b,f0);g.face(-.02,g.L+.02,.05,B0-.7,B0,12,GRY,GRY);g.box(-.1,g.L+.1,0,.26,B0,BT,BAND,1)}
   for(let c=1;c<NC;c+=1)W.face(c*CW-.012,c*CW+.012,.27,B0+.03,BT-.03,9,DK);
   // the front
   sheet(W,0,UN,BT,33.2,33.2,DK);sheet(W,UN,UT,BT,26.9,26.9,DK);sheet(W,UT,L,BT,tall(UT),tall(L),DK);
   for(let c=0;c<=NC;c++){const u0=c*CW,u1=c<NC?u0+CW:L,T0=c<22?top(c):tall(u0),T1=c<22?T0:tall(u1),kt=c<16?9:c<22?7:10;let y=BT,r=0;const seg=h=>{if(h-y>.15)strip(W,u0,u1,y,h,h,hash('nb'+c+'_'+(r++)))};
-   if(c<NC)for(let k=[1,-1,2,0][c&3];k<kt;k+=4){const k0=Math.max(k,0),k1=Math.min(k+2,kt),y0=BT+k0*FH,y1=BT+k1*FH;seg(y0);y=y1;
+   if(c<NC)for(let k=[1,-1,2,0][c&3];k<kt;k+=4){const k0=Math.max(k,0),k1=Math.min(k+2,kt),y0=BT+k0*FH,y1=Math.min(BT+k1*FH,T0-.12,T1-.12);seg(y0);y=y1;
     const m=u0+CW*.52,D=.98,b1=u1-.03,b0=u0+.03,t=TAN[hash('nt'+c+k)*3|0],ts=lum(t,.72);
     W.side(b0,.05,m,D,y0,y1,9,t,t,{wk:2});W.side(m,D,b1,.05,y0,y1,9,ts,t);
-    {const dx=b1-m,dy=.05-D,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,q=(e,z)=>[m+dx*e+nx*z,D+dy*e+ny*z],A=q(.10,.02),B=q(.93,.02),A2=q(.14,.035),B2=q(.89,.035);W.side(...A,...B,y0+.14,y1-.14,9,GRY,GRY);for(let j=k0;j<k1;j++)W.side(...A2,...B2,BT+j*FH+.32,BT+j*FH+2.5,8,GRY,GRY,{ww:.97,wh:.985,wk:3,seed:hash('nv'+c+'_'+j),H:9,x:3})}
+    {const dx=b1-m,dy=.05-D,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,q=(e,z)=>[m+dx*e+nx*z,D+dy*e+ny*z],A=q(.10,.02),B=q(.93,.02),A2=q(.14,.035),B2=q(.89,.035);W.side(...A,...B,y0+.14,y1-.14,9,GRY,GRY);for(let j=k0;j<k1;j++)W.side(...A2,...B2,BT+j*FH+.32,Math.min(y1-.2,BT+j*FH+2.5),8,GRY,GRY,{ww:.97,wh:.985,wk:3,seed:hash('nv'+c+'_'+j),H:9,x:3})}
     F.part([W.P(b0,.05,y0),W.P(b1,.05,y0),W.P(b1,.05,y0),W.P(m,D,y0)],[0,-1,0],9,lum(t,.45),t,1.9,.9);F.part([W.P(b0,.05,y1),W.P(m,D,y1),W.P(b1,.05,y1),W.P(b1,.05,y1)],[0,1,0],9,lum(t,.9),t,1.9,.9)}
    if(T0-y>.15)strip(W,u0,u1,y,T0,T1,hash('nb'+c+'_'+r))}
   cope(W,0,UN,33.2,33.2);cope(W,UN,UT,26.9,26.9);cope(W,UT,L,tall(UT),tall(L));
@@ -63,7 +66,7 @@
     const y=j*fh+.14,gl={ww:.985,wh:.97,wk:1,H:6,seed:hash(p.y+j)};
     g.face(bay-.83,bay+.83,.57,y+.08,y+2.76,8,frameC,frameC,gl);
     for(const side of[-1,1]){const edge=bay+side*.93;g.side(edge,0,edge,.54,y+.08,y+2.76,8,frameC,frameC,gl)}
-    for(const centre of pair?[.245,.755]:[.5+inward*.04]){
+    for(const centre of pair?[.245,.755]:[inward<0?.624:.54]){
      const short=!pair&&j%2===1,w=pair?7.15:short?3.7:8.1,d=1.62,u=g.L*centre+(short?inward*2.2:0);
      const side=pair?(j+(centre<.5?1:0))%2?1:-1:inward,edge=u+side*w*.5;
      trays.push([g.X(u,0),b.b+y,g.N(u,0),a,w,hash(p.x+j+centre)>.46?'#afc2c1':'#8b9e9e',1,d,'#594b3f']);

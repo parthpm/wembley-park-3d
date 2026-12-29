@@ -1,7 +1,7 @@
 /* ---------- London Designer Outlet: which unit is where ----------
    Unit numbers, levels and order along each front: the centre's own store guide, November 2026 (londondesigneroutlet.com, "Centre Map" PDF).
    The laser map had draped the upper walkways over the roofs (up to 31 m); they are taken out here and built as level galleries in 16c_shops.js.
-   Units that open onto the malls inside (Costa, ProCook, Trespass, The Body Shop, Lindt, Las Iguanas and others) are left off the outside walls. */
+   Shops in the covered east-west mall appear in 16c_shops. Units on other internal malls are left off the outside walls. */
 D.ribs=D.ribs.filter(r=>!(r.c==='footway'&&r.p.every((v,i)=>i%2?v>91&&v<121:v>-385&&v<-230)));
 // name, x, n, kind, width, level (0 ground, 1 and 2 up), 1 = under a gallery
 const OUTLET=[
@@ -18,7 +18,7 @@ const OUTLET=[
  // the walkway along the west side is already at Level 1
  ['The Fragrance Shop',-337,61,'cosmetics',6.2,0],['Chapelle Jewellery',-336.7,50,'jewelry',6.4,0],['Clarks',-336,21,'shoes',10,0],['Superdry',-360,65,'clothes',8.6,0],['Villeroy & Boch',-359,55.4,'gift',6.4,0],['The Label Yard',-358.2,47,'clothes',6.4,0],['Le Creuset',-357.5,39.4,'houseware',5.8,0],['Guest Services',-356.8,32.6,'office',5,0],
  // fronts on Wembley Park Boulevard
- ['Pret A Manger',-256.2,64,'fast_food',10,0],['Amorino',-264.6,52.6,'cafe',6,0],
+ ['Pret A Manger',-256.2,64,'fast_food',10,0],['Amorino',-273.34,40.84,'cafe',6,0],
  // Level 1, north gallery: 78, 77, 75, 74, 73, 72, 68-70
  ['Rituals',-320.6,107.1,'cosmetics',9.6,1],['BOSS',-311.2,107.3,'clothes',7.6,1],["Levi's",-302,107.6,'clothes',9.6,1],['Kate Spade',-293.4,107.8,'fashion',6.2,1],['Dune London',-286.7,108,'shoes',6,1],['Kurt Geiger',-280,108.2,'shoes',6.4,1],['GAP',-245.5,109,'clothes',20,1],
  // Level 1, over M&S: 79 and 82
@@ -27,6 +27,35 @@ const OUTLET=[
  ['Guess',-328,91.5,'clothes',14,1],['Beauty Outlet',-313.5,91.8,'cosmetics',9,1],['French Connection',-305,91.9,'fashion',6.2,1],['The Cosmetics Company Store',-299.3,92,'cosmetics',4.6,1],['Carvela',-293.3,92,'shoes',6.4,1],['Nike',-272,92.4,'clothes',20,1],
  // Level 2 restaurants with a front outside: 99, 100, 101, 102, 104, 95, 96
  ['PizzaExpress',-358.3,109.4,'restaurant',11,2],["Frankie & Benny's",-327.5,91.5,'restaurant',12,2],["Nando's",-303,91.9,'restaurant',12,2],['Zizzi',-275,92.4,'restaurant',12,2],['Wagamama',-248.8,74,'restaurant',12,2],['Afrikana',-262,56,'restaurant',8,2],['JRC Global Buffet',-289.4,19.3,'restaurant',11,2],["Big Moe's Diner",-318,5.7,'restaurant',12,2]];
+/* The east-west Level 1 passage. Two separate side walls, plus the
+   occupied floor overhead. The open footway on the map passes all the
+   way through the original laser envelope beneath the cinema. */
+const OUT_PASS=(()=>{
+ const slope=1.9/61.3,mid=x=>31.8+(x+340)*slope,band=4.18,
+   main=D.B.find(b=>b.i===12934769&&b.t<27);
+ if(!main)return null;
+ const [nw,ne,se,sw]=Array.from({length:4},(_,i)=>main.p.slice(i*2,i*2+2));
+ const cut=(a,b,d)=>{
+  const da=a[1]-mid(a[0])-d,db=b[1]-mid(b[0])-d;
+  return a.map((q,i)=>lerp(q,b[i],da/(da-db)));
+ };
+ const north=[cut(sw,nw,band),cut(se,ne,band)],south=[cut(sw,nw,-band),cut(se,ne,-band)];
+ const high=[north[0],north[1],south[1],south[0]];
+ const flank={...main,p:[...south[0],...south[1],...se,...sw]};
+ const head={...main,p:high.flat(),b:17.42,f0:17.42,hid:(a,b)=>Math.abs(a.x-b.x)>30};
+ main.p=[...nw,...ne,...north[1],...north[0]];
+ for(const b of [main,flank,head]){delete b._q;b._s={...main._s,nd:1}}
+ D.B.push(flank,head);
+ // BGR precedes the local floor survey. Retain the original grid cells
+ // and make its height and collision queries agree with the new walls.
+ const split=[main,flank,head].map(b=>[b,pts(b.p)]);
+ for(const nodes of BGR.values()){
+  const i=nodes.findIndex(([b])=>b===main);
+  if(i>=0)nodes.splice(i,1,...split);
+ }
+ const east=[south[1],north[1]],west=[north[0],south[0]];
+ return{east,west,north,south,mid,band};
+})();
 const OUT_Y=[0,13.9,19.05],OUT_GONE=new Set([...OUTLET.map(q=>q[0]),'The Cosmetics Company Store','Lindt','ProCook','The Body Shop','Trespass','Las Iguanas','Costa','Treatz Dessert Parlour','Churros Buenos']);
 // the same list tells the walls which of them have shop glazing on the ground floor
 D.shops=D.shops.filter(q=>!(OUT_GONE.has(q[2])&&q[0]<-200&&q[0]>-372&&q[1]>-5&&q[1]<172)).concat(OUTLET.filter(q=>!q[5]).map(q=>[q[1],q[2],q[0],q[3]]));

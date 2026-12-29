@@ -4,7 +4,9 @@
 /* in the shader: the square before the steps: long grey granite in a half bond; two rows of paler flags on the axis and in line with either edge of the street; corduroy at the foot of the steps; the road across it in dark block (p007, p089, p091) */
 /* in the shader: pavements. In Wembley Park itself: small pale blocks behind a wide flush granite edge (seen on Engineers Way and Fulton Road, October 2026; photographs p046, p050). In the older streets round it: council slabs. xz is the place, w the direction the courses run in */
 /* in the shader: Arena Square, strips of pale granite 0.35 m wide: one from every fin of the arena, 3.465 m apart, to a long one 7.4 m in front of them, and one beside Engineers Way, 2.3 m from its columns (p006 measured through its camera, p141, p142). The setts between them are the next layer */
-const canv=(w,h,cpu=false,solid=false)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',cpu||solid?{willReadFrequently:cpu,alpha:!solid}:undefined)]};// cpu: a sheet that is read back, kept off the graphics card
+/* Software graphics and the 2D canvas otherwise share a command queue.
+   A readback of a single label can then wait behind the whole stadium. */
+const canv=(w,h,cpu=false,solid=false)=>{cpu=cpu||SOFTWARE;const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',cpu||solid?{willReadFrequently:cpu,alpha:!solid}:undefined)]};// cpu: a sheet that is read back, kept off the graphics card
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 await tick('Painting streets and paving…');
 // albedo tints; and a class mask: R asphalt, G grass, B dark setts (none = paving)
@@ -82,8 +84,11 @@ const M=(c,r=.8,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,m
 const VIS='reflectedLight.indirectDiffuse*=mix(mix(.10,.28,uNight),1.,gvis);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunC*.010*gvis*(1.-uNight);reflectedLight.indirectSpecular*=mix(mix(.12,.35,uNight),1.,gvis);';
 // masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
 /* one program for both ways and both maps: how far, and whether to turn it over, are numbers it is given. With each written into the text it was four programs, and the page waited for every one */
-let softM=null;const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM||(softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){gl_FragColor=vec4((texture2D(t,v).rgb*6.+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*4.+texture2D(t,v+d*2.).rgb+texture2D(t,v-d*2.).rgb)/16.,1.);}`}));
- const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;q.material=m;for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){m.uniforms.t.value=src;m.uniforms.d.value.set(x/w*px,y/h*px);m.uniforms.up.value=up;renderer.setRenderTarget(dst);renderer.render(s,cm)}m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;a.dispose();return b.texture};
+let softM=null;const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM||(softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
+ /* Group the two neighbours on either side with bilinear filtering.
+    The effective weights of 1,4,6,4,1 are preserved for both spacings. */
+ void main(){gl_FragColor=vec4(texture2D(t,v).rgb*centre+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*(.5-.5*centre),1.);}`}));
+ const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;q.material=m;for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){m.uniforms.t.value=src;const a=1+(2*px-1)/(4*px+1);m.uniforms.d.value.set(x/w*a,y/h*a);m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;renderer.setRenderTarget(dst);renderer.render(s,cm)}m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;a.dispose();return b.texture};
 U.uCls={value:null};U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 /* the ground itself: scanned aggregate and grass, with paving laid stone by stone so that no pattern repeats */
 const GSH=`uniform sampler2D uRF,uOW,uCls,uCls2,uCore,uBig;uniform float uDeck;
@@ -109,8 +114,19 @@ vec4 blk(vec2 u,vec2 s,float bond,float w,float ch,vec2 f){float r=floor(u.y/s.y
  float jx=aj(u.x,s.x,w,f.x);if(bond>.4&&k.y>.0)jx=mix(jx,mix(aj(u.x,s.x*.5,w,f.x)*.5,g.x,smoothstep(.16,.48,f.x/s.x)),k.y);float j=max(mix(jx,g.x,k.x),mix(aj(u.y,s.y,w,f.y),g.y,k.y));vec2 q=(fract(u/s)-.5)*s,h=.5*s;return vec4(j,mix(.5,hi(vec2(floor(u.x/s.x),r)),v),sign(q)*smoothstep(h-w-ch,h-w,abs(q))*min(vec2(1.),ch/f)*(1.-k)*(1.-j));}
 ${/* 90 degree herringbone of 2:1 blocks, a the short side; same answers as blk. Far off every block has the mean tone and the joints their mean share */''}
 ${/* how dark and wide the sand in the joints stands (photographs 1a, 1b): black at the wheel, faint where a dot is coarser, for there black lines would glitter. In the stored floor (20y) a dot is 1, 2, 4, 13 mm from layer to layer */''}float jn(float l){return 1.-smoothstep(.001,.0045,l);}
-vec4 hbn(vec2 u,float a,float w,float ch,vec2 f){vec2 p=u/a,c=floor(p);float m=mod(c.x-c.y,4.);bool h=m<1.5;vec2 o=m<.5?c:m<1.5?c-vec2(1.,0.):m<2.5?c-vec2(0.,1.):c;vec2 s=h?vec2(2.,1.):vec2(1.,2.),q=(p-o-s*.5)*a,hs=.5*s*a,e=hs-abs(q);f=max(f,1e-4);float k=smoothstep(.5,1.,max(f.x,f.y)/a),x=jc(e.x,w,f.x),y=jc(e.y,w,f.y),j=mix(x+y-x*y,2.9*w/a,k);
- return vec4(j,mix(hi(o+vec2(900.,1700.)),.5,k),sign(q)*smoothstep(hs-w-ch,hs-w,abs(q))*min(vec2(1.),ch/f)*(1.-k)*(1.-j));}
+vec4 hbn(vec2 u,float a,float w,float ch,vec2 f){vec2 p=u/a,c=floor(p);float m=mod(c.x-c.y,4.);bool h=m<1.5;vec2 o=m<.5?c:m<1.5?c-vec2(1.,0.):m<2.5?c-vec2(0.,1.):c;vec2 s=h?vec2(2.,1.):vec2(1.,2.),q=(p-o-s*.5)*a,hs=.5*s*a,e=hs-abs(q);
+ // Each sett is bedded separately. Vary the exposed edge by fractions
+ // of a millimetre. Round off a small piece of the most vulnerable corner.
+ float id=hi(o+vec2(900.,1700.)),wear=1.-smoothstep(.004,.018,max(f.x,f.y));
+ if(wear>0.){
+  vec2 side=step(vec2(.0),q);
+  vec2 shim=fract(vec2(13.71,51.23)*id+side*.41)-.5;
+  vec2 split=(e.yx-.5*hs.yx)*shim*.014;
+  float chip=max(0.,.011+.006*shim.x-e.x-e.y);
+  e+=wear*(shim*.00156+split-chip*(.15+.42*step(.83,fract(id*99.))));
+ }
+ f=max(f,1e-4);float k=smoothstep(.5,1.,max(f.x,f.y)/a),x=jc(e.x,w,f.x),y=jc(e.y,w,f.y),j=mix(x+y-x*y,2.9*w/a,k);
+ return vec4(j,mix(id,.5,k),sign(q)*smoothstep(vec2(-w-ch),vec2(-w),-e)*min(vec2(1.),ch/f)*(1.-k)*(1.-j));}
 ${/* The bodies: eleven kinds of ground, each written out once. The card's compiler copies a function in wherever it is called, and laid out as calls this file had over thirty of them,
    one and a half seconds of a first visit. So the layers first say what lies here (lK which kind, lU where, and its numbers), and one loop lays them. */''}
 int lK;vec2 lU,lS;vec3 l0,l1,l2;float lB,lW,lH,lA,lM;bool lX;vec4 lT,lN;${/* lT scan and scale, second scan and scale; lN broad mottling, and a second one */''}
@@ -156,8 +172,8 @@ void lay(){vec2 w=lU,s=lS;if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}const float r=.70
     from there a point covers whole blocks, nothing can be told apart, and it gets the mean of them without any looking */''}
  if(lK==9){vec2 u=vec2(w.x+w.y,w.y-w.x)*r,mj=vec2(gX.x-gX.y,-gX.y-gX.x)*r,mn=vec2(gY.x-gY.y,-gY.y-gY.x)*r;if(dot(mj,mj)<dot(mn,mn)){vec2 t=mj;mj=mn;mn=t;}float l=length(mj),far=smoothstep(.12,.24,l),n=far<1.?clamp(ceil(l*25.-.15),1.,4.):0.,h=.5,nj=jn(l);vec2 f=sqrt(mn*mn+mj*mj/max(n*n,1.));
   for(float i=0.;i<n;i++){vec4 d=hbn(u+mj*((i+.5)/n-.5),.10,mix(.0034,.0042,nj),mix(.007,.008,nj),f);float y=d.y,vv=1.-smoothstep(.5,1.,max(f.x,f.y)*10.);if(i==floor(n*.5))h=y;
-   vec3 t=mix(vec3(.176,.177,.182),vec3(.206,.206,.209),smoothstep(.2,.8,y));t=mix(t,vec3(.150,.146,.148),step(.86,fract(y*17.))*.8*vv);t=mix(t,vec3(.235,.225,.216),step(.95,fract(y*43.))*.7*vv);t*=1.+(.20*fract(y*29.)-.10)*vv;tn+=t*(1.-.30*max(abs(d.z),abs(d.w)))*(1.-.95*d.x);b+=d;}
-  if(n>0.){tn/=n;b/=n;b.y=h;}tn=mix(tn,vec3(.1705,.1702,.1732),far);b=mix(b,vec4(.0986,.5,0.,0.),far);}else if(lK<3)b=blk(w,s,lB,lW,lH,gFw);
+   vec3 t=mix(vec3(.145,.150,.157),vec3(.196,.196,.198),smoothstep(.2,.8,y));t=mix(t,vec3(.119,.115,.114),step(.86,fract(y*17.))*.8*vv);t=mix(t,vec3(.236,.225,.206),step(.95,fract(y*43.))*.7*vv);t*=1.+(.225*fract(y*29.)-.1125)*vv;tn+=t*(1.-.30*max(abs(d.z),abs(d.w)))*(1.-.95*d.x);b+=d;}
+  if(n>0.){tn/=n;b/=n;b.y=h;}tn=mix(tn,vec3(.152,.154,.158),far);b=mix(b,vec4(.0986,.5,0.,0.),far);}else if(lK<3)b=blk(w,s,lB,lW,lH,gFw);
  vec3 a=vec3(0.),n=vec3(0.),a2=vec3(1.),c;if(lT.y>0.)scn(lT.x,w,lT.y,a,n);if(lT.w>0.)a2=scA(lT.z,w+(lK==0||lK==9?b.y*3.:lK==6?41.:0.),lT.w);
  float q=fbm(w*lN.x+lN.y),p=.4,h=b.y;if(lN.z>0.){if(lK>3||uWet>.01)p=fbm(w*lN.z+lN.w);}else if(uWet>.01)p=pf(w);
  if(lK==0||lK==9){float vv,nr=1.-smoothstep(4.,22.,gD);vec2 e;
@@ -165,9 +181,13 @@ void lay(){vec2 w=lU,s=lS;if(lX){gX=gX.yx;gY=gY.yx;gFw=gFw.yx;}const float r=.70
    c=mix(l0,l1,smoothstep(.25,.75,h));c=mix(c,l2,step(.86,fract(h*17.))*.8*vv);c=mix(c,vec3(.31,.30,.275),step(.986,fract(h*43.))*step(.2,l0.g)*.8*vv);c*=1.+(.26*fract(h*29.)-.13)*vv;c*=mix(vec3(1.),a2,.45)*mix(1.,.80+.40*q,lM);c=mix(c,vec3(lA)*(.7+.6*q),b.x*.9);
    {float ry=floor(w.y/s.y),cx=floor(w.x/s.x+ry*lB);vec2 cl=floor(vec2(cx,ry)/vec2(9.,11.));float z=hi(cl+900.);vec2 lc=floor(vec2(cx,ry)-cl*vec2(9.,11.));float in_=step(lc.x,3.+floor(z*71.)-floor(z*71./6.)*6.)*step(lc.y,4.+floor(fract(z*37.)*6.));if(z<.022)c*=mix(1.,1.13,in_);else if(z>.975)c*=mix(1.,.84,in_);}
    gT=(vec2(h,fract(h*13.7))-.5)*vv;e=b.zw*mix(.16,.34,smoothstep(.15,.3,min(s.x,s.y)))+gT*.016;}
-  else{vv=1.-smoothstep(.3,1.,max(gFw.x,gFw.y)*10.);c=tn*mix(vec3(1.),a2,.45)*(.88+.24*q);
+  else{vv=1.-smoothstep(.3,1.,max(gFw.x,gFw.y)*10.);c=tn*mix(vec3(1.),a2,.55)*(.80+.40*q);
+   // Pale quartz in the hard surface, warm grit in the low joints. Use
+   // the stone scan itself to break the edge without another texture read.
+   float grit=clamp(a2.g*1.35-.6,0.,1.)*vv;
+   c+=b.x*vec3(.028,.023,.017)*grit*grit*(.5+.9*fract(h*121.));
    c*=1.+.055*cos(22.2144*w.x-.7854)*(1.-smoothstep(.04,.13,gFw.x))+.13*(vn(vec2(w.x*2.3,w.y*.07))-.5);c+=vec3(mix(.018,.004,jn(max(gFw.x,gFw.y))))*(.7+.6*q)*b.x*.95;
-   gT=(vec2(h,fract(h*13.7))-.5)*vv;e=b.zw*.17+gT*.016;e=vec2(e.x-e.y,e.x+e.y)*r;}
+   gT=(vec2(h,fract(h*13.7))-.5)*vv;e=b.zw*(.19-.075*grit)+gT*.021;e=vec2(e.x-e.y,e.x+e.y)*r;}
   gC=c;gN=vec3(e+(a2.xy-1.)*.06*nr,0.);gR=clamp(.84+.10*(h-.5)+.14*(q-.5),.7,1.);gJ=b.x;gP=p*.86-.045+.12*(vn(w*.11)-.5)+b.x*.05;}
  else if(lK==1){float q2=vn(w*.09+2.);a=mix(a,vec3(a.g),.6);c=l0*(1.+(h-.5)*.22);c*=mix(vec3(.985,1.,1.02),vec3(1.05,1.,.94),fract(h*7.3));c*=mix(1.,.80,step(.965,h));c*=mix(vec3(1.),a,.62)*(.86+.28*q)*(.90+.2*q2);
   c*=1.-.62*b.x;
@@ -236,11 +256,17 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
   if(fore){float e=abs(z-274.4),f=max(abs(gX.y)+abs(gY.y),1e-3);if(w.x>-77.||w.x<-150.||e>2.)e=9.;
    if(fa.x<7.6&&z<274.4){e=abs(fa.x-7.37);f=max(abs(gX.x)+abs(gY.x),1e-3);float g=abs(mod(z-212.143-.107*fa.x,3.465)-1.7325),h=max(abs(gX.y)+abs(gY.y),1e-3);if(z<266.4&&(fa.x<7.37&&g/h<e/f||fa.x<7.2&&g<.18)){e=g;f=h;}}
    cv=clamp((.175-e)/f+.5,0.,1.)*min(1.,.35/f);cv=cv<=.01?0.:cv>=.99?1.:cv;}
-  if(lf>.004){if(pz||way){pvk=pz?.6:ow||st?.55:.85;trk=vec2(ox,z);}else pvk=fore?1.:max(wp,wy)+wv*.25;}}
+  if(lf>.004){if(pz||way){pvk=pz?.6:ow||st?.76:.85;trk=vec2(ox,z);}else pvk=fore?1.:max(wp,wy)+wv*.25;}}
  vec2 mT=vec2(0.);vec3 mC=vec3(0.),mN=vec3(0.);float mR=0.,mP=0.,mW=0.,mJ=0.;
  for(int i=md==0?0:6+md,e=md==0?7:7+md;i<e;i++){float k=1.;if(i<7){if(i>1&&(pz||way||fore)&&(cv<0.||i>2))break;k=i==0?rd:cv>=0.?(i==1?cv:1.-cv):i>1||!(pz||way||fore)?(i==1?wg:i==2?so:i==3?wa:i==4?wy:i==5?wv:wp):1.;if(k<=.004||i>0&&lf<=.004)continue;if(i>0)k*=lf;}
   lX=false;lQ=false;lO=vec3(0.);vec2 sX=gX,sY=gY,sF=gFw;gT=vec2(0.);gJ=0.;
-  if(i==0){if(settRoad(w)){lX=true;pavers(w.yx,vec2(.20,.10),.5,vec3(.092,.096,.105),vec3(.078,.082,.092),vec3(.108,.110,.116),.040);}else asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);}
+  if(i==0){
+   // The Novotel loading court continues the buff block paving across
+   // the drive. The same OSM line still carries the service traffic.
+   if(z>539.96&&z<607.75&&abs(w.x-5.3+.03002*(z-542.2))<2.52){
+    lX=true;
+    pavers(vec2(z-.03002*w.x,w.x+.03002*z),vec2(.20,.10),.5,vec3(.257,.236,.208),vec3(.216,.199,.174),vec3(.291,.270,.241),.06);
+   }else if(settRoad(w)){lX=true;pavers(w.yx,vec2(.20,.10),.5,vec3(.092,.096,.105),vec3(.078,.082,.092),vec3(.108,.110,.116),.040);}else asphalt(w,rf.x,rf.y,rf.y>0.?.25:0.);}
   else if(i==1){
    if(pz){
     float t=abs(w.x+6.8),s0=min(t,abs(t-9.9)),ln_=abs(z-(283.1+(w.x+266.2)*.0303));
@@ -327,16 +353,18 @@ function terrainSheet(width,height,sx,sy,tiles){
  g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(d,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g
 }
 const GTILE=PHONE||{fine:[130,330,800],bump:[7,18,45],over:2.5};
-const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=32,I=g.index.array,has=new Uint8Array(CX*CZ),S=B+1,E=new Float32Array(S*S),KL=fine.length+1,out=Array.from({length:KL},(_,i)=>new Grow(i?I.length>>1:0,Uint32Array)),T=[];
+const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=16,I=g.index.array,has=new Uint8Array(CX*CZ),S=B+1,E=new Float32Array(S*S),KL=fine.length+1,out=Array.from({length:KL},(_,i)=>new Grow(i?I.length>>1:0,Uint32Array)),T=[];
  out[0].a=I; // after the occupancy pass the original index can hold the same cells in tile order
  for(let c=0;c<I.length;c+=6){const a=I[c],i=a%NX,j=(a-i)/NX;has[j*CX+i]=1}
  for(let tj=0;tj<CZ;tj+=B)for(let ti=0;ti<CX;ti+=B){const w=Math.min(B,CX-ti),d=Math.min(B,CZ-tj),at=out.map(o=>o.length),V=(x,y)=>(tj+y)*NX+ti+x;let all=w===B&&d===B,lo=1e9,hi=-1e9;
-  for(let y=0;y<d;y++)for(let x=0;x<w;x++){const h=th[V(x,y)];if(h<lo)lo=h;if(h>hi)hi=h;if(!has[(tj+y)*CX+ti+x]){all=false;continue}const a=V(x,y),b=a+NX;out[0].add3(a,b,a+1);out[0].add3(b,b+1,a+1)}
+  // Include both far edges in the height bounds. These vertices are
+  // shared with the next tile and also belong to this one.
+  for(let y=0;y<=d;y++)for(let x=0;x<=w;x++){const h=th[V(x,y)];if(h<lo)lo=h;if(h>hi)hi=h;if(x===w||y===d)continue;if(!has[(tj+y)*CX+ti+x]){all=false;continue}const a=V(x,y),b=a+NX;out[0].add3(a,b,a+1);out[0].add3(b,b+1,a+1)}
   if(!all)for(let l=1;l<KL;l++)for(let k=at[0];k<out[0].length;k++)out[l].add1(I[k]);else{const H=(x,y)=>th[V(x,y)],nT=B*B*2-2,nP=nT-B*B;E.fill(0);for(let k=0;k<S;k++)E[k]=E[B*S+k]=E[k*S]=E[k*S+B]=1e6;
    for(let k=nT-1;k>=0;k--){let id=k+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;if(id&1)bx=by=cx=B;else ax=ay=cy=B;while((id>>=1)>1){const mx=(ax+bx)>>1,my=(ay+by)>>1;if(id&1){bx=ax;by=ay;ax=cx;ay=cy}else{ax=bx;ay=by;bx=cx;by=cy}cx=mx;cy=my}
     const mx=(ax+bx)>>1,my=(ay+by)>>1,q=(H(ax,ay)+H(bx,by))/2-H(mx,my),m=my*S+mx;let e=q>0?q*GTILE.over:-q;if(k<nP)e=Math.max(e,E[((ay+cy)>>1)*S+((ax+cx)>>1)],E[((by+cy)>>1)*S+((bx+cx)>>1)]);if(e>E[m])E[m]=e}
    for(let l=1;l<KL;l++){const o=out[l],tol=GTILE.bump[l-1],cut=(ax,ay,bx,by,cx,cy)=>{const mx=(ax+bx)>>1,my=(ay+by)>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*S+mx]>tol){cut(cx,cy,ax,ay,mx,my);cut(bx,by,cx,cy,mx,my)}else if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0)o.add3(V(ax,ay),V(bx,by),V(cx,cy));else o.add3(V(ax,ay),V(cx,cy),V(bx,by))};cut(0,0,B,B,B,0);cut(B,B,0,0,0,B)}}
-  const s=TR.s;if(out[0].length>at[0])T.push({b:[TR.x0+(ti+w/2)*s,(lo+hi)/200,-(TR.n0-(tj+d/2)*s),Math.hypot(w*s/2,d*s/2,(hi-lo)/200)],r:out.map((o,l)=>[at[l],o.length-at[l]])})}
+  const s=TR.s;if(out[0].length>at[0])T.push({b:[TR.x0+(ti+w/2)*s,(lo+hi)/200,-(TR.n0-(tj+d/2)*s),Math.hypot(w*s/2,d*s/2,(hi-lo)/200)],size:[w*s/2,(hi-lo)/200,d*s/2],r:out.map((o,l)=>[at[l],o.length-at[l]])})}
  const n0=out[0].length,A=new Uint32Array(out.reduce((a,o)=>a+o.length,0));let o0=0;out.forEach((o,l)=>{A.set(o.a.subarray(0,o.length),o0);for(const t of T)t.r[l][0]+=o0;o0+=o.length});g.setIndex(new THREE.BufferAttribute(A,1));g.setDrawRange(0,n0);/* whoever knows nothing of versions draws the first */g.userData.lod={T,at:fine}};
 { // terrain mesh
  const g=terrainSheet(GW,GH,TR.nx-1,TR.nz-1);g.rotateX(-Math.PI/2);g.translate(TR.x0+GW/2,0,-(TR.n0-GH/2));

@@ -173,13 +173,25 @@ function audio(){const ac=SN.ac;if(!ac)return;const t=ac.currentTime,p=cam.posit
  {const sp=mode==='ride'?Math.abs(bk.v):mode==='drone'?vel.length()*.45:mode==='walk'?Math.hypot(me.vx,me.vn)*.4:0;SN.gu=(SN.gu??1)+((SN.gT??1)-(SN.gu??1))*(1-Math.exp(-dt*1.6));if(t>(SN.gN||0)){SN.gN=t+sRnd(.5,2.2);SN.gT=sRnd(.55,1.45)}const s2=sp*sp;set(SN.wind.g,(.035+.17*hi+Math.min(.27,s2*.0030))*SN.gu,.15);sTo(SN.wind.w.frequency,210+sp*34+hi*160,t,.2);set(SN.wind2.g,Math.min(.055,s2*.00055)*SN.gu*SN.gu,.12);sTo(SN.wind2.w.frequency,650+sp*55*SN.gu,t,.15)}
  // ---- your bike
  {const on=mode==='ride',v=on?Math.abs(bk.v):0,f=v/6,g=bk.air>0?0:1;if(slow&&on){const c=clsAt(bk.x,bk.n);SN.rf=c[2]>120?1:0;SN.gs=c[1]>120}SN.r1=(SN.r1||0)+((SN.rf||0)-(SN.r1||0))*(1-Math.exp(-dt*10));const a=Math.min(1.1,Math.pow(f,.9));set(SN.setts.g,a*SN.r1*.44*g,.05);set(SN.slab.g,a*(1-SN.r1*.8)*.38*g,.05);const r=clamp(f,.12,2.2);sTo(SN.setts.s.playbackRate,r,t,.05);sTo(SN.slab.s.playbackRate,.35+r*.65,t,.05);sTo(SN.setts.w.frequency,900+v*190,t,.1);sTo(SN.slab.w.frequency,(SN.gs?500:900)+v*150,t,.1);
-  set(SN.spr.g,wet*Math.min(1,f*f*.5)*.11*g,.1);const co=on&&bk.cad<1&&v>.7?1:0;set(SN.free.g,co*(.24+.10*Math.min(1,f))*(1-.5*bk.brk),.06);sTo(SN.free.s.playbackRate,clamp(v/2.07*17/(SN.freeR||60),.05,1.5),t,.06);const cd=on?clamp(bk.cad/8,0,1.1):0;set(SN.chain.g,cd*.21*(.7+.3*Math.sin(bk.crank*12.566)),.05);sTo(SN.chain.s.playbackRate,.5+cd*.6,t,.08);
-  const mo=on&&bk.pow>0?clamp((18.5-v)/5,.25,1)*Math.min(1,v/1.5)*(rin.hard?1.5:1):0;set(SN.mot.g,mo*.017,.12);sTo(SN.mot.o.frequency,180+v*46,t,.08);sTo(SN.mot.o2.frequency,360+v*92,t,.08);set(SN.pad.g,on?bk.brk*Math.min(1,v/2)*.10*g:0,.05);sTo(SN.pad.w.frequency,1500+v*170,t,.05);
-  if(on&&bk.brk>.8&&v<5.5&&v>1.2&&!SN.bq&&(wet>.3||Math.random()<dt*1.1)){SN.bq=1;sfx('squeal',{g:.11,rate:sRnd(.94,1.06),lp:6000,in:.08,out:.15,dur:Math.min(.9,v/5)})}if(bk.brk<.3)SN.bq=0;if(on&&SN.r1>.5&&v>3&&g&&Math.random()<dt*v*.16)ting(sRnd(.004,.012));
+  set(SN.spr.g,wet*Math.min(1,f*f*.5)*.11*g,.1);const spin=Math.abs(bk.spinR||0),co=on&&bk.cad<1&&spin>2?1:0;set(SN.free.g,co*(.24+.10*Math.min(1,f))*(1-.5*bk.brk),.06);sTo(SN.free.s.playbackRate,clamp(spin/6.283185*17/(SN.freeR||60),.05,1.5),t,.06);const cd=on?clamp(bk.cad/8,0,1.1):0;set(SN.chain.g,cd*.21*(.7+.3*Math.sin(bk.crank*12.566)),.05);sTo(SN.chain.s.playbackRate,.5+cd*.6,t,.08);
+  const mo=on&&bk.pow>0?bk.roadAssist?bk.pow/250:clamp((18.5-v)/5,.25,1)*Math.min(1,v/1.5)*(rin.hard?1.5:1):0;set(SN.mot.g,mo*.017,.12);sTo(SN.mot.o.frequency,180+v*46,t,.08);sTo(SN.mot.o2.frequency,360+v*92,t,.08);set(SN.pad.g,on?bk.brk*Math.min(1,v/2)*.10*g:0,.05);sTo(SN.pad.w.frequency,1500+v*170,t,.05);
+  if(on&&bk.brk>.8&&g&&v<5.5&&v>1.2&&!SN.bq&&(wet>.3||Math.random()<dt*1.1)){SN.bq=1;sfx('squeal',{g:.11,rate:sRnd(.94,1.06),lp:6000,in:.08,out:.15,dur:Math.min(.9,v/5)})}if(bk.brk<.3)SN.bq=0;if(on&&SN.r1>.5&&v>3&&g&&Math.random()<dt*v*.16)ting(sRnd(.004,.012));
   if(on){// the small things: gears, joints in the paving, a skid, the saddle, a foot on the ground, a puddle
-   const G_=[0,3.2,5.8,8.6,11.6,14.6];let gr=SN.gr||1;if(gr<6&&v>G_[gr]+.35)gr++;else if(gr>1&&v<G_[gr-1]-.5)gr--;if(gr!==SN.gr){if(SN.gr&&bk.cad>1&&g){sfx('chain',{g:.42,dur:.05,off:Math.random()*2.5,rate:1.7,out:.02});sfx('chain',{g:.30,at:.075,dur:.04,off:Math.random()*2.5,rate:2.1,out:.02});ting(.010,.08)}SN.gr=gr}
-   const jo=Math.floor(bk.odo/8.7);if(jo!==SN.jo){if(SN.jo!==undefined&&v>2.5&&g&&!SN.gs)for(const at of[0,1.15/v]){sfx('pink',{g:.16+.018*Math.min(12,v),at,dur:.035,off:Math.random()*4,lp:420+v*18,in:.002,out:.05});if(Math.random()<.5)sfx('chain',{g:.10,at:at+.02,dur:.025,off:Math.random()*2.5,rate:sRnd(.8,1.3),out:.02})}SN.jo=jo}
-   if(bk.brk>.75&&v>6.5&&g&&t>(SN.sk||0)){SN.sk=t+.09;sfx('pink',{g:.20*Math.min(1.4,v/9),dur:.10,off:Math.random()*4,lp:SN.gs?900:2900,in:.02,out:.07})}
+   const gr=bk.gear;if(gr!==SN.gr){if(SN.gr&&bk.cad>1&&g){sfx('chain',{g:.42,dur:.05,off:Math.random()*2.5,rate:1.7,out:.02});sfx('chain',{g:.30,at:.075,dur:.04,off:Math.random()*2.5,rate:2.1,out:.02});ting(.010,.08)}SN.gr=gr}
+   // Mark each contact as it happens. The second wheel might still stop
+   // before it reaches the joint, or land the other side of it.
+   for(const k of ['frontJoint','backJoint']){
+    const j=bk[k];
+    if(j!==SN[k]){
+     if(j!=null&&SN[k]!=null&&v>2.5&&g&&!SN.gs&&(k==='backJoint'||bk.wh<.06)){
+      sfx('pink',{g:.16+.018*Math.min(12,v),dur:.035,off:Math.random()*4,lp:420+v*18,in:.002,out:.05});
+      if(Math.random()<.5)sfx('chain',{g:.10,at:.02,dur:.025,off:Math.random()*2.5,rate:sRnd(.8,1.3),out:.02})
+     }
+     SN[k]=j
+    }
+   }
+   if(bk.knocks!==SN.knocks){if(bk.knocks>0&&g)ting(.008);SN.knocks=bk.knocks}
+   if(bk.skid>.35&&v>6.5&&g&&t>(SN.sk||0)){SN.sk=t+.09;sfx('pink',{g:.20*Math.min(1.4,v/9),dur:.10,off:Math.random()*4,lp:SN.gs?900:2900,in:.02,out:.07})}
    if(rin.hard&&bk.cad>4&&g){const q=Math.floor(bk.crank*2);if(q!==SN.cr){SN.cr=q;if(Math.random()<.45)sfx('squeal',{g:sRnd(.010,.022),rate:sRnd(.30,.40),lp:750,in:.02,out:.07,dur:.10})}}
    const fd=bk.ft>.5;if(fd!==SN.fd){if(fd&&SN.fd!==undefined)stepAt(.30);SN.fd=fd}
    if(wet>.4&&v>2.5&&g&&Math.random()<dt*v*.10)sfx('pink',{g:sRnd(.10,.24),dur:.16,off:Math.random()*4,lp:sRnd(1800,4200),in:.01,out:.16})}}

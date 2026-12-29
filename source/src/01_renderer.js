@@ -1,5 +1,31 @@
 /* ---------- renderer ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot'),depth:Q.has('keepall')/* the town has a depth of its own (gRT); on the canvas lies only the last pass */});capPics(renderer);
+/* A desktop with a slow graphics chip is still a desktop. Keep the city,
+   all the controls, camera positions and places to discover. Only the cost
+   of drawing the same view changes. Inspect the renderer locally. Never
+   store or transmit its name. ?eco and ?finegpu pin the two profiles. */
+const CHIP=(()=>{try{
+ const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+ const name=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
+ return {software:/swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/i.test(name),
+   small:/intel.*(?:hd graphics|uhd graphics 6(?:0[05]|10))|adreno.*(?:[345]\d\d|61[02])\b|mali[- ](?:t|g[35][12])|powervr rogue/i.test(name)}
+}catch{return {}}})();
+const SOFTWARE=!!CHIP.software;
+const ECO=Q.has('eco')||!Q.has('finegpu')&&!Q.has('shot')&&(SOFTWARE||!!CHIP.small);
+const EDGE_AA=PHONE?!PHONE.msaa:ECO;
+/* On llvmpipe anisotropic reads of a constant UV return non-finite colour
+   along scanlines. This includes atlas swatches used as solid colours.
+   Three applies this limit to all 2D and array textures at upload time.
+   Leave the full anisotropic footprint on physical GPUs. */
+if(SOFTWARE)renderer.capabilities.getMaxAnisotropy=()=>1;
+/* Reserve the entire first stretch, including the station platforms in
+   the other direction. Street furniture, front doors and shop interiors
+   beyond it can join the existing spatial queue. Survey geometry, rails,
+   building massing, paths and collision heights still exist from frame one.
+   The queue follows both cameras and a pending map destination. The export
+   and all-at-once modes continue to build at every distance. */
+if(!mobile&&!SLO.full&&!Q.has('allzones'))ZONE.R=ECO?360:440;
+
 /* What is only needed while a picture is being drawn stays in the card's own small memory if one says so in time; else it is carried out to the large one, for every picture, and nobody ever fetches it: the four
    samples of each point once they are one point, and how deep the shadow picture is. The library says so in one headset's browser only. ?keepall: as it was */
 const noSpill=(rt,all)=>{if(!rt||Q.has('keepall'))return;const gl=renderer.getContext(),p=renderer.properties.get(rt),f=all?p.__webglMultisampledFramebuffer:p.__webglFramebuffer;if(!f||!gl.invalidateFramebuffer||f.length)return;const s=renderer.state,o=renderer.getRenderTarget();
@@ -17,11 +43,11 @@ renderer.toneMapping=THREE.AgXToneMapping;
    What stands in one piece with the town keeps its fixed order (same distance, then by number), so nothing that lies on the same plane can change places while you ride */
 /* phones: the walls, and after them the ground, come when all else stands. Both are one shape for the whole town, so 'nearest' says nothing about them, and both are by far the dearest per point:
    whatever the bike, people, cars and pavements cover need not be worked out (up to a tenth of a frame) */
-const LATEST=PHONE?{ground:2,walls:1,wallpart:1}:{};
+const LATEST=PHONE||ECO?{ground:2,walls:1,wallpart:1}:{};
 /* To put things in order the library wants to know how large each group of copies is, and works through all of its corners and places at first sight. For what moves about or is always drawn that is work for nothing,
    it goes stale at once, and the corners may be gone from memory by then. Such groups count as near: drawn first, they also cover what lies behind them */
 const NEAR_S=new THREE.Sphere(new V3(),1);{const P=THREE.InstancedMesh.prototype,f=P.computeBoundingSphere;P.computeBoundingSphere=function(){if(!this.frustumCulled&&!this.material.transparent)this.boundingSphere=NEAR_S;else f.call(this)}}
-renderer.setOpaqueSort(PHONE?(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||(LATEST[a.object.userData.x]|0)-(LATEST[b.object.userData.x]|0)||a.z-b.z||a.id-b.id:(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
+renderer.setOpaqueSort(PHONE||ECO?(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||(LATEST[a.object.userData.x]|0)-(LATEST[b.object.userData.x]|0)||a.z-b.z||a.id-b.id:(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
 /* daylight that every material shares, written into three.js's own shader pieces so cars, people, trees and walls all obey the same air:
    GL.sun  = sun direction, cloud shadow strength   GL.haze = how strongly the air scatters red, green, blue
    GL.glow = colour of haze towards the sun, cloud drift   GL.bnc = light thrown back by sunlit fronts, and how much it is day
@@ -36,7 +62,7 @@ float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)
     points of the shadow picture for one even blur; the same sixteen also tell how far up the caster is, so this costs nothing more. 1690 = far less near in 21_loop.js, metres */
  {const k='shadowmap_pars_fragment',i=K[k].indexOf('shadow = (',K[k].indexOf('SHADOWMAP_TYPE_PCF_SOFT')),j=K[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',i);if(i<0||j<0)console.warn('shader piece changed: '+k);else{const R=n=>/* one row of four */`vec4 d${n}=vec4(${[-1,0,1,2].map(x=>`unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(${x}.,${n-1}.)))`)});vec4 c${n}=step(shadowCoord.z,d${n});`;
   /* beyond SOFT_ metres a point of the shadow picture is smaller than one of the screen, and all that is left of the softness lies within a point or two: four reads there, sixteen before, and the softness goes gradually in between */
-  const SOFT_=PHONE?PHONE.soft:60;K[k]=K[k].slice(0,i)+`float fw=smoothstep(${(1/SOFT_).toFixed(4)},${(1.6/SOFT_).toFixed(4)},gl_FragCoord.w);if(fw<=0.){vec4 q_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(texelSize.x,0.))),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(0.,texelSize.y))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));shadow=mix(mix(q_.x,q_.y,f.x),mix(q_.z,q_.w,f.x),f.y);}else{
+  const SOFT_=PHONE?PHONE.soft:ECO?24:60;K[k]=K[k].slice(0,i)+`float fw=smoothstep(${(1/SOFT_).toFixed(4)},${(1.6/SOFT_).toFixed(4)},gl_FragCoord.w);if(fw<=0.){vec4 q_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(texelSize.x,0.))),unpackRGBAToDepth(texture2D(shadowMap,uv+vec2(0.,texelSize.y))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));shadow=mix(mix(q_.x,q_.y,f.x),mix(q_.z,q_.w,f.x),f.y);}else{
 `+(PHONE?`/* nearer: six points tell whether an edge is about at all; only there the sixteen are read */vec4 k_=step(shadowCoord.z,vec4(unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(-1.,-1.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(2.,-1.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*vec2(-1.,2.))),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize*2.))));vec2 h_=step(shadowCoord.z,vec2(unpackRGBAToDepth(texture2D(shadowMap,uv)),unpackRGBAToDepth(texture2D(shadowMap,uv+texelSize))));float n_=dot(k_,vec4(1.))+h_.x+h_.y;if(n_<.5)shadow=0.;else if(n_<5.5){
 `:'')+[0,1,2,3].map(R).join('\n')+`
   float hid=16.-dot(c0+c1+c2+c3,vec4(1.));if(hid>.5){float up=(shadowCoord.z-(dot((1.-c0)*d0+(1.-c1)*d1+(1.-c2)*d2+(1.-c3)*d3,vec4(1.)))/hid)*1690.,wd=clamp(${PHONE?'.12+up*.09,.12':'.30+up*.07,.30'},1.)*fw;
@@ -74,7 +100,7 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);
 scene.fog=new THREE.FogExp2(0xbfd0de,.00025);
 const TR=D.ter,GW=(TR.nx-1)*TR.s,GH=(TR.nz-1)*TR.s;
 const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uLight:{value:null},uMatch:{value:1},tA:{value:null},tN:{value:null},uH:{value:null},uHC:{value:null},uVis:{value:null},
- uS0:{value:null},uS1:{value:null},uSK:{value:new THREE.Vector4(0,0,0,1)},uE0:{value:new C(1,1,1)},uE1:{value:new C(1,1,1)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new C(1,1,1)},uAmb:{value:new C(.3,.3,.3)},uFog:{value:new C()},uRefl:{value:1},...(PHONE?{uPa:{value:null},uPc:{value:new THREE.Vector4()},uPd:{value:new THREE.Vector4(0,0,0,-1)}}:{})};
+ uS0:{value:null},uS1:{value:null},uSkyTilt:{value:new THREE.Vector2(1,1)},uSK:{value:new THREE.Vector4(0,0,0,1)},uE0:{value:new C(1,1,1)},uE1:{value:new C(1,1,1)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new C(1,1,1)},uAmb:{value:new C(.3,.3,.3)},uFog:{value:new C()},uRefl:{value:1},...(PHONE?{uPa:{value:null},uPc:{value:new THREE.Vector4()},uPd:{value:new THREE.Vector4(0,0,0,-1)}}:{})};
 let farH,pitchMat,railGlow,STAIRM,bannerMats,lampMat,railMat,railMesh,leafHide;let TREES;const ledRib=[],screens=[],players=[],tunnelLED=[],glowSigns=[],trainGlow=[];
 /* scanned surfaces -> texture arrays; layers: */
 const LY={brick:0,conc:1,metal:2,plaster:3,asphalt:4,sett:5,pave:6,grass:7,granite:8,tile:9,roof:10,worn:11};
@@ -122,7 +148,7 @@ const HMAX=175;
 /* noise worked out on the spot; for shaders that do not carry the surface pictures (03b_surfaces.js) also on phones */
 const VNOWN=`float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}`;
-const LMGF=`uniform sampler2D uLight,uH,uHC,uVis,uS0,uS1;uniform highp sampler2DArray tA,tN;uniform vec4 uSK;uniform vec3 uE0,uE1,uSunD,uSunC,uAmb,uFog;uniform float uNight,uTime,uWet,uRefl;
+const LMGF=`uniform sampler2D uLight,uH,uHC,uVis,uS0,uS1;uniform highp sampler2DArray tA,tN;uniform vec4 uSK;uniform vec2 uSkyTilt;uniform vec3 uE0,uE1,uSunD,uSunC,uAmb,uFog;uniform float uNight,uTime,uWet,uRefl;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 ${NOISE_?`float vn(vec2 p){return textureLod(tA,vec3(p*.0078125,${NOISE_}.),0.).r;}
 float fbm(vec2 p){return textureLod(tA,vec3(p*.0078125,${NOISE_}.),0.).g;}`:VNOWN}
@@ -132,7 +158,21 @@ float hAt(vec2 xz){return textureLod(uH,gUV(xz),0.).r*${HMAX}.-10.;}
 /* how much sky a point sees. The map was made from above, so beneath a roof or a bridge its first channel speaks of the roof; the second is the light that comes in from the sides there. dk: 1 on a deck, which stands clear */
 float skyAt(vec3 p,float dk){if(dk>.99&&p.z>-700.)return 1.;/* of all decks only the station's have a roof */vec2 u=gUV(p.xz);vec4 v=texture2D(uVis,u),m=textureLod(uH,u,0.);float g=mix(mix(v.r,1.,dk),v.g,smoothstep(1.8,3.,m.r*${HMAX}.-10.-p.y)*step(-5.,m.g)*(1.-uNight));${/* light comes in from the sides and off the walls: by day a court or a covered yard lies in the shade, never in the dark. Only the hall under the stadium and the way under the station are as dark as they are */''}return g+.46*(1.-smoothstep(0.,.75,g))*(1.-uNight)*smoothstep(-725.,-690.,p.z)*smoothstep(195.,215.,length(p.xz-vec2(-6.,-10.)));}
 vec3 deT(vec3 t){return (exp2(t*5.83289)-1.)*.25;}
-vec3 skyCol(vec3 d){float u=atan(d.x,-d.z)*.1591549,v=acos(clamp(d.y,-1.,1.))*.3183099/.519531;v=1.-clamp(v,.002,.995);vec3 c=mix(deT(textureLod(uS0,vec2(u+uSK.x,v),0.).rgb)*uE0,deT(textureLod(uS1,vec2(u+uSK.y,v),0.).rgb)*uE1,uSK.z);float bl=clamp((c.b-c.r)/(c.b+1e-4)*1.7,0.,1.);c=mix(c,c*vec3(.74,.93,1.10),bl);if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.38);return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);}
+vec3 skyCol(vec3 d){
+ float u=atan(d.x,-d.z)*.159154943;
+ float el=1.-acos(clamp(d.y,-1.,1.))*.636619772;
+ /* The photographed sun travels with the astronomical one. A fractional
+    linear map fixes both the zenith and horizon, including during a fade
+    between two photographs with different solar elevations. */
+ vec2 y=uSkyTilt*el/(1.+(uSkyTilt-1.)*max(el,0.));
+ vec2 v=clamp(1.-(1.-y)*.962406,.005,.998);
+ vec3 a=deT(textureLod(uS0,vec2(u+uSK.x,v.x),0.).rgb)*uE0;
+ vec3 c=mix(a,deT(textureLod(uS1,vec2(u+uSK.y,v.y),0.).rgb)*uE1,uSK.z);
+ float blue=clamp((c.b-c.r)/(c.b+1e-4)*1.6,0.,1.);
+ c*=mix(vec3(1.),vec3(.84,.98,1.10),blue);
+ if(uSK.w>.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.44);
+ return mix(c,uFog,exp(-max(d.y,0.)*(uSK.w>.5?9.:13.))*.9);
+}
 /* what glass mirrors comes from a photograph of the sky with brownish clouds: by day they take the white of those one sees */
 vec3 skyWhite(vec3 c){return mix(c,dot(c,vec3(.3,.55,.15))*vec3(.93,1.,1.10),smoothstep(.72,1.,c.r/(c.b+1e-4))*smoothstep(.30,.60,uSunD.y)*(1.-uNight)*(1.-uSK.w));}
 /* a ray through the city map. uH after 18a_citymap.js: r height, a metres to the nearest tall thing (so open ground is crossed in a few strides),

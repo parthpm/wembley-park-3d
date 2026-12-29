@@ -12,16 +12,127 @@ const ALAM=(()=>{const b=D.B.find(b=>b.i===12935229);if(!b)return null;const f0=
  b.hid=(p,q)=>p.x>-68.3&&q.x>-68.3&&Math.min(p.y,q.y)>219&&Math.max(p.y,q.y)<252;// the wall the two share
  D.B.push(tower);const q=pts(tower.p);for(let i=-4;i<=-3;i++)for(let j=10;j<=13;j++){const k=i*5000+j;let g=BGR.get(k);if(!g)BGR.set(k,g=[]);g.push([tower,q])}
  return tower})();
-/* the tower's own faces, corner by corner: P blank brick, S one slim strip of windows with dark metal between the storeys, [width, depth] a column of balconies set back into the wall.
-   West face from p141; the long balcony bay towards Olympic Way and the piers on Engineers Way were looked up in the street; the south end could not be seen and repeats the strips. */
-if(ALAM){ALAM.recess=[];ALAM.skin=(p,q,base,st,f0,Hf)=>{const L=Math.hypot(q.x-p.x,q.y-p.y),ux=(q.x-p.x)/L,un=(q.y-p.y)/L,nx=un,nn=-ux,T_=ALAM.t,y1=f0+st.gf,yt=y1+Math.floor((Hf-st.gf-.9)/st.fh)*st.fh,west=ux*ux<.01&&un<0,east=ux*ux<.01&&un>0,shared=west&&p.y<252;
-  const F_=west?shared?[6.5,'P',1.1,'S',.5,'P',1.1,'S',99,'P']:[3.5,'P',1,'S',4.8,'P',1.1,'S',1,'P',3,1.5,.9,'P',1.1,'S',.9,'P',99,'S']:east?[6.6,'P',14.7,1.4,.5,'P',14.7,1.4,7.4,'P',1.1,'S',99,'P']:ux<0?[2.3,'P',3,1.2,2.1,'P',3,1.2,2.1,'P',3,1.2,99,'P']:[4,'P',1.1,'S',99,'P'],
-   y0=shared?39:y1,S_={...st,ww:.97,wh:.85,grp:9,fc:3},W=(a,b,o,lo,hi,s)=>{const k=WALLS.length;F.wall(p.x+ux*a+nx*o,p.y+un*a+nn*o,p.x+ux*b+nx*o,p.y+un*b+nn*o,lo,hi,s,lo-f0,Hf);if(o||lo>base)WALLS.length=k};
-  if(!shared){F.wall(p.x,p.y,q.x,q.y,base,y1,st,base-f0,Hf);WALLS.at(-1)[5]=T_}
-  let u=0;for(let i=0;i<F_.length;i+=2){const a=u,b=Math.min(L,u+F_[i]),k=F_[i+1],w=b-a;u=b;if(w<.02)break;
-   if(k==='P'||k==='S'){W(a,b,0,y0,T_,k==='P'?{...st,bw:w,solid:1}:{...S_,bw:w});continue}
-   // set back: rooms behind, cheeks of brick, a lintel over the top storey
-   const n=Math.max(1,Math.round(w/4.9)),c=K(east?'#4a4643':'#6b6259'),P=(e,o,y)=>[p.x+ux*e+nx*o,y,p.y+un*e+nn*o];W(a,b,-k,y0,yt,{...st,c,c2:c,bw:w/n,ww:.86,wh:.84,wk:1,shop:0});W(a,b,0,yt,T_,{...st,bw:w,solid:1});
-   for(const[e,s]of[[a,1],[b,-1]]){const A=P(e,s>0?0:-k,y0),B=P(e,s>0?-k:0,y0),h=yt-y0;F.part([A,B,[B[0],yt,B[2]],[A[0],yt,A[2]]],[ux*s,0,un*s],0,st.c,st.c,k,h,{x:0,seed:st.seed,H:99})}
-   F.part([P(a,-k,yt),P(b,-k,yt),P(b,0,yt),P(a,0,yt)],[0,-1,0],9,st.c,st.c,w,k);F.part([P(a,0,y0),P(b,0,y0),P(b,-k,y0),P(a,-k,y0)],[0,1,0],9,st.c,st.c,w,k);
-   for(let j=0;y1+j*st.fh<yt-.1;j++){const m=(a+b)/2;ALAM.recess.push([p.x+ux*m-nx*(k-.02),y1+j*st.fh+.02,p.y+un*m-nn*(k-.02),Math.atan2(un,ux),w-.04,east?'#b7c6c6':'#a9c0c2',1,k-.03,east?'#dedbd4':'#a9a49b'])}}}}
+/* The two pale ends facing Engineers Way. Three stacks between projecting blades on both
+   buildings. Along Olympic Way there are five narrow stacks on Madison and two long
+   ones on Alameda. Recesses, the exposed edges above the roof, and the return of each
+   wall are actual geometry. The reference views are Olympic Way Matchnight and Olympic
+   Steps (London Travel Geek), Exterior Madison (Quintain Living) and the Olympic Way
+   view on Wembley Park's filming locations page. The west return follows p141.
+   The outlines, ground floor entrances and surveyed roof heights stay in place. */
+for(const b of [ALAM,D.B.find(v=>v.i===852502942)])if(b){
+ const mad=b!==ALAM,st0=styleOf(b),baseY=b.f0??b.b;
+ if(mad)b._s={...st0,t:8,x:0,c:'#d2c4b0',c2:'#2e2a27',gf:5.95,fh:(b.t-baseY-7.05)/15,
+  ww:.8,wh:.86,wk:1,bal:null,lg:0,lb:null,fin:null,nd:2};
+ b.recess=[];
+ b.skin=(p,q,base,st,f0,Hf)=>{
+  const len=Math.hypot(q.x-p.x,q.y-p.y),ux=(q.x-p.x)/len,un=(q.y-p.y)/len,nx=un,nn=-ux,
+   east=un>.99,west=un<-.99,north=ux<-.99,shared=!mad&&west&&p.y<252,
+   T=b.t,Y=f0+st.gf,lo=shared?39:Y,soffit=Y+15*st.fh,
+   pale=st.c,shadow_=K('#393330'),frame=K('#28282a'),flashing=K('#626264'),
+   P=(u,d,h)=>[p.x+ux*u+nx*d,h,p.y+un*u+nn*d],
+   panel=(a,z,d,bot,top,style={solid:1})=>{
+    if(z-a<.05||top-bot<.01)return;
+    const A=P(a,d,bot),B=P(z,d,bot),k=WALLS.length;
+    F.wall(A[0],A[2],B[0],B[2],bot,top,{...st,bw:z-a,...style},bot-f0,Math.max(Hf,soffit+1-f0));
+    WALLS.length=k;
+   },
+   edge=(a,z,d,e,y,up,c)=>F.part([P(a,d,y),P(z,d,y),P(z,e,y),P(a,e,y)],[0,up,0],9,c,c,z-a,e-d),
+   cheek=(u,d,e,y,h,s,c)=>{const a=s>0?e:d,z=s>0?d:e;
+    F.part([P(u,a,y),P(u,z,y),P(u,z,h),P(u,a,h)],[ux*s,0,un*s],8,c,c,e-d,h-y,{x:0,seed:st.seed,H:99})},
+   tray=(a,z,d,e,y,c)=>{const[x,,n]=P((a+z)*.5,d,y);
+    b.recess.push([x,y,n,Math.atan2(un,ux),z-a-.035,'#abc1c5',1,e-d,c])};
+  if(!shared){
+   // Keep exactly one full-height wall in the route and reflection maps.
+   F.wall(p.x,p.y,q.x,q.y,base,Y,mad?{...st,c:shadow_,x:2,bw:3.8,shop:1}:st,base-f0,Hf);
+   WALLS[WALLS.length-1][5]=T;
+   if(mad){
+    const count=Math.round(len/3.84);
+    for(let i=0;i<=count;i++)R0B(F,p,q,len,clamp(len*i/count,.31,len-.31),base,Y,.62,.75,pale,st);
+   }
+  }
+  // Parts are set out in order. A slot is a full-height strip, with four or
+  // five floors sharing a reveal. A loggia has dark sliding doors at its back.
+  let u=0;
+  const brick=z=>{panel(u,z,0,lo,T);u=z},
+   slot=(mid,w=1.08)=>{
+    const a=mid-w*.5,z=mid+w*.5;brick(a);
+    const top=T-.69,inner=-.19,lining=K('#2b2624');
+    panel(a,z,inner,lo,top,{c:lining,x:2,ww:.976,wh:.82,grp:mad?4:5,fc:3,wk:3,c2:frame,seed:hash(p.x+mid)});
+    panel(a,z,0,top,T);
+    for(const[v,sg]of[[a,1],[z,-1]])cheek(v,inner,0,lo,top,sg,lining);
+    edge(a,z,inner,0,lo,1,frame);edge(a,z,inner,0,top,-1,frame);
+    u=z;
+   },
+   bay=(z,d,e=0,roof=false)=>{
+    const a=u,w=z-a,h=roof?T-.12:soffit,k=Math.max(1,Math.round(w/3.8));
+    panel(a,z,d,lo,h,{c:K('#251f1f'),c2:frame,x:2,bw:w/k,ww:.84,wh:.86,wk:1,seed:hash(p.x+a+.73)});
+    panel(a,z,e,h,T,roof?{solid:1,c:frame,x:2}:{solid:1});
+    for(const[v,s]of[[a,1],[z,-1]])cheek(v,d,0,lo,h,s,K('#897b70'));
+    edge(a,z,d,e,h,-1,shadow_);edge(a,z,d,e,lo,1,pale);
+    for(let j=0;j<15;j++)tray(a,z,d+.015,e-.015,Y+j*st.fh+.01,'#383535');
+    if(roof){
+     tray(a,z,d,e-.27,T-.12,'#343437');
+     const[x,,n]=P(.5*(a+z),e-.31,T);
+     R.box(x,n,T+.975,w,.054,.072,Math.atan2(un,ux),frame);
+    }
+    u=z;
+   },
+   blade=(at,w,d,h,back=0)=>{
+    R0B(F,p,q,len,at,lo-.08,back?T:h,w,d,pale,st);
+    if(back){
+     // These are brick partitions between terraces, running well back over
+     // the roof. End the inner face behind the low guard over each loggia.
+     const a=at-w*.5,z=at+w*.5;
+     F.part([P(a,d,T),P(z,d,T),P(z,d,h),P(a,d,h)],[nx,0,nn],8,pale,pale,w,h-T,{x:0,H:99});
+     F.part([P(z,-back,T-.91),P(a,-back,T-.91),P(a,-back,h),P(z,-back,h)],[-nx,0,-nn],8,pale,pale,w,h-T+.91,{x:0,H:99});
+     for(const[v,sg]of[[a,-1],[z,1]]){
+      cheek(v,-back,d,T,h,sg,pale);
+      cheek(v,-back,0,T-.91,T,sg,pale);
+     }
+    }
+    const[x,,n]=P(at,(d-back)*.5,h);
+    R.box(x,n,h-.016,w+.055,d+back+.085,.069,Math.atan2(un,ux),flashing);
+   };
+  if(north){
+   const w=mad?.53:.50,pitch=mad?5.95:5.12,left=(len-3*pitch)*.5+(mad?.21:0);
+   for(let k=0;k<=3;k++){
+    const m=left+pitch*k;
+    brick(m+w*.5);blade(m,w,1.72,T+(mad?.72:3.45),mad?3.55:4.75);
+    if(k<3)bay(m+pitch-w*.5,-.72,mad?1.48:1.38,true);
+   }
+  }else if(mad&&west){
+   // Five deeply divided bays under a common coping. The frame projects
+   // beyond the brickwork but ends one storey below the tops of the blades.
+   slot(4.95);slot(8.12);slot(11.30);
+   const a=15.15,w=.52,pitch=5.57,out=1.25;
+   for(let k=0;k<=5;k++){
+    const m=a+k*pitch;
+    brick(m+w*.5);blade(m,w,out,T);
+    if(k<5){
+     bay(m+pitch-w*.5,-.95,out-.17);
+     const[x,,n]=P(m+pitch*.5,out*.5,soffit);
+     R.box(x,n,soffit,pitch,out+.12,T-soffit,Math.atan2(un,ux),pale);
+    }
+   }
+   slot(45.43);slot(49.57);
+  }else if(!mad&&east){
+   const a=7.42,w=.56,pitch=15.18;
+   for(let k=0;k<=2;k++){
+    const m=a+k*pitch;
+    brick(m+w*.5);blade(m,w,1.08,T);
+    if(k<2)bay(m+pitch-w*.5,-1.05,.94);
+   }
+   slot(40.24,.59);slot(46.51,.88);
+  }else if(!mad&&west){
+   if(shared){slot(7.05);slot(8.65)}
+   else{slot(4);slot(9.8);brick(11.40);bay(14.4,-1.5);slot(15.85);slot(len-.55,1)}
+  }else if(mad&&east){
+   slot(3.9);slot(6.95);brick(10.4);bay(15.1,-1.95);brick(16.65);bay(21.35,-1.95);
+   brick(32.2);bay(36.9,-1.95);brick(38.4);bay(43.1,-1.95);slot(46.45);slot(49.57);
+  }else{
+   // No clear view of the south end. Continue the window strips.
+   slot(4.55);if(mad){slot(8.15);slot(11.25);slot(14.6)}
+  }
+  brick(len);
+ };
+}

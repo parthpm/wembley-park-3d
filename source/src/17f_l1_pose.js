@@ -14,7 +14,7 @@ const LPOSE=LDATA?await(async()=>{
  const NB=22,BN=52,COL=8,PAR=PD.par,F=AV[0].F,ROWS=20,/* still poses worked out once for each body (bake), below the live rows */FIX=150,b64=s=>bytes(s).buffer,hf=THREE.DataUtils.toHalfFloat;
  /* the shared bone texture, with room for live rows underneath */
  const sh={uniforms:{},vertexShader:'',fragmentShader:''};AV[0].M[0].material.onBeforeCompile(sh);const uB=sh.uniforms.tB,old=uB.value,TW=old.image.width,H0=old.image.height;
- const big=new Uint16Array(TW*(H0+ROWS+FIX)*4);big.set(old.image.data);const tex=new THREE.DataTexture(big,TW,H0+ROWS+FIX,THREE.RGBAFormat,THREE.HalfFloatType);tex.needsUpdate=true;if(SLO.on)await breathe(12);renderer.initTexture(tex);uB.value=tex;old.dispose();old.source.data={width:TW,height:H0,data:null};
+ const big=new Uint16Array(TW*(H0+ROWS+FIX)*4);big.set(old.image.data);const tex=new THREE.DataTexture(big,TW,H0+ROWS+FIX,THREE.RGBAFormat,THREE.HalfFloatType);tex.minFilter=old.minFilter;tex.magFilter=old.magFilter;tex.needsUpdate=true;if(SLO.on)await breathe(12);renderer.initTexture(tex);uB.value=tex;old.dispose();old.source.data={width:TW,height:H0,data:null};
  const LIVE=new Uint16Array(TW*ROWS*4),used=new Int32Array(COL);
  // every clip by name, for either skeleton
  const CL={m:{},f:{}};for(const g of'mf')PD.an[g].c.forEach(([k,f0,n,dur,st],i)=>{CL[g][k]={k,s:PD.an[g],f0,n,dur,st,fi:i*120,hip:PD.an[g].hip,loop:true}});

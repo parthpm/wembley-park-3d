@@ -13,7 +13,7 @@ def small(u,size,q,aq=85):
     m.save(b,'WEBP',quality=q,alpha_quality=aq,method=6,exact=True);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 each=lambda f,L:list(X.map(f,L))
 def tex(D):
-    for s,u in zip(D['sky'],each(lambda s:small(s['img'],(2048,512),90),D['sky'])):s['img']=u
+    for s,u in zip(D['sky'],each(lambda s:small(s['img'],(1024,256) if s['k']=='blue' else (2048,512),90),D['sky'])):s['img']=u
 def rider(D):D['tex']=small(D['tex'],(737,368),86,90)
 def nature(D):D['bark']=each(lambda u:small(u,(256,256),82),D['bark'])
 def rooms(D):

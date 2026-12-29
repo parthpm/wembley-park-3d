@@ -1,11 +1,8 @@
-import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+/* The renderer arrives with the other first files, including on a train with
+   no signal when opening a downloaded copy. See pipeline/renderer.cjs. */
+const THREE=window.WPRenderer;
+if(!THREE)throw Error('The renderer is missing. Check data/renderer.js.');
+const {EffectComposer,RenderPass,GTAOPass,ShaderPass,FullScreenQuad,RoundedBoxGeometry,mergeGeometries}=THREE;
 
 const D=window.WEMBLEY,$=s=>document.querySelector(s),V3=THREE.Vector3,C=THREE.Color;
 const Q=new URLSearchParams(location.search);

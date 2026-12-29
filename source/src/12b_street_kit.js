@@ -44,7 +44,81 @@ const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS
  A.drain=art(512,40,(g,w,h)=>{g.fillStyle='#5b5a57';g.fillRect(0,0,w,h);g.fillStyle='#2b2c2e';g.fillRect(0,4,w,h-8);g.fillStyle='#070708';for(let i=0;i<64;i++)for(const r of[0,1]){g.save();g.translate(i*8+4,r?26:14);g.transform(1,0,r?-.5:.5,1,0,0);g.fillRect(-2.4,-5,4.6,10);g.restore()}g.fillStyle='#4b4c4e';g.fillRect(0,18,w,3);for(let i=0;i<5;i++)g.fillRect(i*128,4,2,h-8)});
  A.cover=art(128,128,(g,w,h)=>{g.fillStyle='#4a4846';g.fillRect(0,0,w,h);g.fillStyle='#323234';g.fillRect(5,5,w-10,h-10);g.strokeStyle='#5b5a58';g.lineWidth=3;for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.beginPath();const X=12+i*15,Y=12+j*15;if((i+j)&1){g.moveTo(X-5,Y);g.lineTo(X+5,Y)}else{g.moveTo(X,Y-5);g.lineTo(X,Y+5)}g.stroke()}g.fillStyle='#0c0c0d';g.fillRect(12,58,16,9);g.fillRect(100,58,16,9)});
  A.slat=art(256,128,(g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=['#8b6c4b','#7e5f40','#97775a','#84664a','#8f7050'][i];g.fillRect(0,i*26+1,w,23);g.strokeStyle='rgba(50,32,18,.35)';g.lineWidth=1;for(let q=0;q<9;q++){const y=i*26+3+rnd()*20;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+rnd()*4-2,w*.6,y+rnd()*4-2,w,y+rnd()*3-1);g.stroke()}g.fillStyle='#2b2520';g.fillRect(0,i*26+24,w,3);g.fillStyle='#b9b9b6';for(const X of[14,w-16])g.fillRect(X,i*26+11,3,3)}});
- A.map=art(200,520,(g,w,h)=>{g.fillStyle='#d8e8e4';g.fillRect(0,0,w,h);g.fillStyle='#1b4a48';LOGO.txt(g,'Wembley Park',14,30,25,700);g.fillStyle='#8fa9a5';for(let i=0;i<9;i++)g.fillRect(14,56+i*9,60+rnd()*100,3);g.fillStyle='#b9d8c8';g.fillRect(10,156,w-20,190);g.save();g.beginPath();g.rect(10,156,w-20,190);g.clip();g.fillStyle='#7fb48a';for(const[x,y,a,b]of[[30,190,34,18],[150,300,40,24],[60,320,30,20]]){g.beginPath();g.ellipse(x,y,a,b,.4,0,7);g.fill()}g.fillStyle='#8f9f9d';for(let i=0;i<34;i++)g.fillRect(14+rnd()*165,160+rnd()*170,8+rnd()*16,7+rnd()*12);g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(104,156);g.lineTo(100,350);g.moveTo(10,262);g.lineTo(190,250);g.moveTo(40,156);g.lineTo(70,350);g.stroke();g.fillStyle='#3d5753';g.beginPath();g.ellipse(100,316,30,22,0,0,7);g.fill();g.fillStyle='#eaf4f1';g.beginPath();g.ellipse(100,316,14,9,0,0,7);g.fill();g.fillStyle='#d1343c';g.beginPath();g.arc(101,250,6,0,7);g.fill();g.restore();g.fillStyle='#8fa9a5';for(let q=0;q<3;q++)for(let i=0;i<13;i++)g.fillRect(14+q*60,366+i*9,30+rnd()*20,3);LOGO.wp(g,124,494,32,'#1b4a48')});
+ // The cases on Engineers Way and the freestanding map at the station end
+ // show the actual streets and building outlines. +n is towards the station.
+ const districtMap=n=>art(254,630,(g,w,h)=>{
+  g.fillStyle='#f3f1e6';g.fillRect(0,0,w,h);
+  const ink='#123438',teal='#007575',pink='#c12744',X=x=>142+x*.325,Y=n=>393-n*.325;
+  const text=(t,x,y,s,c=ink,a='left')=>{g.fillStyle=c;LOGO.txt(g,t,x,y,s,700,a)};
+  const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  g.fillStyle=ink;g.fillRect(0,0,w,73);
+  text('Wembley Park',13,27,28,'#f7fcf9');text('OLYMPIC WAY',14,55,13,'#b8ebe1');
+  text('STATION ↑',w-12,55,12,'#b8ebe1','right');
+  g.save();g.beginPath();g.rect(9,85,w-18,364);g.clip();g.fillStyle='#bae2d4';g.fillRect(0,85,w,364);
+  const path=p=>{g.moveTo(X(p[0]),Y(p[1]));for(let i=2;i<p.length;i+=2)g.lineTo(X(p[i]),Y(p[i+1]))};
+  g.lineJoin=g.lineCap='round';
+  for(const l of D.lines){
+   if(l.c==='water'||l.c==='service'||!l.p.length)continue;
+   g.strokeStyle=l.nm==='Olympic Way'?teal:'#f8fbf6';
+   g.lineWidth=l.nm==='Olympic Way'?6:Math.max(l.w*.40,1);
+   g.beginPath();path(l.p);g.stroke();
+  }
+  g.fillStyle='#79a69e';g.beginPath();
+  for(const b of D.B){const p=b.p;if(!p.length||p[0]<-485||p[0]>435||p[1]<-305||p[1]>985)continue;path(p);g.closePath()}
+  g.fill();g.fillStyle='#477679';g.beginPath();g.ellipse(X(-3),Y(0),58,42,0,0,7);g.fill();
+  g.fillStyle='#cae8da';g.fillRect(X(-3)-19,Y(0)-12,38,24);
+  const sites=[['Wembley Park station',-37,770],['BOXPARK',-54,556],['Brent Civic Centre',-135,322],['OVO Arena Wembley',-227,164],['London Designer Outlet',-216,35],['Wembley Stadium',-4,0]];
+  for(const [,x,s]of sites){dot(X(x),Y(s),8,'#fff');dot(X(x),Y(s),7,ink)}
+  const u=X(owX(n)),v=Y(n);
+  dot(u,v,7,'#fff');dot(u,v,5,pink);text('You are here',u+9,v+1,11,pink);
+  g.restore();
+  for(const [i,[t,x,r]]of sites.entries()){
+   const y=471+20*i;dot(23,y,8,ink);
+   for(const [u,v]of [[23,y],[X(x),Y(r)]])text(''+(i+1),u,v+1,10,'#fff','center');
+   text(t,39,y+1,14);
+  }
+  g.fillStyle=teal;g.fillRect(0,593,w,37);text('wembleypark.com',13,612,15,'#fff');
+  if(n<350){g.fillStyle='rgba(56,56,50,.11)';for(let i=0;i<92;i++)g.fillRect(rnd()*w,rnd()*h,1.5,1.5)}
+ });
+ A.street=art(208,48,(g,w,h)=>{
+  g.fillStyle='#dbdddb';g.fillRect(0,0,w,h);g.fillStyle='#293337';
+  LOGO.txt(g,'OLYMPIC WAY',w*.5,h*.5+1,21,700,'center',1);
+ });
+ A.map=districtMap(302);A.mapNorth=districtMap(690);
+ // Approach to the Olympic Steps, looking south. Colours, headings and main
+ // direction arrows from the London Travel Geek photograph of the Steps.
+ A.zone=['GREEN','','YELLOW','RED','PURPLE','HELP'].map((title,i)=>art(222,630,(g,w,h)=>{
+  const half=w*.5,paper='#f7f7f4',ink='#171926',col=i===2?ink:paper;
+  const txt=(s,y,f,c=col,W=w-22,x=half)=>{
+   g.fillStyle=c;g.font='900 '+f+'px "Arial Narrow","Arial Black",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+   g.save();g.translate(x,y);g.scale(.68,1);g.fillText(s,0,0,W/.68);g.restore();
+  };
+  const card=(y,H)=>{g.fillStyle=paper;g.beginPath();g.roundRect(10,y,w-20,H,8);g.fill()};
+  const bg=['#10835b','#007594','#f1d72a','#be2639','#5b3680','#a92840'][i];
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  if(i===1||i===5){
+   LOGO.ws(g,20,55,37,paper);
+   const words=i===1?['PLEASE HAVE','YOUR TICKETS','READY FOR','INSPECTION']:['HERE TO','HELP'];
+   words.forEach((s,j)=>txt(s,153+j*42,43));
+   if(i===5){txt('ASK A MEMBER OF',285,25);txt('THE WEMBLEY TEAM',311,25)}
+   txt('wembleystadium.com',466,22);
+  }else{
+   txt(title,54,56);txt('ZONE',112,56);
+   g.save();g.translate(half,202);g.rotate(i===3?.785:0);g.fillStyle=col;
+   g.beginPath();g.moveTo(0,-50);for(const [x,y]of [[38,-12],[38,14],[10,-15],[10,48],[-10,48],[-10,-15],[-38,14],[-38,-12]])g.lineTo(x,y);
+   g.fill();g.restore();
+   const lines=[['TURNSTILES','D / E / F / G','BOBBY MOORE','ACCESSIBLE ROUTE'],[],['TURNSTILES','H / J / K / L'],['TURNSTILES','M / N / P','LEVEL TWO WEST'],['ACCESSIBLE ROUTE']][i];
+   lines.forEach((s,j)=>txt(s,281+j*25,25));
+   card(421,91);txt('BAG RESTRICTIONS',436,20,ink);
+   g.fillStyle=ink;g.fillRect(33,469,28,24);g.strokeStyle=ink;g.lineWidth=4;
+   g.beginPath();g.arc(47,469,8,Math.PI,0);g.stroke();
+   g.strokeStyle='#b51f2d';g.beginPath();g.arc(47,478,25,0,7);g.moveTo(30,461);g.lineTo(65,495);g.stroke();
+   txt('MAXIMUM SIZE',462,16,ink,114,142);txt('A4',488,28,ink,114,142);
+   card(521,91);txt('WARNING',540,23,ink);txt('NO LARGE BAGS',567,16,ink);txt('INSIDE THE STADIUM',586,16,ink);
+  }
+  g.fillStyle='rgba(255,255,255,.095)';g.fillRect(0,0,4,h);
+  g.fillStyle='rgba(0,0,0,.11)';g.fillRect(w-5,0,5,h);
+ }));
  A.thanks=art(200,560,(g,w,h)=>{g.fillStyle='#24b3a4';g.fillRect(0,0,w,h);g.strokeStyle='#eafaf7';g.lineWidth=9;g.beginPath();g.ellipse(62,74,30,40,0,Math.PI,0);g.lineTo(92,88);g.moveTo(32,74);g.lineTo(32,88);g.stroke();g.fillStyle='#eafaf7';LOGO.txt(g,'WEMBLEY',26,104,15,800);LOGO.ee(g,128,72,24);g.fillStyle='#eafaf7';['THANKS FOR','VISITING','WEMBLEY'].forEach((t,i)=>LOGO.txt(g,t,18,176+i*38,25,900,'left',-1,'"Arial Black",Arial'));['Wembley Park','Wembley Stadium','Wembley Central'].forEach((t,i)=>{g.fillStyle='#eafaf7';LOGO.txt(g,t,18,330+i*56,16,800);if(i!==1){g.strokeStyle='#dc241f';g.lineWidth=4;g.beginPath();g.arc(28,353+i*56,7,0,7);g.stroke();g.fillStyle='#0019a8';g.fillRect(17,351+i*56,22,4)}if(i!==0){g.fillStyle='#dc241f';const X=i===1?18:46,Y=347+i*56;g.fillRect(X,Y,20,3);g.fillRect(X,Y+7,20,3)}g.strokeStyle='#eafaf7';g.lineWidth=4;g.beginPath();const X=176,Y=332+i*56;if(i===0){g.moveTo(X,Y+10);g.lineTo(X,Y-9);g.moveTo(X-7,Y-2);g.lineTo(X,Y-9);g.lineTo(X+7,Y-2)}else{g.moveTo(X-10,Y);g.lineTo(X+9,Y);g.moveTo(X+2,Y-7);g.lineTo(X+9,Y);g.lineTo(X+2,Y+7)}g.stroke()})});
  A.stad=art(120,330,(g,w,h)=>{fillG(g,w,h,['#0f8f8a','#0b7b78'],1);g.save();g.translate(w/2+4,h-26);g.rotate(-Math.PI/2);g.fillStyle='#eafaf7';LOGO.ws(g,0,-2,66);g.restore()});
  /* the carrier's words stand without a ground of their own */const pol=(W_,H_,c)=>art(W_,H_,(g,w,h)=>{g.fillStyle=c;g.save();g.translate(w/2,h/2);g.scale(w/330,h/64);LOGO.txt(g,'POLICE',0,3,74,900,'center',1,'"Arial Black",Arial');g.restore()});STREETKIT.police=A.police=pol(640,104,'#1b3f9e');STREETKIT.polred=pol(300,66,'#c4161c');
@@ -72,15 +146,62 @@ const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS
  const bin=f=>{f.cyl([0,.03,0],[0,.92,0],.27,K('#2a2d30'),[.45,.5,0,0],{s:18});f.cyl([0,.92,0],[0,1.0,0],.285,INX,SK_STL,{s:18});f.cyl([0,1.0,0],[0,1.05,0],.285,K('#1c1e20'),SK_PAINT,{s:18,r1:.18});f.box(0,.70,.262,.26,.13,.03,BLK,SK_PAINT);f.ob([0,0,.36])};
  /* ---- 1. the stadium front ---- */
  const KA=new Kit();
- for(const[x,n]of[[-31,300],[17.5,300]]){// screen pylons: concrete stem with a map panel, tall screen over it
-  const f=at(KA,x,n,0),g=K('#8f8c86'),cm=[.8,0,0,0];f.box(-1.02,0,0,1.0,4.1,.56,g,cm,{b:.012});f.box(1.02,0,0,1.0,4.1,.56,g,cm,{b:.012});f.box(0,0,0,1.02,4.1,.48,K('#6b6964'),cm);f.pic(0,2.08,.25,.96,2.75,A.map,SK_WHITE,[.12,0,.3,0]);f.pic(0,2.08,-.25,.96,2.75,A.map,SK_WHITE,[.12,0,.3,0],Math.PI);f.box(0,4.1,0,3.1,7.3,.62,K('#1a1c1e'),SK_PAINT,{b:.03});for(const u of[-1.2,-.6,0,.6,1.2])f.ob([u,0,.42])}
- {const leaves=(g,w,h)=>{fillG(g,w,h,['#e9eef0','#cfc79a','#4a4a28','#15150e'],1);for(let i=0;i<900;i++){const y=Math.pow(rnd(),.8)*h,X=rnd()*w,k=5+rnd()*13;g.save();g.translate(X,y);g.rotate(rnd()*6.28);g.fillStyle=['#e8b92c','#b98a1c','#f2d25a','#3b3a1c','#7a6a22','#22220f'][(i+(y/h*4|0))%6];g.globalAlpha=.55+rnd()*.45;g.beginPath();g.ellipse(0,0,k,k*.5,0,0,7);g.fill();g.restore()}g.globalAlpha=1},thx=(g,w,h)=>{g.fillStyle='#24b3a4';g.fillRect(0,0,w,h);g.fillStyle='#eafaf7';['THANKS FOR','VISITING','WEMBLEY'].forEach((t,i)=>LOGO.txt(g,t,w/2,h*(.20+i*.075),w*.125,900,'center',-1,'"Arial Black",Arial'));LOGO.ws(g,w*.17,h*.62,w*.19,'#eafaf7')},cup=(g,w,h)=>{pour(g,0,0,w,h,21,.5);g.fillStyle='rgba(90,10,17,.90)';g.fillRect(0,h*.30,w,h*.52);LOGO.facup(g,w/2,h*.17,w*.62,true);g.fillStyle='#fff';LOGO.txt(g,'The Emirates',w/2,h*.36,w*.115,500,'center');LOGO.txt(g,'FA Cup Final',w/2,h*.415,w*.115,500,'center');LOGO.txt(g,'Chelsea',w/2,h*.52,w*.115,700,'center');LOGO.txt(g,'v',w/2,h*.57,w*.10,500,'center');LOGO.txt(g,'Manchester City',w/2,h*.62,w*.105,700,'center');LOGO.txt(g,'15:00 KO',w/2,h*.74,w*.115,500,'center')};
-  // the same picture four times: drawn once
-  let CUP=null;const cup1=(g,w,h)=>{if(!CUP){CUP=canv(w,h);cup(CUP[1],w,h)}g.drawImage(CUP[0],0,0)};
-  const sh=sheetS(256,620,8,1,[leaves,thx,leaves,thx,cup1,cup1,cup1,cup1]),P=[],Uv=[];for(const[x,n]of[[-31,300],[17.5,300]]){const y=hP(x,n)+4.2;for(const e of[-1,1]){const z=-n+e*.325,a=[x-e*1.47,y,z],b=[x+e*1.47,y,z],c=[x+e*1.47,y+7.1,z],d=[x-e*1.47,y+7.1,z];P.push(...a,...b,...c,...a,...c,...d);Uv.push(0,0,1,0,1,1,0,0,1,1,0,1)}}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(Uv,2));const m=new THREE.Mesh(G,ledMat(sh,8,1,240,580,13));ledExtra.push(m);scene.add(m)}
- for(const[x,n]of[[-27,276],[14,276]]){const f=at(KA,x,n,0);f.box(0,.05,0,1.12,3.25,.20,TEAL,SK_PAINT,{b:.02});f.box(0,0,0,1.2,.05,.34,BLK,SK_PAINT);f.pic(0,1.68,.104,1.08,3.02,A.thanks,SK_WHITE,[.4,0,.12,0]);f.pic(0,1.68,-.104,1.08,3.02,A.thanks,SK_WHITE,[.4,0,.12,0],Math.PI);f.ob([-.35,0,.3],[.35,0,.3])}
- for(const[x,n]of HVM){const f=at(KA,x,n,0);f.box(0,0,0,1.5,1.0,.56,K('#b4aea0'),[.85,0,0,0],{b:.03});f.ob([-.45,0,.34],[.45,0,.34],[0,0,.34])}
- {const f=at(KA,-7.2,303.5,0),g=K('#4d5154');f.cyl([0,0,0],[0,3.4,0],.10,g,SK_PAINT,{s:14});f.cyl([0,3.4,0],[0,4.15,0],.075,K('#26282a'),SK_PAINT,{s:12});f.cyl([0,4.15,0],[0,4.45,0],.11,K('#26282a'),SK_PAINT,{s:12});f.ring([0,4.66,0],.16,.045,BLK,SK_PAINT,0,20);f.ball([0,4.62,.05],.10,.10,.10,K('#101216'),SK_GLOSS,10);f.box(0,3.28,0,.76,.76,.26,K('#1c2238'),SK_PAINT);for(const e of[-1,1])f.pic(0,3.66,e*.14,.74,.74,A.cctv,SK_WHITE,SK_PAINT,e>0?0:Math.PI);f.box(0,2.5,.11,.30,.42,.03,K('#d9dcdc'),SK_PAINT);f.ob([0,0,.24])}
+ // The paired displays at Engineers Way stand on the outside of their
+ // adjacent light columns. Their street maps are recessed behind cover glass.
+ const wayScreens=[[-20.15,302.35],[-.25,302.35]];
+ for(const[x,n]of wayScreens){
+  const f=at(KA,x,n,0),stone=K('#b6b0a7'),cm=[.77,0,0,0];
+  f.box(0,-.08,0,2.52,3.23,.49,K('#706d66'),cm);
+  for(const e of [-1,1]){
+   f.box(e*.866,-.08,0,.802,3.23,.63,stone,cm,{b:.012});
+   f.box(0,.53,e*.25,.946,2.32,.038,INX,SK_STL);
+   f.pic(0,1.69,e*.275,.90,2.27,A.map,SK_WHITE,[.14,0,.36,0],e>0?0:Math.PI);
+  }
+  f.box(0,3.15,0,2.57,7.0,.66,K('#191b1e'),SK_PAINT,{b:.023});
+  f.box(0,3.08,0,2.55,.07,.75,INX,SK_STL);
+  for(const u of[-.94,-.47,0,.47,.94])f.ob([u,0,.34]);
+ }
+ {const leaves=(g,w,h)=>{fillG(g,w,h,['#e9eef0','#cfc79a','#4a4a28','#15150e'],1);for(let i=0;i<900;i++){const y=Math.pow(rnd(),.8)*h,X=rnd()*w,k=5+rnd()*13;g.save();g.translate(X,y);g.rotate(rnd()*6.28);g.fillStyle=['#e8b92c','#b98a1c','#f2d25a','#3b3a1c','#7a6a22','#22220f'][(i+(y/h*4|0))%6];g.globalAlpha=.55+rnd()*.45;g.beginPath();g.ellipse(0,0,k,k*.5,0,0,7);g.fill();g.restore()}g.globalAlpha=1},thx=(g,w,h)=>{g.fillStyle='#24b3a4';g.fillRect(0,0,w,h);g.fillStyle='#eafaf7';['THANKS FOR','VISITING','WEMBLEY'].forEach((t,i)=>LOGO.txt(g,t,w/2,h*(.20+i*.075),w*.125,900,'center',-1,'"Arial Black",Arial'));LOGO.ws(g,w*.17,h*.62,w*.19,'#eafaf7')},cup=(g,w,h,reverse)=>{
+   pour(g,0,0,w,h,21,.5);
+   const red='#ce1634',paper='#fffdf4',dark='#70132a',ink=paper;
+   const band=(y0,y1,c,s)=>{g.beginPath();g.moveTo(0,h*y0);g.lineTo(w,(y0+s)*h);g.lineTo(w,y1*h);g.lineTo(0,h*(y1-s));g.closePath();g.fillStyle=c;g.fill()};
+   band(.055,.893,reverse?dark:'#aa1230',-.044);
+   if(reverse){
+    band(.052,.267,'#d72f48',-.095);
+    band(.737,.942,'#c32843',-.09);
+   }
+   band(.318,.454,reverse?red:'#e22437',.021);
+   const txt=(t,y,size,c=ink)=>{g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.font='900 '+w*size+'px Arial,sans-serif';g.fillText(t,w*.5,h*y,w*.876)};
+   LOGO.facup(g,w*.5,h*.17,w*.56,true,paper,dark);
+   txt('THE EMIRATES',.359,.12,paper);txt('FA CUP FINAL',.414,.146,paper);
+   txt('CHELSEA',.519,.182);
+   g.fillStyle=paper;g.beginPath();g.arc(w*.5,h*.59,w*.070,0,7);g.fill();
+   txt('v',.588,.108,dark);txt('MANCHESTER',.664,.158);txt('CITY',.731,.158);
+   g.fillStyle=ink;g.fillRect(w*.15,h*.79,w*.70,2);txt('15:00 KO',.849,.137);
+  };
+  // Two exposure levels of the same event artwork.
+  const cup1=(g,w,h)=>cup(g,w,h,false),cup2=(g,w,h)=>cup(g,w,h,true);
+  const sh=sheetS(256,620,8,1,[leaves,thx,leaves,thx,cup1,cup2,cup1,cup2]),P=[],Uv=[];for(const[x,n]of wayScreens){const y=hP(x,n)+3.22;for(const e of[-1,1]){const z=-n+e*.337,a=[x-e*1.215,y,z],b=[x+e*1.215,y,z],c=[x+e*1.215,y+6.86,z],d=[x-e*1.215,y+6.86,z];P.push(...a,...b,...c,...a,...c,...d);Uv.push(0,0,1,0,1,1,0,0,1,1,0,1)}}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(Uv,2));const m=new THREE.Mesh(G,ledMat(sh,8,1,240,580,13,0,1));ledExtra.push(m);scene.add(m)}
+ // Coloured, weighted signs in the second row of bollards. The reverse
+ // faces people leaving the stadium, with the three station directions.
+ for(const[x,k,n=280.2]of [...ZONE_SIGNS,[-30.2,4,261],[20,4,261],[-26.3,5,261]]){
+  const f=at(KA,x,n,0);
+  f.box(0,.035,0,1.28,.085,.62,BLK);
+  f.box(0,.12,0,1.19,.31,.53,INX,SK_GAL,{b:.015});
+  for(const u of [-.565,0,.565])f.box(u,.1,0,.04,.34,.57,ALU,SK_STL);
+  f.box(0,.43,0,1.195,3.18,.155,ALU,SK_PAINT,{b:.007});
+  f.pic(0,2.02,.08,1.17,3.16,A.thanks,SK_WHITE,[.57,0,.1,0]);
+  f.pic(0,2.02,-.08,1.17,3.16,A.zone[k],SK_WHITE,[.57,0,.1,0],Math.PI);
+  f.ob([-.33,0,.31],[.33,0,.31]);
+ }
+ for(const[x,n]of HVM){
+  const f=at(KA,x,n,0);
+  f.box(0,-.055,0,.76,1.045,1.45,K('#b7b0a7'),[.86,0,0,0],{b:.016});
+  f.box(0,.38,-.73,.625,.56,.021,K('#cbc7c2'),[.74,.16,0,0],{b:.005});
+  if(n<290)f.pic(0,.776,-.748,.666,.156,A.street,SK_WHITE,SK_PAINT,Math.PI);
+  f.ob([0,-.39,.39],[0,.39,.39]);
+ }
+ {const f=at(KA,2.75,303.5,0),g=K('#4d5154');f.cyl([0,0,0],[0,3.4,0],.10,g,SK_PAINT,{s:14});f.cyl([0,3.4,0],[0,4.15,0],.075,K('#26282a'),SK_PAINT,{s:12});f.cyl([0,4.15,0],[0,4.45,0],.11,K('#26282a'),SK_PAINT,{s:12});f.ring([0,4.66,0],.16,.045,BLK,SK_PAINT,0,20);f.ball([0,4.62,.05],.10,.10,.10,K('#101216'),SK_GLOSS,10);f.box(0,3.28,0,.76,.76,.26,K('#1c2238'),SK_PAINT);for(const e of[-1,1])f.pic(0,3.66,e*.14,.74,.74,A.cctv,SK_WHITE,SK_PAINT,e>0?0:Math.PI);f.box(0,2.5,.11,.30,.42,.03,K('#d9dcdc'),SK_PAINT);f.ob([0,0,.24])}
  // the entrance under the edge of the terrace: the case of the ribbon, columns, soffit lights, doors in the glass
  {const y=ST1,[x0,x1,nb,nf]=HALL,H=POD-1.2-y,f0=at(KA,0,0,Math.PI,y),ng=a=>[-a[0],a[1],-a[2]],f={box:(x,yy,z,...k)=>f0.box(-x,yy,-z,...k),cyl:(a,b,...k)=>f0.cyl(ng(a),ng(b),...k),pic:(x,yy,z,...k)=>f0.pic(-x,yy,-z,...k)};
   f.box((GATE[0]+GATE[1])/2,19.56-y,-GATE[2]+.155,GATE[1]-GATE[0]+.04,2.08,.30,K('#1d2021'),SK_PAINT);
@@ -127,7 +248,7 @@ const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS
  for(let i=0;i<D.T.length;i+=3){const x=D.T[i],n=D.T[i+1];if(n>305&&n<726&&Math.abs(x-owX(n))<16){flat(KB,x,n,1.7,1.7,0,A.grille,SK_WHITE,[.6,.3,0,0],.024);PLOB.push([x,n,.28])}}
  for(const s of[-1,1])for(let n=301;n<720;n+=2.6){const a=owX(n)+s*9.78,b=owX(n+2.6)+s*9.78,w=.10,P=[[a-w,hP(a,n)+.021,-n],[a+w,hP(a,n)+.021,-n],[b+w,hP(b,n+2.6)+.021,-n-2.6],[b-w,hP(b,n+2.6)+.021,-n-2.6]],u=A.drain,Q=[[u[0],u[1]],[u[0],u[3]],[u[2],u[3]],[u[2],u[1]]],N=[0,1,0];for(const t of[[0,1,2],[0,2,3]])KB.tri(t.map(i=>P[i]),[N,N,N],t.map(i=>Q[i]),SK_WHITE,[.55,.3,0,0])}
  for(let n=316,i=0;n<712;n+=23.7,i++)for(const s of[-1,1]){rnd();OWCOV.push([owX(n)+s*(i&1?4.3:7.6),n+s*3,OWCOV.length])}/* laid by 16b_street.js */
- for(const[n,s]of[[690,1]]){const f=at(KB,owX(n)+s*12.4,n,-s*Math.PI/2);f.box(0,0,0,.95,2.55,.16,K('#ded9cc'),SK_PAINT,{b:.015});f.pic(0,1.30,.083,.80,2.10,A.map,SK_WHITE,[.12,0,.25,0]);f.pic(0,1.30,-.083,.80,2.10,A.map,SK_WHITE,[.12,0,.25,0],Math.PI);f.ob([-.3,0,.28],[.3,0,.28])}
+ for(const[n,s]of[[690,1]]){const f=at(KB,owX(n)+s*12.4,n,-s*Math.PI/2);f.box(0,0,0,.95,2.55,.16,K('#ded9cc'),SK_PAINT,{b:.015});f.pic(0,1.30,.083,.80,2.10,A.mapNorth,SK_WHITE,[.12,0,.25,0]);f.pic(0,1.30,-.083,.80,2.10,A.mapNorth,SK_WHITE,[.12,0,.25,0],Math.PI);f.ob([-.3,0,.28],[.3,0,.28])}
  // the musicians' spot outside BOXPARK: amp, mic, stool, guitar, open case
  {const n=505,f=at(KB,owX(n)-7.4,n,Math.PI/2),w=K('#b5712c');f.box(-.95,.02,-.15,.52,.46,.30,K('#1b1b1d'),SK_CLOTH,{b:.03,t:-.18});f.box(-.95,.06,.02,.44,.32,.02,K('#3a372f'),SK_CLOTH,{t:-.18});for(const a of[0,2.1,4.2])f.cyl([0,.10,.35],[Math.cos(a)*.28,.01,.35+Math.sin(a)*.28],.010,BLK,SK_PAINT,{s:5});f.cyl([0,.08,.35],[0,1.42,.35],.011,BLK,SK_PAINT,{s:6});f.cyl([0,1.42,.35],[.10,1.50,.24],.009,BLK,SK_PAINT,{s:5});f.ball([.115,1.51,.22],.028,.028,.038,K('#5a5d60'),SK_GAL,8);f.cyl([.75,.0,-.1],[.75,.02,-.1],.24,BLK,SK_PAINT,{s:14});f.cyl([.75,.02,-.1],[.75,.62,-.1],.022,INX,SK_STL,{s:7});f.cyl([.75,.62,-.1],[.75,.68,-.1],.17,K('#23201d'),SK_CLOTH,{s:16});f.ball([1.45,.42,-.05],.20,.21,.06,w,SK_GLOSS,14);f.ball([1.45,.66,-.07],.145,.14,.055,w,SK_GLOSS,12);f.cyl([1.45,.46,.006],[1.45,.46,.014],.05,BLK,SK_PAINT,{s:12});f.box(1.45,.74,-.08,.055,.56,.025,K('#2b1d14'),SK_PAINT);f.box(1.45,1.28,-.09,.08,.16,.022,K('#1c130d'),SK_PAINT);f.box(-.1,.01,1.0,1.10,.07,.40,K('#121214'),SK_CLOTH,{b:.03});f.box(-.1,.075,1.0,1.02,.012,.32,K('#7c1f2c'),SK_CLOTH);f.box(-.1,.08,.79,1.10,.36,.05,K('#121214'),SK_CLOTH,{t:-.35});for(let i=0;i<14;i++){const u=-.5+rnd()*.8,z=.90+rnd()*.2;f.cyl([u,.087,z],[u,.091,z],.013,K(i%3?'#c9a24a':'#c7cbce'),SK_STL,{s:8})}f.ob([-.95,0,.36],[0,.35,.3],[.75,0,.3],[1.45,0,.3],[-.4,1,.3],[.2,1,.3]);f.who([-.8,3.6],[.6,3.9],[1.9,3.2],[-2,3])}
  KB.mesh();

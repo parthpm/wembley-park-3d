@@ -78,7 +78,21 @@
   const wr=K('#deded9'),ye=b.t+.06;R.poly(pts([-128,596,-93.8,597,-93,558.5,-127.2,557.7]),[],ye,wr);for(let k=0;k<5;k++)R.box(-89.2,570+k*5.4,b.t,7.6,.8,.7,.02,K('#c9c9c4'));}}
 
  /* Greggs and Slim Chickens: black metal and glass, a pink painted wall to the play park, a planted roof */
- {const b=by(12935235);if(b){const T_=b.t,y=8.25,g=far(-202.2,92.3,-210.5,81.2,y),H=T_-y,L=g.L,C1=K('#232426'),C2=K('#303235');g.box(-.3,L+.3,0,.42,H-1.7,H+.1,C1,1);for(let k=0;k<6;k++)g.box(k*L/5-.02,k*L/5+.02,.42,.435,H-1.7,H+.1,K('#101112'));g.face(0,L,.12,H-2.75,H-1.7,12,C2);for(let k=0;k<=5;k++)g.box(k*L/5-.14,k*L/5+.14,0,.36,-.6,H-1.7,C1);over(-202.2,92.3,-210.5,81.2,.07,y-.4,y+H-2.75,ST(2,2,'#1a1b1d','#232628',{bw:L/5,fh:4.5,gf:4.5,ww:.96,wh:.96,seed:.21}));
+ {const b=by(12935235);if(b){
+  const T_=b.t,y=8.25,g=far(-202.2,92.3,-210.5,81.2,y),H=T_-y,L=g.L,C1=K('#232426'),C2=K('#303235');
+  // The full-width row of louvres extends over both glazed doors.
+  // The two end posts and the central mullion continue to the ground.
+  g.box(-.3,L+.3,0,.42,H-1.38,H+.1,C1,1);
+  for(let k=0;k<=6;k++){
+   const u=k*L/6,post=k===0||k===6||k===3;
+   g.box(u-.018,u+.018,.42,.435,H-1.38,H+.1,K('#101112'));
+   g.box(u-(post?.092:.034),u+(post?.092:.034),0,.29,post?-.6:H-2.64,H-1.38,C1);
+  }
+  g.face(0,L,.12,H-2.64,H-1.38,12,C2);
+  over(-202.2,92.3,-210.5,81.2,.07,y-.4,y+H-2.64,ST(2,2,'#1a1b1d','#232628',{bw:L/6,fh:4.5,gf:4.5,ww:.96,wh:.96,seed:.21}));
+  // The narrow black guard above the roof has bars at 12 cm centres,
+  // visible even in silhouette against the sky from the other pavement.
+  bal.push([-206.25,T_,86.6,Math.atan2(-10.8,-8.1),13.5,'#191b1f',0,.085,'#262629']);
   const s=far(-210.5,81.2,-185.4,63,y),S=s.L;s.box(-.4,S+.2,0,.3,H-1.7,H+.1,C1,1);for(let k=1;k<12;k++)s.box(k*S/12-.02,k*S/12+.02,.3,.315,H-1.7,H+.1,K('#101112'));s.box(-.4,.75,0,.3,-.6,H-1.7,C1);on(s,.75,S-.1,.05,-.35,H-1.7,PINK,.05);
   // no shopfront belongs on the painted wall: lift its foot out of the shop finder's reach and keep it solid as a rod
   for(const w of WALLS)if(Math.abs(w[0]+w[2]+395.9)<.3&&Math.abs(w[1]+w[3]-144.2)<.3){w[4]=hP((w[0]+w[2])/2,(w[1]+w[3])/2)+1.05;SOLQ.push([w[0],w[1],w[2],w[3],.12,0,T_])}
@@ -128,4 +142,4 @@
    for(let i=0;i<o.length;i++){if(open.includes(i))continue;const a=cw?o[(i+1)%o.length]:o[i],b=cw?o[i]:o[(i+1)%o.length],L=a.distanceTo(b),m=Math.max(1,Math.round(L/2.44));for(let k=0;k<m;k++){const X=t=>lerp(a.x,b.x,t),N=t=>lerp(a.y,b.y,t),t0=k/m,t1=(k+1)/m,y=Math.min(hT(X(t0),N(t0)),hT(X(t1),N(t1))),g=BAT(f,X(t0),N(t0),(b.x-a.x)/L,(b.y-a.y)/L,y),w=L/m;g.box(.01,w-.01,-.03,.03,-.3,2.5,HB);g.box(0,w,-.06,.08,2.5,2.56,CAP);g.box(0,w,.03,.06,-.1,.16,CAP);const c=BAT(f,X(t1),N(t1),-(b.x-a.x)/L,-(b.y-a.y)/L,y);c.box(w/2-.05,w/2+.05,.03,.12,0,2.45,K('#a58a62'));SOLQ.push([X(t0),N(t0),X(t1),N(t1),.1,y-1,y+2.6])}}};
   plot([271.5,491.2,221.8,523.3,230.1,536.1,279.8,504],[]);plot([259.4,541.4,239.2,554.3,248.2,568.2,268.4,555.2],[])}
 
- {const t=tex(AC);t.anisotropy=8;const g=new THREE.BufferGeometry(),A=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));A('position',AP,3);A('normal',AN,3);A('uv',AU,2);g.setIndex(AI);const m=new THREE.Mesh(cardOn(g,.62,0,AG),cardM(1,t,.35,{polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.userData.x='painted';scene.add(m)}}
+ {const t=tex(AC);const g=new THREE.BufferGeometry(),A=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));A('position',AP,3);A('normal',AN,3);A('uv',AU,2);g.setIndex(AI);const m=new THREE.Mesh(cardOn(g,.62,0,AG),cardM(1,t,.35,{polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.userData.x='painted';scene.add(m)}}

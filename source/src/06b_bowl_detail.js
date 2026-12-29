@@ -97,7 +97,7 @@ const uBrd={value:0},BRD=(()=>{const W=1024,H=96,n=8,[c,g]=canv(W,H*n),t=(s,x,y,
  row(5,'#111111',()=>{g.fillStyle='#fff';for(const x of[256,768])t('CARLING',x,50,62,'900','Arial Black,Avenir Next,Arial','center')});
  row(6,'#ffffff',()=>{g.fillStyle='#1b1b1f';for(const x of[256,768])t('ClearScore',x,48,58,'700','Avenir Next,Arial','center')});
  row(7,'#0c1733',()=>{g.fillStyle='#fff';for(const x of[256,768])t('THOMAS LYTE',x,50,50,'400','Didot,Georgia,serif','center')});
- const tx=tex(c);tx.anisotropy=8;tx.wrapS=THREE.RepeatWrapping;
+ const tx=tex(c);tx.wrapS=THREE.RepeatWrapping;
  const m=new THREE.MeshBasicMaterial({map:tx,side:2});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:U.uTime,uBrd,uFlood,uAmb:U.uAmb});s.fragmentShader='uniform float uTime,uBrd,uFlood;uniform vec3 uAmb;\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec2 u=vMapUv;vec3 c;if(u.y<0.){float y=u.y+2.;vec2 q=vec2(fract(u.x/.96),y);c=vec3(.026,.027,.030);c*=.82+.30*sin(u.x*9.+sin(u.x*2.3)*2.)*smoothstep(1.,.2,q.y);c=mix(c,vec3(.055),step(.488,abs(q.x-.5))+step(.955,q.y));c*=uAmb*.62+uFlood*.55;}else{float T=uTime/9.,k=floor(T),f=fract(T);float roll=smoothstep(.93,1.,f);float y=u.y+roll;float sl=k+step(1.,y);y=fract(y);float id=mod(sl,3.)<.5?0.:mod(sl,3.)<1.5?3.:mod(floor(sl/3.)*2.+1.,9.);
   if(id<8.)c=texture2D(map,vec2(u.x/8.5,(7.-id+clamp(y,.07,.93))/8.)).rgb;else{float ch=fract(u.x/3.4-uTime*.35+abs(y-.5)*1.2*1.);c=vec3(.010,.016,.040)+vec3(.02,.12,.75)*smoothstep(.55,.95,ch)*step(ch,.96);}
   vec2 px=u*vec2(100.,90.);float fw=max(length(dFdx(px)),length(dFdy(px)));float dd=length(fract(px)-.5);c*=mix(1.,smoothstep(.55,.2,dd)*1.9+.1,clamp(1.2-fw*2.2,0.,1.));c*=uBrd;}

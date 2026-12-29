@@ -1,5 +1,7 @@
 # Wembley Park source notes
 - `build.py` assembles the game from `src/`. Run `bash source/check.sh` from the repository root to rebuild and check `index.html` with Python 3 and Node.js.
+- `data/renderer.js` contains Three.js r170 and the add-ons used by the game, with the MIT licence. A normal build uses this checked-in file. When adding a new Three.js export, install the pinned packages with `npm install --no-save --package-lock=false three@0.170.0 esbuild@0.28.2` and run `node source/pipeline/renderer.cjs`. The published version uses the same content-addressed cache as the other data files.
+- `node source/tests/benchmark.mjs .` measures startup, frame times, stalls and distance on a 240-frame ride. Add `phone` to emulate a touch viewport. Use a build folder or a published URL in place of `.`. The JSON output records browser and renderer, pixel dimensions, a fresh visit and a return visit. Compare on the same device, in the foreground, with other work paused. Emulation measures a different layout on the same GPU. Run on physical hardware to measure phone speed.
 - `../data/styles.js`: how each building looks. Edit this to change a facade in both the game and the film.
 - `pipeline/`: data bakes and the film edit. Supply the OSM extract, EA LIDAR tiles, OS OpenMap Local TQ, Poly Haven and Rocketbox assets separately. Check each script’s arguments and paths before running it.
 - `blender_scene.py`: path-traced film. Export with `pipeline/expo.mjs`, then `WS=<scratch> WP=<this project> blender -b -P blender_scene.py -- film a_steps c_reveal d_arch e_dusk`.
@@ -11,6 +13,7 @@
 - `data/statue.js`, `statue2.js` (computers, near by): the bronze footballer before the stadium, his relief and caps, made by `pipeline/statue` (sources, measures and steps in its `notes.md`), put up by `src/12b_z_statue.js`.
 - `data/people.js`: run `pipeline/stillpack.py` after `pack.py` to add the standing and talking clips.
 - `data/people1-<body>.js` (computers) and `people1-<body>-p.js` (phones): what is seen of a person from less than 17 m, cut out by `pipeline/people_split.py split`. `data/people2-<body>.js`: the finest body, computers only (`people_split.py fine`). `people_split.py join` puts `people.js` together again for the scripts that write it.
+- `data/peopleAO.js` stores ambient occlusion and the distance to the collar for each vertex of the two closer meshes. After splitting the meshes, run `node source/pipeline/people_ambient.mjs` from the repository root, then `node source/tests/people_ambient.mjs` to verify both levels and the phone meshes.
 - `data/<name>-p.js` (tex, rider, nature, rooms, faces, crowd): the same file with its pictures at the size a phone shows, written by `pipeline/phone_pictures.py`. Run it after any change to the file without `-p`; `SLO.file` in `src/00b_stage.js` picks the right one.
 - `data/data.js` travels packed. `pipeline/town_pack.py open` makes it readable again for `bake2.py`, `fix_buildings.py` and `blender_scene.py`; `town_pack.py pack` packs it and proves that every number comes back the same. `src/00a_town.js` unpacks it.
 - `data/sound.js` holds what is heard first, `sound2.js` the rest: `pipeline/sound_split.py` after `kit/packsound.py`.
@@ -27,6 +30,7 @@
 
 ## Controls and feel
 - W pedals and S brakes or reverses on the bike. On level paving, the display settles at 28 mph with W and 39 mph with W and Shift. Hold C to look round without steering.
+- B, a long press on Bike, or `?assist=road` selects a 250 W motor with the [UK assistance cutoff](https://www.gov.uk/electric-bike-rules). Rider effort continues past the cutoff. `src/20c1_drive.js` models the two tyre paths, inertia, lean, gearing, braking and vibration. Run `node source/tests/ride_physics.mjs` for the repeatable physics runs.
 - In the drone, W and S fly forwards and backwards. Space climbs and C descends. Let go to hover. A and D turn, or move sideways while you steer with the mouse.
 - `src/00e_area.js` defines the boundary, its 100 m margin and the 250 m flight ceiling. `src/20c_ride.js` turns the bike back and `src/20_navigation.js` limits the drone’s outward speed. The browser test is `tests/area.mjs`.
 - `src/18b_tiles.js` batches instances by object type. `src/21_loop.js` chooses a resolution and frame rate based on the display refresh rate and measured rendering time.

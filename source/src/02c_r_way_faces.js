@@ -20,5 +20,20 @@ for(const b of D.B)if(b.n==='Wembley Park Gate'&&b.t>20){
  b._s={...styleOf(b),fh:(b.t-b.b-1.35)/13,gf:0,fin:null,c:'#a78e69',bw:2.65,ww:.57,wh:.76,wk:4,
   bal:['#a9b9b6',4,1,1.7,3,'#655549'],cb:['#9faeac',0,1,1.6,1,'#655549']};
  b.gateFaces=[];b.ownBalcony=(p,q)=>p.x<31&&q.x<31&&p.y-q.y>12;
- b.skin=(p,q,y,st,f0,H)=>{const way=b.ownBalcony(p,q);if(way)b.gateFaces.push([p,q]);F.wall(p.x,p.y,q.x,q.y,y,b.t,way?{...st,bal:null}:st,y-f0,H)};
+ // Geograph 8003227 and the match-day view from Olympic Way show
+ // a glazed return at the south end. The last balcony stops before
+ // the glazing. It does not wrap around the corner on this end.
+ b.skipWrap=(p,q,k)=>!k&&p.y<302&&q.y<302;
+ b.skin=(p,q,y,st,f0,H)=>{
+  const way=b.ownBalcony(p,q),corner=p.x<31&&q.x<31&&p.y>306&&p.y<307&&q.y<302;
+  if(way)b.gateFaces.push([p,q]);
+  const L=Math.hypot(q.x-p.x,q.y-p.y);
+  const wall=corner?{...st,bal:null,t:2,x:2,bw:L/3,ww:.954,wh:.864,wk:0,fc:2,
+    c:K('#504641'),c2:K('#435151')}:way?{...st,bal:null}:st;
+  F.wall(p.x,p.y,q.x,q.y,y,b.t,wall,y-f0,H);
+  if(corner)for(const x of[.064,L/3,L*2/3,L-.064]){
+   const u=x/L;
+   R.box(lerp(p.x,q.x,u),lerp(p.y,q.y,u),y,.073,.122,b.t-y-.02,Math.atan2(q.y-p.y,q.x-p.x),K('#524338'));
+  }
+ };
 }

@@ -9,3 +9,4 @@ node --check "$T" && echo syntax ok || exit 1
 node --expose-internals names.cjs src </dev/null && echo names ok || exit 1
 # every file the page asks for is in data/
 node files.cjs .. >/dev/null && echo files ok || exit 1
+node pipeline/renderer.cjs --check && echo renderer ok || exit 1

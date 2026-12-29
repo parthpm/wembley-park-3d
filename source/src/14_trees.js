@@ -23,7 +23,22 @@ const NS=new Float64Array([4242]);Object.defineProperty(globalThis,'_ns',{config
 const LEAFN=(w='vT.xyz',k='.72',crown='false')=>`vec3 faceDirection=vec3(0.,0.,1.);vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;vec3 leafN;{vec3 q0=dFdx(${w}),q1=dFdy(${w});vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 gn=normalize(cross(q0,q1));vec3 VV0=normalize(cameraPosition-${w});if(dot(gn,VV0)<0.)gn=-gn;float dt=s0.x*s1.y-s1.x*s0.y;vec3 tt=normalize((q0*s1.y-q1*s0.y)*sign(dt)+1e-7),bb=normalize((q1*s0.x-q0*s1.x)*sign(dt)+1e-7);vec3 mn=texture2D(tNrm,vMapUv).xyz*2.-1.;float nk=clamp(1.15-length(cameraPosition-${w})*.012,.22,${k});if(${crown}){/* a crown is lit as one round mass; its leaves only lean a little out of that */leafN=normalize((vec4(normal,0.)*viewMatrix).xyz+(tt*mn.x+bb*mn.y)*nk*2.6);normal=normalize((viewMatrix*vec4(leafN,0.)).xyz);}else{leafN=normalize(tt*mn.x+bb*mn.y+gn*max(mn.z,.25));normal=normalize(mix(normal,normalize((viewMatrix*vec4(leafN,0.)).xyz),nk));}}`,
 VTW=1024,
 /* geometry packed as three texels a vertex: [x y z flex] [nx ny nz shade] [u v phase flutter] */
-packVT=list=>{const vn=Math.max(...list.map(a=>a.length/12)),n=list.length,h=Math.ceil(vn*3*n/VTW),d=new Float32Array(VTW*h*4);list.forEach((a,i)=>d.set(a,i*vn*12));let D_=d;if(LITE){/* half the bytes: a leaf corner is still right to within 4 mm */D_=new Uint16Array(d.length);const h_=THREE.DataUtils.toHalfFloat;for(let i=0;i<d.length;i++)D_[i]=h_(d[i])}const t=new THREE.DataTexture(D_,VTW,h,THREE.RGBAFormat,LITE?THREE.HalfFloatType:THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return{t,vn,cv:0}},
+// All foliage buffers, including close detail streamed in after the film,
+// must encode halves. Assigning a float to a Uint16Array truncates it to
+// an integer. Most normalised vertices in a tree then become zero.
+storePlant=(dst,offset,points)=>{
+ if(dst instanceof Float32Array){dst.set(points,offset);return}
+ const half=THREE.DataUtils.toHalfFloat;
+ for(let i=0;i<points.length;i++)dst[offset+i]=half(points[i])
+},
+packVT=list=>{
+ const vn=Math.max(...list.map(a=>a.length/12)),h=Math.ceil(vn*3*list.length/VTW);
+ const data=new (LITE?Uint16Array:Float32Array)(VTW*h*4);
+ list.forEach((a,i)=>storePlant(data,i*vn*12,a));
+ const t=new THREE.DataTexture(data,VTW,h,THREE.RGBAFormat,LITE?THREE.HalfFloatType:THREE.FloatType);
+ t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
+ return{t,vn,cv:0}
+},
 VTV=`uniform highp sampler2D tV;uniform float uVN,uTime,uCV,uFc;attribute vec4 iV;varying vec4 vI;varying vec4 vT;varying float vSh;
 void vtx(out vec4 a,out vec4 b,out vec4 c){int k=(int(iV.x+.5)*int(uVN+.5)+gl_VertexID)*3;a=texelFetch(tV,ivec2(k%${VTW},k/${VTW}),0);b=texelFetch(tV,ivec2((k+1)%${VTW},(k+1)/${VTW}),0);c=texelFetch(tV,ivec2((k+2)%${VTW},(k+2)/${VTW}),0);}
 /* between two levels of detail the sprays of one draw back into their twigs, one after another, while those of the next grow out: no pattern of dots.
@@ -48,7 +63,7 @@ vec3 windy(vec3 p,float flex,float ph,float fl,vec3 o,float H){float g=.55+.45*s
 /* what falls on a leaf changes slowly over a spray: sun or shade, sky seen, lamps and the drift of colour are worked out at its corners, not at every point of it. That is most of what a leaf cost, and pays for more of them */
 LEAFP=`varying vec4 vLt;varying vec3 vLp;uniform sampler2D uVis,uLight;uniform float uNight;
 `,
-LEAFV=`{vec2 g=vec2((vT.x-(${TR.x0}.))/${GW}.,1.-(vT.z+${TR.n0}.)/${GH}.);vLt=vec4(0.,fract(float(gl_VertexID/4)*.618034+iV.y),textureLod(uVis,g,0.).r,0.);
+LEAFV=`{vec2 g=vec2((vT.x-(${TR.x0}.))/${GW}.,1.-(vT.z+${TR.n0}.)/${GH}.);vLt=vec4(step(15.5,iV.x),fract(float(gl_VertexID/4)*.618034+iV.y),textureLod(uVis,g,0.).r,0.);
 vLp=vec3(0.);if(uNight>0.){${/* the map of lamps is read four metres further out from the trunk: the side towards a lamp is lit, the far side stays dark. Most light falls low in the crown, none above the lamps */''}vec2 o=vT.xz-instanceMatrix[3].xz;o*=4./max(length(o),1.);vec3 l=textureLod(uLight,g+o*vec2(${1/GW},${-1/GH}),0.).rgb;float y=vT.y-iV.w;vLp=l*1.5/(1.+l*2.6)*vec3(1.34,.80,.46)*uNight*.90*mix(.12,1.,vSh)*(1.15-.55*smoothstep(2.,9.,y))*smoothstep(15.,9.,y);}
 }`,
 /* sun or shade on a leaf: two looks (phones) or four, a leaf's width apart, in place of up to sixteen; in a crown nobody sees a soft edge. Read here and not at the corners: there the card would have to wait for the shadow picture
@@ -60,7 +75,7 @@ float leafSh(vec4 c,vec2 sz,float bias){vec3 q=c.xyz/c.w;if(q.x<=0.||q.x>=1.||q.
 `,
 LEAFL=(()=>{const t=THREE.ShaderChunk.lights_fragment_begin,i=t.indexOf('getShadow( directionalShadowMap'),a=t.lastIndexOf('( directLight.visible',i),b=t.indexOf(': 1.0;',i);if(i<0||a<0||b<0){console.warn('leaves: shade from the library');return t}return t.slice(0,a)+'leafSh(vDirectionalShadowCoord[i],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowBias);'+t.slice(b+6)})(),
 /* leaves: scanned colour, leaf-level normals, light coming through from behind */
-leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2});m.alphaToCoverage=true;m.userData.nrm=natT.leafN;m.userData.k=k;
+leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2});m.alphaToCoverage=PHONE?PHONE.msaa>0:!ECO;m.userData.nrm=natT.leafN;m.userData.k=k;
  vtPatch(m,vt,'uniform float uLf;varying vec4 vLt;varying vec3 vLp;'+LMG,{'map_fragment':'diffuseColor*=texture2D(map,vMapUv,uLf>.98?.8:.3);','alphatest_fragment':'{vec2 tz=vMapUv*2048.;float lod=max(0.,.5*log2(max(dot(dFdx(tz),dFdx(tz)),dot(dFdy(tz),dFdy(tz)))));diffuseColor.a*=1.+lod*(uLf>.98?.17:.012);}\n#include <alphatest_fragment>',
   'color_fragment':'#include <color_fragment>\n float ls=vLt.y;diffuseColor.rgb*=mix(vec3(.84,.88,.90),vec3(1.14,1.10,.92),ls);{float lg=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=uLf>.98?mix(vec3(lg),diffuseColor.rgb,.57)*vec3(1.23,1.18,.96):mix(vec3(lg),diffuseColor.rgb,.64)*vec3(1.10,1.24,1.08)*uLf;}',
   'shadowmap_pars_fragment':THREE.ShaderChunk.shadowmap_pars_fragment+LEAFS,'normal_fragment_begin':LEAFN('vT.xyz','.72','uLf<.98'),'lights_fragment_begin':LEAFL,
@@ -70,7 +85,7 @@ leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2
    reflectedLight.directDiffuse+=tc*directLight.color*back*thr*1.1*mix(uLf>.98?.5:.22,1.,vSh);
    #endif
    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.97,1.04,.82)*uAmb*.42*(uLf>.98?.4+.6*vSh:vSh);${/* leaves are thin: deep in the shade they are a dark green with light coming through, most of it where the sun stands behind the crown, never black. What is lit already gets none of this */''}float dk=1.-smoothstep(.0,.13,dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.3,.6,.1))/(dot(uAmb,vec3(.3,.6,.1))+1e-4));reflectedLight.indirectDiffuse+=pow(diffuseColor.rgb,vec3(.82))*vec3(.95,1.06,.66)*(.35+1.75*ls*ls)*1.25*dk*mix(.5,1.,gvis)*(1.-uNight)*(uAmb*mix(.17,.065,uSK.w)+uSunC*.022*pow(max(dot(-VV,uSunD)*.5+.5,0.),3.));}`,
-  'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.35)*vLp;'},'vMapUv=a2.xy;',LEAFV,LEAFP);return m},
+  'roughnessmap_fragment':'float roughnessFactor=mix(.56,.30,uWet);','emissivemap_fragment':'totalEmissiveRadiance+=mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,.35)*vLp;'},'vMapUv=a2.xy;',LEAFV,LEAFP);return Q.has('leafold')?m:crownLight(m)},
 leafDepth=vt=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:natT.leaf,alphaTest:.42,side:2});return vtPatch(m,vt,'',{},'vMapUv=a2.xy;')},
 barkMat=vt=>vtPatch(M(0xffffff,.92,0),vt,'varying vec4 vB;varying vec2 vB2;uniform highp sampler2DArray tBk;'+LMG,{'color_fragment':`#include <color_fragment>
  float ly=floor(vB.w+.5);vec3 bk=pow(texture(tBk,vec3(vB.xy,min(ly,3.))).rgb,vec3(2.2));float bl=dot(bk,vec3(.33));
@@ -151,11 +166,29 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
    m.count=count;m.visible=count>0;if(m.shA){m.ns=Math.min(count,l.ms[0].ns);shShut(m)}
   }if(!n)continue;for(const[a,s]of[[l.ms[0].instanceMatrix,16],[l.ms[0].instanceColor,3],[l.v,4]])sendNew(a,n*s)}}}
 {const NO=mobile?[170,56,18,10]:[560,155,43,16]/* turned to the eye, two sprays cover what took three */,N=mobile?[620,108,27,10]:[760,124,31,14]/* the feathered ones; the rest of the row stays empty for the others */,kinds=[];SPEC.forEach((s,i)=>{for(const v of[0,1])kinds.push([s,i*2+v])});
+ // Four more silhouettes, including high clear stems visible from the
+ // bike, using the same twig atlas and the existing four draw ranges.
+ // All levels of the same tree grow from a single skeleton and seed.
+ const more=[
+  {cl:.299,nl:26,R:.420,e0:.27,e1:.95,dr:.011,s:.047,tr:.0118,sh:t=>Math.sin(Math.PI*(.19+.76*t))**.75},
+  {cl:.275,nl:29,R:.39,e0:.20,e1:1.09,dr:-.03,hg:.3,s:.046,tr:.012,sh:t=>Math.sin(Math.PI*(.285+.65*t))**.62},
+  {cl:.24,nl:34,R:.36,e0:.62,e1:1.04,dr:.061,s:.053,tr:.0125,sh:t=>Math.sin(Math.PI*(.18+.73*t))**.48},
+  {cl:.28,nl:27,R:.315,e0:.52,e1:1.3,dr:-.122,hg:.54,s:.051,tr:.0109,sh:t=>Math.sin(Math.PI*(.22+.73*t))**.62}
+ ];
+ for(const habit of more)kinds.push([{...SPEC[8],...habit},kinds.length]);
  const HAS=SLO.full?0:16/* the first variant that has its close-up leaves from the start: those along Olympic Way */,lv=[0,1,2,3].map(l=>packVT(kinds.map(([s,sd],i)=>!l&&i<HAS?[]:leafSet(s,sd,l,(s.q?N:NO)[l])))),wd=[0,1,2].map(l=>{const T=kinds.map(([s,sd])=>grown(s,sd,l));/* Every trunk has the same rings. Each limb adds the same tubes and begins on
    a fresh ring, so shorter trees use a prefix of the longest tree's index. The rest of
    their row in the texture is zero, just as when all triangles were written out. */
   const vt=packVT(T.map(t=>t.Wd));vt.idx=T.reduce((a,b)=>a.WI.length>b.WI.length?a:b).WI;return vt});growTree(SPEC[7],15,2);/* leaves the dice where they lay before the last kind was added: all other trees stay as they are */
- for(const v of lv)v.cv=4,v.fc=1;const leafP=l=>[vtGeo(lv[l].vn,cardIdx(N[l])),leafMat(lv[l],'L'+l),leafDepth(lv[l])],woodP=l=>[vtGeo(wd[l].vn,wd[l].idx),barkFix(barkMat(wd[l])),vtPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),wd[l],'',{},' ')];
+ // Beyond 260 m the bole subtends less than a pixel in a typical
+ // window. Retain the root, bend and tip of the actual trunk at the
+ // same positions. Join those rings without fetching the three in
+ // between. This shares the bark, depth and wind programs with LOD 2.
+ const distantStem=[];
+ for(const [a,b] of [[0,2],[2,5]])for(let j=0;j<4;j++){
+  const k=a*5+j,e=b*5+j;distantStem.push(k,e+1,k+1,k,e,e+1)
+ }
+ for(const v of lv)v.cv=4,v.fc=1;const leafP=l=>[vtGeo(lv[l].vn,cardIdx(N[l])),leafMat(lv[l],'L'+l),leafDepth(lv[l])],woodP=(l,far=false)=>[vtGeo(wd[l].vn,far?distantStem:wd[l].idx),barkFix(barkMat(wd[l])),vtPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),wd[l],'',{},' ')];
  const noTree=[BQT,...D.station.hall.map(pts),...D.station.can.map(c=>pts(c.p)),pts([-55,762,-15,762,-5,790,-60,790])];const RD=D.lines.filter(l=>['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link'].includes(l.c)),RBB=RD.map(l=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<l.p.length;i+=2){a=Math.min(a,l.p[i]);c=Math.max(c,l.p[i]);b=Math.min(b,l.p[i+1]);d=Math.max(d,l.p[i+1])}const w=l.w/2+1;return[a-w,b-w,c+w,d+w]}),RBN=Float64Array.from(RBB.flat())/* one row of numbers: 5 million looks */,offRoad=t=>{for(let k=0;k<3;k++)for(let li=0;li<RD.length;li++){const j=li*4;if(t[0]<RBN[j]||t[1]<RBN[j+1]||t[0]>RBN[j+2]||t[1]>RBN[j+3])continue;const l=RD[li];for(let i=2;i<l.p.length;i+=2){const ax=l.p[i-2],an=l.p[i-1],dx=l.p[i]-ax,dn=l.p[i+1]-an,L2=dx*dx+dn*dn||1,u=clamp(((t[0]-ax)*dx+(t[1]-an)*dn)/L2,0,1),ex=t[0]-ax-dx*u,en=t[1]-an-dn*u,d=Math.hypot(ex,en),w=l.w/2+.95;if(d<w){if(d<.05)return false;t[0]+=ex/d*(w-d+.02);t[1]+=en/d*(w-d+.02)}}}return roadD(t[0],t[1])>=0};const near=[],mid=[];for(const t of NEWT)if(t[3]!==undefined)near.push(t);for(let i=0;i<LANE.T.length;i+=3){/* with the four of the Outlet's lane, which are left out below, so that all others keep their dice */const t=[LANE.T[i],LANE.T[i+1],LANE.T[i+2]];if(LANE.lost(t[0],t[1]))t.lost=1;if(t[0]>-29&&t[0]<17&&t[1]>228&&t[1]<268||noTree.some(q=>inPoly(q,t[0],t[1]))||!offRoad(t))continue;(Math.abs(t[0]+20)<260&&t[1]>120&&t[1]<900?near:mid).push(t)}
  TREES=[...near,...mid];
  const woods=PLK('wood').concat(PLK('scrub')).filter(o=>o.p.length>4).map(ringOf),parks=PLK('park').filter(o=>/Union|Elvin|Samovar|Daisley/.test(o.n)).map(ringOf),
@@ -167,6 +200,7 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
  HU=[[.96,1.0,.86],[1.10,1.08,.88],[.94,1.0,.92],[1.0,1.02,.86],[1.0,.98,.86],[1,1,1],[.80,.98,.95],[.82,.80,.95],[1,1,.94]];
  /* the trees of Wembley Park Boulevard are planes (photographs of June 2019) */const BLV=D.lines.filter(l=>l.nm==='Wembley Park Boulevard').map(l=>l.p);
  const items=TREES.map(([x,n,h,yy])=>{const k0=kind(x,n,h,yy),k=n<190&&BLV.some(p=>segD(p,x,n)<16)?0:k0,b=nu(.80,1.14),w=nu(-.09,.09),q=HU[k];return{x,n,h,y:(yy===undefined?hT(x,n):yy)-.04,w:h*(k===5?1:.92)*nu(.86,1.12)*(h<5?.95:1),r:nr()*6.283,v:k*2+(nr()<.5?1:0),s:nr(),lx:nu(-.03,.03),lz:nu(-.03,.03),k,c:(k0<5||k0===8)&&nr()<.13?[1.12*b,1.08*b,.80*b]:[q[0]*b*(1+w),q[1]*b,q[2]*b*(1-w)]}});/* no two trees of a row are quite the same green: some stand warmer, some cooler, paler or darker (photographs 2b, 3a, 6b: from yellow-green to blue-green) */for(const t of items){const e=(t.s*7.31)%1-.5,f=1+.34*((t.s*13.7)%1-.5);t.c=[t.c[0]*f*(1.05+.56*e),t.c[1]*f*(1+.04*e),t.c[2]*f*(.95-.24*e)]}TREES.forEach((t,i)=>{t.k=items[i].k;items[i].lost=t.lost});TREES=TREES.filter(t=>!t.lost);
- const LV0={only:HAS||undefined,d0:0,b0:0,d1:mobile?16:26,b1:4,parts:[leafP(0),woodP(0)]},GV=new Grove(items.filter(t=>!t.lost),[LV0,{d0:mobile?16:26,b0:4,d1:mobile?60:92,b1:9,parts:[leafP(1),woodP(1)]},{d0:mobile?60:92,b0:9,d1:260,b1:20,parts:[leafP(2),woodP(2)]},{d0:260,b0:20,d1:4000,b1:1,parts:[leafP(3),woodP(2)]}]);
- if(HAS){const t=lv[0].t,D_=t.image.data;t.userData.live=1;LATER.push(async()=>{for(let i=0;i<HAS;i++){const k=NS[0];D_.set(leafSet(kinds[i][0],kinds[i][1],0,NO[0]),i*lv[0].vn*12);NS[0]=k;await calm()}t.needsUpdate=true;renderer.initTexture(t);delete t.userData.live;LV0.only=undefined;GV.lp.set(1e9,0,0);GROWN.clear()})}else GROWN.clear();
+ for(const t of items)if(t.k===8)avenueTree(t);
+ const LV0={only:HAS||undefined,d0:0,b0:0,d1:mobile?16:26,b1:4,parts:[leafP(0),woodP(0)]},GV=new Grove(items.filter(t=>!t.lost),[LV0,{d0:mobile?16:26,b0:4,d1:mobile?60:92,b1:9,parts:[leafP(1),woodP(1)]},{d0:mobile?60:92,b0:9,d1:260,b1:20,parts:[leafP(2),woodP(2)]},{d0:260,b0:20,d1:4000,b1:1,parts:[leafP(3),woodP(2,true)]}]);
+ if(HAS){const t=lv[0].t,D_=t.image.data;t.userData.live=1;LATER.push(async()=>{for(let i=0;i<HAS;i++){const k=NS[0];storePlant(D_,i*lv[0].vn*12,leafSet(kinds[i][0],kinds[i][1],0,NO[0]));NS[0]=k;await calm()}t.needsUpdate=true;renderer.initTexture(t);delete t.userData.live;LV0.only=undefined;GV.lp.set(1e9,0,0);GROWN.clear()})}else GROWN.clear();
 }

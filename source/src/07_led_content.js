@@ -17,12 +17,44 @@ const LF='"Avenir Next","Gill Sans",Arial',LOGO={
  facup(g,x,y,h,stack,c='#fff',bg='#7d1016'){const F1='"Optima","Gill Sans",Georgia,serif',F2='"Avenir Next","Gill Sans",Arial';if(stack){LOGO.fcup(g,x,y-h*.17,h*.66,c,bg);g.fillStyle=c;LOGO.txt(g,'Emirates',x,y+h*.25,h*.165,700,'center',0,F1);LOGO.txt(g,'FA CUP',x,y+h*.41,h*.185,800,'center',0,F2);return h*.8}LOGO.fcup(g,x+h*.3,y,h,c,bg);g.fillStyle=c;LOGO.txt(g,'Emirates',x+h*.68,y-h*.19,h*.36,700,'left',0,F1);LOGO.txt(g,'FA CUP',x+h*.68,y+h*.20,h*.42,800,'left',0,F2);return h*2.5},
   wp(g,x,y,h,c='#fff'){g.fillStyle=c;LOGO.txt(g,'Wembley',x,y-h*.26,h*.46,500,'left',h*.035);LOGO.txt(g,'Park',x,y+h*.26,h*.46,500,'left',h*.035);return h*2.1},
   ws(g,x,y,h,c='#fff'){g.strokeStyle=c;g.lineWidth=h*.055;g.beginPath();g.ellipse(x+h*.7,y+h*.28,h*.66,h*.76,0,Math.PI,0);g.stroke();g.lineWidth=h*.10;g.beginPath();g.ellipse(x+h*.7,y+h*.30,h*.48,h*.20,0,Math.PI,0);g.stroke();g.lineWidth=h*.03;for(let i=0;i<5;i++){const a=.55+i*.51;g.beginPath();g.moveTo(x+h*.7-Math.cos(a)*h*.64,y+h*.28-Math.sin(a)*h*.74);g.lineTo(x+h*.7-Math.cos(a)*h*.40,y+h*.12);g.stroke()}g.fillStyle=c;const w=LOGO.txt(g,'WEMBLEY',x+h*1.6,y-h*.12,h*.56,700,'left',h*.02);LOGO.txt(g,'STADIUM',x+h*1.6,y+h*.33,h*.25,500,'left',h*.13);return h*1.6+w}};
-/* one screen shader for every LED surface: a sheet of slides (first half ordinary days, second half match day), wipes between them, and the lamps themselves when you are close */
-const LEDS=[];function ledMat(map,cols,rows,px,py,per,plain=0/* no joints between the modules */){const n=cols*rows/2,m=new THREE.MeshBasicMaterial({map,side:2,/* a hand's breadth before its box: from 240 m the depth of the picture knows only steps of 3 cm, and the screen vanished behind its own back from one picture to the next */polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uLn:{value:n},uLc:{value:new THREE.Vector2(cols,rows)},uLp:{value:new THREE.Vector2(px,py)},uLt:{value:new THREE.Vector2(per,plain)}});s.fragmentShader=`uniform float uTime,uMatch,uLn;uniform vec2 uLc,uLp,uLt;float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec2 cel(float a,vec2 u){return (vec2(mod(a,uLc.x),uLc.y-1.-floor(a/uLc.x))+clamp(u,.004,.996))/uLc;}\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec2 lu=vMapUv;float T=uTime/uLt.x+.35,s0=floor(T),f0=fract(T),o0=step(.5,uMatch)*uLn;float w0=step(lu.x+sin(lu.y*9.)*.012,smoothstep(.93,1.,f0)*1.05-.02);
- vec3 c=mix(texture2D(map,cel(mod(s0,uLn)+o0,lu)).rgb,texture2D(map,cel(mod(s0+1.,uLn)+o0,lu)).rgb,w0);
- vec2 px=lu*uLp;float fw=max(length(dFdx(px)),length(dFdy(px))),nk=clamp(1.35-fw*2.6,0.,1.);float dd=length(fract(px)-.5);c*=mix(1.,smoothstep(.52,.20,dd)*2.1+.03,nk);
- vec2 md=floor(px/16.);c*=.965+.07*hs(md);vec2 me=abs(fract(px/16.)-.5);c*=1.-.35*(1.-uLt.y)*max(smoothstep(.485-fwidth(px.x)*.06,.5,me.x),smoothstep(.485-fwidth(px.y)*.06,.5,me.y))*clamp(1.6-fw*.12,0.,1.);c+=.012;
- diffuseColor.rgb*=c;}`)};m.customProgramCacheKey=()=>'led';LEDS.push(m);return m}
+/* one screen shader for every LED surface. Ordinary days then match day,
+   wipes between slides and rows of lamps when you approach. */
+const LEDS=[];
+function ledMat(map,cols,rows,px,py,per,plain=0,portrait=0){
+ const n=cols*rows/2,m=new THREE.MeshBasicMaterial({map,side:2,
+  // Protect slides on top of their housing where the depth buffer rounds.
+  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});
+ m.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,U,{uLn:{value:n},uLc:{value:new THREE.Vector2(cols,rows)},
+   uLp:{value:new THREE.Vector2(px,py)},uLt:{value:new V3(per,plain,portrait)}});
+  s.fragmentShader=`
+   uniform float uTime,uMatch,uLn,uNight;
+   uniform vec2 uLc,uLp;
+   uniform vec3 uLt;
+   uniform vec4 uSK;
+   float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+   vec2 cel(float a,vec2 u){return (vec2(mod(a,uLc.x),uLc.y-1.-floor(a/uLc.x))+clamp(u,.004,.996))/uLc;}
+  `+s.fragmentShader.replace('#include <map_fragment>',`{
+   vec2 lu=vMapUv;
+   float T=uTime/uLt.x+.35,s0=floor(T),f0=fract(T),o0=step(.5,uMatch)*uLn;
+   float w0=step(lu.x+sin(lu.y*9.)*.012,smoothstep(.93,1.,f0)*1.05-.02);
+   // Take derivatives before the wipe so the narrow transition has the
+   // same detail as the pictures either side of it. One atlas sample.
+   vec3 c=textureGrad(map,cel(mod(s0+w0,uLn)+o0,lu),dFdx(lu)/uLc,dFdy(lu)/uLc).rgb;
+   vec2 px=lu*uLp;float fw=max(length(dFdx(px)),length(dFdy(px))),nk=clamp(1.35-fw*2.6,0.,1.);
+   float dd=length(fract(px)-.5);c*=mix(1.,(1.-smoothstep(.20,.52,dd))*2.1+.03,nk);
+   vec2 md=floor(px/16.),me=abs(fract(px/16.)-.5);
+   float close=1.-smoothstep(5.,13.,fw);
+   c*=1.+.063*close*(hs(md)-.5);
+   c*=1.-.35*(1.-uLt.y)*max(smoothstep(.485-fwidth(px.x)*.06,.5,me.x),smoothstep(.485-fwidth(px.y)*.06,.5,me.y))*close;
+   // The tall, uncovered displays at the crossing remain bright in the
+   // afternoon. They dim at night, independent of the wall under glass.
+   float gain=1.+uLt.z*mix(.34-.09*uSK.w,.15,uNight);
+   diffuseColor.rgb*=(c+.012)*gain;
+  }`);
+ };
+ m.customProgramCacheKey=()=>'led';LEDS.push(m);return m;
+}
 const sheet_=(cw,ch,cols,rows,F_)=>{const[c,g]=canv(cw*cols,ch*rows);F_.forEach((f,i)=>{g.save();g.translate((i%cols)*cw,(i/cols|0)*ch);g.beginPath();g.rect(0,0,cw,ch);g.clip();f(g,cw,ch);g.restore()});return tex(c)};
 const LG_=(g,x0,y0,x1,y1,cs)=>{const G=g.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>G.addColorStop(i/(cs.length-1),c));return G},
  fillG=(g,w,h,cs,dy=0)=>{g.fillStyle=LG_(g,0,0,dy?0:w,h*dy,cs);g.fillRect(0,0,w,h)},

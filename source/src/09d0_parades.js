@@ -118,7 +118,22 @@
 {const A=[-276.9,36.2],B=[-239,87.1],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,un=(B[1]-A[1])/L,nx=un,nn=-ux,BR=K('#7b4a3a'),FR=K('#3d4144'),GLS=K('#40525b'),LV=K('#6b6f71'),lum=BLUM,y1=24.9,
  // where a shop front already stands, at which height
  busy=OUTLET.map(q=>{const d=(q[1]-A[0])*nx+(q[2]-A[1])*nn,u=(q[1]-A[0])*ux+(q[2]-A[1])*un;return Math.abs(d)<6&&u>-2&&u<L+2?[u-q[4]/2-.25,u+q[4]/2+.25,q[5]?OUT_Y[q[5]]-.4:0,q[5]?OUT_Y[q[5]]+4.6:hT(A[0]+ux*u+nx,A[1]+un*u+nn)+5.4]:null}).filter(Boolean);
- const n=Math.round(L/6.3),w=L/n;for(let i=0;i<n;i++){const u0=i*w,u1=u0+w,mx=A[0]+ux*(u0+w/2),mn=A[1]+un*(u0+w/2),gy=hT(mx+nx*.8,mn+nn*.8),f_=BNEAR(mx,mn),f={part:(P,N,ty,a,b,w,h,o={})=>f_.part(P,N,ty,a,b,w,h,ty===2?o:{...o,v0:(o.v0||0)+Math.max(0,P[0][1]-gy)})},g=BAT(f,A[0]+nx*.13,A[1]+nn*.13,ux,un,0),hit=(a,b,y0,y)=>busy.some(q=>b>q[0]&&a<q[1]&&y>q[2]&&y0<q[3]),corner=u0>L-13;
+ // Respect the through street under the cinema. A heavy fascia spans
+ // the brick piers with the open glazed balustrade above it.
+ if(OUT_PASS){
+  const [p,q]=OUT_PASS.east,jx=(p[0]-A[0])*ux+(p[1]-A[1])*un,
+   ex=(q[0]-A[0])*ux+(q[1]-A[1])*un;
+  const g=BAT(BNEAR(p[0],p[1]),A[0],A[1],ux,un,0),metal=K('#46474a');
+  for(const u of[jx,ex]){
+   g.brk(u-.45,u+.45,-.10,.61,10.2,24.95,BR);
+   g.brk(u-.16,u+.15,.62,.81,10.4,24.95,K('#874d36'));
+   for(const h of[12.14,16.4,20.87,24.6])g.box(u-.09,u+.09,.8,.886,h-.16,h+.16,K('#47443e'));
+  }
+  g.box(jx+.43,ex-.43,.06,.53,15.23,17.46,metal,1);
+  g.box(jx+.43,ex-.43,.03,.56,15.34,15.48,K('#9a9b95'),1);
+  g.box(jx+.43,ex-.43,.07,.52,17.37,17.54,FR,1);
+ }
+ const n=Math.round(L/6.3),w=L/n;for(let i=OUT_PASS?1:0;i<n;i++){const u0=i*w,u1=u0+w,mx=A[0]+ux*(u0+w/2),mn=A[1]+un*(u0+w/2),gy=hT(mx+nx*.8,mn+nn*.8),f_=BNEAR(mx,mn),f={part:(P,N,ty,a,b,w,h,o={})=>f_.part(P,N,ty,a,b,w,h,ty===2?o:{...o,v0:(o.v0||0)+Math.max(0,P[0][1]-gy)})},g=BAT(f,A[0]+nx*.13,A[1]+nn*.13,ux,un,0),hit=(a,b,y0,y)=>busy.some(q=>b>q[0]&&a<q[1]&&y>q[2]&&y0<q[3]),corner=u0>L-13;
   // the wall behind everything
   g.face(u0,u1,.05,gy-.6,y1,0,corner?FR:BR,BR,{x:corner?2:0,seed:.4,H:99});
   const mid=gy+5.5,rows=[[gy+.35,mid-.95],[mid+.35,y1-.55]];

@@ -16,7 +16,12 @@ const SLO={/* files of the second part, and how many of them are built */sum:1,m
  // called at the end of every frame: carry on building until this frame's share is used up
  pump(ms){const g=this.go;if(!g.length)return;this.go=[];this.t0=performance.now();this.end=this.t0+ms;for(const f of g)f()}};
 /* how long a frame may build on: what is left of it once the page has done its own work, and little when the last one came late. A place you are about to reach may ask for more */
-SLO.share=(used,frame,late)=>{if(SLO.rush)return 26;if(SLO.win)return LITE?clamp(24-used,3,16):clamp(14-used,3,10);/* a transition is on the screen: 30 pictures a second are enough for it on a phone; a computer keeps its 60, or the way stutters */const left=frame-used-3,least=window.READY?1.5+6*ZONE.hurry():4;return Math.max(least,Math.min(12,late?left*.4:left))};
+SLO.share=(used,frame,late)=>{if(SLO.rush)return 26;
+ // The emergency handover can precede a completed build. Do not pin
+ // several seconds of queued work to a few milliseconds per frame on
+ // a software renderer, especially during the first stationary view.
+ if(SOFTWARE&&!window.READY&&window.PLAY&&late)return SLO.calm()?38:15;
+ if(SLO.win)return LITE?clamp(24-used,3,16):clamp(14-used,3,10);/* a transition is on the screen: 30 pictures a second are enough for it on a phone; a computer keeps its 60, or the way stutters */const left=frame-used-3,least=window.READY?1.5+6*ZONE.hurry():4;return Math.max(least,Math.min(12,late?left*.4:left))};
 const breathe=async at=>{const s=_s,d=performance.now()-SLO.t0;if(d>45)SLO.slow.push([at,Math.round(d)]);await new Promise(r=>SLO.go.push(r));_s=s;SLO.at=at};
 /* After play starts the next visible frame resumes the queue. A phone put away
    mid-build need not keep making shapes or polling the card on a timer. */
@@ -96,7 +101,7 @@ turn(): the first draw of what is ready (PRE.draw, one empty triangle each: the 
  for(const q of L)q.traverse(o=>{if(!o.isMesh&&!o.isPoints&&!o.isLine||!o.geometry||!o.material)return;for(const m of[].concat(o.material)){const p=KP.get(kind(o,m))||renderer.properties.get(m).currentProgram;if(p)PRE.want(o,m,p)}SLO.depth(o)});while(PRE.todo.length)await turn();
  for(const[u,c]of TW)u.forEach(o=>o.material=c);
  // first sight of a thing is when its shape goes to the card, so no more than a megabyte or two a frame
- let b=0;for(const q of L){slog('show',q);CUT.all(q);q.userData.show?.();if(window.READY)LEAN.q.push({q,t:performance.now()});q.traverse(o=>{const g=o.geometry;if(g)for(const k in g.attributes)b+=g.attributes[k].array?.byteLength||0;if(o.isInstancedMesh)b+=o.instanceMatrix.array.byteLength});if(b>(window.READY?5e5:film()?6e6:1.5e6)){b=0;await frames(1)}}
+ let b=0;for(const q of L){slog('show',q);SLO.sent=(SLO.sent||0)+1;CUT.all(q);q.userData.show?.();if(window.READY)LEAN.q.push({q,t:performance.now()});q.traverse(o=>{const g=o.geometry;if(g)for(const k in g.attributes)b+=g.attributes[k].array?.byteLength||0;if(o.isInstancedMesh)b+=o.instanceMatrix.array.byteLength});if(b>(window.READY?5e5:film()?6e6:1.5e6)){if(!window.READY)SLO.shownBytes=(SLO.shownBytes||0)+b;b=0;await frames(1)}}
  // what stands in a group that is out of sight would go to the card all in one lump when it is first looked at: send it now, piece by piece, shadows too
  for(const q of L)if(q.parent&&q.parent!==scene){await SLO.warm(q);await P()}};
 /* A large picture goes to the card in strips, one a frame: unpacked beside the page (createImageBitmap), so that sending a strip is only a copy. In one piece it stopped the page for up to 50 ms.

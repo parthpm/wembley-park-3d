@@ -12,7 +12,7 @@ function pool(m,cell,maxD=0,minD=0,shD=1){// cells are stored back to back, so s
  m.geometry.userData.many=n>300;/* 01f_fewer_corners.js */
  POOLS.push({M,Cc,cells,maxD:maxD||1e9,minD,near:mk(true),far:m.castShadow&&(maxD===0||maxD>140)?mk(false):null,h:-1});scene.remove(m);m.dispose()}
 function poolAll(){if(!Q.has('notile'))for(const m of scene.children.slice()){if(!m.isInstancedMesh||!m.count||m.frustumCulled===false&&!m.userData.tile||Array.isArray(m.material))continue;const x=m.userData.x||'';if(x==='ppl'||m===sigHead||m.lit||m.userData.live)continue;
- if(m===railMesh)continue;const R=x==='tube'?[45,0]:x==='farL'?[260,0,900]:x==='far'?[200,900]:x==='tuft'?[14,85]:x==='shrub'?[28,380]:x==='leafN'?[20,42]:x==='leafF'?[20,0,42]:x==='carN'?[10,34]:x==='carF'?[10,420,34]:x==='bike'?[20,70]:x==='bal0'?[30,190]:x==='bal1'||x==='bal2'?[60,620]:x==='leaf'?[40,0]:x==='trunk'?[40,300]:x==='sleep'?[60,380]:x==='slab'?[80,800]:m.count>60?[60,900]:null;if(R)pool(m,...R)}
+ if(m===railMesh)continue;const R=x==='tube'?[45,0]:x==='farL'?[260,0,900]:x==='far'?[200,900]:x==='tuft'?[14,85]:x==='shrub'?[28,380]:x==='leafN'?[20,42]:x==='leafF'?[20,0,42]:x==='carN'?[10,34]:x==='carF'?[10,420,34]:x==='bike'?[20,70]:x==='balKit'?[24,96]:x==='bal0'?[30,190]:x==='bal1'||x==='bal2'?[60,620]:x==='leaf'?[40,0]:x==='trunk'?[40,300]:x==='sleep'?[60,380]:x==='slab'?[80,800]:m.count>60?[60,900]:null;if(R)pool(m,...R)}
 scene.traverse(m=>{if(m.isMesh&&!m.userData.live&&!m.parent?.userData.live&&m.matrixAutoUpdate&&m.isInstancedMesh){m.updateMatrix();m.matrixAutoUpdate=false}})}
 poolAll();
 /* Asked some ten thousand times a second (trees, people, cars): the six planes of the view stand in one flat list, CF spelled out, and nothing has to be looked up on the way */

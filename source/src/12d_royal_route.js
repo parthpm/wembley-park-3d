@@ -8,6 +8,11 @@
  nEdge=x=>{const P=[[-310.6,3.5],[-301.2,3.8],[-277.4,4.4],[-227.6,5.9]];for(let i=1;i<4;i++)if(x<=P[i][0]||i===3)return lerp(P[i-1][1],P[i][1],clamp((x-P[i-1][0])/(P[i][0]-P[i-1][0]),0,1))},sEdge=x=>-9.05+(x+310.4)*.0224,
  [A,B]=[W[1],W[2]],WL=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/WL,un=(B[1]-A[1])/WL,lx=un,ln=-ux,/* lx, ln: out of the wall towards the way */wx=n=>A[0]+(n-A[1])*(B[0]-A[0])/(B[1]-A[1]);
  /* what you can ride, walk or fly into: heights given, so that the road above stays free */
+ // At the east abutment the bank rises almost to the soffit. The lip
+ // starts above low ground. Close the space from ground to deck here and
+ // return it to the existing wall. Leave the much lower passage west open.
+ SOLQ.push([-236,nEdge(-236),-227.6,nEdge(-227.6),.14,-99,TP-.10],
+           [-236,nEdge(-236),-236,3.2,.14,-99,TP-.10]);
  for(const x of NC[1])SOLQ.push([x,NC[0]-.32,x,NC[0]+.30,.62,-99,BB]);for(const x of SC[1])SOLQ.push([x,SC[0]-.14,x,SC[0]+.14,.36,-99,BB]);
  SOLQ.push([-236,3.2,A[0],A[1],.26,-99,SL-.2],[A[0]+lx*.1,A[1]+ln*.1,B[0]+lx*.1,B[1]+ln*.1,.22,-99,SL-.2],[B[0],-6.6,-284.2,-6.6,.24,-99,SL-.2],[-284.2,-6.75,-284.2,-6.45,.30,-99,BB],[-278.2,-6.8,-278.2,-8.4,.22,-99,SL-.2],[-278.2,-8.7,-278.2,-12,.22,-99,99],[-280.3,-12,-275.8,-12,.15,-99,99],[XW,-10.4,XW,6.2,.24,-99,SL-.2],[XW,3.7,XW,6.2,.2,-99,99],[XW,-10.4,XW,-9.1,.2,-99,99]);
  for(let x=ES[0]+.2;x<ES[1];x+=.7){PLOB.push([x,nEdge(x)-.14,.22,undefined,0,TP]);if(x<GAP[0]||x>GAP[1])PLOB.push([x,sEdge(x)+.16,.22,undefined,0,TP])}

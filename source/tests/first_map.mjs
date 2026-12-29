@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 
-export async function checkFirstMap(page,{entry=true,late=false}={}){
+export async function checkFirstMap(page,{entry=true,late=false,timeout=120000}={}){
  await page.evaluate(late=>{
   const seen=window.mapEvents=[];
   for(const k of ['pointerdown','click','pointerlockchange']){
-   document.addEventListener(k,e=>seen.push([k,e.target.id||'',document.pointerLockElement?.id||'']),true)
+   document.addEventListener(k,e=>seen.push([k,e.target.id||'',document.pointerLockElement?.id||'',performance.now()]),true)
   }
   // Exercise a delayed browser reply overlapping the map. This is a
   // separate probe, independent of the unmodified first-input check.
@@ -35,8 +35,15 @@ export async function checkFirstMap(page,{entry=true,late=false}={}){
   assert(events.some(([k,id,lock])=>k===kind&&id==='mapc'&&!lock),JSON.stringify(events))
  }
  if(!late)assert(!events.slice(0,events.findIndex(([k])=>k==='click')).some(e=>e[2]),'first M requested lock');
- if(entry)await page.waitForFunction(()=>APP.dbg().mode==='seat',null,{timeout:120000});
- console.log('Map events',JSON.stringify({hit,events,entry}))
+ let clickToSeatMs;
+ if(entry){
+  // Measure through the first observable seat state. The trip through
+  // the passage and the scoreboard that follows are separate stages.
+  const seat=await page.waitForFunction(()=>APP.dbg().mode==='seat'&&performance.now(),null,{timeout});
+  clickToSeatMs=await seat.jsonValue()-events.find(([k,id])=>k==='click'&&id==='mapc')[3];
+  assert(clickToSeatMs>=0)
+ }
+ console.log('Map events',JSON.stringify({hit,events,entry,clickToSeatMs}))
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
@@ -50,7 +57,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   await page.goto(url.href,{timeout,waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.RIDE||window.STOPPED,null,{timeout,polling:200});
   assert(!await page.evaluate(()=>!!window.STOPPED));
-  await checkFirstMap(page);
+  await checkFirstMap(page,{timeout});
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

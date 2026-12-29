@@ -155,6 +155,14 @@ body:has(#map:not([hidden])) #toast{z-index:13}
 /* one thing to learn at a time, answers, the drone's numbers */
 /* in the middle by its margins, on whole pixels: shifted by half its width it lay on half a pixel, and the first one to fade during a ride was painted in a way of its own, for which all pictures waited 130 ms */#tip{left:0;right:0;margin:0 auto;width:max-content;top:15%;transform:translateY(-8px);display:flex;align-items:center;gap:7px;padding:9px 20px 9px 10px;font-size:17px;font-weight:500;opacity:0;visibility:hidden;transition:opacity .25s,transform .35s var(--e),visibility 0s .3s;pointer-events:none;white-space:nowrap}#tip.show{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .35s var(--e)}#tip span{margin-left:6px}
 #tip svg{width:18px;height:18px;stroke-width:2.8;display:block;margin:-2px auto}#tip kbd{font-size:16px;min-width:34px;padding:8px 10px 9px;border-radius:99px;transition:background .08s,color .08s,transform .08s}#tip kbd.on{background:var(--hot);color:var(--dark);transform:scale(.94)}#tip.done kbd{background:#53c987;color:#08150e}
+/* A pending seat can outlast a short message, especially when the browser draws very few frames. */
+#seatWait{top:37%;left:0;right:0;margin:auto;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:11px;padding:4px 4px 4px 16px;background:rgba(15,21,28,.91);z-index:7}
+#seatWait button{min-height:44px;background:var(--soft)}
+#seatWait button:is(:hover,:focus-visible){background:var(--hot);color:var(--dark)}
+#seatWait::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #ffffff42;border-top-color:var(--hot)}
+@media(prefers-reduced-motion:no-preference){#seatWait::before{animation:seatTurn .95s linear infinite}@keyframes seatTurn{to{transform:rotate(1turn)}}}
+@media(hover:none),(max-width:360px){#seatWait kbd{display:none}}
+body:has(#seatWait:not([hidden])) #tip{opacity:0!important}
 #toast{left:0;right:0;margin:0 auto;top:26%;transform:translateY(-6px);padding:9px 19px 10px;font-size:16px;font-weight:500;opacity:0;transition:opacity .3s,transform .3s var(--e);pointer-events:none;width:max-content;max-width:calc(100vw - 36px);text-align:center;z-index:7}#toast.show{opacity:1;transform:none;transition-duration:.12s}
 #hint{left:0;right:0;margin:0 auto;bottom:calc(var(--b) + 74px);width:max-content;max-width:min(680px,calc(100vw - 400px));padding:10px 17px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;color:var(--dim)}#hint b{color:#fff;font-weight:600}
 #dhud{left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;white-space:nowrap;gap:22px;padding:8px 22px 9px;font-size:15px;color:var(--dim);pointer-events:none;font-variant-numeric:tabular-nums;transition:opacity .4s}#dhud b{display:inline-block;min-width:1.7em;margin-right:5px;text-align:right;font-size:22px;line-height:1;font-weight:600;color:#fff}body:not(.play):not(.moving) #dhud{bottom:calc(var(--b) + 74px)}
@@ -322,7 +330,9 @@ window.ENT={start,part:()=>part,
 <canvas id="c" tabindex="0" aria-label="3D view of Wembley Park"></canvas><div id="padz"></div><canvas id="melt" aria-hidden="true"></canvas>
 <div id="way" hidden><span><b></b><i></i></span></div>
 <div id="head" class="panel" role="status"><div id="where">Olympic Way</div><div id="about"></div><div id="found"></div></div>
-<div id="hint"></div><div id="keys" class="panel" hidden></div><div id="dhud" hidden><span><b>0</b>m high</span><span><b>0</b>mph</span></div><div id="tip" role="status"></div><div id="chips" hidden><button id="esc"><kbd>Esc</kbd><span>Menu</span></button><button id="sw"><kbd>Tab</kbd><span></span></button></div><div id="toast" role="status"></div><div id="scenes" role="group" aria-label="Light and weather"></div><div id="pad"><i></i></div><button id="ring" hidden aria-label="Ring the bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 16.6h13.6c-1.500-1.700-1.900-3.300-1.900-6.300A4.900 4.900 0 0 0 7.100 10.300c0 3-.4 4.600-1.900 6.300zM10.300 19.500a1.800 1.800 0 0 0 3.400 0M12 5.200V3.800"/></svg></button><div id="lift" hidden><button data-k="Space" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5M5.2 11.6L12 4.8l6.8 6.8"/></svg></button><button data-k="KeyC" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V19M5.2 12.4L12 19.2l6.8-6.8"/></svg></button></div><canvas id="mini" width="320" height="320" role="button" aria-label="Open map" tabindex="0"></canvas>
+<div id="hint"></div><div id="keys" class="panel" hidden></div><div id="dhud" hidden><span><b>0</b>m high</span><span><b>0</b>mph</span></div><div id="tip" role="status"></div><div id="chips" hidden><button id="esc"><kbd>Esc</kbd><span>Menu</span></button><button id="sw"><kbd>Tab</kbd><span></span></button></div><div id="toast" role="status"></div>
+<div id="seatWait" class="panel" hidden><span role="status">Loading the final…</span><button id="cancelSeat" type="button" aria-label="Cancel entry to the final" aria-keyshortcuts="X"><kbd>X</kbd> Cancel</button></div>
+<div id="scenes" role="group" aria-label="Light and weather"></div><div id="pad"><i></i></div><button id="ring" hidden aria-label="Ring the bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 16.6h13.6c-1.500-1.700-1.900-3.300-1.900-6.300A4.900 4.900 0 0 0 7.100 10.300c0 3-.4 4.600-1.900 6.300zM10.300 19.500a1.800 1.800 0 0 0 3.400 0M12 5.200V3.800"/></svg></button><div id="lift" hidden><button data-k="Space" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5M5.2 11.6L12 4.8l6.8 6.8"/></svg></button><button data-k="KeyC" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V19M5.2 12.4L12 19.2l6.8-6.8"/></svg></button></div><canvas id="mini" width="320" height="320" role="button" aria-label="Open map" tabindex="0"></canvas>
 <div id="map" hidden><canvas id="mapc"></canvas><div class="panel" id="mapt">Where to?<i></i></div><button id="liveSky" class="panel" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M4 6 2.8 4.8M10 2v1.8M16 6l1.2-1.2M2 11h2M6 12a4 4 0 1 1 8-1M8 20a3.7 3.7 0 1 1 .2-7.4A5.3 5.3 0 0 1 18.6 14a3 3 0 0 1 0 6z"/></svg><span>Live weather</span></button><button id="mapx" class="panel">Close</button></div>
 <div id="bar" class="panel"><div class="seg" id="mode" aria-label="How to explore"><button data-v="ride">Bike</button><button data-v="walk" aria-keyshortcuts="P" title="Walk (P) · select again to change view">Walk</button><button data-v="drone">Drone</button><button id="filmb">Film</button><button id="mute" aria-label="Sound is on. Turn it off" title="Sound (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M3.5 9.4v5.2h3.6l4.9 4.1V5.3L7.1 9.4z"/><path class="wave" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.6 9.4l5.2 5.2M20.8 9.4l-5.2 5.2"/></svg></button><button id="send" aria-label="Send this view" title="Send this view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.600V3.600M7.900 7.500L12 3.400l4.100 4.100M7.600 10.900H5.400v9.300h13.200v-9.300h-2.200"/></svg></button></div></div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a><span id="meteo" hidden> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span></div>
@@ -507,6 +517,30 @@ SLO.show=()=>{if(!SLO.on)return;let L=SLO.q.splice(0).filter(q=>q.parent);if(LIT
 const rest=()=>new Promise(r=>SLO.go.unshift(r));
 // frames(n): when n more pictures have been drawn. fill: the card is busy with a program and no picture can come, but the page is free: build on until the card is done
 SLO.bt=[];SLO.beat=()=>{if(window.PLAY&&(HOLD.on||!window.RIDE||!SLO.calm()||mode==='ride'&&(rin.f||rin.s)))SLO.moved=performance.now();const L=SLO.bt;if(!L.length)return;SLO.bt=[];for(const f of L)f()};const frames=async n=>{while(n-->0)await new Promise(r=>SLO.bt.push(r))};
+// A seat request can arrive before the bowl has finished streaming.
+// On a software renderer one picture of the street can take longer
+// than dozens of short upload batches. Give just the loading queues
+// turns in those gaps. The display clock still owns every frame of
+// physics, camera motion and match time.
+SLO.seatLoad=(()=>{
+ let timer=0,after=0;
+ const active=()=>SOFTWARE&&!SLO.full&&window.READY&&SLO.on&&SLO.rush&&
+   !document.hidden&&!SLO.stopped()&&SEAT.wait!=null&&!SEAT.ok;
+ function run(){
+  timer=0;
+  if(!active())return;
+  if(performance.now()>=after){
+   SLO.beat();
+   SLO.pump(6)
+  }
+  timer=setTimeout(run,14)
+ }
+ return ()=>{
+  if(!active())return;
+  after=performance.now()+38;
+  if(!timer)timer=setTimeout(run,40)
+ }
+})();
 SLO.fill=()=>{const t0=performance.now(),gl=renderer.getContext();let go=true;SLO.bt.push(()=>{go=false});const f=()=>{if(!go||!PRE.fence||SLO.stopped()||performance.now()-t0>600||PHONE&&document.hidden&&window.PLAY)return;SLO.pump(7);setTimeout(f,0)};setTimeout(f,0)};
 const slog=Q.has('log')?(k,q)=>{(SLO.log||(SLO.log=[])).push([Math.round(performance.now()),k,q?.userData?.x||q?.type||q?.name||'',q?.geometry?.attributes.position?.count||q?.image?.width||0,q?.count||0])}:()=>{};
 SLO.show_=async(L,W)=>{const pri=SLO.ahead,P=async()=>{while(SLO.ahead&&!pri)await frames(1);if(SLO.stopped()||SLO.end<performance.now())await rest()};
@@ -2270,7 +2304,7 @@ function plantAvenue(a){
  const rows=[
   [2,7.5,1.02],[3,7.8,.99],[4,8.2,1.06],[0,8.4,1.01],[5,8.8,1.03],[1,8.3,.93],
   [3,8.1,1.04],[0,8.6,.92],[2,8.2,.96],[4,8.7,.98],[1,8.2,1.05],
-  [3,8.8,.99],[5,8.6,1.06],[0,8.2,.98],[4,8.3,1.03],[2,8.1,.95],
+  [3,8.8,.99],[5,8.6,1.06],[2,8.2,.98],[4,8.3,1.03],[2,8.1,.95],
   [5,8.6,1.01],[3,8.1,.98],[1,8.2,1.02],[2,8.6,.94],[4,8.3,1.01],[0,8.7,.96],
   [5,8.4,.99],[3,8.2,.95]
  ];
@@ -2288,7 +2322,9 @@ function plantAvenue(a){
   t.v=16+habit;t.w=t.h*width;
   // BOXPARK East End. In the spring photograph the near tree's
   // leader reaches into the letters. Its narrow side branches leave
-  // the outer letters legible. Keep the surveyed trunk and height.
+  // the outer letters legible. The pair over the entrance has the
+  // high branching habit, with clear stems to about 2.5 m. Keep
+  // the surveyed trunk position and the existing total height.
   const eastEnd=t.x===-25.6&&t.n===492.8;
   if(eastEnd)t.w*=.80;
   // Keep the trunk vertical where the avenue is hemmed in by paving.
@@ -3483,7 +3519,9 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
     float y=(vW.y-2.15)/R_,k=ceil(y-.032),l=mod(t+.001,14.*T_+1.6);
     bool tread=abs(N.y)>.45;
     kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));
-    l0=tint*(tread?.65:.78);
+    // The deck material multiplies everything by warm paving stone.
+    // Counter that cast on the station's pale, exposed granite.
+    l0=tint*(tread?vec3(.72,.79,.905):vec3(.865,.97,1.195));
     if(!tread){
      ${/* Geograph 7991766. The darkest marks run down a small part
          of a joint, with a ragged edge in the exposed aggregate. */''}
@@ -3496,12 +3534,20 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
      float tile=(s*1.52+.93*mod(k,2.))/1.86+.5;
      vec2 at=vec2(floor(tile),k);
      float which=hi(at),u=fract(tile)-.5;
-     float grain=vn(vec2(s*67.,y*9.)),coarse=vn(vec2(s*19.,y*2.));
-     float width=.008+.067*which*which;
-     float d=abs(u+.016*(grain-.5))+.015*(1.-fract(y));
-     float streak=(1.-smoothstep(width,width+.009+footprint,d))*smoothstep(.22,.58,which);
-     float close=1.-smoothstep(.011,.049,footprint);
-     l0*=(1.-.69*streak)*(.86+.28*coarse+.44*(grain-.5)*close);
+     // Rotate the mineral grain off the slab axes. Use metres for
+     // both components so that the aggregate is the same size
+     // along and up each riser, around four millimetres.
+     vec2 faceMetres=vec2(s,vW.y-2.15);
+     float grain=vn(mat2(224.,97.,-97.,224.)*faceMetres);
+     float coarse=vn(mat2(29.,-7.,7.,29.)*faceMetres);
+     float width=(.005+.052*which*which)*(.66+.65*coarse);
+     float d=abs(u+.021*(grain-.5)+.022*(coarse-.5))+.024*(1.-fract(y));
+     float streak=(1.-smoothstep(width,width+.022+footprint,d))*smoothstep(.39,.76,which);
+     float close=1.-smoothstep(.0026,.0077,footprint);
+     // Dense quartz and dark inclusions break up the joint marks
+     // near the foot of the steps. Average them out up the flight.
+     float fleck=clamp((grain-.5)*1.55,-.54,.68);
+     l0*=(1.-.48*streak)*(.86+.28*coarse+fleck*close);
     }
     l1=vec3(s*1.52+.93*mod(k,2.),tread?mod(l,T_):fract(y)*R_,k);
     lB=tread?1.:0.;lA=l-13.*T_;lM=T_;dk=.77;dv=.87;}
@@ -5116,6 +5162,15 @@ let archMat;
      float stripe=mix(pow(hi,96.),pow(broad,38.)*.133,thin);
      light=vec3(.94,.96,1.)*uAmb*(.088+.93*dome);
      light+=uSunC*(.016*sun+.66*stripe);
+     if(vPos.z< -760.){
+      // On the double rail at the station the reflection runs from
+      // granite through the dark horizon to a long band of clear sky.
+      // Fade that band when the whole tube is a couple of pixels wide.
+      float band=1.-smoothstep(.035,.22+thin*.48,abs(R.y-.30));
+      float glint=1.-smoothstep(.07,.39,abs(R.y+.79));
+      vec3 reflected=uAmb*(vec3(.43,.50,.60)*band+vec3(.24,.22,.195)*glint);
+      light+=reflected*(1.-thin)*(1.-uNight);
+     }
      // The narrow gold stripe is the stair in the lower hemisphere
      // of the brushed steel. Above the horizon it reflects the sky.
      light+=vec3(.137,.074,.025)*uNight*(.28+1.03*(1.-dome));
@@ -11841,6 +11896,209 @@ if(OUT_PASS){
   ['#blankG','shoes',.109,.58],['Skopes','clothes',.586,.817],['Lindt','chocolate',.822,.988]
  ]);
 }
+/* Bread Ahead's outdoor bakery. The Wembley Park photos 08-bread-ahead-bake
+   and living-in-wembley-park-bread-ahead show a rack and a gingham-covered
+   trestle to the left of the doors. Heights estimated from the tray spacing.
+   Keep the strip in front of the doors and the cycle stands open. */
+const breadStall=(s,ground)=>{
+ const X=(u,d)=>s.x+s.rx*u+s.ox*d,N=(u,d)=>s.n+s.rn*u+s.on*d;
+ const u=-4.405,d=1.66,g=ground(u,d);
+ if(!RE){
+  // Hard edges and the feet of the planters. Clear below the canopy.
+  for(const[a,b,r,h]of[[-5.62,1.17,.405,1.14],[-4.98,1.17,.405,1.14],[u,d,.16,2.79],
+   [-4.13,1.14,.415,1.86],[-3.74,1.14,.415,1.86],[-4.01,1.89,.304,.94],
+   [-3.264,1.50,.31,1.27],[-2.578,1.01,.36,1.97],[-1.82,.80,.333,1.65]])
+   PLOB.push([X(a,b),N(a,b),r,h]);
+  const y=s.y+g;
+  SOLQ.push([X(u-.54,d),N(u-.54,d),X(u+.54,d),N(u+.54,d),1.10,y+2.16,y+2.79,y+2.79]);
+ }
+ if(DRY)return;
+ // All the fittings use the same shopfront geometry and sign sheet as
+ // the fascia. A quad specified in the window's local frame, outwards +d.
+ const panel=(a,b,c,t,col,back)=>{
+  const p=b[0]-a[0],q=b[1]-a[1],r=b[2]-a[2],l=c[0]-a[0],m=c[1]-a[1],k=c[2]-a[2],
+   x=q*k-r*m,y=r*l-p*k,z=p*m-q*l,h=1/Math.hypot(x,y,z),n=[(x*s.rx+z*s.ox)*h,y*h,-(x*s.rn+z*s.on)*h],
+   A=P3(s,...a),B=P3(s,...b),C=P3(s,...c),D=P3(s,...t);
+  if(col.r!==undefined)face(A,B,C,D,n,col);else dec(A,B,C,D,n,col);
+  if(back)face(D,C,B,A,n.map(v=>-v),back);
+ };
+ const iron=K('#242527'),al=K('#a8abac'),dark=K('#56585b'),rail=K('#77787b'),pipe=K('#363637');
+ const pole=(x,b,y,h,w,c)=>bx(s,x-w,x+w,y,h,b-w,b+w,c,0,0,false);
+ const fold=(x,y,w,h,b,c)=>panel([x,y,b],[x+w,y,b],[x+w,y+h,b],[x,y+h,b],c);
+ // Eight umbrella ribs. Split each panel at the low fold of the fabric,
+ // with a scalloped valance, darker lining and slim steel braces.
+ const lining=K('#151418'),edge=K('#25242b'),cloth=['#2d2a32','#282731','#37343d','#2a2931'].map(K);
+ const fringe=cell(168,36,(g,w,h)=>{
+  g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.lineTo(w,20);
+  for(let j=4;j>0;j--)g.quadraticCurveTo(42*j-21,48,42*j-42,20);
+  g.closePath();g.fillStyle='#292631';g.fill();
+  g.strokeStyle='#4b474f';g.lineWidth=1.3;g.stroke();
+  box(g,0,3,w,1,'#46424a');
+  for(let j=0;j<w;j+=4)box(g,j,4,2,1,'#73676a');
+ });
+ const rim=(i,t,r,y)=>{
+  const a=(i-.5)*Math.PI/4,b=a+Math.PI/4;
+  return[u+1.66*r*lerp(Math.cos(a),Math.cos(b),t),g+y,d+1.23*r*lerp(Math.sin(a),Math.sin(b),t)];
+ };
+ pole(u,d,g-.024,g+2.793,.024,iron);
+ bx(s,u-.05,u+.05,g+2.74,g+2.766,d-.04,d+.04,edge);
+ bx(s,u-.125,u+.125,g-.025,g+.061,d-.122,d+.122,dark);
+ for(let i=0;i<8;i++){
+  const bend=(t,r)=>rim(i,t,r,2.756-.40*r-.034*Math.sin(Math.PI*t)*r);
+  for(const t of[0,.5]){
+   panel(bend(t,.024),bend(t+.5,.024),bend(t+.5,1),bend(t,1),cloth[(i*3+t*2)%4],lining);
+  }
+  // Double-sided, stitched edge. The two halves follow the fold.
+  const skirt=t=>rim(i,t,1,2.176-.034*Math.sin(Math.PI*t));
+  for(const t of[0,.5]){
+   const a=skirt(t),b=skirt(t+.5),c=bend(t,1),e=bend(t+.5,1);
+   const q=fringe.slice();q[0]+=168*t;q[2]=q[0]+84;
+   panel(b,a,c,e,q);panel(a,b,e,c,q);
+  }
+  panel(rim(i,0,.026,2.59),rim(i,0,.99,2.326),rim(i,0,.99,2.345),rim(i,0,.026,2.61),rail,pipe);
+ }
+ // A trestle under a checked cloth. The checker follows the folds.
+ const check=cell(172,74,(g,w,h)=>{
+  box(g,0,0,w,h,'#eee8d9');
+  for(let i=0;i<w;i+=12)box(g,i,0,6,h,'rgba(15,16,22,.71)');
+  for(let j=0;j<h;j+=12)box(g,0,j,w,6,'rgba(21,23,28,.72)');
+ });
+ const tg=ground(-5.26,1.17),th=tg+.804;
+ for(const x of[-5.77,-4.75])for(const b of[.93,1.413])pole(x,b,ground(x,b)-.024,th,.017,rail);
+ bx(s,-5.93,-4.59,th-.041,th,.84,1.50,K('#d8d4c5'));
+ for(let i=0;i<6;i++){
+  const flap=j=>{
+   const a=j/6,l=-5.93+a*1.34;
+   return [l+(a-.5)*.036,th-.367-.049*(j%2),1.52+.039*(j%2)];
+  },a=flap(i),b=flap(i+1),q=check.slice();
+  q[0]=lerp(check[0],check[2],i/6);q[2]=lerp(check[0],check[2],(i+1)/6);
+  panel(a,b,[-5.93+(i+1)*1.34/6,th,1.505],[-5.93+i*1.34/6,th,1.505],q);
+ }
+ for(const a of[-5.93,-4.59]){
+  const e=a< -5?-1:1;
+  dside(s,a+e*.004,th-.17,.66,.34,1.17,check,e,0);
+ }
+ // Bread under two clear covers. The fine green edges are visible
+ // against the dark fabric, while the pastries stay visible from either side.
+ const gleam=K('#acbfbd'),tray=K('#d8c2a1');
+ const roll=(x,y,b,w,h,c,index)=>{
+  const first=index===0,last=index===2;
+  const a=x-w,e=x+w,k=y+h,l=b-.098,t=b-.035;
+  panel([a,y,b],[e,y,b],[e-.024,k,t],[a+.024,k,t],c);
+  panel([a+.024,k,t],[e-.024,k,t],[e-.012,k-.012,l],[a+.018,k-.012,l],c);
+  if(first)panel([a,y,b],[a+.024,k,t],[a+.018,k-.012,l],[a,y,l],c);
+  if(last)panel([e,y,l],[e-.012,k-.012,l],[e-.024,k,t],[e,y,b],c);
+ };
+ const crust=['#b97335','#d6924b','#9b4e23','#d9a463','#bc773d'].map(K);
+ for(const x of[-5.565,-4.967]){
+  bx(s,x-.28,x+.28,th,th+.023,.967,1.417,tray);
+  for(let j=0;j<3;j++)for(let k=0;k<3;k++){
+   const i=j*3+k;
+   roll(x+.164*(k-1),th+.023,1.135+j*.123,.074,.084+.009*((j+k)%3),crust[(i+2)%5],k);
+  }
+  for(const a of[x-.278,x+.278]){
+   pole(a,1.415,th,th+.192,.005,gleam);
+   pole(a,.97,th,th+.323,.005,gleam);
+   bx(s,a-.005,a+.005,th+.316,th+.325,.97,1.296,gleam);
+   panel([a-.006,th+.19,1.417],[a+.006,th+.19,1.417],[a+.006,th+.325,1.296],[a-.006,th+.325,1.296],gleam,gleam);
+  }
+  fold(x-.28,th+.181,.56,.011,1.42,gleam);
+  fold(x-.28,th+.315,.56,.011,1.301,gleam);
+ }
+ // The tall rack is open right through. Some bread trays are out and
+ // some are in. The trolley has paired rails, not a solid silver front.
+ const rg=ground(-3.904,1.14),l=-4.281,r=-3.52;
+ for(const x of[l,r])for(const a of[.807,1.443]){
+  pole(x,a,rg+.062,rg+1.817,.014,al);
+  bx(s,x-.026,x+.026,ground(x,a)-.025,rg+.079,a-.041,a+.041,iron);
+ }
+ for(const a of[.807,1.443])for(const y of[rg+.097,rg+1.806])
+  bx(s,l-.014,r+.014,y,y+.026,a-.015,a+.015,al);
+ const shelves=[1,4,7,9,10,12,14,16];
+ for(let j=0;j<18;j++){
+  const y=rg+.164+.091*j;
+  // The upright lips of the channels.
+  for(const x of[l,r]){
+   const a=x===l?.81:1.444,b=x===l?1.444:.81;
+   panel([x,y,a],[x,y,b],[x,y+.018,b],[x,y+.018,a],rail);
+  }
+  if(!shelves.includes(j))continue;
+  const depth=1.444+(j===4?.088:j===14?.046:0);
+  fold(l+.008,y,r-l-.016,.029,depth,j%3?al:dark);
+  panel([l,y+.029,depth],[r,y+.029,depth],[r,y+.029,.824],[l,y+.029,.824],j%2?tray:rail,pipe);
+  if(j%3===0)continue;
+  for(let i=0;i<3;i++){
+   const x=l+.147+i*.226;
+   roll(x,y+.029,depth-.024,.102,.045+.014*(j===16),crust[(i+j)%5],i);
+  }
+ }
+ // Two hand-written boards. Keep the words legible at reading height.
+ const slate=(tall)=>cell(tall?83:105,134,(g,w,h)=>{
+  box(g,0,0,w,h,tall?'#444449':'#252529');
+  const chalk='#f0ecdc',M='#d0d3c8';
+  for(let j=0;j<190;j++){
+   const x=(j*71.2)%w,y=(j*23.08)%h;
+   box(g,x,y,2+j%10,.7,'rgba(235,224,208,.06)');
+  }
+  if(tall){
+   txt(g,'BAKERY','mark',14,w*.5,15,chalk,'center',w-9);
+   box(g,6,26,w-12,1,M);
+   for(const[i,t]of['Sourdough','Focaccia','Croissants','Brioche','Cinnamon buns','Doughnuts'].entries())
+    txt(g,t,'brush',10,6,37+i*16,i%2?M:chalk,'left',w-10);
+  }else{
+   for(const[i,t]of['FRESH','DOUGHNUTS','PASTRIES','BREADS','EVERY DAY'].entries())
+    txt(g,t,'mark',i===0?22:17,w*.5,17.5+i*22.3,chalk,'center',w-13);
+   g.strokeStyle=M;g.lineWidth=1.6;
+   g.strokeRect(5,4,w-10,25);g.strokeRect(5,95,w-10,21);
+   txt(g,'BREADAHEAD.COM','osw',10,w*.5,125,chalk,'center',w-10);
+  }
+ });
+ const ag=ground(-4.01,1.89),ochre=K('#e79c2e');
+ for(const e of[-1,1]){
+  const y0=ag+.105,y1=ag+.936,a=1.89+.17*e,b=1.89+.016*e;
+  panel([-4.30,y0,a],[-3.72,y0,a],[-3.72,y1,b],[-4.30,y1,b],ochre,iron);
+  for(const x of[-4.285,-3.735])
+   panel([x-.017,ag-.026,a+e*.03],[x+.017,ag-.026,a+e*.03],[x+.017,y0,a],[x-.017,y0,a],ochre,ochre);
+ }
+ const small=slate(false),hi=slate(true);
+ panel([-4.268,ag+.137,2.06],[-3.752,ag+.137,2.06],[-3.752,ag+.90,1.92],[-4.268,ag+.90,1.92],small);
+ const sg=ground(-3.253,1.53);
+ bx(s,-3.56,-2.946,sg-.043,sg+1.24,1.48,1.535,pipe);
+ dfront(s,-3.253,sg+.616,.591,1.207,1.543,hi,[1,1,1],0);
+ // Painted steel tubs, forked stems and narrow silver-green leaves.
+ // A local seed avoids consuming the street or crowd random sequence.
+ const spray=cell(162,134,(g,w,h)=>{
+  let seed=251;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  const leaf=['#2b3924','#465536','#637243','#838c54','#b1b273'];
+  for(let i=0;i<39;i++){
+   const a=rand()*6.283,r=.56*Math.sqrt(rand()),x=w*(.5+r*.81*Math.cos(a)),y=h*(.50+r*.72*Math.sin(a));
+   g.beginPath();g.moveTo(78,111);g.quadraticCurveTo(65+(x-65)*.66,105,x,y);
+   g.lineWidth=.7+rand()*.72;g.strokeStyle='#5b5440';g.stroke();
+   for(let j=0;j<21;j++){
+    const k=j*2.4,s=16*rand(),l=x+s*Math.cos(k),b=y+s*Math.sin(k);
+    g.beginPath();g.ellipse(l,b,1+rand()*.86,2.4+rand()*3.1,k+1.3,0,6.284);
+    g.fillStyle=leaf[clamp(Math.floor((1-b/h)*2+rand()*3),0,4)];g.fill();
+   }
+  }
+ });
+ const pot=(a,b,w,h,k)=>{
+  const f=ground(a,b),half=w*.5,y=f+h;
+  bx(s,a-half,a+half,f-.05,y,b-half,b+half,pipe);
+  bx(s,a-half+.032,a+half-.032,y,y+.018,b-half+.032,b+half-.032,K('#382d22'));
+  const stem=K('#645640');
+  pole(a,b,y,y+.75*k,.031,stem);
+  for(const e of[-1,1])
+   panel([a-.017,y+.32*k,b+.04],[a+.017,y+.32*k,b+.04],[a+e*.186+.01,y+.69*k,b+.04],[a+e*.186-.01,y+.69*k,b+.04],stem);
+  for(let j=0;j<6;j++){
+   const p=2.42*j+(k<.9?.7:0),dx=.153*k*Math.sin(p),q=b+.084*k*(j-2.5),
+    c=a+dx,t=(.92+.1*Math.sin(j*7.1))*k,l=t*.57,m=y+(.27+.073*(j%4))*k;
+   const sn=Math.sin(p)*.87,cs=Math.sqrt(1-sn*sn);
+   panel([c-l*cs,m,q+l*sn],[c+l*cs,m,q-l*sn],[c+l*cs,m+t,q-l*sn],[c-l*cs,m+t,q+l*sn],spray);
+  }
+ };
+ pot(-2.578,1.01,.56,.615,.925);
+ pot(-1.82,.80,.52,.56,.811);
+};
 for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caffè'){_s=69946560;continue}/* stands inside the front of Canada Gardens (09i, 14b_i); the dice as if it had been drawn here */const s=fix||x>-125&&FXs(nm)||site(x,n,W0||WD[nm]||6.6,lv);if(!s){miss.push(nm);continue}s.lv=lv;placed.push(s);s.nm=nm;unit(s.x,s.n,()=>{const lo_=lv?0:-.8;const bread=nm==='Bread Ahead',civic=nm==="Sainsbury's Local"&&Math.abs(x+93)<3&&Math.abs(n-341)<3;
  const sd=hash(nm+li),A=art(civic?'Civic Local':nm),b=A.b,W=s.W,h2=W/2,w=s.w,st=w[6],gy=[-.45,0,.45].map(t=>onDeck(s.x+s.rx*W*t+s.ox*.7,s.n+s.rn*W*t+s.on*.7));s.y=s.fy!==undefined?s.fy:lv?OUT_Y[lv]:Math.max(gy[1],(gy[0]+gy[2])/2);if(s.top)s.ht=s.top-s.y;if(s.bs){(s.bs>1?CNP:BSC)(s,A,sd,ty);return}
  let clr=s.clr??99;if(s.clr===undefined)for(const r of D.ribs)for(let i=0;i<r.r.length;i+=3){const dx=r.r[i]-s.x,dn=r.r[i+1]-s.n;if(Math.abs(dx*s.rx+dn*s.rn)<h2+5&&Math.abs(dx*s.ox+dn*s.on)<4.5&&r.r[i+2]>s.y+2.4)clr=Math.min(clr,r.r[i+2]-1.05-s.y)}
@@ -11999,6 +12257,7 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
    }
   }
   for(const e of[-1,1]){const a=P(u-.3,g,d+e*.28),b_=P(u+.3,g,d+e*.28),c=P(u+.3,g+1.0,d+e*.03),dd=P(u-.3,g+1.0,d+e*.03),nn=[s.ox*e,.24,-s.on*e],z=(uu,t)=>P(uu,g+t,d+e*(.289-.25*t));if(e>0){face(a,b_,c,dd,nn,bk);dec(z(u-.24,.36),z(u+.24,.36),z(u+.24,.84),z(u-.24,.84),nn,A.q)}else{face(b_,a,dd,c,nn,bk);dec(z(u+.24,.36),z(u-.24,.36),z(u-.24,.84),z(u+.24,.84),nn,A.q)}}solid(u,d,.34)}}
+ if(bread&&!SHUT&&s.W>8.6&&Math.abs(s.n-402)<2)breadStall(s,gyAt);
  if(grocer&&W<8&&/conv|groc/.test(ty)&&!b.shut){// crates of fruit and veg on a stepped stand
   const u0=lft?-h2+.3:du0+dw/2+.25,u1=lft?du0-dw/2-.25:h2-.3,pc=['#c8451f','#d99a1e','#5d8a2f','#b2282b','#d8c13a','#7c9c3c','#8a4a7a'].map(K);if(u1-u0>1&&out((u0+u1)/2,1.1))for(let u=u0,i=0;u+.56<=u1;u+=.58,i++)for(let r=0;r<2;r++){const h=.72-r*.34,d=.5+r*.42,g=gyAt(u,.9),c=pc[(i*3+r*2+(sd*7|0))%7];bx(s,u,u+.54,g+h-.34,g+h-.18,d,d+.4,K('#2f6b3a'));for(let k=0;k<12;k++){const a=u+.07+(k%4)*.133,q=d+.07+(k/4|0)*.13,z=h-.2+rnd()*.03;fruit(s,a+(rnd()-.5)*.02,g+z+.05,q,.066,c.clone().multiplyScalar(.75+rnd()*.5))}solid(u+.3,.9,.4)}}
  if(ty==='carpet'&&out(0,1.2)){// rolls leaning by the door and lying along the front
@@ -12136,7 +12395,22 @@ const cut=(P,A,B_,C_)=>{const o=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],a
  STR=[...[[-1,.95],[1.6,2.75],[3.55,4.5]].map(([a,b])=>cut(slash(a,b,1),-1,0,2.85)),...[[1.95,2.85],[.95,1.55],[.05,.6],[-.85,-.35]].map(([a,b])=>cut(slash(a,b,-1),1,0,-2.95))].map(P=>cut(cut(cut(cut(P,1,0,0),-1,0,PW),0,1,0),0,-1,1)).filter(P=>P.length>2);
 const mural=(c,u0,dir,h0,H,flip)=>{const N=[c.ox,0,-c.on];for(const P of STR){const Q=P.map(([s,h])=>P3(c,u0+dir*(flip?PW-s:s),h0+h*H,.175));{let w=0;for(let i=0;i<Q.length;i++){const p=P[i],q=P[(i+1)%P.length];w+=p[0]*q[1]-q[0]*p[1]}if((w>0)!==(dir*(flip?-1:1)>0))Q.reverse()}/* seen from outside the corners run anticlockwise */for(let i=1;i+1<Q.length;i++)face(Q[0],Q[i],Q[i+1],Q[i+1],N,wh)}};
 const EDP=cell(200,220,(g,w,h)=>['EAT.','DRINK.','PLAY.'].forEach((t,i)=>{txt(g,t,'anton',66,6,38+i*72,'#f1f0ec','left');g.fillStyle='#f1f0ec';g.fillRect(6,69+i*72,g.measureText(t).width,5)}));
-const TRD=cell(300,330,(g,w,h)=>{g.fillStyle='#121315';g.fillRect(0,0,w,h);['BADBIRD','SMOKY BOYS','THE ATHENIAN','THAI EXPRESS','LOVE CHURROS','JOLLOF JUNCTION','TORTILLA','HOLA GUACAMOLE','ZIA LUCIA','VIVA FALAFEL'].forEach((t,i)=>txt(g,t,'anton',25,150,20+i*32,i&1?'#f1f0ec':'#f3c53a'))});
+const TRD=cell(300,330,(g,w,h)=>{
+ box(g,0,0,w,h,'#181719');
+ txt(g,'DIRECTORY','osw',26,14,19,'#faf4e9','left');
+ const stalls=['BADBIRD','SMOKY BOYS','THE ATHENIAN','THAI EXPRESS','LOVE CHURROS','JOLLOF JUNCTION','TORTILLA','HOLA GUACAMOLE','ZIA LUCIA','VIVA FALAFEL'];
+ for(let i=0;i<10;i++){
+  const y=48+i*18;
+  box(g,14,y-11,272,1,'#82766e');txt(g,stalls[i],'jostb',14,17,y,'#ece7de','left');
+  txt(g,'›','osw',13,282,y,'#d7b695','right');
+ }
+ for(let i=0;i<3;i++){
+  const x=19+i*90;
+  g.strokeStyle='#97877f';g.lineWidth=2;g.strokeRect(x,230,78,63);
+  txt(g,['EAT.','DRINK.','PLAY.'][i],'anton',19,x+39,263,'#e2dcd4');
+ }
+ txt(g,'BOXPARK    WEMBLEY','osw',18,150,313,'#faf4e9');
+});
 {/* the screen: words on one side, a pattern on the other, as in the photograph, but BOXPARK's own words from its banners; under it the small plate of the company that runs it */
  /* the screen shines by day too (strength over 9: see 'shopsign'; no more than the white needs, or the glow in the lens eats the letters' edges). By night it is dimmed. To Fulton Road BOXPARK's own words, to Olympic Way a picture of our own: its chevrons in strong colours, the arch, a crowd */
  let PIC=null;const led=(c,a,b,y0,y1,e)=>{const w=b-a,A=cell(e?394:460,417,(g,W,H)=>{if(!e){box(g,0,0,W,H,'#060607');g.font=FN.montb.replace('$',66);g.fillStyle='#fff';g.textBaseline='middle';['BOXPARK','WEMBLEY','STREET','FOOD,','BARS &','EVENTS'].forEach((t,i)=>g.fillText(t,W*.07,H*(.115+i*.156)));return}
@@ -12179,20 +12453,83 @@ for(const[f,k]of[[at_(-29.6,480,0),'E'],[at_(-40,461,1),'S'],[at_(-40,528,1),'N'
     }
    }
    // glazed food hall front under the name, warm inside, with the traders' names by the doors
-   Object.assign(g_,{nm:'BOXPARK hall'+(O?'':k==='S'?' south':' north'),ty:'hall',ty2:'hall',W,b:{bg:'#141414'},du0:0,dw:3,...(k==='N'?{few:0}:{})/* nobody drawn behind the side front: the hall's people stand behind the main one */});glass(g_,-W/2,W/2,.1,Hg,.2);bx(g_,-W/2,W/2,-.8,.12,0,.34,bk);const nm=Math.round(W/2);for(let i=0;i<=nm;i++){const u=-W/2+i*W/nm;bx(g_,u-.05,u+.05,0,Hg,.18,i%3?.32:.42,bk2)}for(const h of[2.45,Hg-.03])bx(g_,-W/2,W/2,h-.05,h+.05,.18,.34,bk2);
+   Object.assign(g_,{nm:'BOXPARK hall'+(O?'':k==='S'?' south':' north'),ty:'hall',ty2:'hall',W,b:{bg:'#141414'},du0:O?su-mid:0,dw:3,...(k==='N'?{few:0}:{})/* nobody drawn behind the side front: the hall's people stand behind the main one */});glass(g_,-W/2,W/2,.1,Hg,.2);bx(g_,-W/2,W/2,-.8,.12,0,.34,bk);const nm=Math.round(W/2);for(let i=0;i<=nm;i++){const u=-W/2+i*W/nm;bx(g_,u-.05,u+.05,O?3.28:0,Hg,.18,i%3?.32:.42,bk2)}for(const h of O?[Hg-.03]:[2.45,Hg-.03])bx(g_,-W/2,W/2,h-.05,h+.05,.18,.34,bk2);
    /* every door, poster and picture box in a pane of its own, never behind a post. Opening times beside two of the doors: boxpark.co.uk, 25 December 2026, the usual week */
    const pane=u=>-W/2+(Math.floor((u+W/2)*nm/W)+.5)*W/nm,H_=hours('BOXPARK',0,0);
-   (O?[-4.9,3,5.0]:[-1,3]).map(pane).forEach((u,i)=>{for(const e of[-.13,.13])bx(g_,u+e-.02,u+e+.02,.8,1.6,.4,.44,K('#c9ccce'));if(i!==1||!O)dfront(g_,u+.58,1.5,.62,.62/H_[4],.215,H_,[1,1,1],.35)});
-   for(const u of O?[-9,9]:k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
-   /* over the doors a black fascia with EAST END, on it the balcony with its thin black rail; beside the doors a lit poster box each side, here with the screen's picture (tagvenue and Wembley Park's own pages, looked at only) */
+   if(!O)[-1,3].map(pane).forEach((u,i)=>{for(const e of[-.13,.13])bx(g_,u+e-.02,u+e+.02,.8,1.6,.4,.44,K('#c9ccce'));dfront(g_,u+.58,1.5,.62,.62/H_[4],.215,H_,[1,1,1],.35)});
+   for(const u of k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
+   /* The balcony and black fascia, illuminated posters either side of the doors (tagvenue and Wembley Park photographs). */
    if(k==='N'){const bk_=K('#0f1012');dfront(g_,0,2.62,3.0,.42,.45,cell(330,46,(g,w,h)=>txt(g,'NORTH END','osw',44,w/2,h*.54,'#f2f2ef','center',w-6)),[1,1,1],.6);bx(g_,-W/2,W/2,3.02,3.12,.18,.36,bk2);for(const u of[-W/2+.95,W/2-.95]){bx(g_,u-.85,u+.85,.1,2.95,.2,.3,bk_);dfront(g_,u,1.5,1.35,1.49,.305,EDP,[.9,.9,.9],.1)}}
    if(O){bx(g_,-W/2,W/2,2.72,3.3,.18,.5,bk);for(const h of[3.42,4.42])bx(g_,-W/2,W/2,h,h+(h>4?.06:.03),.44,.49,bk2);if(!DRY)for(let i=0;i<=130;i++){
      const post=i%10===0;
      upright(g_,-W/2+i*W/130,3.3,4.42,post?.044:.019,.438,post?.506:.47,bk2);
     }
     bx(g_,-W/2,W/2,Hg-1.34,Hg-1.25,.18,.355,bk2);
-    dfront(g_,su-mid,3.0,2.2,.42,.51,cell(300,57,(g,w,h)=>txt(g,'EAST END','osw',50,w/2,h*.54,'#fff','center',w-8)),[1,1,1],10);
-    for(const u of[-6.9,7.3].map(pane)){bx(g_,u-.6,u+.6,.45,2.3,.2,.34,bk);const q=(PIC[2]-PIC[0])*.17;dfront(g_,u,1.375,1.08,1.7,.345,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3)}}
+    // Above the centre pair, below the gallery beam. The East End
+    // photograph on wembleypark.com puts the glass doors across 57% of
+    // the 20.6 m frontage. Both the upper name and the illuminated head
+    // refer to the same axis, 2.7 m to the right of the room's origin.
+    const axis=su-mid,pull=K('#b0a49a'),strip=K('#624d40'),casing=K('#27262a');
+    const jamb=(x,w,h=2.72,p=.339)=>upright(g_,x,.12,h,w,.183,p,casing);
+    for(const e of[-1,1]){
+     const at=u=>axis+e*u;
+     const a=at(5.77),b=e<0?-W/2:11.37;
+     // Return panels close off the dining tables from the street,
+     // stopping short of the first kitchen on the Fulton Road side.
+     bx(g_,Math.min(a,b),Math.max(a,b),.10,2.72,.170,.304,bk);
+     for(const u of[5.88,6.18,7.54])upright(g_,at(u),.12,2.72,.023,.298,.315,jt);
+     if(e<0)for(let u=9.8;at(u)>b;u+=.314)
+      upright(g_,at(u),.12,2.72,.156,.297,.321,bk2);
+     const dir=at(6.88),lamp=at(e<0?8.93:8.02);
+     dfront(g_,dir,1.375,1.02,1.31,.322,TRD,[.91,.91,.89],.3);
+     dfront(g_,at(6.015),1.68,.277,.277/H_[4],.325,H_,[1,1,1],.48);
+     bx(g_,lamp-.591,lamp+.591,.52,2.335,.25,.355,jt);
+     if(e<0){
+      const q=(PIC[2]-PIC[0])*.17;
+      dfront(g_,lamp,1.428,1.054,1.67,.365,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3);
+     }else{
+      bx(g_,lamp-.523,lamp+.523,.59,2.266,.346,.38,K('#e4d4cf'),1.45);
+      dfront(g_,lamp,1.93,.856,.168,.394,NM,[.008,.008,.009],.2);
+      dfront(g_,lamp,1.234,.85,.94,.394,EDP,[.008,.008,.009],.2);
+     }
+     // Fixed sidelights between the automatic doors and each pair of
+     // swung leaves. The black flanks return into the opening.
+     jamb(at(5.63),.29,2.72,.411);
+     jamb(at(5.33),.095);
+     jamb(at(3.16),.567,2.72,.353);
+     jamb(at(1.495),.137);
+     jamb(at(1.076),.081,2.248,.295);
+     const x=at(4.386);
+     jamb(x,.087,2.248,.294);
+     for(const s of[-1,1]){
+      const m=x+s*.126;
+      upright(g_,m,.789,1.348,.038,.384,.429,pull);
+      for(const h of[.789,1.316])
+       bx(g_,m-.022,m+.022,h,h+.032,.193,.431,pull);
+     }
+     const side=at(2.193);
+     dfront(g_,side,1.42,.571,.571/H_[4],.214,H_,[1,1,1],.4);
+     for(const s of[-1,1])upright(g_,at(3.16+s*.238),.13,2.244,.016,.349,.362,strip);
+    }
+    jamb(axis,.054,2.248,.283);
+    // Bronze nosings pick up the entrance downlights, at the existing
+    // thresholds. These sit within the projection of the door pulls.
+    for(const x of [axis-4.386,axis,axis+4.386]){
+     const a=x-.901,b=x+.901;
+     face(P3(g_,a,.061,.351),P3(g_,b,.061,.351),P3(g_,b,.112,.351),P3(g_,a,.112,.351),
+      [g_.ox,0,-g_.on],K('#bc8354'),.34);
+    }
+    bx(g_,axis-5.51,axis+5.51,2.248,2.36,.182,.321,bk2);
+    bx(g_,axis-5.65,axis+5.65,2.638,2.72,.196,.346,bk2);
+    bx(g_,axis-1.465,axis+1.465,2.208,2.688,.22,.387,jt);
+    bx(g_,axis-1.13,axis+1.13,2.674,2.711,.324,.405,K('#ffe2b0'),.98);
+    dfront(g_,axis,2.454,1.831,.392,.407,cell(300,57,(g,w,h)=>{
+     g.font=FN.osw.replace('$',54);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff7e5';
+     const m=g.measureText('EAST END');
+     g.translate(5,h-5);g.scale((w-10)/m.width,(h-10)/m.actualBoundingBoxAscent);
+     g.fillText('EAST END',0,0);
+    }),[1,1,1],10.12);
+   }
    bx(g_,-W/2,W/2,Hg,Hg+.06,.3,1.5,bk);
    for(const u of O?[-9,-4,7]:[0])PLP.push([g_.x+c.rx*u+c.ox*3,g_.n+c.rn*u+c.on*3])}
   // steel doors for staff and deliveries: a joint all round, a bar, a kick plate, a small lamp over them
@@ -13013,14 +13350,17 @@ PRE.go('16e_room_kit');
    tiles(-4.22,z-1.2,23,4);tiles(-4.22,z,4,9);
    // Light oak with a recessed black plinth, brass till and marble top.
    box(-3.32,2.54,0,.09,z+.05,z+.81,iron,'flr');
-   box(-3.38,2.59,.085,.94,z,z+.80,'#fff0dd','flr',.38,.08,21);
+   box(-3.38,2.59,.085,.94,z,z+.80,'#fff0dd','lr',.38,.08,21);
    box(-3.38,-2.62,.085,.94,z+.8,D-.22,'#ffefd9','l',.38,.06,21);
    box(-3.405,-2.28,.824,1.022,z-.024,z+.79,gold,'flrt',.82,.055);
    box(-3.405,-2.62,.93,1.022,z+.79,D-.21,gold,'lt',.82,.055);
    box(-2.28,2.62,.936,1.022,z-.026,z+.82,white,'frt',.64,.075,24);
+   // Match successive oak boards from different parts of the grain.
    for(let i=0;i<21;i++){
-    const u=-3.35+i*.281;
-    box(u,u+.006,.091,i<4?.823:.935,z-.004,z,'#8d6141','f');
+    const a=-3.38+5.97*i/21,b=-3.38+5.97*(i+1)/21,t=(i*.38197)%1;
+    const oak=['#ffe9d3','#eed0aa','#ffeed5','#f9dfc3','#ffe2c0'][(i*3+(i>>2))%5];
+    B.m(21,oak,.36,.073).quad([[a,.085,z],[b,.085,z],[b,.94,z],[a,.94,z]],0,0,-1,
+     [[t,0],[t+.16,0],[t+.16,.56],[t,.56]],.68,.71,.98,.89);
    }
    // The low glass case has green edges. Its open back faces the staff.
    box(-2.13,2.48,1.312,1.326,z+.063,z+.66,'#d0e3e1','flr',.98,.17);
@@ -13077,29 +13417,61 @@ PRE.go('16e_room_kit');
    box(chalk-.37,chalk+.37,2.48,3.29,z+.28,z+.319,iron,'flr');
    P.pic('menu',0,chalk,2.884,z+.266,.683,.04,'#d6d1ca',.21,.755);
   });
-  // A stock of scored loaves and pastries under the sneeze guard. For
-  // nearby riders the croissants and cake use the existing CC0 scans.
+  // Two levels of trays. Cut steel lips, a line of shelf tickets and
+  // the warm strip just under the glass. Small stock only at close range.
   for(let i=0;i<6;i++){
-   const x=-1.735+i*.749,t=z+.186;
-   P.base(()=>box(x-.351,x+.351,1.023,1.041,t-.032,t+.43,i%2?'#f2e7cf':'#b79c75','ft',.43));
-   if(i===0||i===5){
-    P.nearly(()=>{
-     for(let k=0;k<6;k++)
-      B.mdl(i?'croissant':'carrot_cake',x+(k%3-1)*.215,1.042,t+.053+.19*Math.floor(k/3),.25*k-.5,.86);
-    });
-    P.far(()=>box(x-.301,x+.29,1.04,1.124,t+.02,t+.39,i?'#bf7134':'#ba824c','ft'));
-   }else for(let j=0;j<3;j++){
-    const u=x+(j-1)*.216,q=t+.085+(j&1)*.118;
-    const crust=['#d5934e','#ba6a2f','#9d4e20','#e7b876'][(i+j)%4],h=1.126+.024*((i+j)%3);
-    P.far(()=>box(u-.094,u+.094,1.04,h+.01,q-.076,q+.071,crust,'flrt',.33,.11));
-    P.nearly(()=>{
-     B.m(255,crust,.2,.10).turn(u,q,[[.083,1.04],[.105,1.09],[.088,h],[.038,h+.022]],6);
-     B.m(255,'#e9b879',.32,.17).disc(u,h+.022,q,.038,6);
-     B.m(255,'#f8d8ab',.22,.12).rod([u-.045,h-.007,q-.084],[u+.043,h+.016,q-.048],.007,4);
-    });
-   }
-   P.nearly(()=>box(x-.054,x+.054,1.024,1.082,t-.065,t-.06,'#faf7ed','f'));
+   const x=-1.735+i*.749,t=z+.182;
+   P.base(()=>{
+    box(x-.351,x+.351,1.023,1.041,t-.032,t+.466,i%2?'#eed8bb':'#b79c75','ft',.43);
+    box(x-.351,x+.351,1.041,1.115,t+.224,t+.466,'#c2aa87','frt',.42);
+   });
+   P.far(()=>{
+    const c=['#865743','#cb8344','#c48a68','#d8ae71','#965022','#db9345'][i];
+    box(x-.312,x+.312,1.04,1.146,t+.016,t+.203,c,'ft');
+    box(x-.312,x+.312,1.114,1.204,t+.251,t+.41,c,'ft');
+   });
+   P.nearly(()=>{
+    // The laminated tickets sit just behind the glass, not on the floor.
+    box(x-.064,x+.064,1.028,1.102,t-.075,t-.055,i%3?'#292324':'#784135','ft');
+    for(const y of[1.066,1.086])box(x-.049,x+(y>1.07?.044:.015),y,y+.006,t-.08,t-.075,white,'f');
+    for(let j=0;j<2;j++){
+     const y=j?1.116:1.042,a=t+.094+j*.251;
+     if(i===1||i===4){
+      // Scored sourdough. The long axis and split in the crust turn
+      // a little from one loaf to the next.
+      for(const e of[-1,1]){
+       const c=i===1?'#b76225':j?'#85421c':'#ce8534';
+       B.at(x+.167*e,a,(i===4?.14:-.09)*e,()=>{
+        B.m(255,c,.27,.07).skin([[y,0,0,.115,.078],[y+.053,0,0,.152,.103],
+         [y+.118,0,0,.107,.066],[y+.144,0,0,.026,.026]],7,([h,,,r,s],u)=>[r*Math.cos(u),h,s*Math.sin(u)]);
+        B.disc(0,y+.144,0,.026,7);
+        B.m(255,'#f3c179',.31,.075).rod([-.084,y+.115,-.054],[.069,y+.136,-.018],.012,5);
+       });
+      }
+     }else if(i===2){
+      // Small buns with their filling piped into the sugared crown.
+      for(let k=-1;k<=1;k++){
+       const c=x+.193*k,b=a+.012*Math.sin(k*3.87+j);
+       B.m(255,'#c07b37',.19,.11).turn(c,b,[[.063,y],[.082,y+.044],[.069,y+.079]],7);
+       B.m(255,'#f6dcac',.23,.13).turn(c,b,[[.069,y+.079],[.033,y+.095]],7);
+       B.m(255,k===j?'#ac382c':'#fff3cb',.42,.09).disc(c,y+.095,b,.033,7);
+      }
+     }else{
+      // Scans from the existing shop kit. Two larger cakes to a tray.
+      const n=i===5?3:2;
+      for(let k=0;k<n;k++){
+       const m=i===5?'croissant':i===3?'strawberry_chocolate_cake':'carrot_cake';
+       B.mdl(m,x+(k-(n-1)*.5)*(.631/n),y,a,.18*Math.sin(k*2.7+i+3*j),i===5?.91:.89);
+      }
+     }
+    }
+   });
   }
+  P.nearly(()=>{
+   box(-2.13,2.48,1.296,1.312,z+.072,z+.12,'#f6e6cc','fu',.49,.52);
+   for(const a of[-2.12,-.59,.95,2.47])
+    box(a-.017,a+.017,1.272,1.33,z+.061,z+.095,steel,'flrt',.83);
+  });
   P.nearly(()=>{
    // Short courses of firebrick just visible behind the black arch.
    for(let j=0;j<3;j++)for(let i=0;i<4;i++){
@@ -13147,19 +13519,24 @@ PRE.go('16e_room_kit');
     B.m(255,x===-2.73?steel:'#f4ede5',.74).turn(x,z+.32,[[.042,y],[.058,y+.081],[.048,y+.095]],7);
    }
   });
-  // Tubular pendants at two depths, with a separate pool of light each.
+  // A folded metal shade over each tube, with the ballast and two
+  // cable drops. The two runs hang at different heights over the tables.
   for(const row of[0,1])for(const x of[-2.98,-.09,2.83]){
-   const q=row?z-.48:1.78,h=row?4.02:4.41;
+   const q=row?z-.48:1.78,h=row?4.02:4.41,L=row?.926:x<-.5?.84:1.076;
    P.base(()=>{
-    B.m(255,'#ffe5bc',.1,.98).rod([x-.98,h,q],[x+.98,h,q],.044,8);
-    for(const a of[x-.94,x+.94]){
-     B.m(255,steel,.72).rod([a-.044,h,q],[a+.044,h,q],.059,6);
-     box(a-.005,a+.005,h+.04,H,q-.006,q+.006,iron,'fl');
-    }
+    B.m(255,row?'#ffe4be':'#ffefce',.12,row?.88:.79).rod([x-L,h,q],[x+L,h,q],.033,6);
+    box(x-L,x+L,h+.018,h+.065,q-.051,q+.051,'#98958f','ftu',.83,.063);
+    for(const a of[x-L+.036,x+L-.036])
+     box(a-.006,a+.006,h+.065,H,q-.006,q+.006,iron,'fl');
+   });
+   P.nearly(()=>{
+    for(const a of[x-L+.036,x+L-.036])
+     box(a-.038,a+.038,h-.039,h+.067,q-.055,q+.055,'#716e68','flrtu',.86);
+    box(x-L+.08,x+L-.08,h+.069,h+.104,q-.036,q+.041,'#716e68','flrt',.57);
    });
    P.lamp(x,h-.09,q,row?1.35:1.0);
   }
-  P.lamp(-1.83,2.06,D-.57,.56);P.lamp(1.43,2.22,e-1.01,.44);
+  P.lamp(-1.83,2.06,D-.57,.56);P.lamp(1.43,2.44,e-1.01,.30);
   P.duct(-w,2.47,w,2.47,H-.60,H,.16,steel);
   P.duct(1.4,e,1.4,z+.87,H-.54,H,.128,steel);
   P.duct(-1.66,.01,-1.66,z+.51,H-.55,H,.142,'#c0bcba');
@@ -13177,10 +13554,11 @@ PRE.go('16e_room_kit');
    const tint=x<0?'#ffb579':'#ffbf96';
    B.at(x,q,-side*PI/2,()=>{
     P.far(()=>{
-     box(-.21,.21,.417,.444,-.202,.184,tint,'flrkt',.39,.06,21);
-     box(-.206,.206,.444,.807,.156,.212,tint,'flrkt',.39,.06,21);
+     // Only the broad surfaces and the outer leg edges resolve at 36 m.
+     box(-.21,.21,.417,.444,-.202,.184,tint,'lrt',.39,.06,21);
+     box(-.206,.206,.444,.807,.156,.212,tint,'flrk',.39,.06,21);
      for(const e of[-.158,.158])for(const z of[-.156,.156])
-      box(e-.011,e+.011,0,.42,z-.01,z+.01,iron,'flr');
+      box(e-.011,e+.011,0,.42,z-.01,z+.01,iron,'l');
     });
     P.nearly(()=>{
      const profile=[[-.210,.419,.176],[-.187,.443,.204],[.115,.436,.199],
@@ -13235,7 +13613,11 @@ PRE.go('16e_room_kit');
    for(const d of[-1,0,1]){
     const u=x+.681*d;
     P.foot(u,.684,.16,.16,.42);
-    P.base(()=>{
+    P.far(()=>{
+     box(u-.158,u+.158,.691,.746,.54,.83,'#985540','ftlr');
+     for(const e of[-1,1])box(u+e*.14-.012,u+e*.14+.012,0,.69,.534,.565,iron,'f');
+    });
+    P.nearly(()=>{
      B.m(255,d?'#95563a':'#a9694e',.43).turn(u,.684,[[.159,.69],[.157,.738],[.137,.746]],7);
      B.disc(u,.746,.684,.137,7);
      for(const e of[-1,1])for(const f of[-1,1])
@@ -13243,7 +13625,15 @@ PRE.go('16e_room_kit');
     });
    }
   }
-  P.palm(w-.82,z+1.04,3.1,'#595954');
+  // A pot on a low concrete plinth in the back corner.
+  const pot=w-.91,at=D-1.71;
+  P.foot(pot,at,.307,.317,.67);
+  P.base(()=>box(pot-.308,pot+.308,0,.32,at-.31,at+.31,'#918379','flrt',.23,0,CON));
+  P.far(()=>{
+   box(pot-.204,pot+.204,.32,.81,at-.20,at+.20,'#8e7564','flrt');
+   B.m(255,'#426032',.32).turn(pot,at,[[.106,.81],[.487,1.36],[.104,1.9]],6);
+  });
+  P.nearly(()=>B.mdl('potted_plant_02',pot,.32,at,-.074,2.03));
  };
  F.cafe=(r,pl,g)=>{
   if(r.s.glassProfile===-2&&r.W>=8.84&&r.D>=7.94&&r.H>=5.6)return bakery(r,pl);
@@ -13270,7 +13660,9 @@ PRE.go('16e_room_kit');
   // host's desk by the door and the walls' pictures
   P.box3(clamp(r.dx+pl.flip*(r.dw/2+.75),-w+.4,w-.4),.95,.55,.42,1.12,pl.wd,22,.4);for(let i=0;i<4;i++)P.base(()=>B.at(e*(w-.02),1.2+i*1.15,-e*PI/2,()=>1.6+i*1.15<bz-.4&&P.frame('pic',r.v*5+i,0,1.8,0,.62,pl.h>.5?'#7a5a34':'#1a1a1b')));P.palm(-e*(w-.38),.62,2.1,'#3a3a3b');P.palm(e*(w-.38),D>5?1.0:.62,1.8,pl.ac);who(r,{x:clamp(r.dx+pl.flip*(r.dw/2+.75),-w+.4,w-.4),z:1.45,fx:0,fz:-1,role:'staff',c:'i1'})};
  // one long room of shared tables and several kitchens: BOXPARK
- F.hall=(r,pl,g)=>{const W=r.W,D=r.D,w=W/2-.05,H=r.H,n=Math.round(W/5.2),cz=D-2.1;r.back=cz;r.dw=3;r.dx=0;const AC=['#b3261e','#1f6b6a','#d9851f','#2a3f7a','#7a2a5a'];for(let i=0;i<n;i++){const x=(i-(n-1)/2)*W/n,k=W/n*.86,c=AC[i%5];P.counter(x,cz,0,k,.7,1.05,{lay:[22,255,W_,255][i%4],c:['#40312b','#24282b','#bb7342','#2f3431'][i%4],top:255,tc:i%3?'#817870':'#aeb2b5',led:1});P.base(()=>{B.m(255,'#16171a',.4);B.box(x-k/2-.1,x+k/2+.1,2.45,3.05,cz-.05,cz+.1,'flrtu');B.m(255,c,.2,.45);B.box(x-k/2,x+k/2,2.52,2.58,cz-.072,cz-.05,'f');
+ F.hall=(r,pl,g)=>{const W=r.W,D=r.D,w=W/2-.05,H=r.H,n=Math.round(W/5.2),cz=D-2.1;
+  const east=r.s.nm==='BOXPARK hall'&&D>=9.95&&H>5.8&&Math.abs(W-20.6)<.05;
+  r.back=cz;r.dw=3;r.dx=east?r.s.du0:0;const AC=['#b3261e','#1f6b6a','#d9851f','#2a3f7a','#7a2a5a'];for(let i=0;i<n;i++){const x=(i-(n-1)/2)*W/n,k=W/n*.86,c=AC[i%5];P.counter(x,cz,0,k,.7,1.05,{lay:[22,255,W_,255][i%4],c:['#40312b','#24282b',east?'#58433c':'#bb7342','#2f3431'][i%4],slat:east&&i===2,top:255,tc:i%3?'#817870':'#aeb2b5',led:1});P.base(()=>{B.m(255,'#16171a',.4);B.box(x-k/2-.1,x+k/2+.1,2.45,3.05,cz-.05,cz+.1,'flrtu');B.m(255,c,.2,.45);B.box(x-k/2,x+k/2,2.52,2.58,cz-.072,cz-.05,'f');
    const menus=[2,3,1,2][i%4];
    for(let j=0;j<menus;j++){
     const u=x+((j+.5)/menus-.5)*k*.84;
@@ -13293,28 +13685,101 @@ PRE.go('16e_room_kit');
    B.m(255,'#242329',.43);B.box(x-k*.55,x-k*.5,0,3.3,cz-.1,D,'flr');
    B.m(255,i%2?'#fff2c6':'#e0f3ff',.15,.91);B.box(x-.42,x+.42,2.36,2.41,cz-.11,cz+.13,'fu');
    P.pic('menu',i,x+e*k*.37,1.84,cz+.125,k*.21,.45,'#ffffff',.45,1.04)});P.till(x+k*.25,1.05,cz+.3,0);P.lamp(x,2.35,cz+.4,1);who(r,{x:x+k*.1,z:cz+1.05,fx:0,fz:-1,role:'staff',c:i&1?'i1':'i2',to:i&1?null:[x-k*.3,cz+1.05]});if(i%2===0)who(r,{x:x+k*.22,z:cz-.65,fx:0,fz:1,c:'i1'})}
-  for(let j=0;j<2;j++)for(let i=0;i<Math.floor(W/3.1);i++){const x=(i-(Math.floor(W/3.1)-1)/2)*3.1,z=1.5+j*2.1;if(z>cz-1.3)continue;P.table(x,z,2.2,.72,.75,{lay:21,c:'#c39a68',set:'fast',legs:1,lc:'#1b1b1c'});// Shared black steel benches have no backs. Keep the 44 cm seat height
-   // and the same six places around each 75 cm table as the room rig.
-   for(const e of[-1,1]){
-    const v=z+e*.62;
-    P.foot(x,v,.99,.145,.44);
-    P.base(()=>{
-     B.m(21,'#86583d',.43);
-     B.box(x-1.09,x+1.09,.398,.44,v-.155,v+.155,'flrt');
-     B.m(255,'#17191c',.51);
-     B.box(x-.97,x+.97,.357,.396,v-.121,v+.121,'flr');
-     for(const u of[x-.84,x+.84])for(const d of[-.10,.10])
-      B.box(u-.021,u+.021,0,.397,v+d-.020,v+d+.020,'flr');
-    });
+  // Retain the original people in their original order, even where
+  // two groups now share a bench. Empty table positions have no diners.
+  const table=east?[0,1,2,-1,3,3,4,5,2,-1,6,7]:null;
+  let set=0;
+  for(let j=0;j<2;j++)for(let i=0;i<Math.floor(W/3.1);i++){
+   const t=east?table[i+j*6]:0;
+   if(t<0)continue;
+   const x=east?[-8.84,-5.785,-8.84,-5.785,-8.84,-5.785,5.68,8.75][t]:(i-(Math.floor(W/3.1)-1)/2)*3.1;
+   const z=1.5+(east?Math.min(2,t>>1):j)*2.1;
+   if(z>cz-1.3)continue;
+   if(!east||!(set&(1<<t))){
+    set|=1<<t;
+    P.table(x,z,2.2,.72,.75,{lay:21,c:'#c39a68',set:'fast',legs:1,lc:'#1b1b1c'});// Shared black steel benches have no backs. Keep the 44 cm seat height
+    // and the same six places around each 75 cm table as the room rig.
+    for(const e of[-1,1]){
+     const v=z+e*.62;
+     P.foot(x,v,.99,.145,.44);
+     P.base(()=>{
+      B.m(21,'#86583d',.43);
+      B.box(x-1.09,x+1.09,.398,.44,v-.155,v+.155,'flrt');
+      B.m(255,'#17191c',.51);
+      B.box(x-.97,x+.97,.357,.396,v-.121,v+.121,'flr');
+      for(const u of[x-.84,x+.84])for(const d of[-.10,.10])
+       B.box(u-.021,u+.021,0,.397,v+d-.020,v+d+.020,'flr');
+     });
+    }
    }
    for(const u of[-.7,0,.7])for(const s of[-1,1]){const t=(i*.37+j*.51+u*.7+s*.23+9)%1;if(t<.30)who(r,{x:x+u,z:z+s*.60,fx:0,fz:-s,sit:1,up:0,c:['sr','sb','sd','s2'][(t*40|0)%4]})}}
-  for(let i=0;i<4;i++)P.pend('cone',(i-1.5)*W/4,2.5,3.0,H,'#1b1c1e',1.6);P.duct(-w,2.2,w,2.2,H-.5,H,.24);
+  if(east){
+   P.foot(-2.05,1.54,1.05,.39,.85);
+   P.foot(7.52,4.01,.93,.10,.81);
+   P.lamp(2.7,2.57,.49,2.03);
+  }
+  for(let i=0;i<4;i++)P.pend('cone',(i-1.5)*W/4,2.5,east&&i===1?4.90:3.0,H,'#1b1c1e',1.6);P.duct(-w,2.2,w,2.2,H-.5,H,.24);
   if(r.s.nm==='BOXPARK hall'&&H>5.8&&D>4)P.base(()=>{
    // East End. Behind the balcony rail the bright upper hall still
    // shows through, blue at the sides, warm light above the kitchens.
    // The roof grid sits nearer the window than the clerestory so the two
    // move across one another as a rider goes past (Wembley Park photo).
    const bars='#23272d',z=D-.16,d=D*.58;
+   // The bright striped entrance in the East End photograph is a
+   // foyer. The stair at its left rises away from Olympic Way to the
+   // gallery. Its opening is cut out of the gallery's front rail below.
+   const L=-3.06,R=-1.045;
+   if(east){
+    const h=3.27,risers=19,rise=h/risers,going=.255,start=d-going*(risers-1);
+    for(let i=0;i<risers;i++){
+     const f=start+i*going,y=(i+1)*rise;
+     B.m(255,'#242334',.44);
+     B.box(L,R,y-rise,y,f,f+going,i===risers-1?'f':'ft');
+     B.m(255,i%3?'#dc6571':'#ed8b75',.36,.42);
+     B.box(L+.067,R-.067,y-.046,y-.008,f-.012,f,'f');
+    }
+    for(const e of[-1,1]){
+     const x=e<0?L:R,t=start-.07;
+     B.m(255,bars,.46);
+     const rim=x+e*.045;
+     B.quad([[rim,0,t],[rim,h-.42,d],[rim,h+.09,d],[rim,rise+.10,t]],e,0,0);
+     B.quad([[x,0,t],[x,h-.42,d],[x,h+.09,d],[x,rise+.10,t]],-e,0,0);
+     B.quad([[x,rise+.10,t],[x,h+.09,d],[rim,h+.09,d],[rim,rise+.10,t]],0,.836,-.549);
+     for(let i=0;i<=18;i+=3){
+      const z=start+i*going,y=(i+1)*rise;
+      B.box(x-.021,x+.021,y-.05,y+.94,z-.022,z+.022,'flr');
+     }
+     B.rod([x,rise+.42,start],[x,h+.42,d],.023,5);
+     B.m(255,'#a48467',.67);
+     B.rod([x,rise+.94,start],[x,h+.94,d],.04,6);
+    }
+    // Dark steel reveals into the lobby, the bank of little illuminated
+    // listings to the right and the guide strips across the floor.
+    B.m(255,'#15151e',.40);
+    B.box(-3.41,-3.24,0,2.84,-.08,d,'frt');
+    B.box(8.46,8.65,0,2.84,-.08,4.02,'flt');
+    B.box(6.61,8.49,0,2.48,3.93,4.10,'flrt');
+    B.m(255,'#593148',.40,.14);
+    B.box(6.68,8.38,.23,2.28,3.91,3.93,'f');
+    for(let i=0;i<5;i++){
+     const x=6.745+i*.326;
+     for(let j=0;j<5;j++){
+      const y=.4+j*.37;
+      B.m(255,j===1?'#ecc7cf':'#d9c0d6',.46,.37+.34*hash(i+'banner'+j));
+      B.box(x,x+.119,y,y+.17,3.895,3.91,'f');
+      B.box(x+.149,x+.232,y+.087,y+.11,3.895,3.91,'f');
+     }
+    }
+    B.m(255,'#242030',.51,.037);
+    for(const [a,b]of[[-.94,1.31],[4.13,8.38]])for(let j=0;j<7;j++){
+     const z=.16+j*.461;
+     B.box(a,b,.008,.014,z,z+.167,'t');
+    }
+    B.m(255,'#332a2b',.47);
+    B.box(.74,4.65,2.70,2.91,-.08,1.03,'flru');
+    B.m(255,'#ffd099',.3,.98);
+    for(const x of[1.017,2.66,4.14])B.box(x,x+.144,2.67,2.701,.415,.559,'fu');
+   }
    const colours=['#478ba8','#50b0ca','#9fabc5','#b2868e','#bac3d0','#dadbe4','#d8afa3','#b7c2d5','#bb9db4','#7799b9','#62b5d0','#588fae'];
    // The high lights are on the roof between steel ribs. Their width
    // and foreshortening change from one end of the view to the other.
@@ -13339,7 +13804,7 @@ PRE.go('16e_room_kit');
     B.m(255,i<2||i>9?'#57849a':'#7a6062',.56,.22);B.box(a,b-.056,3.21,4.16,z,z+.05,'f');
     // A second line of steelwork stands in front of the high lights.
     B.m(255,bars,.37);B.box(a+w/12-.025,a+w/12+.025,4.18,H-.3,z-.44,z-.32,'f');
-    B.m(255,bars,.46);B.box(a-.058,a,3.21,H-.25,z-.17,z+.06,'flr');
+    B.m(255,bars,.46);B.box(i?a-.058:-w,i?a:-w+.045,3.21,H-.25,z-.17,z+.06,'flr');
     const y0=i%2===0?4.51:6.27,y1=10.78-y0;
     B.quad([[a,y0,z-.54],[b,y1,z-.54],[b,y1+.081,z-.54],[a,y0+.081,z-.54]],0,0,-1);
     if(i%3!==2){
@@ -13352,18 +13817,24 @@ PRE.go('16e_room_kit');
     B.m(255,bars,.43);B.box(-w,w,y,y+.09,z-.33,z+.06,'fu');
    }
    // Recessed gallery, rail and uprights, lights and the line of ducts.
-   B.m(255,bars,.43);B.box(-w,w,3.06,3.27,d,D,'fu');
-   B.box(-w,w,3.42,3.485,d-.04,d+.045,'fu');
-   B.box(-w,w,4.15,4.21,d-.04,d+.045,'fu');
-   B.m(22,'#b48056',.45);B.box(-w,w,4.205,4.26,d-.052,d+.056,'f');
+   B.m(255,bars,.43);B.box(-w,w,3.06,3.27,d,D,east?'ut':'fu');
+   for(const [a,b]of east?[[-w,L],[R,w]]:[[-w,w]]){
+    B.m(255,bars,.43);
+    if(east)B.box(a,b,3.06,3.27,d,D,'f');
+    B.box(a,b,3.42,3.485,d-.04,d+.045,'fu');
+    B.box(a,b,4.15,4.21,d-.04,d+.045,'fu');
+    B.m(22,'#b48056',.45);B.box(a,b,4.205,4.26,d-.052,d+.056,'f');
+   }
    B.m(255,bars,.4);
    for(let i=0;i<=50;i++){
-    const a=(i/25-1)*w;B.box(a-.016,a+.016,3.26,4.17,d,d+.04,'f');
+    const a=(i/25-1)*w;if(east&&a>L&&a<R)continue;B.box(a-.016,a+.016,3.26,4.17,d,d+.04,'f');
    }
    for(const y of[3.18,4.37,H-1.21]){
-    B.m(255,bars,.5);B.box(-w,w,y,y+.12,d-.04,d+.27,'fu');
-    B.m(255,y===3.18?'#ffce82':'#bec3ca',.49,y===3.18?.98:.58);
-    B.box(-w,w,y+.081,y+.114,d-.056,d-.04,'f');
+    for(const [a,b]of east&&y<5?[[-w,L],[R,w]]:[[-w,w]]){
+     B.m(255,bars,.5);B.box(a,b,y,y+.12,d-.04,d+.27,'fu');
+     B.m(255,y===3.18?'#ffce82':'#bec3ca',.49,y===3.18?.98:.58);
+     B.box(a,b,y+.081,y+.114,d-.056,d-.04,'f');
+    }
    }
    for(let i=0;i<5;i++){
     const u=(i-2)*w*.44;
@@ -13561,7 +14032,9 @@ const pplAmbient=(A,g,l)=>{
 const PD=window.WPPL,PZ_=await inflate(PD.z),psub=([a,n])=>PZ_.subarray(a,a+n),PFC=(taken('faces')||PK.pic(psub(PD.fc))).catch(()=>PK.pic(psub(PD.fc))),CLIP={},PB={KB:BONEK.KB,
  /* arms on their own: whoever walks or stands can have either arm from one of these rows, or from any moment of another recording, while legs and trunk go on (arms() in 17a_crowd.js).
     For the arm on the right; the left one is its mirror unless it has a line of its own. Where the wrist is, where the fingers point, where the palm looks, where the elbow points, how far the fingers are shut. Metres for hips at 0.92: ahead, up, out */
- ARM:[[[.022,.985,.172,.12,-.90,-.42,0,0,-1,-1,-.1,.30,0]],/* 0 jacket pocket */[[.040,.925,.168,.20,-.93,-.30,0,0,-1,-1,-.1,.28,0]],/* 1 trouser pocket */
+ // Rest a thumb at the edge of a pocket. Aim the fingers along the panel
+ // instead of through it, with separate targets for the two widths of hip.
+ ARM:[[[.056,1.033,.231,.115,-.97,-.098,0,0,-1,-1,-.1,.30,.042]],/* 0 jacket pocket */[[.067,.962,.229,.12,-.98,-.077,0,0,-1,-1,-.1,.28,.05]],/* 1 side pocket */
   [[.165,1.235,.150,.12,.80,-.55,-1,.1,-.1,-.05,-1,.55,.21]],/* 2 at the strap on the shoulder */
   [[.232,1.215,-.115,-.42,.10,-1,-1,-.1,0,.18,-1,.25,.2],[.195,1.165,-.120,-.12,.28,-1,-1,0,-.1,.18,-1,.25,.12]],/* 3 folded */
   [[.225,1.010,.055,.30,-.25,-1,-1,-.1,-.2,-.25,-1,.65,.35],[.250,1.035,.035,.25,-.35,-1,-1,-.1,-.2,-.25,-1,.65,.30]],/* 4 one hand in the other, in front */
@@ -13589,7 +14062,7 @@ await WEAR.up;const BO=await Promise.race([taken('bodies')||Promise.reject(),new
     roll=(ax,u,v)=>new Q().setFromAxisAngle(ax,Math.atan2(new V3().crossVectors(u,v).dot(ax),u.dot(v)));
    for(let b=0;b<BN;b++){const o=(f*BN+b)*4,w=A.W;mul(S0,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);if(!b){P0[0]=uh(D_[h0]);P0[1]=uh(D_[h0+1])+.9;P0[2]=uh(D_[h0+2])}else v3(Hd,b).sub(v3(Hd,PAR[b])).applyQuaternion(new Q().fromArray(S0,PAR[b]*4)).add(v3(P0,PAR[b])).toArray(P0,b*3)}
    PB.ARM.forEach((L,n)=>{S.set(S0);P.set(P0);
-    for(const s of[0,1]){const t=L[s?0:L.length-1],e=s?1:-1,b=7+s*4,F1=22+s*15,V=i=>new V3(t[i],t[i+1],e*t[i+2]),put=(j,q)=>q.multiply(new Q().fromArray(S,j*4)).toArray(S,j*4),H=v3(Hd,b+2),d0=v3(Hd,F1+6).sub(H).normalize(),n0=new V3().crossVectors(d0,v3(Hd,F1+3).sub(v3(Hd,F1+12))).normalize();if(n0.dot(new V3(0,-.5,-e))<0)n0.negate();n0.addScaledVector(d0,-n0.dot(d0)).normalize();
+    for(const s of[0,1]){const t=L[s?0:L.length-1],e=s?1:-1,b=7+s*4,F1=22+s*15,V=i=>new V3(t[i],t[i+1],e*(i===0&&n<2&&a.g==='f'?.202:t[i+2])),put=(j,q)=>q.multiply(new Q().fromArray(S,j*4)).toArray(S,j*4),H=v3(Hd,b+2),d0=v3(Hd,F1+6).sub(H).normalize(),n0=new V3().crossVectors(d0,v3(Hd,F1+3).sub(v3(Hd,F1+12))).normalize();if(n0.dot(new V3(0,-.5,-e))<0)n0.negate();n0.addScaledVector(d0,-n0.dot(d0)).normalize();
      const A0=v3(P,b),E0=v3(P,b+1),W0=v3(P,b+2),l1=E0.distanceTo(A0),l2=W0.distanceTo(E0),T_=n===9?new V3(a.hg.nx+.073*a.hg.S,a.hg.ny+.12*a.hg.S,.062*a.hg.S):V(0).multiplyScalar(k),u=T_.clone().sub(A0),r=Math.min(u.length(),(l1+l2)*.997);u.normalize();T_.copy(A0).addScaledVector(u,r);const p=V(9);p.addScaledVector(u,-p.dot(u)).normalize();const x=(l1*l1-l2*l2+r*r)/(2*r),E=A0.clone().addScaledVector(u,x).addScaledVector(p,Math.sqrt(Math.max(0,l1*l1-x*x)));
      const q1=arc(E0.clone().sub(A0),E.clone().sub(A0)),fo=T_.clone().sub(E).normalize(),q2=arc(W0.clone().sub(E0).applyQuaternion(q1),fo);put(b,q1.clone());put(b+1,q2.multiply(q1));
      const d=V(3).normalize(),N=V(6);N.addScaledVector(d,-N.dot(d)).normalize();const q3=arc(d0,d);q3.premultiply(roll(d,n0.clone().applyQuaternion(q3),N));
@@ -13689,7 +14162,7 @@ void bone(int b,int a,int fa,int fb,float fr,vec3 v,vec3 n,float w,inout vec3 P,
  float wa=0.;if(ar>0){wa=floor(aY.w)/32.;r=texelFetch(tB,o+ivec2(0,ar),0);ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);p=mix(p,texelFetch(tB,o+ivec2(1,ar),0).xyz-texelFetch(tB,e+ivec2(0,ar),0).xyz+mix(texelFetch(tB,e+ivec2(0,fa),0).xyz,texelFetch(tB,e+ivec2(0,fb),0).xyz,fr),wa);q=normalize(mix(q,dot(q,r)<0.?-r:r,wa));}vec3 h=texelFetch(tB,o+ivec2(0,${F}),0).xyz;gQ+=w*(dot(q,gQ)<0.?-q:q);
  v-=h;vec3 t=2.*cross(q.xyz,v);v+=q.w*t+cross(q.xyz,t);t=2.*cross(q.xyz,n);n+=q.w*t+cross(q.xyz,t);if(b==4||b==5){float gp=(sin(uTime*.31+aB.w*41.)*.07+(fract(aB.w*17.3)-.45)*.16-.11*max(0.,sin(uTime*7.2))*smoothstep(.80,.92,sin(uTime*.37+aB.w*61.))-.012*floor((aI.z+4.)*.125)/* looking down at something */)*(b==5?1.:.35),cg=cos(gp),sg=sin(gp);v=vec3(v.x*cg-v.y*sg,v.x*sg+v.y*cg,v.z);n=vec3(n.x*cg-n.y*sg,n.x*sg+n.y*cg,n.z);float hy_=aI.z-8.*floor((aI.z+4.)*.125),A=b==5?hy_:hy_*.4,c=cos(A),s=sin(A);v=vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);n=vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s);}
  vec3 z=v+p;
- if(aL||aR){float A=av_-float(ar)*10.;if(abs(A)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).xy,texelFetch(tB,e+ivec2(0,fb),0).xy,fr),d=z.xy-S;float c=cos(A),s=sin(A);z.xy=S+vec2(d.x*c-d.y*s,d.x*s+d.y*c);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);}float I=fract(aY.w);I=(I>.5?(aL?0.:1.-I):(aL?I:-I))*(1.-wa);if(abs(I)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).yz,texelFetch(tB,e+ivec2(0,fb),0).yz,fr),d=z.yz-S;float c=cos(I),s=sin(I);z.yz=S+vec2(d.x*c+d.y*s,d.y*c-d.x*s);n=vec3(n.x,n.y*c+n.z*s,n.z*c-n.y*s);}z.z+=(aL?-1.:1.)*max(aX.y,-.2)*.030;}
+ if(aL||aR){float A=av_-float(ar)*10.;if(abs(A)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).xy,texelFetch(tB,e+ivec2(0,fb),0).xy,fr),d=z.xy-S;float c=cos(A),s=sin(A);z.xy=S+vec2(d.x*c-d.y*s,d.x*s+d.y*c);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);}float I=aY.w<0.?1.+aY.w:fract(aY.w);I=(I>.5?(aL?0.:1.-I):(aL?I:-I))*(1.-wa);if(abs(I)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).yz,texelFetch(tB,e+ivec2(0,fb),0).yz,fr),d=z.yz-S;float c=cos(I),s=sin(I);z.yz=S+vec2(d.x*c+d.y*s,d.y*c-d.x*s);n=vec3(n.x,n.y*c+n.z*s,n.z*c-n.y*s);}z.z+=(aL?-1.:1.)*max(aX.y,-.2)*.030;}
  P+=w*(z+vec3(0.,.9,0.));N+=w*n;}
 `,BODYV=near=>`vT=aT;vB=aB;vR=vec4(rp,rn.x);vA=aI.w;int fa=int(aI.x),av=int(aI.w+.5);float fr=fract(aI.x);vN0=rn;{float q=fract(aT.w+.0005)-.0005;vX=vec4(aX.x+floor(aY.y+.5)*16.,aY.x,q<.004?1.:q<.495?q/.49:-(q-.5)/.49,aX.y);}vBd=0.;
  {// build: narrow or broad, with a stomach. Moved by position, never by normal, so seams stay shut
@@ -13799,7 +14272,9 @@ vec3 rp=position,rn=normal;vC=floor(aC);{float ao=fract(aC*32.)*1.6;vShade=vec2(
  // Fingers reach below the hip in bind pose. Blend hips and knees only
  // between the arms. A hard cut at .98 m used to shear fingertips by 4 cm.
  if(cw>0.){float g=clamp(w2_*1.9,-1.,1.),S_=uFc[av].w,r=rp.y/S_,z_=rp.z/S_,sl=sign(rp.z),ar=smoothstep(.17,.25,abs(z_))*smoothstep(.70,.85,r),lg=(1.-smoothstep(.86,1.00,r))*(1.-smoothstep(.24,.32,abs(z_)));g*=(1.5-.5*g*g)*cw*(.6+.4*fract(aB.w*7.7));float s0=fract(aB.w*19.3)-.5;
-  float dz=mix(mix(.050,.012,smoothstep(.95,1.45,ps)),.012,ar)*mix(1.,smoothstep(.06,.86,r),step(r,.98)),zc=clamp(PP.z/S_,-.2,.2);PP.z+=S_*g*dz;PP.y+=S_*g*zc*(.09*exp(-pSq((r-.98)/.13))*(1.-ar)-.10*max(ar,smoothstep(1.10,1.45,ps)*smoothstep(.84,1.10,r)));
+  // The loose hand hangs beside the hip and goes with it as weight
+  // shifts. A grip, linkage or gesture follows the shoulder as before.
+  float dz=mix(mix(.050,.012,smoothstep(.95,1.45,ps)),.012,aY.w<0.?0.:ar)*mix(1.,smoothstep(.06,.86,r),step(r,.98)),zc=clamp(PP.z/S_,-.2,.2);PP.z+=S_*g*dz;PP.y+=S_*g*zc*(.09*exp(-pSq((r-.98)/.13))*(1.-ar)-.10*max(ar,smoothstep(1.10,1.45,ps)*smoothstep(.84,1.10,r)));
   PP.x+=S_*lg*(max(0.,-sl*g)*.085*exp(-pSq((r-.50)/.19))+cw*sl*s0*.13*(1.-smoothstep(.10,.88,r)));PP.z+=S_*lg*cw*sl*.022*(1.-smoothstep(.10,.88,r));}
  // Tilt each sole with the paving under it, letting the leg above the shin
  // keep its recorded pose. Follow the same slopes as the contact shadows.
@@ -14078,9 +14553,32 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
   float lh=mix(1.,value,mixRaw);
   vec3 tone=hairTone(vB.z,source,sd);
   gHc=vn(hp+sd*9.);gHf=vn(hp*vec2(4.2,1.5)+sd*3.);
-  float reflection=.28+1.47*gSt;
-  float locks=(.50+1.04*gHc)*(.70+.60*gHf);
+  // At the crown, the azimuth of the head packs every strand through
+  // one point. Cross over to a combed field in rest space. Blend the
+  // sampled shades, never the angles on either side of the back seam.
+  float comb=smoothstep(.083,.132,q.y-Fc.x)*(1.-.62*smoothstep(.061,.10,q.x-Fc.y+.116));
+  if(comb>.001){
+   float sidePart=fract(sd*17.1)-.5;
+   vec2 tuft=q.xz-vec2(Fc.y-.116,.060*sidePart);
+   float sweepDir=sign(sidePart);
+   float sweep=sweepDir*(.10+.78*abs(sidePart));
+   float u0=tuft.y+tuft.x*(sweep-1.56*tuft.x)-.08*tuft.y*tuft.x;
+   // Comb the locks back from the brow, with a small bend by the part.
+   vec2 strand=vec2(u0*1.89,tuft.x-sweep*tuft.y);
+   vec4 combed=texture2D(tHa,strand*vec2(4.8,3.7)+sd*3.4);
+   float bundle=vn(strand*vec2(32.,10.)+sd*23.);
+   gSt=mix(gSt,combed.r,comb);
+   gTl=mix(gTl,(combed.b-.5)*1.02,comb);
+   gHc=mix(gHc,bundle,comb);
+   gHf=mix(gHf,.42*combed.g+.29*combed.b+.14,comb);
+  }
+  float reflection=.36+1.31*gSt;
+  float locks=(.65+.74*gHc)*(.78+.44*gHf);
   float root=1.-.18*smoothstep(.046,.118,q.y-Fc.x);
+  if(gCd>.5&&Fc.z>.9){
+   float temple=q.y-Fc.x+.20*(q.x-Fc.y+.01)+.013*(gSt-.5);
+   root*=.62+.38*smoothstep(.034,.11,temple);
+  }
   vec3 strands=tone*lh*reflection*locks*root*(1.-.21*uWet);
   // At a half-covered temple, dye the skin first and lay the hair on
   // once. Two separate partial recolours left a bright line of undyed
@@ -15629,7 +16127,7 @@ function armAt(A,s){const a=PZ.a,b=PZ.b,f=PZ.f,j=s*2,B=A.bp,S=A.bs,o=3+s,p=(a*7+
    three in ten carry something. Those who stand fold their arms or put their hands away. Everybody has a habit of their own (p.ls) and keeps it. Gives the row for the left and the right arm in ARMS, 0 for the arm of the recording */
 const ARMS=[0,0],ARMK=new Set(['w1','w2','w3','ws','wq','wb','i1','i2','ls','wt','tx']);
 function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog||p.rk||p.tip>.01||p.cv>.01||pr<0||pr&(PR_.CUP|PR_.DOG)||!ARMK.has(k))return;
- const F=PB.FK,h=p.ls*.6180339%1,g=p.ls*.3713907%1,walk=k[0]==='w',kid=p.kd===1,tx=A.cl.tx.f0,J=CROWD.shirt.has(p.mf?p.am:p.ad)?F+1:h<.7?F:F+1;/* a T-shirt has no pockets, trousers have */let L=0,R=0;
+ const F=PB.FK,h=p.ls*.6180339%1,g=p.ls*.3713907%1,walk=k[0]==='w',kid=p.kd===1,tx=A.cl.tx.f0,J=CROWD.shirt.has(p.mf?p.am:p.ad)?F+1:h<.7?F:F+1;let L=0,R=0;
  if(k==='wt'||k==='tx')L=g<.62?J:A.cl.i1.f0;/* the recorded left arm holds nothing, a fist beside the hip */
  else if(kid){if(h<.16)L=R=F;}
  else if(pr&PR_.PHONE){R=tx;L=g<.55?J:g<.75?A.cl.i1.f0:0}
@@ -15643,9 +16141,10 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
   p.eg=p.chat<0?-.30:p.chat>0&&(p.ls*3.1+T*.06)%1<.38?.18:0;
   if(p.chat<0&&!kid&&R<=F+1&&!(pr&~(PR_.PACK|PR_.SCARF)))R=F+7
  }else if(!p.k)p.eg=0;
+ // Uncross the arms over a scarf. Only reach for a strap if there is one.
+ if(pr&PR_.SCARF&&R===F+3){L=J;R=pr&PR_.PACK?F+2:0}
  // A hand to the brow for a few steps when walking into the sun. The hand
  // comes down again on turning a corner, talking or taking out a telephone.
- if(pr&PR_.SCARF&&R===F+3){L=J;R=F+2}
  if(walk&&!kid&&!p.hv&&!p.chat&&!(pr&~(PR_.PACK|PR_.SCARF))&&
     !((p.mf?p.axm:p.ax)&69)&&SUNNY.on&&k!=='wt'&&Math.abs(p.hy)<.38&&
     (p.ls*3.174+T*.059)%1<.235){
@@ -15656,11 +16155,18 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
  }
  // Leave the reaching hand free while the two walkers are beside one another.
  if(p.handPair&&p.handPair.child.kd===1&&!(pr&~(PR_.PACK|PR_.SCARF))&&!p.re&&!MV.wet)return;
- // Release trouser and coat pocket poses on the approach. Leaving a hand
- // fixed there lets rising knees break through the palm. arms() eases it back.
- if(!p.k&&!p.l&&p.gn>760&&p.gn<784&&Math.abs(STN.s(p.gx,p.gn))<10.75){
-  if(L===F||L===F+1)L=0;
-  if(R===F||R===F+1)R=0
+ // A football shirt, shorts and the thin jeans have no opening for a
+ // hand. Leave the swing in the recording on that side. The slow shuffle
+ // and weight shifts in the two idle takes move the shoulder too far from
+ // the hip for a pocket. On the steps the rising knee meets the palm.
+ if(L===F||L===F+1||R===F||R===F+1){
+  const w=p.mf?p.wm:p.w,a=p.mf?p.am:p.ad;
+  const coat=!w||!kid&&!w[13]&&w[3]<2&&(w[15]||w[8]===5||w[8]===6||
+   !CROWD.shirt.has(a)&&!CROWD.bare.has(a)&&(CROWD.suit.has(a)||CROWD.COATS.includes(a)));
+  if(!coat||k==='ws'||k==='i1'||k==='i2'||!p.k&&!p.l&&p.gn>760&&p.gn<784&&Math.abs(STN.s(p.gx,p.gn))<10.75){
+   if(L===F||L===F+1)L=0;
+   if(R===F||R===F+1)R=0
+  }
  }
  ARMS[0]=L;ARMS[1]=R}
 const telling=p=>{const L=p.ld||p,u=T/3.7+L.ls*5.3,i=u|0,h=Math.sin(i*12.9898+L.ls)*43758.5453,v=h-Math.floor(h);return u-i<.72&&(p.ld?v>.5&&(v>.75?1:-1)===(p.sd>0?1:-1):v<.42)};
@@ -15744,6 +16250,17 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2
    aR=umbrellaArm(q_(d2),w[7])
   }}else PST.l=PST.I=PST.h=PST.A=0;
  if(p&&n>761&&n<783&&d2<1521)hy=stationPose(p,x,n,d2,ph,k,pr,hy);
+ // A relaxed thumb still sits a palm's width inside the wrist. For a free
+ // swing keep a few more centimetres of the recorded clearance at the hip.
+ else if(d2<1000&&!PST.L&&!PST.R&&p&&!p.inside&&!p.sit&&!p.act&&!p.bug&&!p.dog&&!p.handPair&&
+   !p.rk&&p.tip<=.01&&p.cv<=.01&&p.fu<=.01&&!(pr&~(PR_.PACK|PR_.SCARF))&&
+   ARMK.has(k)&&k!=='wt'&&k!=='tx'&&k!=='wb'){
+  // No separate arm rows are in use here. A negative aY.w marks a
+  // free arm. Measure its angle from -1 so a narrow stance can open
+  // out as well as in, by at most two degrees.
+  const f=q_(d2);
+  PST.I=Math.max(-.034*f,PST.I-(A.g==='m'?.078:.050)*f)-1
+ }
  if(d2<729&&!shadow)soleGrade(p,x,y,n,yaw,d2);else PST.grade=0;
  const gear=shoulderGear(p,pr),hood=d2<484&&p&&!p.act&&!p.sit&&w[3]===1&&!(gear&PR_.PACK)&&HOOD_CUT.has(A.n)&&
   (w[8]===5&&w[7]*59%1<.64||(w[8]===6||w[8]===7)&&w[7]*73%1<.24||
@@ -16288,7 +16805,9 @@ function walkDraw(p,i,d,dt_,sp){const x=WS_.x,n=WS_.n,y=WS_.y,d0=p.d0;if(p.hid){
   /* some who stop on the way hold the telephone up to the ground ahead */{const c_=p.mf&&!wu&&p.halt&&!p.l&&!p.ld&&!p.pr&&p.bk>=0/* nor who used to have a bag: they stop as long as ever */&&T<p.hu-.6&&(p.ls*11|0)%3===0;if(c_||p.cv>0){p.cam=1;p.cv=clamp((p.cv||0)+(c_?dt_*1.7:-dt_*2.4),0,1)}}
   p.lk=k;if(p.dog&&dq<8000){const f=p.ph-Math.floor(p.ph);walkDog(p,x,y,n,p.yaw,c.f0+Math.min(c.n-1,f*c.n|0),dt_,p.sc)}
   if(mode==='cine'&&d0<1.1)return;
-  const rd_=k==='tx'&&T<p.hu+.6||p.cv>.02?PR_.PHONE:0,hy=dq<900?glance(p,x,n,p.yaw,dt_,T,0,i):0;p.carry=wu?-1:(p.mf?p.pm:p.pr)|rd_;VF.put(p.a,x,y,n,p.yaw,p.sc,k,ph,p.mf?p.wm:p.w,dq,hy,p.carry,p)}
+  // The match wardrobe replaces the day bag with a scarf or rucksack.
+  // A recording made with a phone or cup still needs it in the same hand.
+  const rd_=k==='wt'||k==='wp'||k==='tx'||k==='ph'||p.cv>.02?PR_.PHONE:k==='wd'||k==='dr'?PR_.CUP:0,hy=dq<900?glance(p,x,n,p.yaw,dt_,T,0,i):0;p.carry=wu?-1:(p.mf?p.pm:p.pr)|rd_;VF.put(p.a,x,y,n,p.yaw,p.sc,k,ph,p.mf?p.wm:p.w,dq,hy,p.carry,p)}
 /* on the plaza and the ramps, south of n 455, a share of those on Olympic Way is not to be seen (th 4), on match days. They go and come only where nobody looks, or so far off that nobody can tell */
 function thinned(p,i){if(p.ld)return;/* whoever leads a party decides for all of it, and only when none of them is to be seen: nobody walks on without their child */
  const w=p.mf&&(p.l?p.rp:p.n<455)?1:0;if(w===p.hid)return;let e=i+1;while(e<NP&&people[e].ld===p)e++;
@@ -19651,7 +20170,25 @@ window.WATCH=WATCH;
 if(performance.now()-tick.t>tick.gap)await tick.air();
 PRE.go('20d_match_watch');
 /* ---------- take a seat: five places to watch the match from ---------- */
-const SEAT={i:0,L:[0,2,3,4,5]/* in the order of the keys. The dugout (1) saw mostly empty grass */,at:0,f:56,k:1,p0:new V3(),q0:new THREE.Quaternion(),from:'ride',pose:null,ok:false,wait:null,broke:false,/* is there a match to sit down to? */can:()=>LITE<2&&!SEAT.broke};// wait: a seat chosen before the teams are ready
+const SEAT={i:0,L:[0,2,3,4,5]/* in the order of the keys. The dugout (1) saw mostly empty grass */,at:0,f:56,k:1,p0:new V3(),q0:new THREE.Quaternion(),from:'ride',pose:null,ok:false,
+ pending:null,get wait(){return this.pending},
+ set wait(i){this.pending=i;$('#seatWait').hidden=i==null},
+ broke:false,/* is there a match to sit down to? */can:()=>LITE<2&&!SEAT.broke};// wait: a seat chosen before the teams are ready
+// Show the request until it ends, including a failed load or a change of mode.
+// Cancel just the trip. The stadium can finish loading in the background.
+;(()=>{{
+ const cancel=()=>{
+  if(SEAT.wait==null)return;
+  SEAT.wait=null;
+  SLO.rush=false;
+  el.focus()
+ };
+ $('#cancelSeat').onclick=cancel;
+ addEventListener('keydown',e=>{
+  if(e.code!=='KeyX'||e.ctrlKey||e.altKey||e.metaKey||e.repeat||SEAT.wait==null||!$('#map').hidden)return;
+  e.preventDefault();e.stopImmediatePropagation();cancel()
+ },true)
+}})();
 /* how one comes in from outside: 17d_a_way_in.js. HOME: the place one is led to */const WAYIN={on:false,t:-1,k:0,HOME:3,D:5.4};SEAT.enter=()=>goSeat(mobile?TVP:WAYIN.HOME);
 /* the goal once more. While the one goal of the day is near, the bodies of the twenty-five on the grass, the ball and the net are kept as they were drawn, thirty times a second for the last eleven seconds; the television place shows them again, and slowly where it counts */
 const REC={N:330,M:25,F:null,W:0,n:0,k:0,last:0,goal:0,play:0,t:0,X:null,S:{ball:{x:0,y:0,z:0,vx:0,vz:0},own:null,phase:'play',dir:[1,-1],cele:null,hd:null},
@@ -19660,7 +20197,7 @@ const REC={N:330,M:25,F:null,W:0,n:0,k:0,last:0,goal:0,play:0,t:0,X:null,S:{ball
  /* is all of it there? */has:()=>!!REC.F&&REC.goal>0&&REC.n>150&&!!window.MSIM&&MSIM.S.score[1]===1,first:()=>REC.F[((REC.k-REC.n+1+REC.N)%REC.N)*REC.W],
  start(done){REC.t=Math.max(REC.first()+.05,REC.goal-6.4);REC.i=(REC.k-REC.n+1+REC.N)%REC.N;while(REC.i!==REC.k&&REC.F[((REC.i+1)%REC.N)*REC.W]<=REC.t)REC.i=(REC.i+1)%REC.N;{const o=REC.i*REC.W,B=REC.S.ball;B.x=REC.F[o+1];B.y=REC.F[o+2]-PY;B.z=5-REC.F[o+3];B.vx=B.vz=0}REC.done=done;REC.play=1},stop(){if(!REC.play)return;REC.play=0;const f=REC.done;REC.done=null;f?.()},
  put(dt,BT,P,b,net){if(mode!=='seat'||SEAT.i!==TVP){REC.stop();return false}const F=REC.F,W=REC.W,g=REC.t-REC.goal;REC.t+=dt*(g<-1.25||g>.35?1:.34);const at=j=>F[j*W];let a=REC.i,c=(a+1)%REC.N;while(a!==REC.k&&at(c)<=REC.t){a=c;c=(a+1)%REC.N}REC.i=a;if(a===REC.k||g>2.5){REC.stop();return false}const o=a*W,p=c*W,k=clamp((REC.t-F[o])/(F[p]-F[o]||1),0,1),m=i=>F[o+i]+(F[p+i]-F[o+i])*k,B=REC.S.ball,x=m(1),z=5-m(3),q=F[o+4]*F[p+4]+F[o+5]*F[p+5]+F[o+6]*F[p+6]+F[o+7]*F[p+7]<0?-1:1;B.vx=(F[p+1]-F[o+1])*30;B.vz=(F[o+3]-F[p+3])*30;B.x=x;B.y=m(2)-PY;B.z=z;b.position.set(x,m(2),m(3));b.quaternion.set(...[4,5,6,7].map(i=>F[o+i]*(1-k)+F[p+i]*k*q)).normalize();net.set(m(8),m(9),m(10),m(11));REC.nt=m(12);for(let i=0;i<REC.M*3;i++)P[i]=m(14+i);for(let i=0,e=14+REC.M*3;i<REC.L;i++)BT[i]=F[o+e+i]+(F[p+e+i]-F[o+e+i])*k;return true}};
-function goSeat(i){if(mode==='intro')return;if(mobile&&!SEAT.walk)i=TVP;SEAT.at=T;if(!match)setMatch(true);if(!SEAT.ok){/* the lightest form of the town has no match, and one that broke does not come */if(!SEAT.can()){toast(LITE>1?'This phone shows the town without the match.':'The match can’t be shown just now.');return}SEAT.wait=i;toast('The teams are coming out…');return}if(mode!=='seat'){/* remember exactly where you were */SEAT.from=mode==='drone'||mode==='walk'?mode:'ride';SEAT.pose=SEAT.from==='ride'?[bk.x,bk.n,bk.a,bk.y,bk.view]:SEAT.from==='drone'?[cam.position.clone(),ty,uPit]:[me.x,me.n,me.y,ty,tp_];/* the first time one sits down is the kick-off, whatever the hour was outside: the teams stand ready, the stands are full. Whoever comes back finds the match where it would be by now */const r=window.MSIM?.real;if(r){if(!MATCH.sat||MSIM.S.phase==='pre')r.seek(0);MATCH.sat=true;r.quick=1}}SEAT.i=(i+SEATS.length)%SEATS.length;SEAT.k=0;SEAT.p0.copy(cam.position);SEAT.q0.copy(cam.quaternion);const s=SEATS[SEAT.i],d=new V3(s.look[0]-s.eye[0],s.look[1]-s.eye[1],-(s.look[2]-s.eye[2])).normalize();yaw=ty=Math.atan2(-d.x,-d.z);pit=tp_=Math.asin(d.y);if(mode!=='seat')setMode('seat');cam.position.set(s.eye[0],s.eye[1],-s.eye[2]);SEAT.say=()=>{if(!found.has('The pitch')&&FIND.some(f=>f[0]==='The pitch'))foundOne('The pitch');else if(mobile)toast(s.name)/* the row of seats says it: 17d_a_way_in.js */};if(!SEAT.walk)SEAT.say()}
+function goSeat(i){if(mode==='intro')return;if(mobile&&!SEAT.walk)i=TVP;SEAT.at=T;if(!match)setMatch(true);if(!SEAT.ok){/* the lightest form of the town has no match, and one that broke does not come */if(!SEAT.can()){toast(LITE>1?'This phone shows the town without the match.':'The match can’t be shown just now.');return}SEAT.wait=i;return}if(mode!=='seat'){/* remember exactly where you were */SEAT.from=mode==='drone'||mode==='walk'?mode:'ride';SEAT.pose=SEAT.from==='ride'?[bk.x,bk.n,bk.a,bk.y,bk.view]:SEAT.from==='drone'?[cam.position.clone(),ty,uPit]:[me.x,me.n,me.y,ty,tp_];/* the first time one sits down is the kick-off, whatever the hour was outside: the teams stand ready, the stands are full. Whoever comes back finds the match where it would be by now */const r=window.MSIM?.real;if(r){if(!MATCH.sat||MSIM.S.phase==='pre')r.seek(0);MATCH.sat=true;r.quick=1}}SEAT.i=(i+SEATS.length)%SEATS.length;SEAT.k=0;SEAT.p0.copy(cam.position);SEAT.q0.copy(cam.quaternion);const s=SEATS[SEAT.i],d=new V3(s.look[0]-s.eye[0],s.look[1]-s.eye[1],-(s.look[2]-s.eye[2])).normalize();yaw=ty=Math.atan2(-d.x,-d.z);pit=tp_=Math.asin(d.y);if(mode!=='seat')setMode('seat');cam.position.set(s.eye[0],s.eye[1],-s.eye[2]);SEAT.say=()=>{if(!found.has('The pitch')&&FIND.some(f=>f[0]==='The pitch'))foundOne('The pitch');else if(mobile)toast(s.name)/* the row of seats says it: 17d_a_way_in.js */};if(!SEAT.walk)SEAT.say()}
 function leaveSeat(free){const P=SEAT.pose,m=SEAT.from;if(!P)return;SEAT.pose=null;if(m==='ride'){PPL_GR.room=[P[0]+Math.cos(P[2])*2,P[1]+Math.sin(P[2])*2,13]/* and nobody's back right in front of one's eyes */;mount(P[0],P[1],P[2],P[3]);bk.view=P[4]}setMode(m);if(m==='drone'){cam.position.copy(P[0]);ty=yaw=P[1];uPit=P[2];vel.set(0,0,0);droneUp=0}else if(m==='walk'){me.x=P[0];me.n=P[1];me.y=P[2];me.vx=me.vn=0;ty=yaw=P[3];tp_=pit=P[4]}if(!free)capture()}
 SEAT.go=d=>{const L=SEAT.L,n=L.length;goSeat(L[(Math.max(0,L.indexOf(SEAT.i))+d+n)%n])};
 // while the mouse is held, browsers keep Escape for themselves and only let go of it: that counts as the key too
@@ -20107,7 +20644,28 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
  const gaze=dt=>{const G=MOM.gaze;if(G.t>1.9||mode!=='ride'||V.on)return;G.t+=dt;if(T-dLook<.25)G.k*=Math.exp(-dt*7);const w=Math.sin(Math.PI*Math.min(1,G.t/1.9))**2*G.k;b_.copy(G.p).sub(cam.position);E.setFromQuaternion(cam.quaternion,'YXZ');let y=Math.atan2(-b_.x,-b_.z)-E.y;y=Math.atan2(Math.sin(y),Math.cos(y));if(Math.abs(y)>1.3)return;const p=Math.atan2(b_.y,hyp2(b_.x,b_.z))-E.x;cam.quaternion.premultiply(qi.setFromAxisAngle(Y,clamp(y,-G.m,G.m)*w)).multiply(qi.setFromAxisAngle(X,clamp(p,-.05,.16)*w));cam.updateMatrixWorld()};
  {const f=navigate;navigate=dt=>{live();f(dt)}}{const f=shadows;shadows=()=>{show(V.dt||1/60);gaze(V.dt||1/60);slide(V.dt||1/60);f()}}{const f=step,b=grade.uniforms.bar;step=dt=>{V.dt=dt;f(dt);/* the film's dark bars open again */if(mode!=='cine'&&b.value){b.value=b.value<.0005?0:b.value*Math.exp(-dt*5);if(b.value<.01)document.body.classList.remove('film')}}}
  {const f=setMode;setMode=m=>{if(m!==mode&&(mode==='ride'&&m==='drone'||mode==='drone'&&m==='ride'))return go_(()=>f(m));live();f(m)}}
- {const f=nextView;nextView=()=>go_(f,{small:1,d:.24})}{const f=goSeat,g=step;let at=null;goSeat=i=>{const r=SEAT.walk?f(i):go_(()=>f(i));at=SEAT.wait!=null?[mode,bk.x,bk.n]:null;return r};/* asked for, but the teams are not ready: whoever rides on or takes off meanwhile has changed their mind, and is not fetched back */step=dt=>{if(at){if(SEAT.wait==null)at=null;else if(mode!==at[0]||mode==='ride'&&Math.hypot(bk.x-at[1],bk.n-at[2])>12){SEAT.wait=null;at=null}}g(dt)}}{const f=leaveSeat;leaveSeat=q=>go_(()=>f(q))}
+ {const f=nextView;nextView=()=>go_(f,{small:1,d:.24})}
+ {
+  const f=goSeat,g=step;
+  let at=null;
+  goSeat=i=>{
+   const r=SEAT.walk?f(i):go_(()=>f(i));
+   at=SEAT.wait!=null?[mode,bk.x,bk.n]:null;
+   return r
+  };
+  // A player can take off or ride on while the teams are loading.
+  // Recheck at handoff too, in case the last upload finishes between
+  // an input event and the next simulation step.
+  SEAT.checkWait=()=>{
+   if(!at)return;
+   if(SEAT.wait==null)at=null;
+   else if(mode!==at[0]||mode==='ride'&&Math.hypot(bk.x-at[1],bk.n-at[2])>12){
+    SEAT.wait=null;at=null
+   }
+  };
+  step=dt=>{SEAT.checkWait();g(dt)}
+ }
+ {const f=leaveSeat;leaveSeat=q=>go_(()=>f(q))}
  jump=f=>go_(f);
  parkView=(fn,near)=>go_(fn,near?{small:1,d:.4}:{});
  /* a key or a finger that comes after the start wants to be there: the rest of the way goes quickly */
@@ -20482,7 +21040,7 @@ function frame(now){if(HAND.lost)return;/* the old page cannot draw again: keep 
  frame.k=(frame.k||0)+1;const ev=CALM.look(now);if(ev>1&&frame.k%ev&&raw0<rf*(ev-.4)&&!SLO.sized&&!frame.hot){if(ev===2&&every===2)BETW.half(now,rf*2);return}if(frame.hot){frame.hot=false;frame.k=0/* and evenly on from there */}}last=now;PACE.sky();if(RESZ.due&&!HAND.covered()){const r=RESZ.due;RESZ.due=0;if(TOWNR.on)TOWNR.r=r;else renderer.setPixelRatio(r);size()}const sized=SLO.sized;SLO.sized=false;hz.length=0;
  const raw=clamp(raw0,0,.1),tgt=PHONE?GOV.pace:rf*(CALM.on?Math.max(every,Math.round((1/31)/rf)):every);// timestamps wobble by a millisecond or two; the picture should not
  const snap=Math.max(1,Math.round(raw/tgt))*tgt,want=Math.abs(snap-raw)<tgt*.25?snap:raw;debt+=raw-want;const fix=clamp(debt,-.0006,.0006);debt-=fix;sdt=want+fix;const pre=BETW.done(sdt),c0=performance.now()-pre;if(!pre)step(Math.min(.05,sdt));const c1=performance.now();const cov=HAND.covered();let must=sized||LIGHT.on;if(cov&&LIGHT.snap){/* a light chosen on the map begins at once, without a picture to melt from, and is drawn, so that the map does not lie over the old one */const g=LIGHT.snap;LIGHT.snap=null;g();must=true}if(cov&&!must){APP.ms=[c1-c0,0]}else{comp.render();if(SQUEEZE&&window.RIDE)SQUEEZE.step(SLO.on?6e5:1.6e6);BETW.take();if(LIGHT.snap)lightSnap();APP.ms=[c1-c0,performance.now()-c1];APP.fr=(APP.fr||0)+1}
- SLO.beat();/* still building: spend what is left of this frame on it, more when nothing on screen is moving */if(SLO.on){SLO.pump(SLO.share(performance.now()-c0,tgt*1e3,raw>tgt*1.3));RESZ.after=true;if(PHONE)GOV.look(raw,now,true);else if(window.READY&&!SLO.win&&!document.hidden&&raw0<=.25)tune(raw,tgt,now);RESZ.after=false;return}if(Q.has('shot')||document.hidden)return;
+ SLO.beat();/* still building: spend what is left of this frame on it, more when nothing on screen is moving */if(SLO.on){if(SOFTWARE&&SLO.rush)SLO.seatLoad();SLO.pump(SLO.share(performance.now()-c0,tgt*1e3,raw>tgt*1.3));RESZ.after=true;if(PHONE)GOV.look(raw,now,true);else if(window.READY&&!SLO.win&&!document.hidden&&raw0<=.25)tune(raw,tgt,now);RESZ.after=false;return}if(Q.has('shot')||document.hidden)return;
  if(PHONE?!GOV.accept(raw0,ZONE.busy):raw0>.25)return;
  RESZ.after=true;if(PHONE)GOV.look(raw,now,ZONE.busy);else if(!CALM.on){PACE.way(raw,tgt,now);tune(raw,tgt,now)}RESZ.after=false}
 setMatch(!Q.has('shot'));stand_([-14.5,3.6,560],[-9,20,150]);placeBike(0);setSky(true);await tick('Switching on the lights…');
@@ -21356,7 +21914,7 @@ if(SLO.end<performance.now())await breathe(147058);;await(async()=>{{if(SLO.end<
 /* ---- running it: only while someone can see it ---- */
 /* the teams come out when somebody heads for the ground: within 260 m of it, on the way to a height from which the pitch can be seen, or having chosen a seat, the match or the film.
    Until then nothing of it is in memory; the browser is only asked to have the file ready on disk, once everything else is in and the page has nothing to do */
-if(SLO.end<performance.now())await breathe(147070);const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,say:0,in:1,
+if(SLO.end<performance.now())await breathe(147070);const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,in:1,
  /* on match day they come before anyone heads there, but not in the middle of a ride: the programs for ten thousand people under a roof make the card stop for a fifth of a second, twice */
  near(see){if(mobile)return match&&(SEAT.wait!=null||see||(cam.position.length()<450&&SLO.rested()/* not at the start, 600 m away: 1.8 MB for somebody who may never go there, and the thumb is on its way */||mode!=='ride'&&cam.position.length()<600));const p=cam.position,r=Math.hypot(p.x,p.z);if(match&&SLO.calm()&&r<450||see||SEAT.wait!=null||mode==='seat')return true;if(r<390)return true;if(mode==='drone'){/* up over the rim: the stands must be full before one looks in */if(match&&r<700&&p.y+vel.y*8>45)return true;_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play},
  async go(){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);this.st=1;/* phones need only the stands, computers need the teams too */if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);if(!SLO.full){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);const ok=await Promise.all((mobile?['crowd']:['crowd','match','final']).map(f=>SLO.file('data/'+f+'.js')));if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);if(!ok.every(Boolean)){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);this.missing();if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);return}}if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);await SLO.part(async()=>{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);await SLO.game();if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);await this.wait()},BOWL);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147073);mobile?this.st=9:this.out()},
@@ -21384,8 +21942,8 @@ if(SLO.end<performance.now())await breathe(147070);const uFull={value:1},TEAM_={
  // built, but its programs wait until the rider stands still, something else is on the screen, or the ground is close (computers: on phones the places ahead come first and must not wait behind this)
  async wait(){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147096);if(mobile||SLO.full||this.inl/* the rest of the town stands behind this one: it may not stop here */)return;if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147096);for(const p=cam.position;!SLO.calm()&&SEAT.wait==null&&!bowlSeen()&&Math.hypot(p.x,p.z)>(mode==='drone'?330:210);){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(147096);await frames(1)}},
  out(){this.st=2;SLO.rush=false;if(!SLO.full){const t=performance.now();for(const q of BOWL.children)LEAN.q.push({q,t})}/* a little at a time, not the whole town in one frame */MX.step=MX.step_;MATCH.ready=SEAT.ok=true;/* if the pitch is being looked at, the players walk out of the tunnel and nobody appears out of the air */if(!SLO.full&&bowlSeen()&&SEAT.wait==null){MX.walk=true;this.in=0}if(mobile)this.cut=SEAT.wait!=null?5:14;/* a phone first gives the teams a few pictures' time, see tick */else this.sit()},
- sit(){if(SEAT.wait!=null){const i=SEAT.wait;SEAT.wait=null;if(mode!=='seat')i===WAYIN.HOME||mobile?SEAT.enter():goSeat(i)}},
- tick(dt,see){const asked=SEAT.wait!=null;SLO.rush=asked;if(asked){if((this.say-=dt)<0){this.say=.8;toast('The teams are coming out…')}/* never a dead end: after a while the wish is let go, what is being made goes on */if((this.w8=(this.w8||0)+dt)>25){this.w8=0;SEAT.wait=null;toast('The match is still loading. Try again shortly.')}}else this.w8=0;if(this.st===8)return;/* the second part is made and waits for its last programs: the time is free */if(asked&&SLO.tail&&this.st===0&&!mobile)this.run=this.first();
+ sit(){SEAT.checkWait?.();if(SEAT.wait!=null){const i=SEAT.wait;SEAT.wait=null;if(mode!=='seat')i===WAYIN.HOME||mobile?SEAT.enter():goSeat(i)}},
+ tick(dt,see){const asked=SEAT.wait!=null;SLO.rush=asked;if(asked){/* never a dead end: after a while the wish is let go, what is being made goes on */if((this.w8=(this.w8||0)+dt)>25){this.w8=0;SEAT.wait=null;toast('The match is still loading. Try again shortly.')}}else this.w8=0;if(this.st===8)return;/* the second part is made and waits for its last programs: the time is free */if(asked&&SLO.tail&&this.st===0&&!mobile)this.run=this.first();
   /* phones: near the gates the other files are put ready on disk as well, all at once and not one after another */if(mobile&&LITE<2&&!this.got3&&window.RIDE&&match&&(asked||Math.hypot(cam.position.x+6,cam.position.z+262)<160)){this.got3=1;KEEP.ahead('data/crowd.js');KEEP.ahead('data/match.js');KEEP.ahead('data/final.js')}
   if(wx==='rain'&&SLO.inner.length&&window.READY)SLO.now(rain);if(SLO.inner.length&&!SLO.on&&window.READY&&(see||asked||SLO.rested()||mode!=='ride')){SLO.indoor(see||asked||SLO.win?99:1);if(!asked)return}if(this.st===4){this.look();return}if(uFull.value<1)uFull.value=Math.min(1,uFull.value+dt/1.8);if(this.st===2){if(this.cut>0&&!--this.cut)this.sit();if(this.in<1){this.in=Math.min(1,this.in+dt/1.6);MX.uIn.value=this.in}return}if(this.st===9){if(LITE<2&&mobile&&(asked||!SLO.on)&&window.READY&&(asked||(this.t+=dt)>.2)){this.t=0;if(this.want())this.more().catch(e=>this.fail(e))}if(SEAT.wait==null||LITE>1)return}
   if(SLO.on&&!asked||!window.READY||!asked&&(this.t+=dt)<.2)return;this.t=0;if(this.st===0&&this.near(see))this.go().catch(e=>this.fail(e));

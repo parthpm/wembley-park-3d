@@ -454,6 +454,209 @@ if(OUT_PASS){
   ['#blankG','shoes',.109,.58],['Skopes','clothes',.586,.817],['Lindt','chocolate',.822,.988]
  ]);
 }
+/* Bread Ahead's outdoor bakery. The Wembley Park photos 08-bread-ahead-bake
+   and living-in-wembley-park-bread-ahead show a rack and a gingham-covered
+   trestle to the left of the doors. Heights estimated from the tray spacing.
+   Keep the strip in front of the doors and the cycle stands open. */
+const breadStall=(s,ground)=>{
+ const X=(u,d)=>s.x+s.rx*u+s.ox*d,N=(u,d)=>s.n+s.rn*u+s.on*d;
+ const u=-4.405,d=1.66,g=ground(u,d);
+ if(!RE){
+  // Hard edges and the feet of the planters. Clear below the canopy.
+  for(const[a,b,r,h]of[[-5.62,1.17,.405,1.14],[-4.98,1.17,.405,1.14],[u,d,.16,2.79],
+   [-4.13,1.14,.415,1.86],[-3.74,1.14,.415,1.86],[-4.01,1.89,.304,.94],
+   [-3.264,1.50,.31,1.27],[-2.578,1.01,.36,1.97],[-1.82,.80,.333,1.65]])
+   PLOB.push([X(a,b),N(a,b),r,h]);
+  const y=s.y+g;
+  SOLQ.push([X(u-.54,d),N(u-.54,d),X(u+.54,d),N(u+.54,d),1.10,y+2.16,y+2.79,y+2.79]);
+ }
+ if(DRY)return;
+ // All the fittings use the same shopfront geometry and sign sheet as
+ // the fascia. A quad specified in the window's local frame, outwards +d.
+ const panel=(a,b,c,t,col,back)=>{
+  const p=b[0]-a[0],q=b[1]-a[1],r=b[2]-a[2],l=c[0]-a[0],m=c[1]-a[1],k=c[2]-a[2],
+   x=q*k-r*m,y=r*l-p*k,z=p*m-q*l,h=1/Math.hypot(x,y,z),n=[(x*s.rx+z*s.ox)*h,y*h,-(x*s.rn+z*s.on)*h],
+   A=P3(s,...a),B=P3(s,...b),C=P3(s,...c),D=P3(s,...t);
+  if(col.r!==undefined)face(A,B,C,D,n,col);else dec(A,B,C,D,n,col);
+  if(back)face(D,C,B,A,n.map(v=>-v),back);
+ };
+ const iron=K('#242527'),al=K('#a8abac'),dark=K('#56585b'),rail=K('#77787b'),pipe=K('#363637');
+ const pole=(x,b,y,h,w,c)=>bx(s,x-w,x+w,y,h,b-w,b+w,c,0,0,false);
+ const fold=(x,y,w,h,b,c)=>panel([x,y,b],[x+w,y,b],[x+w,y+h,b],[x,y+h,b],c);
+ // Eight umbrella ribs. Split each panel at the low fold of the fabric,
+ // with a scalloped valance, darker lining and slim steel braces.
+ const lining=K('#151418'),edge=K('#25242b'),cloth=['#2d2a32','#282731','#37343d','#2a2931'].map(K);
+ const fringe=cell(168,36,(g,w,h)=>{
+  g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.lineTo(w,20);
+  for(let j=4;j>0;j--)g.quadraticCurveTo(42*j-21,48,42*j-42,20);
+  g.closePath();g.fillStyle='#292631';g.fill();
+  g.strokeStyle='#4b474f';g.lineWidth=1.3;g.stroke();
+  box(g,0,3,w,1,'#46424a');
+  for(let j=0;j<w;j+=4)box(g,j,4,2,1,'#73676a');
+ });
+ const rim=(i,t,r,y)=>{
+  const a=(i-.5)*Math.PI/4,b=a+Math.PI/4;
+  return[u+1.66*r*lerp(Math.cos(a),Math.cos(b),t),g+y,d+1.23*r*lerp(Math.sin(a),Math.sin(b),t)];
+ };
+ pole(u,d,g-.024,g+2.793,.024,iron);
+ bx(s,u-.05,u+.05,g+2.74,g+2.766,d-.04,d+.04,edge);
+ bx(s,u-.125,u+.125,g-.025,g+.061,d-.122,d+.122,dark);
+ for(let i=0;i<8;i++){
+  const bend=(t,r)=>rim(i,t,r,2.756-.40*r-.034*Math.sin(Math.PI*t)*r);
+  for(const t of[0,.5]){
+   panel(bend(t,.024),bend(t+.5,.024),bend(t+.5,1),bend(t,1),cloth[(i*3+t*2)%4],lining);
+  }
+  // Double-sided, stitched edge. The two halves follow the fold.
+  const skirt=t=>rim(i,t,1,2.176-.034*Math.sin(Math.PI*t));
+  for(const t of[0,.5]){
+   const a=skirt(t),b=skirt(t+.5),c=bend(t,1),e=bend(t+.5,1);
+   const q=fringe.slice();q[0]+=168*t;q[2]=q[0]+84;
+   panel(b,a,c,e,q);panel(a,b,e,c,q);
+  }
+  panel(rim(i,0,.026,2.59),rim(i,0,.99,2.326),rim(i,0,.99,2.345),rim(i,0,.026,2.61),rail,pipe);
+ }
+ // A trestle under a checked cloth. The checker follows the folds.
+ const check=cell(172,74,(g,w,h)=>{
+  box(g,0,0,w,h,'#eee8d9');
+  for(let i=0;i<w;i+=12)box(g,i,0,6,h,'rgba(15,16,22,.71)');
+  for(let j=0;j<h;j+=12)box(g,0,j,w,6,'rgba(21,23,28,.72)');
+ });
+ const tg=ground(-5.26,1.17),th=tg+.804;
+ for(const x of[-5.77,-4.75])for(const b of[.93,1.413])pole(x,b,ground(x,b)-.024,th,.017,rail);
+ bx(s,-5.93,-4.59,th-.041,th,.84,1.50,K('#d8d4c5'));
+ for(let i=0;i<6;i++){
+  const flap=j=>{
+   const a=j/6,l=-5.93+a*1.34;
+   return [l+(a-.5)*.036,th-.367-.049*(j%2),1.52+.039*(j%2)];
+  },a=flap(i),b=flap(i+1),q=check.slice();
+  q[0]=lerp(check[0],check[2],i/6);q[2]=lerp(check[0],check[2],(i+1)/6);
+  panel(a,b,[-5.93+(i+1)*1.34/6,th,1.505],[-5.93+i*1.34/6,th,1.505],q);
+ }
+ for(const a of[-5.93,-4.59]){
+  const e=a< -5?-1:1;
+  dside(s,a+e*.004,th-.17,.66,.34,1.17,check,e,0);
+ }
+ // Bread under two clear covers. The fine green edges are visible
+ // against the dark fabric, while the pastries stay visible from either side.
+ const gleam=K('#acbfbd'),tray=K('#d8c2a1');
+ const roll=(x,y,b,w,h,c,index)=>{
+  const first=index===0,last=index===2;
+  const a=x-w,e=x+w,k=y+h,l=b-.098,t=b-.035;
+  panel([a,y,b],[e,y,b],[e-.024,k,t],[a+.024,k,t],c);
+  panel([a+.024,k,t],[e-.024,k,t],[e-.012,k-.012,l],[a+.018,k-.012,l],c);
+  if(first)panel([a,y,b],[a+.024,k,t],[a+.018,k-.012,l],[a,y,l],c);
+  if(last)panel([e,y,l],[e-.012,k-.012,l],[e-.024,k,t],[e,y,b],c);
+ };
+ const crust=['#b97335','#d6924b','#9b4e23','#d9a463','#bc773d'].map(K);
+ for(const x of[-5.565,-4.967]){
+  bx(s,x-.28,x+.28,th,th+.023,.967,1.417,tray);
+  for(let j=0;j<3;j++)for(let k=0;k<3;k++){
+   const i=j*3+k;
+   roll(x+.164*(k-1),th+.023,1.135+j*.123,.074,.084+.009*((j+k)%3),crust[(i+2)%5],k);
+  }
+  for(const a of[x-.278,x+.278]){
+   pole(a,1.415,th,th+.192,.005,gleam);
+   pole(a,.97,th,th+.323,.005,gleam);
+   bx(s,a-.005,a+.005,th+.316,th+.325,.97,1.296,gleam);
+   panel([a-.006,th+.19,1.417],[a+.006,th+.19,1.417],[a+.006,th+.325,1.296],[a-.006,th+.325,1.296],gleam,gleam);
+  }
+  fold(x-.28,th+.181,.56,.011,1.42,gleam);
+  fold(x-.28,th+.315,.56,.011,1.301,gleam);
+ }
+ // The tall rack is open right through. Some bread trays are out and
+ // some are in. The trolley has paired rails, not a solid silver front.
+ const rg=ground(-3.904,1.14),l=-4.281,r=-3.52;
+ for(const x of[l,r])for(const a of[.807,1.443]){
+  pole(x,a,rg+.062,rg+1.817,.014,al);
+  bx(s,x-.026,x+.026,ground(x,a)-.025,rg+.079,a-.041,a+.041,iron);
+ }
+ for(const a of[.807,1.443])for(const y of[rg+.097,rg+1.806])
+  bx(s,l-.014,r+.014,y,y+.026,a-.015,a+.015,al);
+ const shelves=[1,4,7,9,10,12,14,16];
+ for(let j=0;j<18;j++){
+  const y=rg+.164+.091*j;
+  // The upright lips of the channels.
+  for(const x of[l,r]){
+   const a=x===l?.81:1.444,b=x===l?1.444:.81;
+   panel([x,y,a],[x,y,b],[x,y+.018,b],[x,y+.018,a],rail);
+  }
+  if(!shelves.includes(j))continue;
+  const depth=1.444+(j===4?.088:j===14?.046:0);
+  fold(l+.008,y,r-l-.016,.029,depth,j%3?al:dark);
+  panel([l,y+.029,depth],[r,y+.029,depth],[r,y+.029,.824],[l,y+.029,.824],j%2?tray:rail,pipe);
+  if(j%3===0)continue;
+  for(let i=0;i<3;i++){
+   const x=l+.147+i*.226;
+   roll(x,y+.029,depth-.024,.102,.045+.014*(j===16),crust[(i+j)%5],i);
+  }
+ }
+ // Two hand-written boards. Keep the words legible at reading height.
+ const slate=(tall)=>cell(tall?83:105,134,(g,w,h)=>{
+  box(g,0,0,w,h,tall?'#444449':'#252529');
+  const chalk='#f0ecdc',M='#d0d3c8';
+  for(let j=0;j<190;j++){
+   const x=(j*71.2)%w,y=(j*23.08)%h;
+   box(g,x,y,2+j%10,.7,'rgba(235,224,208,.06)');
+  }
+  if(tall){
+   txt(g,'BAKERY','mark',14,w*.5,15,chalk,'center',w-9);
+   box(g,6,26,w-12,1,M);
+   for(const[i,t]of['Sourdough','Focaccia','Croissants','Brioche','Cinnamon buns','Doughnuts'].entries())
+    txt(g,t,'brush',10,6,37+i*16,i%2?M:chalk,'left',w-10);
+  }else{
+   for(const[i,t]of['FRESH','DOUGHNUTS','PASTRIES','BREADS','EVERY DAY'].entries())
+    txt(g,t,'mark',i===0?22:17,w*.5,17.5+i*22.3,chalk,'center',w-13);
+   g.strokeStyle=M;g.lineWidth=1.6;
+   g.strokeRect(5,4,w-10,25);g.strokeRect(5,95,w-10,21);
+   txt(g,'BREADAHEAD.COM','osw',10,w*.5,125,chalk,'center',w-10);
+  }
+ });
+ const ag=ground(-4.01,1.89),ochre=K('#e79c2e');
+ for(const e of[-1,1]){
+  const y0=ag+.105,y1=ag+.936,a=1.89+.17*e,b=1.89+.016*e;
+  panel([-4.30,y0,a],[-3.72,y0,a],[-3.72,y1,b],[-4.30,y1,b],ochre,iron);
+  for(const x of[-4.285,-3.735])
+   panel([x-.017,ag-.026,a+e*.03],[x+.017,ag-.026,a+e*.03],[x+.017,y0,a],[x-.017,y0,a],ochre,ochre);
+ }
+ const small=slate(false),hi=slate(true);
+ panel([-4.268,ag+.137,2.06],[-3.752,ag+.137,2.06],[-3.752,ag+.90,1.92],[-4.268,ag+.90,1.92],small);
+ const sg=ground(-3.253,1.53);
+ bx(s,-3.56,-2.946,sg-.043,sg+1.24,1.48,1.535,pipe);
+ dfront(s,-3.253,sg+.616,.591,1.207,1.543,hi,[1,1,1],0);
+ // Painted steel tubs, forked stems and narrow silver-green leaves.
+ // A local seed avoids consuming the street or crowd random sequence.
+ const spray=cell(162,134,(g,w,h)=>{
+  let seed=251;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  const leaf=['#2b3924','#465536','#637243','#838c54','#b1b273'];
+  for(let i=0;i<39;i++){
+   const a=rand()*6.283,r=.56*Math.sqrt(rand()),x=w*(.5+r*.81*Math.cos(a)),y=h*(.50+r*.72*Math.sin(a));
+   g.beginPath();g.moveTo(78,111);g.quadraticCurveTo(65+(x-65)*.66,105,x,y);
+   g.lineWidth=.7+rand()*.72;g.strokeStyle='#5b5440';g.stroke();
+   for(let j=0;j<21;j++){
+    const k=j*2.4,s=16*rand(),l=x+s*Math.cos(k),b=y+s*Math.sin(k);
+    g.beginPath();g.ellipse(l,b,1+rand()*.86,2.4+rand()*3.1,k+1.3,0,6.284);
+    g.fillStyle=leaf[clamp(Math.floor((1-b/h)*2+rand()*3),0,4)];g.fill();
+   }
+  }
+ });
+ const pot=(a,b,w,h,k)=>{
+  const f=ground(a,b),half=w*.5,y=f+h;
+  bx(s,a-half,a+half,f-.05,y,b-half,b+half,pipe);
+  bx(s,a-half+.032,a+half-.032,y,y+.018,b-half+.032,b+half-.032,K('#382d22'));
+  const stem=K('#645640');
+  pole(a,b,y,y+.75*k,.031,stem);
+  for(const e of[-1,1])
+   panel([a-.017,y+.32*k,b+.04],[a+.017,y+.32*k,b+.04],[a+e*.186+.01,y+.69*k,b+.04],[a+e*.186-.01,y+.69*k,b+.04],stem);
+  for(let j=0;j<6;j++){
+   const p=2.42*j+(k<.9?.7:0),dx=.153*k*Math.sin(p),q=b+.084*k*(j-2.5),
+    c=a+dx,t=(.92+.1*Math.sin(j*7.1))*k,l=t*.57,m=y+(.27+.073*(j%4))*k;
+   const sn=Math.sin(p)*.87,cs=Math.sqrt(1-sn*sn);
+   panel([c-l*cs,m,q+l*sn],[c+l*cs,m,q-l*sn],[c+l*cs,m+t,q-l*sn],[c-l*cs,m+t,q+l*sn],spray);
+  }
+ };
+ pot(-2.578,1.01,.56,.615,.925);
+ pot(-1.82,.80,.52,.56,.811);
+};
 for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caffè'){_s=69946560;continue}/* stands inside the front of Canada Gardens (09i, 14b_i); the dice as if it had been drawn here */const s=fix||x>-125&&FXs(nm)||site(x,n,W0||WD[nm]||6.6,lv);if(!s){miss.push(nm);continue}s.lv=lv;placed.push(s);s.nm=nm;unit(s.x,s.n,()=>{const lo_=lv?0:-.8;const bread=nm==='Bread Ahead',civic=nm==="Sainsbury's Local"&&Math.abs(x+93)<3&&Math.abs(n-341)<3;
  const sd=hash(nm+li),A=art(civic?'Civic Local':nm),b=A.b,W=s.W,h2=W/2,w=s.w,st=w[6],gy=[-.45,0,.45].map(t=>onDeck(s.x+s.rx*W*t+s.ox*.7,s.n+s.rn*W*t+s.on*.7));s.y=s.fy!==undefined?s.fy:lv?OUT_Y[lv]:Math.max(gy[1],(gy[0]+gy[2])/2);if(s.top)s.ht=s.top-s.y;if(s.bs){(s.bs>1?CNP:BSC)(s,A,sd,ty);return}
  let clr=s.clr??99;if(s.clr===undefined)for(const r of D.ribs)for(let i=0;i<r.r.length;i+=3){const dx=r.r[i]-s.x,dn=r.r[i+1]-s.n;if(Math.abs(dx*s.rx+dn*s.rn)<h2+5&&Math.abs(dx*s.ox+dn*s.on)<4.5&&r.r[i+2]>s.y+2.4)clr=Math.min(clr,r.r[i+2]-1.05-s.y)}
@@ -612,6 +815,7 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
    }
   }
   for(const e of[-1,1]){const a=P(u-.3,g,d+e*.28),b_=P(u+.3,g,d+e*.28),c=P(u+.3,g+1.0,d+e*.03),dd=P(u-.3,g+1.0,d+e*.03),nn=[s.ox*e,.24,-s.on*e],z=(uu,t)=>P(uu,g+t,d+e*(.289-.25*t));if(e>0){face(a,b_,c,dd,nn,bk);dec(z(u-.24,.36),z(u+.24,.36),z(u+.24,.84),z(u-.24,.84),nn,A.q)}else{face(b_,a,dd,c,nn,bk);dec(z(u+.24,.36),z(u-.24,.36),z(u-.24,.84),z(u+.24,.84),nn,A.q)}}solid(u,d,.34)}}
+ if(bread&&!SHUT&&s.W>8.6&&Math.abs(s.n-402)<2)breadStall(s,gyAt);
  if(grocer&&W<8&&/conv|groc/.test(ty)&&!b.shut){// crates of fruit and veg on a stepped stand
   const u0=lft?-h2+.3:du0+dw/2+.25,u1=lft?du0-dw/2-.25:h2-.3,pc=['#c8451f','#d99a1e','#5d8a2f','#b2282b','#d8c13a','#7c9c3c','#8a4a7a'].map(K);if(u1-u0>1&&out((u0+u1)/2,1.1))for(let u=u0,i=0;u+.56<=u1;u+=.58,i++)for(let r=0;r<2;r++){const h=.72-r*.34,d=.5+r*.42,g=gyAt(u,.9),c=pc[(i*3+r*2+(sd*7|0))%7];bx(s,u,u+.54,g+h-.34,g+h-.18,d,d+.4,K('#2f6b3a'));for(let k=0;k<12;k++){const a=u+.07+(k%4)*.133,q=d+.07+(k/4|0)*.13,z=h-.2+rnd()*.03;fruit(s,a+(rnd()-.5)*.02,g+z+.05,q,.066,c.clone().multiplyScalar(.75+rnd()*.5))}solid(u+.3,.9,.4)}}
  if(ty==='carpet'&&out(0,1.2)){// rolls leaning by the door and lying along the front
@@ -749,7 +953,22 @@ const cut=(P,A,B_,C_)=>{const o=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],a
  STR=[...[[-1,.95],[1.6,2.75],[3.55,4.5]].map(([a,b])=>cut(slash(a,b,1),-1,0,2.85)),...[[1.95,2.85],[.95,1.55],[.05,.6],[-.85,-.35]].map(([a,b])=>cut(slash(a,b,-1),1,0,-2.95))].map(P=>cut(cut(cut(cut(P,1,0,0),-1,0,PW),0,1,0),0,-1,1)).filter(P=>P.length>2);
 const mural=(c,u0,dir,h0,H,flip)=>{const N=[c.ox,0,-c.on];for(const P of STR){const Q=P.map(([s,h])=>P3(c,u0+dir*(flip?PW-s:s),h0+h*H,.175));{let w=0;for(let i=0;i<Q.length;i++){const p=P[i],q=P[(i+1)%P.length];w+=p[0]*q[1]-q[0]*p[1]}if((w>0)!==(dir*(flip?-1:1)>0))Q.reverse()}/* seen from outside the corners run anticlockwise */for(let i=1;i+1<Q.length;i++)face(Q[0],Q[i],Q[i+1],Q[i+1],N,wh)}};
 const EDP=cell(200,220,(g,w,h)=>['EAT.','DRINK.','PLAY.'].forEach((t,i)=>{txt(g,t,'anton',66,6,38+i*72,'#f1f0ec','left');g.fillStyle='#f1f0ec';g.fillRect(6,69+i*72,g.measureText(t).width,5)}));
-const TRD=cell(300,330,(g,w,h)=>{g.fillStyle='#121315';g.fillRect(0,0,w,h);['BADBIRD','SMOKY BOYS','THE ATHENIAN','THAI EXPRESS','LOVE CHURROS','JOLLOF JUNCTION','TORTILLA','HOLA GUACAMOLE','ZIA LUCIA','VIVA FALAFEL'].forEach((t,i)=>txt(g,t,'anton',25,150,20+i*32,i&1?'#f1f0ec':'#f3c53a'))});
+const TRD=cell(300,330,(g,w,h)=>{
+ box(g,0,0,w,h,'#181719');
+ txt(g,'DIRECTORY','osw',26,14,19,'#faf4e9','left');
+ const stalls=['BADBIRD','SMOKY BOYS','THE ATHENIAN','THAI EXPRESS','LOVE CHURROS','JOLLOF JUNCTION','TORTILLA','HOLA GUACAMOLE','ZIA LUCIA','VIVA FALAFEL'];
+ for(let i=0;i<10;i++){
+  const y=48+i*18;
+  box(g,14,y-11,272,1,'#82766e');txt(g,stalls[i],'jostb',14,17,y,'#ece7de','left');
+  txt(g,'›','osw',13,282,y,'#d7b695','right');
+ }
+ for(let i=0;i<3;i++){
+  const x=19+i*90;
+  g.strokeStyle='#97877f';g.lineWidth=2;g.strokeRect(x,230,78,63);
+  txt(g,['EAT.','DRINK.','PLAY.'][i],'anton',19,x+39,263,'#e2dcd4');
+ }
+ txt(g,'BOXPARK    WEMBLEY','osw',18,150,313,'#faf4e9');
+});
 {/* the screen: words on one side, a pattern on the other, as in the photograph, but BOXPARK's own words from its banners; under it the small plate of the company that runs it */
  /* the screen shines by day too (strength over 9: see 'shopsign'; no more than the white needs, or the glow in the lens eats the letters' edges). By night it is dimmed. To Fulton Road BOXPARK's own words, to Olympic Way a picture of our own: its chevrons in strong colours, the arch, a crowd */
  let PIC=null;const led=(c,a,b,y0,y1,e)=>{const w=b-a,A=cell(e?394:460,417,(g,W,H)=>{if(!e){box(g,0,0,W,H,'#060607');g.font=FN.montb.replace('$',66);g.fillStyle='#fff';g.textBaseline='middle';['BOXPARK','WEMBLEY','STREET','FOOD,','BARS &','EVENTS'].forEach((t,i)=>g.fillText(t,W*.07,H*(.115+i*.156)));return}
@@ -792,20 +1011,83 @@ for(const[f,k]of[[at_(-29.6,480,0),'E'],[at_(-40,461,1),'S'],[at_(-40,528,1),'N'
     }
    }
    // glazed food hall front under the name, warm inside, with the traders' names by the doors
-   Object.assign(g_,{nm:'BOXPARK hall'+(O?'':k==='S'?' south':' north'),ty:'hall',ty2:'hall',W,b:{bg:'#141414'},du0:0,dw:3,...(k==='N'?{few:0}:{})/* nobody drawn behind the side front: the hall's people stand behind the main one */});glass(g_,-W/2,W/2,.1,Hg,.2);bx(g_,-W/2,W/2,-.8,.12,0,.34,bk);const nm=Math.round(W/2);for(let i=0;i<=nm;i++){const u=-W/2+i*W/nm;bx(g_,u-.05,u+.05,0,Hg,.18,i%3?.32:.42,bk2)}for(const h of[2.45,Hg-.03])bx(g_,-W/2,W/2,h-.05,h+.05,.18,.34,bk2);
+   Object.assign(g_,{nm:'BOXPARK hall'+(O?'':k==='S'?' south':' north'),ty:'hall',ty2:'hall',W,b:{bg:'#141414'},du0:O?su-mid:0,dw:3,...(k==='N'?{few:0}:{})/* nobody drawn behind the side front: the hall's people stand behind the main one */});glass(g_,-W/2,W/2,.1,Hg,.2);bx(g_,-W/2,W/2,-.8,.12,0,.34,bk);const nm=Math.round(W/2);for(let i=0;i<=nm;i++){const u=-W/2+i*W/nm;bx(g_,u-.05,u+.05,O?3.28:0,Hg,.18,i%3?.32:.42,bk2)}for(const h of O?[Hg-.03]:[2.45,Hg-.03])bx(g_,-W/2,W/2,h-.05,h+.05,.18,.34,bk2);
    /* every door, poster and picture box in a pane of its own, never behind a post. Opening times beside two of the doors: boxpark.co.uk, 25 December 2026, the usual week */
    const pane=u=>-W/2+(Math.floor((u+W/2)*nm/W)+.5)*W/nm,H_=hours('BOXPARK',0,0);
-   (O?[-4.9,3,5.0]:[-1,3]).map(pane).forEach((u,i)=>{for(const e of[-.13,.13])bx(g_,u+e-.02,u+e+.02,.8,1.6,.4,.44,K('#c9ccce'));if(i!==1||!O)dfront(g_,u+.58,1.5,.62,.62/H_[4],.215,H_,[1,1,1],.35)});
-   for(const u of O?[-9,9]:k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
-   /* over the doors a black fascia with EAST END, on it the balcony with its thin black rail; beside the doors a lit poster box each side, here with the screen's picture (tagvenue and Wembley Park's own pages, looked at only) */
+   if(!O)[-1,3].map(pane).forEach((u,i)=>{for(const e of[-.13,.13])bx(g_,u+e-.02,u+e+.02,.8,1.6,.4,.44,K('#c9ccce'));dfront(g_,u+.58,1.5,.62,.62/H_[4],.215,H_,[1,1,1],.35)});
+   for(const u of k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
+   /* The balcony and black fascia, illuminated posters either side of the doors (tagvenue and Wembley Park photographs). */
    if(k==='N'){const bk_=K('#0f1012');dfront(g_,0,2.62,3.0,.42,.45,cell(330,46,(g,w,h)=>txt(g,'NORTH END','osw',44,w/2,h*.54,'#f2f2ef','center',w-6)),[1,1,1],.6);bx(g_,-W/2,W/2,3.02,3.12,.18,.36,bk2);for(const u of[-W/2+.95,W/2-.95]){bx(g_,u-.85,u+.85,.1,2.95,.2,.3,bk_);dfront(g_,u,1.5,1.35,1.49,.305,EDP,[.9,.9,.9],.1)}}
    if(O){bx(g_,-W/2,W/2,2.72,3.3,.18,.5,bk);for(const h of[3.42,4.42])bx(g_,-W/2,W/2,h,h+(h>4?.06:.03),.44,.49,bk2);if(!DRY)for(let i=0;i<=130;i++){
      const post=i%10===0;
      upright(g_,-W/2+i*W/130,3.3,4.42,post?.044:.019,.438,post?.506:.47,bk2);
     }
     bx(g_,-W/2,W/2,Hg-1.34,Hg-1.25,.18,.355,bk2);
-    dfront(g_,su-mid,3.0,2.2,.42,.51,cell(300,57,(g,w,h)=>txt(g,'EAST END','osw',50,w/2,h*.54,'#fff','center',w-8)),[1,1,1],10);
-    for(const u of[-6.9,7.3].map(pane)){bx(g_,u-.6,u+.6,.45,2.3,.2,.34,bk);const q=(PIC[2]-PIC[0])*.17;dfront(g_,u,1.375,1.08,1.7,.345,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3)}}
+    // Above the centre pair, below the gallery beam. The East End
+    // photograph on wembleypark.com puts the glass doors across 57% of
+    // the 20.6 m frontage. Both the upper name and the illuminated head
+    // refer to the same axis, 2.7 m to the right of the room's origin.
+    const axis=su-mid,pull=K('#b0a49a'),strip=K('#624d40'),casing=K('#27262a');
+    const jamb=(x,w,h=2.72,p=.339)=>upright(g_,x,.12,h,w,.183,p,casing);
+    for(const e of[-1,1]){
+     const at=u=>axis+e*u;
+     const a=at(5.77),b=e<0?-W/2:11.37;
+     // Return panels close off the dining tables from the street,
+     // stopping short of the first kitchen on the Fulton Road side.
+     bx(g_,Math.min(a,b),Math.max(a,b),.10,2.72,.170,.304,bk);
+     for(const u of[5.88,6.18,7.54])upright(g_,at(u),.12,2.72,.023,.298,.315,jt);
+     if(e<0)for(let u=9.8;at(u)>b;u+=.314)
+      upright(g_,at(u),.12,2.72,.156,.297,.321,bk2);
+     const dir=at(6.88),lamp=at(e<0?8.93:8.02);
+     dfront(g_,dir,1.375,1.02,1.31,.322,TRD,[.91,.91,.89],.3);
+     dfront(g_,at(6.015),1.68,.277,.277/H_[4],.325,H_,[1,1,1],.48);
+     bx(g_,lamp-.591,lamp+.591,.52,2.335,.25,.355,jt);
+     if(e<0){
+      const q=(PIC[2]-PIC[0])*.17;
+      dfront(g_,lamp,1.428,1.054,1.67,.365,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3);
+     }else{
+      bx(g_,lamp-.523,lamp+.523,.59,2.266,.346,.38,K('#e4d4cf'),1.45);
+      dfront(g_,lamp,1.93,.856,.168,.394,NM,[.008,.008,.009],.2);
+      dfront(g_,lamp,1.234,.85,.94,.394,EDP,[.008,.008,.009],.2);
+     }
+     // Fixed sidelights between the automatic doors and each pair of
+     // swung leaves. The black flanks return into the opening.
+     jamb(at(5.63),.29,2.72,.411);
+     jamb(at(5.33),.095);
+     jamb(at(3.16),.567,2.72,.353);
+     jamb(at(1.495),.137);
+     jamb(at(1.076),.081,2.248,.295);
+     const x=at(4.386);
+     jamb(x,.087,2.248,.294);
+     for(const s of[-1,1]){
+      const m=x+s*.126;
+      upright(g_,m,.789,1.348,.038,.384,.429,pull);
+      for(const h of[.789,1.316])
+       bx(g_,m-.022,m+.022,h,h+.032,.193,.431,pull);
+     }
+     const side=at(2.193);
+     dfront(g_,side,1.42,.571,.571/H_[4],.214,H_,[1,1,1],.4);
+     for(const s of[-1,1])upright(g_,at(3.16+s*.238),.13,2.244,.016,.349,.362,strip);
+    }
+    jamb(axis,.054,2.248,.283);
+    // Bronze nosings pick up the entrance downlights, at the existing
+    // thresholds. These sit within the projection of the door pulls.
+    for(const x of [axis-4.386,axis,axis+4.386]){
+     const a=x-.901,b=x+.901;
+     face(P3(g_,a,.061,.351),P3(g_,b,.061,.351),P3(g_,b,.112,.351),P3(g_,a,.112,.351),
+      [g_.ox,0,-g_.on],K('#bc8354'),.34);
+    }
+    bx(g_,axis-5.51,axis+5.51,2.248,2.36,.182,.321,bk2);
+    bx(g_,axis-5.65,axis+5.65,2.638,2.72,.196,.346,bk2);
+    bx(g_,axis-1.465,axis+1.465,2.208,2.688,.22,.387,jt);
+    bx(g_,axis-1.13,axis+1.13,2.674,2.711,.324,.405,K('#ffe2b0'),.98);
+    dfront(g_,axis,2.454,1.831,.392,.407,cell(300,57,(g,w,h)=>{
+     g.font=FN.osw.replace('$',54);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff7e5';
+     const m=g.measureText('EAST END');
+     g.translate(5,h-5);g.scale((w-10)/m.width,(h-10)/m.actualBoundingBoxAscent);
+     g.fillText('EAST END',0,0);
+    }),[1,1,1],10.12);
+   }
    bx(g_,-W/2,W/2,Hg,Hg+.06,.3,1.5,bk);
    for(const u of O?[-9,-4,7]:[0])PLP.push([g_.x+c.rx*u+c.ox*3,g_.n+c.rn*u+c.on*3])}
   // steel doors for staff and deliveries: a joint all round, a bar, a kick plate, a small lamp over them

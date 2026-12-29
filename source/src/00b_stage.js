@@ -90,6 +90,30 @@ SLO.show=()=>{if(!SLO.on)return;let L=SLO.q.splice(0).filter(q=>q.parent);if(LIT
 const rest=()=>new Promise(r=>SLO.go.unshift(r));
 // frames(n): when n more pictures have been drawn. fill: the card is busy with a program and no picture can come, but the page is free: build on until the card is done
 SLO.bt=[];SLO.beat=()=>{if(window.PLAY&&(HOLD.on||!window.RIDE||!SLO.calm()||mode==='ride'&&(rin.f||rin.s)))SLO.moved=performance.now();const L=SLO.bt;if(!L.length)return;SLO.bt=[];for(const f of L)f()};const frames=async n=>{while(n-->0)await new Promise(r=>SLO.bt.push(r))};
+// A seat request can arrive before the bowl has finished streaming.
+// On a software renderer one picture of the street can take longer
+// than dozens of short upload batches. Give just the loading queues
+// turns in those gaps. The display clock still owns every frame of
+// physics, camera motion and match time.
+SLO.seatLoad=(()=>{
+ let timer=0,after=0;
+ const active=()=>SOFTWARE&&!SLO.full&&window.READY&&SLO.on&&SLO.rush&&
+   !document.hidden&&!SLO.stopped()&&SEAT.wait!=null&&!SEAT.ok;
+ function run(){
+  timer=0;
+  if(!active())return;
+  if(performance.now()>=after){
+   SLO.beat();
+   SLO.pump(6)
+  }
+  timer=setTimeout(run,14)
+ }
+ return ()=>{
+  if(!active())return;
+  after=performance.now()+38;
+  if(!timer)timer=setTimeout(run,40)
+ }
+})();
 SLO.fill=()=>{const t0=performance.now(),gl=renderer.getContext();let go=true;SLO.bt.push(()=>{go=false});const f=()=>{if(!go||!PRE.fence||SLO.stopped()||performance.now()-t0>600||PHONE&&document.hidden&&window.PLAY)return;SLO.pump(7);setTimeout(f,0)};setTimeout(f,0)};
 const slog=Q.has('log')?(k,q)=>{(SLO.log||(SLO.log=[])).push([Math.round(performance.now()),k,q?.userData?.x||q?.type||q?.name||'',q?.geometry?.attributes.position?.count||q?.image?.width||0,q?.count||0])}:()=>{};
 SLO.show_=async(L,W)=>{const pri=SLO.ahead,P=async()=>{while(SLO.ahead&&!pri)await frames(1);if(SLO.stopped()||SLO.end<performance.now())await rest()};

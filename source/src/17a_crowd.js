@@ -1182,7 +1182,7 @@ function armAt(A,s){const a=PZ.a,b=PZ.b,f=PZ.f,j=s*2,B=A.bp,S=A.bs,o=3+s,p=(a*7+
    three in ten carry something. Those who stand fold their arms or put their hands away. Everybody has a habit of their own (p.ls) and keeps it. Gives the row for the left and the right arm in ARMS, 0 for the arm of the recording */
 const ARMS=[0,0],ARMK=new Set(['w1','w2','w3','ws','wq','wb','i1','i2','ls','wt','tx']);
 function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog||p.rk||p.tip>.01||p.cv>.01||pr<0||pr&(PR_.CUP|PR_.DOG)||!ARMK.has(k))return;
- const F=PB.FK,h=p.ls*.6180339%1,g=p.ls*.3713907%1,walk=k[0]==='w',kid=p.kd===1,tx=A.cl.tx.f0,J=CROWD.shirt.has(p.mf?p.am:p.ad)?F+1:h<.7?F:F+1;/* a T-shirt has no pockets, trousers have */let L=0,R=0;
+ const F=PB.FK,h=p.ls*.6180339%1,g=p.ls*.3713907%1,walk=k[0]==='w',kid=p.kd===1,tx=A.cl.tx.f0,J=CROWD.shirt.has(p.mf?p.am:p.ad)?F+1:h<.7?F:F+1;let L=0,R=0;
  if(k==='wt'||k==='tx')L=g<.62?J:A.cl.i1.f0;/* the recorded left arm holds nothing, a fist beside the hip */
  else if(kid){if(h<.16)L=R=F;}
  else if(pr&PR_.PHONE){R=tx;L=g<.55?J:g<.75?A.cl.i1.f0:0}
@@ -1196,9 +1196,10 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
   p.eg=p.chat<0?-.30:p.chat>0&&(p.ls*3.1+T*.06)%1<.38?.18:0;
   if(p.chat<0&&!kid&&R<=F+1&&!(pr&~(PR_.PACK|PR_.SCARF)))R=F+7
  }else if(!p.k)p.eg=0;
+ // Uncross the arms over a scarf. Only reach for a strap if there is one.
+ if(pr&PR_.SCARF&&R===F+3){L=J;R=pr&PR_.PACK?F+2:0}
  // A hand to the brow for a few steps when walking into the sun. The hand
  // comes down again on turning a corner, talking or taking out a telephone.
- if(pr&PR_.SCARF&&R===F+3){L=J;R=F+2}
  if(walk&&!kid&&!p.hv&&!p.chat&&!(pr&~(PR_.PACK|PR_.SCARF))&&
     !((p.mf?p.axm:p.ax)&69)&&SUNNY.on&&k!=='wt'&&Math.abs(p.hy)<.38&&
     (p.ls*3.174+T*.059)%1<.235){
@@ -1209,11 +1210,18 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
  }
  // Leave the reaching hand free while the two walkers are beside one another.
  if(p.handPair&&p.handPair.child.kd===1&&!(pr&~(PR_.PACK|PR_.SCARF))&&!p.re&&!MV.wet)return;
- // Release trouser and coat pocket poses on the approach. Leaving a hand
- // fixed there lets rising knees break through the palm. arms() eases it back.
- if(!p.k&&!p.l&&p.gn>760&&p.gn<784&&Math.abs(STN.s(p.gx,p.gn))<10.75){
-  if(L===F||L===F+1)L=0;
-  if(R===F||R===F+1)R=0
+ // A football shirt, shorts and the thin jeans have no opening for a
+ // hand. Leave the swing in the recording on that side. The slow shuffle
+ // and weight shifts in the two idle takes move the shoulder too far from
+ // the hip for a pocket. On the steps the rising knee meets the palm.
+ if(L===F||L===F+1||R===F||R===F+1){
+  const w=p.mf?p.wm:p.w,a=p.mf?p.am:p.ad;
+  const coat=!w||!kid&&!w[13]&&w[3]<2&&(w[15]||w[8]===5||w[8]===6||
+   !CROWD.shirt.has(a)&&!CROWD.bare.has(a)&&(CROWD.suit.has(a)||CROWD.COATS.includes(a)));
+  if(!coat||k==='ws'||k==='i1'||k==='i2'||!p.k&&!p.l&&p.gn>760&&p.gn<784&&Math.abs(STN.s(p.gx,p.gn))<10.75){
+   if(L===F||L===F+1)L=0;
+   if(R===F||R===F+1)R=0
+  }
  }
  ARMS[0]=L;ARMS[1]=R}
 const telling=p=>{const L=p.ld||p,u=T/3.7+L.ls*5.3,i=u|0,h=Math.sin(i*12.9898+L.ls)*43758.5453,v=h-Math.floor(h);return u-i<.72&&(p.ld?v>.5&&(v>.75?1:-1)===(p.sd>0?1:-1):v<.42)};
@@ -1297,6 +1305,17 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2
    aR=umbrellaArm(q_(d2),w[7])
   }}else PST.l=PST.I=PST.h=PST.A=0;
  if(p&&n>761&&n<783&&d2<1521)hy=stationPose(p,x,n,d2,ph,k,pr,hy);
+ // A relaxed thumb still sits a palm's width inside the wrist. For a free
+ // swing keep a few more centimetres of the recorded clearance at the hip.
+ else if(d2<1000&&!PST.L&&!PST.R&&p&&!p.inside&&!p.sit&&!p.act&&!p.bug&&!p.dog&&!p.handPair&&
+   !p.rk&&p.tip<=.01&&p.cv<=.01&&p.fu<=.01&&!(pr&~(PR_.PACK|PR_.SCARF))&&
+   ARMK.has(k)&&k!=='wt'&&k!=='tx'&&k!=='wb'){
+  // No separate arm rows are in use here. A negative aY.w marks a
+  // free arm. Measure its angle from -1 so a narrow stance can open
+  // out as well as in, by at most two degrees.
+  const f=q_(d2);
+  PST.I=Math.max(-.034*f,PST.I-(A.g==='m'?.078:.050)*f)-1
+ }
  if(d2<729&&!shadow)soleGrade(p,x,y,n,yaw,d2);else PST.grade=0;
  const gear=shoulderGear(p,pr),hood=d2<484&&p&&!p.act&&!p.sit&&w[3]===1&&!(gear&PR_.PACK)&&HOOD_CUT.has(A.n)&&
   (w[8]===5&&w[7]*59%1<.64||(w[8]===6||w[8]===7)&&w[7]*73%1<.24||
@@ -1841,7 +1860,9 @@ function walkDraw(p,i,d,dt_,sp){const x=WS_.x,n=WS_.n,y=WS_.y,d0=p.d0;if(p.hid){
   /* some who stop on the way hold the telephone up to the ground ahead */{const c_=p.mf&&!wu&&p.halt&&!p.l&&!p.ld&&!p.pr&&p.bk>=0/* nor who used to have a bag: they stop as long as ever */&&T<p.hu-.6&&(p.ls*11|0)%3===0;if(c_||p.cv>0){p.cam=1;p.cv=clamp((p.cv||0)+(c_?dt_*1.7:-dt_*2.4),0,1)}}
   p.lk=k;if(p.dog&&dq<8000){const f=p.ph-Math.floor(p.ph);walkDog(p,x,y,n,p.yaw,c.f0+Math.min(c.n-1,f*c.n|0),dt_,p.sc)}
   if(mode==='cine'&&d0<1.1)return;
-  const rd_=k==='tx'&&T<p.hu+.6||p.cv>.02?PR_.PHONE:0,hy=dq<900?glance(p,x,n,p.yaw,dt_,T,0,i):0;p.carry=wu?-1:(p.mf?p.pm:p.pr)|rd_;VF.put(p.a,x,y,n,p.yaw,p.sc,k,ph,p.mf?p.wm:p.w,dq,hy,p.carry,p)}
+  // The match wardrobe replaces the day bag with a scarf or rucksack.
+  // A recording made with a phone or cup still needs it in the same hand.
+  const rd_=k==='wt'||k==='wp'||k==='tx'||k==='ph'||p.cv>.02?PR_.PHONE:k==='wd'||k==='dr'?PR_.CUP:0,hy=dq<900?glance(p,x,n,p.yaw,dt_,T,0,i):0;p.carry=wu?-1:(p.mf?p.pm:p.pr)|rd_;VF.put(p.a,x,y,n,p.yaw,p.sc,k,ph,p.mf?p.wm:p.w,dq,hy,p.carry,p)}
 /* on the plaza and the ramps, south of n 455, a share of those on Olympic Way is not to be seen (th 4), on match days. They go and come only where nobody looks, or so far off that nobody can tell */
 function thinned(p,i){if(p.ld)return;/* whoever leads a party decides for all of it, and only when none of them is to be seen: nobody walks on without their child */
  const w=p.mf&&(p.l?p.rp:p.n<455)?1:0;if(w===p.hid)return;let e=i+1;while(e<NP&&people[e].ld===p)e++;

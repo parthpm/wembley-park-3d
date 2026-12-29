@@ -377,6 +377,15 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
      float stripe=mix(pow(hi,96.),pow(broad,38.)*.133,thin);
      light=vec3(.94,.96,1.)*uAmb*(.088+.93*dome);
      light+=uSunC*(.016*sun+.66*stripe);
+     if(vPos.z< -760.){
+      // On the double rail at the station the reflection runs from
+      // granite through the dark horizon to a long band of clear sky.
+      // Fade that band when the whole tube is a couple of pixels wide.
+      float band=1.-smoothstep(.035,.22+thin*.48,abs(R.y-.30));
+      float glint=1.-smoothstep(.07,.39,abs(R.y+.79));
+      vec3 reflected=uAmb*(vec3(.43,.50,.60)*band+vec3(.24,.22,.195)*glint);
+      light+=reflected*(1.-thin)*(1.-uNight);
+     }
      // The narrow gold stripe is the stair in the lower hemisphere
      // of the brushed steel. Above the horizon it reflects the sky.
      light+=vec3(.137,.074,.025)*uNight*(.28+1.03*(1.-dome));

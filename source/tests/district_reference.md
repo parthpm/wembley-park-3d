@@ -4,6 +4,8 @@ The photographs linked here are visual references. The buildings, fittings and s
 
 ## From the station to the stadium
 
+The [station photograph in the stadium guide](https://wembleypark.com/attractions/wembley-stadium/) is useful for comparing the grey granite and the highlights on the railings. Inspect the risers at the foot of the stairs. Move sideways, checking that bright reflections follow the tubular steel and that the stone flecks stay fixed to the steps. The photograph and game have different daylight and exposure.
+
 - At the north end, compare the station canopy, stairs and handrails with [the station in April 2024](https://commons.wikimedia.org/wiki/File:Wembley_Park_station_2024-04-15.jpg) and the silver lower return of the bridge screen with [the forecourt in Geograph 7837500](https://www.geograph.org.uk/photo/7837500).
 - Looking south, check the open balconies, the depth of the piers and the podium rooflines against [Geograph 8003227](https://www.geograph.org.uk/photo/8003227), [Madison](https://www.quintainliving.com/madison) and [Alameda](https://www.quintainliving.com/alameda).
 - The [London Travel Geek photographs](https://github.com/RRM1000/london-travel-geek/tree/HEAD/src/assets/articles/wembley-stadium-arena-guide) show the approach in overcast and clear weather. Use `olympic-way-matchnight.jpg` for the arch against cloud, `olympic-steps.jpg` for the screen towers, railings and bollards, and `novotel-london-wembley.jpg` for the hotel canopy, revolving door and planters.
@@ -11,6 +13,9 @@ The photographs linked here are visual references. The buildings, fittings and s
 To check a lamp mast without knowing the camera's zoom, divide its apparent width by the distance between the centres of the pair on the same image row. Choose a row clear of the clamps. The [2023 Challenge Cup view](https://commons.wikimedia.org/wiki/File:2023_Challenge_Cup_Final_Wembley_Stadium_from_Olympic_Way_02.jpg) gives 19/867 pixels at row 220 in a 960-pixel-wide image. The [Euros view](https://wembleypark.com/media/images/The_UEFA_Euros_in_.2e16d0ba.fill-1200x800.jpegquality-60.jpg) gives 15/688 at row 460 in a 1,200-pixel-wide image. At the model's usual spacing of 16.8 m, both suggest a shaft diameter of about 0.37 m. A two-pixel difference in selecting the edges changes the estimate by 4–5 cm. Perspective and lens distortion add uncertainty. The steel shaft, flange, service hatch, clamps and collision radius share one radius parameter.
 
 ## Street level
+
+- Look past the first two trees on the [BOXPARK approach](https://wembleypark.com/attractions/boxpark-wembley/). Check how much of the ground floor shows below the branches and where the EAST END sign sits relative to the first balcony.
+- Check the temporary serving table in front of Bread Ahead against the outdoor photograph in the [neighbourhood guide](https://wembleypark.com/live/wembley-park-neighbourhood-guide/). Look for the fabric edge, trays, parasol and planting. The shop layout can change with the season.
 
 - For the two lines of barriers near Engineers Way, [Geograph 8166086](https://www.geograph.org.uk/photo/8166086) shows a raised stone end to each block. Look along either bevel to check that the corner closes at the top. The grain size and surface finish are estimates.
 

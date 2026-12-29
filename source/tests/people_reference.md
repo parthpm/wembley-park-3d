@@ -23,3 +23,13 @@ Look north from the lower landing, slightly west of the centre rail. Compare hea
 ## Scarves at close range
 
 Check near the FA Cup banners on Olympic Way. As a fan dips their head, the front fold should stay on the collar, below their lips. The two knitted ends should move separately on the chest. A supporter lifting a scarf in both hands uses a different attachment. Run `node source/tests/people_scarves.mjs` to compare the three neck meshes against the measured lip lines and skeletons at five head pitches. This is a vertical clearance check in the rest pose with a nod. It cannot detect every collision in motion, especially with a turn of the head.
+
+## Arms and pockets
+
+Stand slightly to one side of the fans near BOXPARK and watch through a complete walking cycle, a turn and a pause. The wrists should follow the hips during a weight shift. A coat can have one or two hands resting at its pockets. Look for a free swing with short sleeves. Check people holding a phone or cup, particularly supporters who changed into their team colours. On a rainy day the umbrella takes priority.
+
+Run `node source/tests/people_pockets.mjs` for the wardrobe, gestures, arm selection and the corresponding shader convention. A free arm with no other recording uses a signed angle. Check the nearby and distant models during a slow approach. The test covers pose selection, so use the rendered view to check silhouettes and the motion of fingers against clothing.
+
+## Hair
+
+Look down slightly on the front of a light-haired person's head. Follow a lock from the brow across the crown. The strand colour should keep a direction through the point where the old azimuthal coordinates met. The side part varies with the person. Compare the back and temples too, then lower the camera and check that eyes, brows and hats still have their own surfaces.

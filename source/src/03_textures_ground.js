@@ -303,7 +303,9 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
     float y=(vW.y-2.15)/R_,k=ceil(y-.032),l=mod(t+.001,14.*T_+1.6);
     bool tread=abs(N.y)>.45;
     kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));
-    l0=tint*(tread?.65:.78);
+    // The deck material multiplies everything by warm paving stone.
+    // Counter that cast on the station's pale, exposed granite.
+    l0=tint*(tread?vec3(.72,.79,.905):vec3(.865,.97,1.195));
     if(!tread){
      ${/* Geograph 7991766. The darkest marks run down a small part
          of a joint, with a ragged edge in the exposed aggregate. */''}
@@ -316,12 +318,20 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
      float tile=(s*1.52+.93*mod(k,2.))/1.86+.5;
      vec2 at=vec2(floor(tile),k);
      float which=hi(at),u=fract(tile)-.5;
-     float grain=vn(vec2(s*67.,y*9.)),coarse=vn(vec2(s*19.,y*2.));
-     float width=.008+.067*which*which;
-     float d=abs(u+.016*(grain-.5))+.015*(1.-fract(y));
-     float streak=(1.-smoothstep(width,width+.009+footprint,d))*smoothstep(.22,.58,which);
-     float close=1.-smoothstep(.011,.049,footprint);
-     l0*=(1.-.69*streak)*(.86+.28*coarse+.44*(grain-.5)*close);
+     // Rotate the mineral grain off the slab axes. Use metres for
+     // both components so that the aggregate is the same size
+     // along and up each riser, around four millimetres.
+     vec2 faceMetres=vec2(s,vW.y-2.15);
+     float grain=vn(mat2(224.,97.,-97.,224.)*faceMetres);
+     float coarse=vn(mat2(29.,-7.,7.,29.)*faceMetres);
+     float width=(.005+.052*which*which)*(.66+.65*coarse);
+     float d=abs(u+.021*(grain-.5)+.022*(coarse-.5))+.024*(1.-fract(y));
+     float streak=(1.-smoothstep(width,width+.022+footprint,d))*smoothstep(.39,.76,which);
+     float close=1.-smoothstep(.0026,.0077,footprint);
+     // Dense quartz and dark inclusions break up the joint marks
+     // near the foot of the steps. Average them out up the flight.
+     float fleck=clamp((grain-.5)*1.55,-.54,.68);
+     l0*=(1.-.48*streak)*(.86+.28*coarse+fleck*close);
     }
     l1=vec3(s*1.52+.93*mod(k,2.),tread?mod(l,T_):fract(y)*R_,k);
     lB=tread?1.:0.;lA=l-13.*T_;lM=T_;dk=.77;dv=.87;}

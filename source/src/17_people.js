@@ -81,7 +81,9 @@ const pplAmbient=(A,g,l)=>{
 const PD=window.WPPL,PZ_=await inflate(PD.z),psub=([a,n])=>PZ_.subarray(a,a+n),PFC=(taken('faces')||PK.pic(psub(PD.fc))).catch(()=>PK.pic(psub(PD.fc))),CLIP={},PB={KB:BONEK.KB,
  /* arms on their own: whoever walks or stands can have either arm from one of these rows, or from any moment of another recording, while legs and trunk go on (arms() in 17a_crowd.js).
     For the arm on the right; the left one is its mirror unless it has a line of its own. Where the wrist is, where the fingers point, where the palm looks, where the elbow points, how far the fingers are shut. Metres for hips at 0.92: ahead, up, out */
- ARM:[[[.022,.985,.172,.12,-.90,-.42,0,0,-1,-1,-.1,.30,0]],/* 0 jacket pocket */[[.040,.925,.168,.20,-.93,-.30,0,0,-1,-1,-.1,.28,0]],/* 1 trouser pocket */
+ // Rest a thumb at the edge of a pocket. Aim the fingers along the panel
+ // instead of through it, with separate targets for the two widths of hip.
+ ARM:[[[.056,1.033,.231,.115,-.97,-.098,0,0,-1,-1,-.1,.30,.042]],/* 0 jacket pocket */[[.067,.962,.229,.12,-.98,-.077,0,0,-1,-1,-.1,.28,.05]],/* 1 side pocket */
   [[.165,1.235,.150,.12,.80,-.55,-1,.1,-.1,-.05,-1,.55,.21]],/* 2 at the strap on the shoulder */
   [[.232,1.215,-.115,-.42,.10,-1,-1,-.1,0,.18,-1,.25,.2],[.195,1.165,-.120,-.12,.28,-1,-1,0,-.1,.18,-1,.25,.12]],/* 3 folded */
   [[.225,1.010,.055,.30,-.25,-1,-1,-.1,-.2,-.25,-1,.65,.35],[.250,1.035,.035,.25,-.35,-1,-1,-.1,-.2,-.25,-1,.65,.30]],/* 4 one hand in the other, in front */
@@ -109,7 +111,7 @@ await WEAR.up;const BO=await Promise.race([taken('bodies')||Promise.reject(),new
     roll=(ax,u,v)=>new Q().setFromAxisAngle(ax,Math.atan2(new V3().crossVectors(u,v).dot(ax),u.dot(v)));
    for(let b=0;b<BN;b++){const o=(f*BN+b)*4,w=A.W;mul(S0,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);if(!b){P0[0]=uh(D_[h0]);P0[1]=uh(D_[h0+1])+.9;P0[2]=uh(D_[h0+2])}else v3(Hd,b).sub(v3(Hd,PAR[b])).applyQuaternion(new Q().fromArray(S0,PAR[b]*4)).add(v3(P0,PAR[b])).toArray(P0,b*3)}
    PB.ARM.forEach((L,n)=>{S.set(S0);P.set(P0);
-    for(const s of[0,1]){const t=L[s?0:L.length-1],e=s?1:-1,b=7+s*4,F1=22+s*15,V=i=>new V3(t[i],t[i+1],e*t[i+2]),put=(j,q)=>q.multiply(new Q().fromArray(S,j*4)).toArray(S,j*4),H=v3(Hd,b+2),d0=v3(Hd,F1+6).sub(H).normalize(),n0=new V3().crossVectors(d0,v3(Hd,F1+3).sub(v3(Hd,F1+12))).normalize();if(n0.dot(new V3(0,-.5,-e))<0)n0.negate();n0.addScaledVector(d0,-n0.dot(d0)).normalize();
+    for(const s of[0,1]){const t=L[s?0:L.length-1],e=s?1:-1,b=7+s*4,F1=22+s*15,V=i=>new V3(t[i],t[i+1],e*(i===0&&n<2&&a.g==='f'?.202:t[i+2])),put=(j,q)=>q.multiply(new Q().fromArray(S,j*4)).toArray(S,j*4),H=v3(Hd,b+2),d0=v3(Hd,F1+6).sub(H).normalize(),n0=new V3().crossVectors(d0,v3(Hd,F1+3).sub(v3(Hd,F1+12))).normalize();if(n0.dot(new V3(0,-.5,-e))<0)n0.negate();n0.addScaledVector(d0,-n0.dot(d0)).normalize();
      const A0=v3(P,b),E0=v3(P,b+1),W0=v3(P,b+2),l1=E0.distanceTo(A0),l2=W0.distanceTo(E0),T_=n===9?new V3(a.hg.nx+.073*a.hg.S,a.hg.ny+.12*a.hg.S,.062*a.hg.S):V(0).multiplyScalar(k),u=T_.clone().sub(A0),r=Math.min(u.length(),(l1+l2)*.997);u.normalize();T_.copy(A0).addScaledVector(u,r);const p=V(9);p.addScaledVector(u,-p.dot(u)).normalize();const x=(l1*l1-l2*l2+r*r)/(2*r),E=A0.clone().addScaledVector(u,x).addScaledVector(p,Math.sqrt(Math.max(0,l1*l1-x*x)));
      const q1=arc(E0.clone().sub(A0),E.clone().sub(A0)),fo=T_.clone().sub(E).normalize(),q2=arc(W0.clone().sub(E0).applyQuaternion(q1),fo);put(b,q1.clone());put(b+1,q2.multiply(q1));
      const d=V(3).normalize(),N=V(6);N.addScaledVector(d,-N.dot(d)).normalize();const q3=arc(d0,d);q3.premultiply(roll(d,n0.clone().applyQuaternion(q3),N));
@@ -209,7 +211,7 @@ void bone(int b,int a,int fa,int fb,float fr,vec3 v,vec3 n,float w,inout vec3 P,
  float wa=0.;if(ar>0){wa=floor(aY.w)/32.;r=texelFetch(tB,o+ivec2(0,ar),0);ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);p=mix(p,texelFetch(tB,o+ivec2(1,ar),0).xyz-texelFetch(tB,e+ivec2(0,ar),0).xyz+mix(texelFetch(tB,e+ivec2(0,fa),0).xyz,texelFetch(tB,e+ivec2(0,fb),0).xyz,fr),wa);q=normalize(mix(q,dot(q,r)<0.?-r:r,wa));}vec3 h=texelFetch(tB,o+ivec2(0,${F}),0).xyz;gQ+=w*(dot(q,gQ)<0.?-q:q);
  v-=h;vec3 t=2.*cross(q.xyz,v);v+=q.w*t+cross(q.xyz,t);t=2.*cross(q.xyz,n);n+=q.w*t+cross(q.xyz,t);if(b==4||b==5){float gp=(sin(uTime*.31+aB.w*41.)*.07+(fract(aB.w*17.3)-.45)*.16-.11*max(0.,sin(uTime*7.2))*smoothstep(.80,.92,sin(uTime*.37+aB.w*61.))-.012*floor((aI.z+4.)*.125)/* looking down at something */)*(b==5?1.:.35),cg=cos(gp),sg=sin(gp);v=vec3(v.x*cg-v.y*sg,v.x*sg+v.y*cg,v.z);n=vec3(n.x*cg-n.y*sg,n.x*sg+n.y*cg,n.z);float hy_=aI.z-8.*floor((aI.z+4.)*.125),A=b==5?hy_:hy_*.4,c=cos(A),s=sin(A);v=vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);n=vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s);}
  vec3 z=v+p;
- if(aL||aR){float A=av_-float(ar)*10.;if(abs(A)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).xy,texelFetch(tB,e+ivec2(0,fb),0).xy,fr),d=z.xy-S;float c=cos(A),s=sin(A);z.xy=S+vec2(d.x*c-d.y*s,d.x*s+d.y*c);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);}float I=fract(aY.w);I=(I>.5?(aL?0.:1.-I):(aL?I:-I))*(1.-wa);if(abs(I)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).yz,texelFetch(tB,e+ivec2(0,fb),0).yz,fr),d=z.yz-S;float c=cos(I),s=sin(I);z.yz=S+vec2(d.x*c+d.y*s,d.y*c-d.x*s);n=vec3(n.x,n.y*c+n.z*s,n.z*c-n.y*s);}z.z+=(aL?-1.:1.)*max(aX.y,-.2)*.030;}
+ if(aL||aR){float A=av_-float(ar)*10.;if(abs(A)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).xy,texelFetch(tB,e+ivec2(0,fb),0).xy,fr),d=z.xy-S;float c=cos(A),s=sin(A);z.xy=S+vec2(d.x*c-d.y*s,d.x*s+d.y*c);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);}float I=aY.w<0.?1.+aY.w:fract(aY.w);I=(I>.5?(aL?0.:1.-I):(aL?I:-I))*(1.-wa);if(abs(I)>.003){ivec2 e=o+ivec2((aL?7:11)*2-b*2+1,0);vec2 S=mix(texelFetch(tB,e+ivec2(0,fa),0).yz,texelFetch(tB,e+ivec2(0,fb),0).yz,fr),d=z.yz-S;float c=cos(I),s=sin(I);z.yz=S+vec2(d.x*c+d.y*s,d.y*c-d.x*s);n=vec3(n.x,n.y*c+n.z*s,n.z*c-n.y*s);}z.z+=(aL?-1.:1.)*max(aX.y,-.2)*.030;}
  P+=w*(z+vec3(0.,.9,0.));N+=w*n;}
 `,BODYV=near=>`vT=aT;vB=aB;vR=vec4(rp,rn.x);vA=aI.w;int fa=int(aI.x),av=int(aI.w+.5);float fr=fract(aI.x);vN0=rn;{float q=fract(aT.w+.0005)-.0005;vX=vec4(aX.x+floor(aY.y+.5)*16.,aY.x,q<.004?1.:q<.495?q/.49:-(q-.5)/.49,aX.y);}vBd=0.;
  {// build: narrow or broad, with a stomach. Moved by position, never by normal, so seams stay shut
@@ -319,7 +321,9 @@ vec3 rp=position,rn=normal;vC=floor(aC);{float ao=fract(aC*32.)*1.6;vShade=vec2(
  // Fingers reach below the hip in bind pose. Blend hips and knees only
  // between the arms. A hard cut at .98 m used to shear fingertips by 4 cm.
  if(cw>0.){float g=clamp(w2_*1.9,-1.,1.),S_=uFc[av].w,r=rp.y/S_,z_=rp.z/S_,sl=sign(rp.z),ar=smoothstep(.17,.25,abs(z_))*smoothstep(.70,.85,r),lg=(1.-smoothstep(.86,1.00,r))*(1.-smoothstep(.24,.32,abs(z_)));g*=(1.5-.5*g*g)*cw*(.6+.4*fract(aB.w*7.7));float s0=fract(aB.w*19.3)-.5;
-  float dz=mix(mix(.050,.012,smoothstep(.95,1.45,ps)),.012,ar)*mix(1.,smoothstep(.06,.86,r),step(r,.98)),zc=clamp(PP.z/S_,-.2,.2);PP.z+=S_*g*dz;PP.y+=S_*g*zc*(.09*exp(-pSq((r-.98)/.13))*(1.-ar)-.10*max(ar,smoothstep(1.10,1.45,ps)*smoothstep(.84,1.10,r)));
+  // The loose hand hangs beside the hip and goes with it as weight
+  // shifts. A grip, linkage or gesture follows the shoulder as before.
+  float dz=mix(mix(.050,.012,smoothstep(.95,1.45,ps)),.012,aY.w<0.?0.:ar)*mix(1.,smoothstep(.06,.86,r),step(r,.98)),zc=clamp(PP.z/S_,-.2,.2);PP.z+=S_*g*dz;PP.y+=S_*g*zc*(.09*exp(-pSq((r-.98)/.13))*(1.-ar)-.10*max(ar,smoothstep(1.10,1.45,ps)*smoothstep(.84,1.10,r)));
   PP.x+=S_*lg*(max(0.,-sl*g)*.085*exp(-pSq((r-.50)/.19))+cw*sl*s0*.13*(1.-smoothstep(.10,.88,r)));PP.z+=S_*lg*cw*sl*.022*(1.-smoothstep(.10,.88,r));}
  // Tilt each sole with the paving under it, letting the leg above the shin
  // keep its recorded pose. Follow the same slopes as the contact shadows.
@@ -598,9 +602,32 @@ vec4 f0=texelFetch(tF,ivec2(gl_VertexID*2,int(aI.w+.5)),0),f1=texelFetch(tF,ivec
   float lh=mix(1.,value,mixRaw);
   vec3 tone=hairTone(vB.z,source,sd);
   gHc=vn(hp+sd*9.);gHf=vn(hp*vec2(4.2,1.5)+sd*3.);
-  float reflection=.28+1.47*gSt;
-  float locks=(.50+1.04*gHc)*(.70+.60*gHf);
+  // At the crown, the azimuth of the head packs every strand through
+  // one point. Cross over to a combed field in rest space. Blend the
+  // sampled shades, never the angles on either side of the back seam.
+  float comb=smoothstep(.083,.132,q.y-Fc.x)*(1.-.62*smoothstep(.061,.10,q.x-Fc.y+.116));
+  if(comb>.001){
+   float sidePart=fract(sd*17.1)-.5;
+   vec2 tuft=q.xz-vec2(Fc.y-.116,.060*sidePart);
+   float sweepDir=sign(sidePart);
+   float sweep=sweepDir*(.10+.78*abs(sidePart));
+   float u0=tuft.y+tuft.x*(sweep-1.56*tuft.x)-.08*tuft.y*tuft.x;
+   // Comb the locks back from the brow, with a small bend by the part.
+   vec2 strand=vec2(u0*1.89,tuft.x-sweep*tuft.y);
+   vec4 combed=texture2D(tHa,strand*vec2(4.8,3.7)+sd*3.4);
+   float bundle=vn(strand*vec2(32.,10.)+sd*23.);
+   gSt=mix(gSt,combed.r,comb);
+   gTl=mix(gTl,(combed.b-.5)*1.02,comb);
+   gHc=mix(gHc,bundle,comb);
+   gHf=mix(gHf,.42*combed.g+.29*combed.b+.14,comb);
+  }
+  float reflection=.36+1.31*gSt;
+  float locks=(.65+.74*gHc)*(.78+.44*gHf);
   float root=1.-.18*smoothstep(.046,.118,q.y-Fc.x);
+  if(gCd>.5&&Fc.z>.9){
+   float temple=q.y-Fc.x+.20*(q.x-Fc.y+.01)+.013*(gSt-.5);
+   root*=.62+.38*smoothstep(.034,.11,temple);
+  }
   vec3 strands=tone*lh*reflection*locks*root*(1.-.21*uWet);
   // At a half-covered temple, dye the skin first and lay the hair on
   // once. Two separate partial recolours left a bright line of undyed

@@ -5,6 +5,7 @@ import sys
 s=open('../index.html').read();i=s.index('<script type="module">')+22;open(sys.argv[1],'w').write(s[i:s.rindex('</script>')])
 P
 node --check "$T" && echo syntax ok || exit 1
+node tests/shader_names.mjs && echo shader names ok || exit 1
 # a merge can be clean and still use a name or an element that the other side took out: the page would stop while loading
 node --expose-internals names.cjs src </dev/null && echo names ok || exit 1
 # every file the page asks for is in data/

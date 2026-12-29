@@ -42,6 +42,10 @@ const THREE=runInNewContext(load('../../data/renderer.js')+'\nWPRenderer',{conso
 const {toHalfFloat,fromHalfFloat}=THREE.DataUtils;
 for(const phone of [true,false]){
  const {kinds,storePlant,leafSet,NO,N,packVT,grown}=Function('mobile','LITE','THREE','V3','lerp','clamp',code)(phone,+phone,THREE,THREE.Vector3,THREE.MathUtils.lerp,THREE.MathUtils.clamp);
+ // At BOXPARK's East End, keep the foliage over people's heads
+ // without moving the tree pit or changing the surveyed height.
+ const entrance=kinds[entranceTree.v][0];
+ assert(entrance.cl*entranceTree.h>=2.4&&entrance.cl*entranceTree.h<2.7);
  const all=kinds.map(([s,id])=>leafSet(s,id,0,s.q?N[0]:NO[0]));
  const full=packVT(all),split=packVT(all.map((a,i)=>i>=16?a:[]));
  let collapsed=0;

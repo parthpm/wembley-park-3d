@@ -24,7 +24,7 @@ function plantAvenue(a){
  const rows=[
   [2,7.5,1.02],[3,7.8,.99],[4,8.2,1.06],[0,8.4,1.01],[5,8.8,1.03],[1,8.3,.93],
   [3,8.1,1.04],[0,8.6,.92],[2,8.2,.96],[4,8.7,.98],[1,8.2,1.05],
-  [3,8.8,.99],[5,8.6,1.06],[0,8.2,.98],[4,8.3,1.03],[2,8.1,.95],
+  [3,8.8,.99],[5,8.6,1.06],[2,8.2,.98],[4,8.3,1.03],[2,8.1,.95],
   [5,8.6,1.01],[3,8.1,.98],[1,8.2,1.02],[2,8.6,.94],[4,8.3,1.01],[0,8.7,.96],
   [5,8.4,.99],[3,8.2,.95]
  ];
@@ -42,7 +42,9 @@ function plantAvenue(a){
   t.v=16+habit;t.w=t.h*width;
   // BOXPARK East End. In the spring photograph the near tree's
   // leader reaches into the letters. Its narrow side branches leave
-  // the outer letters legible. Keep the surveyed trunk and height.
+  // the outer letters legible. The pair over the entrance has the
+  // high branching habit, with clear stems to about 2.5 m. Keep
+  // the surveyed trunk position and the existing total height.
   const eastEnd=t.x===-25.6&&t.n===492.8;
   if(eastEnd)t.w*=.80;
   // Keep the trunk vertical where the avenue is hemmed in by paving.

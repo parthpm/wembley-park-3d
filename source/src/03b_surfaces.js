@@ -10,8 +10,30 @@ FINISH.add('roof',{col:`bool pit=vNw.y<.97&&vNw.y>.2;vec3 dn=normalize(vec3(vNw.
 FINISH.add('bowlroof',{col:'vec2 gg=abs(fract(vW.xz/vec2(4.,9.))-.5);float jj=max(smoothstep(.49-fwidth(vW.x)*.25,.5,gg.x),smoothstep(.494-fwidth(vW.z)*.11,.5,gg.y));diffuseColor.rgb*=1.-.22*jj;diffuseColor.rgb*=.80+.3*fbm(vW.xz*.12);diffuseColor.rgb*=mix(vec3(1.),surfA(3.,vW.xz/4.),.5);if(!gl_FrontFacing)diffuseColor.rgb*=.5;',emis:/* after dark lamps on the cornice shine up the skirt, one in every bay between the posts of the lattice, which stands black before it (photograph 4c) */`if(uNight>.01&&vW.y>47.4&&vW.y<66.){float rh=vW.y-47.4,rt=atan(-vW.z-10.,vW.x),rs=sin(rt),re=58.6+6.*rs*rs,ru=(rt-(${(Math.PI/2+6/144).toFixed(5)}))*15.27887,rf_=(fract(ru+.5)-.5)*9.7,rw=1.1+.42*rh,rk=(.15+vn(vec2(ru*1.3,3.5)))*mix(1.,.72+.45*step(.38,fract(vW.y/.62)),clamp(1.6-fwidth(vW.y)*5.,0.,1.));totalEmissiveRadiance+=vec3(1.,.97,.86)*uNight*(.080+.26*diffuseColor.r)*rk*(.22+1.9*exp(-rf_*rf_/(rw*rw))/(1.+.012*rh*rh))*smoothstep(47.5,48.6,vW.y)*smoothstep(re+.4,re-.6,vW.y);}`});
 // weathered concrete: board texture, rain streaks from the coping, algae low down, a stained joint every few metres
 FINISH.add('concrete',{vis:1,col:'gvis=roofed();vec3 fn=normalize(vNw);vec2 fp=abs(fn.y)>.86?vW.xz:vec2(dot(vW.xz,vec2(-fn.z,fn.x)),vW.y);float fu=fp.x;bool teal=diffuseColor.g>diffuseColor.r*1.25;vec3 fa=surfA(1.,fp/2.6);diffuseColor.rgb*=mix(vec3(1.),vec3(dot(fa,vec3(.333))),teal?.25:.85);float fs=vn(fp*vec2(2.6,.22));diffuseColor.rgb*=1.-(teal?.18:.42)*smoothstep(.52,.86,fs);diffuseColor.rgb*=.86+.26*fbm(fp*vec2(.5,.9));float fj=abs(fract(fu/(teal?2.4:5.2))-.5)*(teal?2.4:5.2);diffuseColor.rgb*=1.-.55*smoothstep(.03+fwidth(fu),.01,fj);if(!teal)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.065,.03),.35*smoothstep(3.2,1.4,vW.y)*smoothstep(.4,.7,fbm(fp*vec2(.8,1.6)+9.)));diffuseColor.rgb*=1.-.3*uWet;',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.3;'});
-// the arena: concrete painted white and kept clean (photograph of March 2016): a trace of grey below the edges, board marks, a little dirt at the foot
-FINISH.add('arena',{col:'gvis=wallVis(vW+vNw,vNw);float au=vW.x+vW.z,ag=max(vW.y<15.35?15.3-vW.y:min(30.15,31.05-.28*abs(vW.z+230.2))-vW.y,0.);gvis*=1.-.35*exp(-ag*.9)*(1.-uNight);diffuseColor.rgb*=vec3(.965,.965,.955)*(.95+.08*fbm(vec2(au,vW.y*.35)*.6));diffuseColor.rgb*=1.-(.07*smoothstep(.20,.95,vn(vec2(au*5.3,ag*.22))*.6+vn(vec2(au*13.,ag*.5))*.4)*exp(-ag*.38)+.03*smoothstep(.45,.85,vn(vec2(au*2.1+7.,vW.y*.16)))+.04*exp(-ag*1.6)+.12*smoothstep(1.3,.0,vW.y-5.2+.8*vn(vec2(au*1.7,3.))))*vec3(.96,1.,1.07)*step(abs(vNw.y),.5);diffuseColor.rgb*=1.-.05*step(.5,fract(vW.y*3.3))*smoothstep(60.,20.,length(vW-cameraPosition));diffuseColor.rgb*=(1.-.15*uWet)*(1.-.86*uNight);',vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*(lampAt(vW.xz+vNw.xz*2.)*uNight*.20*exp(-max(vW.y-6.,0.)*.5)+uplit(vW,normalize(vNw))*uNight);'});
+// The concrete of the Empire Pool. Water runs off the sloping gable
+// coping, the straight parapet and the canopy at three separate heights.
+// See Wembley_Arena_2024-04-15.jpg on Wikimedia Commons, looking north.
+FINISH.add('arena',{col:`
+ gvis=wallVis(vW+vNw,vNw);
+ float au=vW.x+vW.z,ad=length(vW-cameraPosition);
+ float cap=30.15-.279*max(abs(vW.z+230.2)-3.3,0.);
+ float ag=max((vW.x< -175.&&vW.y>15.35?cap:vW.y<7.30?7.28:15.30)-vW.y,0.);
+ gvis*=1.-.35*exp(-ag*.9)*(1.-uNight);
+ float board=fbm(vec2(au*.60,vW.y*.20));
+ float damp=vn(vec2(au*2.1+7.,vW.y*.16));
+ float wash=vn(vec2(au*6.6,ag*.21));
+ float trail=vn(vec2(au*16.2,ag*.72));
+ float age=smoothstep(.38,.82,.52*wash+.48*trail);
+ float stain=(.12+age*.64)*exp(-ag*(1.9+3.2*damp))+.13*age*exp(-ag*.72);
+ stain+=.085*smoothstep(.53,.92,damp)+.23*(1.-smoothstep(0.,1.2,vW.y-5.2+.8*wash));
+ float atWall=1.-step(.5,abs(vNw.y));
+ // Faint horizontal board joins give way to the runoff at street scale.
+ float seam=abs(fract(vW.y*3.3+.024*wash)-.5);
+ float join=(1.-smoothstep(.005,.048,seam))*(1.-smoothstep(12.,36.,ad));
+ diffuseColor.rgb*=vec3(1.,.988,.958)*(.94+.10*board);
+ diffuseColor.rgb*=(1.-(stain*vec3(.96,1.,1.075)+join*.15)*atWall);
+ diffuseColor.rgb*=(1.-.15*uWet)*(1.-.86*uNight);
+`,vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*(lampAt(vW.xz+vNw.xz*2.)*uNight*.20*exp(-max(vW.y-6.,0.)*.5)+uplit(vW,normalize(vNw))*uNight);'});
 // station and lineside: painted steel; soffits and rooms under their own lights; rainscreen panels; green-tinted glass that mirrors the street
 // Powder coat wears at the base and on the seam. In a low sun the
 // streaks run down the shaft, while scuffs run across the finish.
@@ -127,7 +149,7 @@ FINISH.add('steplight',{col:`
 `});
 /* finishM(k, colour, roughness, metalness, o): a surface of the family. All pieces are written out once, on first use */
 const finishM=(k,c=0xffffff,r=.8,mt=0,o={})=>{const m=M(c,r,mt,{side:2,vertexColors:true,map:WHITE1,...o}),pick=(key,f)=>FINISH.list.map((e,i)=>e[key]?`if(uKd==${i}){${f?f(e):e[key]}}\n`:'').join('');m.userData.k='finish';m.userData.u={uKd:{value:FINISH[k]}};
- if(!finishM.f)finishM.f={'color_fragment':'#include <color_fragment>\nfloat gvis=1.,fR=0.;\n'+pick('col'),'roughnessmap_fragment':'float roughnessFactor=roughness;\n'+pick('rough'),'aomap_fragment':`if(${FINISH.list.map((e,i)=>e.vis?'uKd=='+i:'').filter(Boolean).join('||')}){${VIS}}${/* the arena's white keeps its shape by day: how steeply the sun meets a wall shows, and what it does not reach is darker with sky blue in it (photograph 5a: 202/209/220 beside 240); near white the camera curve would press that together */''}if(uKd==${FINISH.arena}){vec3 pk=vec3(.3,.6,.1);float pw=smoothstep(.50,.70,dot(diffuseColor.rgb,pk))*(1.-uNight)*(1.-.6*uSK.w),pl=smoothstep(.10,.85,dot(reflectedLight.directDiffuse,pk)/(dot(diffuseColor.rgb*uSunC,pk)*.318+1e-4));reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.34,.42,.54),vec3(.88),pl),pw);reflectedLight.directDiffuse*=mix(1.,mix(.45,.84,pl),pw);}`,'emissivemap_fragment':pick('emis'),'opaque_fragment':pick('out')+'#include <opaque_fragment>'};
+ if(!finishM.f)finishM.f={'color_fragment':'#include <color_fragment>\nfloat gvis=1.,fR=0.;\n'+pick('col'),'roughnessmap_fragment':'float roughnessFactor=roughness;\n'+pick('rough'),'aomap_fragment':`if(${FINISH.list.map((e,i)=>e.vis?'uKd=='+i:'').filter(Boolean).join('||')}){${VIS}}${/* the arena's white keeps its shape by day: how steeply the sun meets a wall shows, and what it does not reach is darker with sky blue in it (photograph 5a: 202/209/220 beside 240); near white the camera curve would press that together */''}if(uKd==${FINISH.arena}){vec3 pk=vec3(.3,.6,.1);float pw=smoothstep(.24,.40,dot(diffuseColor.rgb,pk))*(1.-uNight)*(1.-.6*uSK.w),pl=smoothstep(.10,.85,dot(reflectedLight.directDiffuse,pk)/(dot(diffuseColor.rgb*uSunC,pk)*.318+1e-4));reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.386,.40,.427),vec3(.88),pl),pw);reflectedLight.directDiffuse*=mix(1.,mix(.45,.84,pl),pw);}`,'emissivemap_fragment':pick('emis'),'opaque_fragment':pick('out')+'#include <opaque_fragment>'};
  return patch(m,'attribute float aE;varying float vE;varying vec3 vW,vNw;','vE=aE;vW=transformed;vNw=normal;','uniform int uKd;varying float vE;varying vec3 vW,vNw;'+LMG+`/* sky on the side that is looked at: out in the open all of it; under a roof, and on the underside of one, what the sides let in */
 vec3 uplit(vec3 p,vec3 w){${/* the arena after dark, as Wembley Park's own photographs show it. The low front in warm white: two spotlights stand on the canopy at every fin and shine up its sides and the wall beside it; the entrance has none, and under the canopy it is dark. Colour only on the gable: violet from both its ends, soon lost towards the middle and along the sides, where the green of the windows (04) just reaches the wall */''}
  float n=-p.z,b=max(p.y-${hT(-160,230).toFixed(2)},0.),e=abs(n-230.7);vec3 c=vec3(.012,.014,.020),V=vec3(.17,.008,.80);

@@ -5,7 +5,7 @@
     fins 3.465 m apart as in the gable, 15.3 m high; the wall stands 1.25 m behind their edges. The same on both sides of the entrance: four bays with one tall window, then five with two windows one above the other.
     A thin canopy runs through at door height out to the fins' edges, under it glass down to the ground. The entrance is a double bay. At the south end a solid corner with windows round its edge */
  {const top=15.3,ps=3.465,nk=k=>231.2+(k-6)*ps,X=n=>-162.3-.0205*(n-194),D_=1.25,wh=K('#ffffff'),lo=K('#e9e7e0'),K0=-4,K1=16,EN=5,Bx=(xa,xb,na,nb,ya,yb,col)=>OV.box((xa+xb)/2,(na+nb)/2,ya,Math.abs(xb-xa),Math.abs(nb-na),yb-ya,0,col),
-   pane=(xa,na,xb,nb,ya,yb,cx,cy,sd=.4)=>{const k=WALLS.length,L=Math.hypot(xb-xa,nb-na);F.wall(xa,na,xb,nb,ya,yb,{...S(2,'#15191b',L/cx*1.001,(yb-ya)/cy*.999,.95,.95),fc:3,seed:sd},0,yb-ya+1.5/* the shader keeps the last 0.9 m of a wall blank for a parapet: a window has none */);WALLS.length=k},
+   pane=(xa,na,xb,nb,ya,yb,cx,cy,sd=.4)=>{const k=WALLS.length,L=Math.hypot(xb-xa,nb-na);F.wall(xa,na,xb,nb,ya,yb,{...S(2,'#15191b',L/cx*1.001,(yb-ya)/cy*.999,.979,.979),fc:3,seed:sd},0,yb-ya+1.5/* the shader keeps the last 0.9 m of a wall blank for a parapet: a window has none */);WALLS.length=k},
    win=(na,nb,ya,yb,cx,cy,o=0,sd)=>pane(X(na)-D_+.04-o,na,X(nb)-D_+.04-o,nb,ya,yb,cx,cy,sd),
    wall=(na,nb,ya,yb)=>OV.quad([X(na)-D_,ya,-na],[X(nb)-D_,ya,-nb],[X(nb)-D_,yb,-nb],[X(na)-D_,yb,-na],wh),E0=nk(EN),E1=nk(EN+2),Z0=nk(K0),Z1=nk(K1);
   wall(Z0,E0,g-1,top-.18);wall(E1,Z1,g-1,top-.18);wall(E0,E1,11.1,top-.18);
@@ -15,6 +15,31 @@
    if(k>-2){Bx(X(a)-D_,X(a)-.02,nk(k)+.19,nk(k+1)-.19,7.14,7.28,wh);win(a,b,g,7.05,4,5,0,sd+.2)}}
   // the entrance: its own canopy higher up, glass across both bays, a pale beam over the doors
   Bx(X(E0)-D_,X(E0)-.02,E0+.19,E1-.19,11.0,11.14,wh);wall(E0,E1,g-1,11.1);win(E0+.3,E1-.3,g,7.25,6,1,0,.62);win(E0+.3,E1-.3,7.55,11,6,2,0,.31);
+  // At the fins the twin uplights stand on slotted brackets. They are
+  // aimed at the wall, inset from the edge of the shallow canopy. Keep
+  // these small parts in the same concrete/metal batch as the facade.
+  const rim=K('#aaa69d'),body=K('#807c70'),face=K('#34383a'),fix=K('#645f57'),
+   edge=K('#d9d4c9'),silver=K('#b8b9b6'),stepPlate=K('#888985');
+  for(let k=-1;k<K1;k++){
+   if(k===EN||k===EN+1)continue;
+   const n0=nk(k),n1=nk(k+1),n=(n0+n1)*.5,x=X(n),back=x-D_+.065;
+   // Flashing cap and the shadow line where the canopy meets the fascia.
+   Bx(x-D_+.065,x-.045,n0+.21,n1-.21,7.281,7.297,rim);
+   Bx(x-.058,x+.016,n0+.19,n1-.19,7.244,7.29,edge);
+   Bx(x-.04,x+.008,n0+.21,n1-.21,7.211,7.244,fix);
+   for(const t of [-1,1]){
+    const z=n+t*(ps*.5-.37),u=X(z)-.77;
+    Bx(u-.17,u+.09,z-.065,z+.065,7.298,7.34,fix);
+    Bx(u-.135,u+.028,z-.068,z+.068,7.34,7.47,body);
+    Bx(u-.125,u+.018,z-.058,z+.058,7.47,7.482,face);
+    // Pulls at the meeting stiles. The doors in the shadow of the canopy
+    // are set back from the projecting concrete fins.
+    const q=n+t*.092;
+    Bx(back-.009,back+.049,q-.017,q+.017,g+.91,g+1.14,silver);
+    Bx(back-.014,back+.061,q-.028,q+.028,g+1.1,g+1.15,edge);
+   }
+   Bx(back-.012,back+.048,n-1.36,n+1.36,g+.009,g+.057,stepPlate);
+  }
   // the south corner: solid out to the fins' edges, two rows of windows round its edge and along the side, grey at the foot with two glazed doors
   {const s=194.25,xs=X(s),e=Z0-.19;Bx(xs-D_-.1,xs,s,e,g-1,top,wh);OV.quad([x1,g-1,-s],[xs,g-1,-s],[xs,top,-s],[x1,top,-s],wh);
    for(const[y0,y1]of[[9.1,10.9],[12.3,14.1]]){pane(xs+.03,s+.02,X(s+1.75)+.03,s+1.75,y0,y1,3,3,.5);for(const[a,b,c_]of[[-164.15,xs,2],[-168.2,-165.7,3],[-172.1,-169.5,3],[-175.2,-173.6,2]])if(y0>12||a>-165)pane(a,s-.03,b,s-.03,y0,y1,c_,3,.3+a%1*.2)}
@@ -37,7 +62,7 @@
  // gable (same photograph, heights hung from the surveyed roof edge): nineteen steel windows of small panes 3.465 m apart, their sills on one line high above the front range, their heads stepping up under the roof; one slim concrete pier between each two, down to the range's roof
  {const nw=19,w=3.465,wh=K('#ffffff'),X=x1+.05,cp=.4,c0=230.7,sill=18.1,hd=i=>i?27.75-.975*Math.max(0,Math.abs(i-9.5)-.5):19.0,up=(P,x,d)=>P.map(([n,y])=>[x,y+d,-n]);
   OV.quad([X,14,-n0],[X,14,-n1],[X,ev+cp,-n1],[X,ev+cp,-n0],wh);{const[a,b,c_,d]=up(RT,X,cp);OV.quad(a,d,c_,b,wh)}
-  for(let i=0;i<nw;i++){const a=c0+(i-9.5)*w-w/2,b=a+w,l=.46,s=i?sill:18.05;F.wall(X+.06,a+(i?l:.85),X+.06,b-l,s,hd(i),{...S(2,'#15191b',(w-(i?2*l:l+.85))/(i?3.001:5.001),(hd(i)-s)/Math.max(1,Math.round((hd(i)-s)/.97)),.95,.95),fc:3,seed:.1+i*.03},0,hd(i)-s+1.5);WALLS.pop();
+  for(let i=0;i<nw;i++){const a=c0+(i-9.5)*w-w/2,b=a+w,l=.46,s=i?sill:18.05;F.wall(X+.06,a+(i?l:.85),X+.06,b-l,s,hd(i),{...S(2,'#15191b',(w-(i?2*l:l+.85))/(i?3.001:5.001),(hd(i)-s)/Math.max(1,Math.round((hd(i)-s)/.97)),.984,.984),fc:3,seed:.1+i*.03},0,hd(i)-s+1.5);WALLS.pop();
    const t=Math.max(hd(i),i+1<nw?hd(i+1):0)+.1;OV.box(X+.36,b,14.6,.72,.42,t-14.6,0,wh)}
   // a narrow coping along the roof's edge, on the inside of it the drop to the sheets
   const f=up(RT,X-.1,cp),h=up(RT,X+.12,cp),j=up(RT,X+.12,cp-.3);for(let i=0;i<3;i++)OV.quad(h[i],h[i+1],f[i+1],f[i],wh),OV.quad(j[i],j[i+1],h[i+1],h[i],wh),OV.quad([f[i+1][0],f[i+1][1]-cp,f[i+1][2]],[f[i][0],f[i][1]-cp,f[i][2]],f[i],f[i+1],wh)}

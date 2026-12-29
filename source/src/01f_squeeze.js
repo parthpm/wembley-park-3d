@@ -62,13 +62,15 @@ const squeezer=gl=>{const bc=gl.getExtension('EXT_texture_compression_bptc'),as=
 /* === in the town === */
 // On a software rasteriser the encoder competes with the drawing pass
 // for the same CPU. Skipping it saved time but added 939 MiB to a
-// desktop ride. Use that trade only on desktops with room for it.
-// Keep compression on mobile, hardware GPUs and unknown budgets.
+// desktop ride. A software renderer can also serve a touch screen.
+// Only opt out when the browser reports enough RAM and the last load
+// succeeded. After a graphics loss, or on the smallest town, conserve
+// memory. Hardware GPUs and unknown memory budgets keep compression.
 function skipCompression(){
  if(Q.has('nosq'))return true;
  if(Q.has('sq'))return false;
  if(SLO.full)return true;
- if(!SOFTWARE||mobile)return false;
+ if(!SOFTWARE||FAILS>0||LITE>1)return false;
  try{return navigator.deviceMemory>=8}catch{return false}
 }
 const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContext(),Z=squeezer(gl);if(!Z)return null;const I={q:[],on:null,mb:0,saved:0,n:0,back:0,left:0,log:[]},bind=gl.bindTexture,del=gl.deleteTexture,T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY;

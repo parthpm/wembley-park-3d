@@ -1,6 +1,6 @@
 # Wembley Park
 
-The real Wembley Park in London, built to scale in 3D and running in a browser tab. You get a hire bike, a drone and, on match day, a seat at the 2026 FA Cup Final. It is free, and it runs on phones too.
+The real Wembley Park in London, built to scale in 3D and running in a browser tab. Explore on foot, ride a hire bike, fly a drone or take a seat at the 2026 FA Cup Final. It is free, and it runs on phones too.
 
 <a href="https://parthpm.github.io/wembley-park-3d/"><img src="docs/play.svg" alt="Play in your browser" height="56"></a>
 
@@ -37,6 +37,7 @@ The game adjusts the drawing resolution and effects to the device. On a slow gra
 | A / D or mouse | Steer | Turn |
 | Shift | Pedal harder | Faster |
 | B | Switch between game and road assistance | |
+| P | Stop and walk | Land and walk |
 | Space | Hop | Up |
 | C | Hold to look round | Down |
 | Tab | Take off | Land |
@@ -50,7 +51,9 @@ Open the map and select **Live weather** to use the time in London, the position
 
 Your first ride starts with a 250 W motor that tapers off at 15.5 mph. You can still pedal harder or coast downhill. Press <kbd>B</kbd> to switch to the original game speeds of about 28 mph or 39 mph in a sprint. The browser remembers your choice. You can also open a link with [road assistance](https://parthpm.github.io/wembley-park-3d/?assist=road) or [game assistance](https://parthpm.github.io/wembley-park-3d/?assist=game) for one visit.
 
-On a phone, steer with your thumb. Hold **Bike** to change assistance, or tap it to switch views. The match is shown from the television gantry.
+Press <kbd>P</kbd> to brake, park and step off. On foot, use <kbd>W A S D</kbd> to walk, hold <kbd>Shift</kbd> to jog or <kbd>C</kbd> to crouch, and press <kbd>Space</kbd> to jump. Press <kbd>P</kbd> again to return to your parked bike. When you walk away, a green bicycle marks it on the map. You can also press <kbd>E</kbd> beside a cycle stand to ride from there.
+
+On a phone, steer with your thumb. Tap **Walk** to get off and use the stick to walk. Tap **Walk** again to switch views or **Bike** to ride again. Hold **Bike** to change assistance, or tap it to switch views. The match is shown from the television gantry.
 
 ## Run it locally
 

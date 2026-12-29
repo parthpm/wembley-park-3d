@@ -485,7 +485,7 @@ const KIT=(()=>{
  // describe the curvature and the metal fastenings are subpixel.
  for(let low=0;low<2;low++){
    // scarf: a folded strip wound once round the neck, two ends down the chest. Bars, ribs and fringe are drawn by the shader (glow slot -2 along the loop, -3 down an end)
-  {const P=[],ix=[],N=low?12:mobile?20:26,M_=low?5:8;for(let i=0;i<=N;i++)for(let j=0;j<M_;j++){const a=i/N*6.2832,b=j/M_*6.2832,cb=Math.cos(b),sb=Math.sin(b),wr=Math.sin(a*7+b)*.0035+Math.sin(a*3+1)*.003,rx=.013+wr*.6+(j%2)*.0015,ry=.036+Math.sin(a*2)*.004;P.push(Math.cos(a)*(.078+cb*rx+Math.max(0,-sb)*.012)+.004,.030+sb*ry-Math.cos(a)*.030+Math.sin(a*3)*.004+wr,Math.sin(a)*(.082+cb*rx+Math.max(0,-sb)*.012))}for(let i=0;i<N;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_;ix.push(a,b,a+M_,b,b+M_,a+M_)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();add(low?4:0,4,g,0,0,0,1,-2);
+  {const P=[],ix=[],N=low?12:mobile?20:26,M_=low?5:8;for(let i=0;i<=N;i++)for(let j=0;j<M_;j++){const a=i/N*6.2832,b=j/M_*6.2832,cb=Math.cos(b),sb=Math.sin(b),wr=Math.sin(a*7+b)*.0035+Math.sin(a*3+1)*.003,rx=.013+wr*.6+(j%2)*.0015,ry=.036+Math.sin(a*2)*.004;P.push(Math.cos(a)*(.078+cb*rx+Math.max(0,-sb)*.012)+.004,.052+sb*ry-Math.cos(a)*.052+Math.sin(a*3)*.004+wr,Math.sin(a)*(.082+cb*rx+Math.max(0,-sb)*.012))}for(let i=0;i<N;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_;ix.push(a,b,a+M_,b,b+M_,a+M_)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();add(low?4:0,4,g,0,0,0,1,-2);
    // Two tapered folds pressed together at the neck and falling away as
    // the cloth clears the collar. Work from the top so the fringes can
    // swing freely. A distinct ridge continues down each fold to the hem.
@@ -826,7 +826,17 @@ function heldScarf(A,p,x,y,n,c,s,sc,h){
 function carry(A,f,pr,x,y,n,yaw,sc,w,p){const c=Math.cos(yaw),s=Math.sin(yaw),h=w[7],gear=shoulderGear(p,pr);_kr.setFromAxisAngle(_ky,yaw+PST.tw);
  /* what is carried follows the hand and the back as they are drawn, also while one pose turns into another */if(gear&PR_.PACK){jointL(A,0);_kv.set(A.hg.bx*(1+.07*(p&&p.bd||0))-.002-A.hd[9]+(A.g==='f'&&A!==AV[AX.Female_Adult_06]?.148/* a back that curves more: measured over every clip, no air left between it and the sack */:.118),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.premultiply(_kr);kit(1,0,KIT.pc[h*997%8|0],sc)}
  if(!mobile&&p&&(p.cm==='xr'||p.cm==='xk')&&gear&PR_.SCARF)heldScarf(A,p,x,y,n,c,s,sc,h);
- else if(gear&PR_.SCARF){jointL(A,1);_ks.copy(_kp);jointL(A,0);_kp.copy(_ks);/* goes along softly from one pose into the next, or it would sink into the chest of whoever gets up. Wound no tighter behind, but clear of the chest and the stomach in front */const sx=1+(CHEST[A.n]||30)/209;_kv.set(.078*(sx-1),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.multiply(_jr.setFromAxisAngle(_jz,.05+.13*Math.max(0,p.bd||0)));_kq.premultiply(_kr);kit(0,4,KIT.tm[p.team||0],sc*sx,sc,sc,h)}
+ else if(gear&PR_.SCARF){
+  jointL(A,1);_ks.copy(_kp);jointL(A,0);_kp.copy(_ks);
+  // Pin the back of the loop to the collar. Its leading edge falls
+  // across the clavicles, with more give when the chin dips. Keep
+  // the long ends on the chest as the wearer turns to look around.
+  const sx=1+(CHEST[A.n]??30)/209,dip=Math.min(.46,Math.max(0,PST.N||0));
+  _kv.set(.078*(sx-1)+.006,-.043-.058*dip,0).applyQuaternion(_kq);
+  _kp.add(_kv);toWorld(x,y,n,c,s,sc);
+  _kq.multiply(_jr.setFromAxisAngle(_jz,.05+.13*Math.max(0,p.bd||0)));
+  _kq.premultiply(_kr);kit(0,4,KIT.tm[p.team||0],sc*sx,sc,sc,h)
+ }
  if(pr&(PR_.PHONE|PR_.CUP|PR_.BAG|PR_.TOTE)||pr<0){const H=A.hb[1];jointL(A,4);handUp(A,f);handIn(A,f);_kp.z+=PST.h;_kv.copy(H.d).multiplyScalar(.085).addScaledVector(H.n,pr&PR_.PHONE?.028:.034).applyQuaternion(_kq);_kp.add(_kv);const fw=_kp.x;toWorld(x,y,n,c,s,sc);
   if(pr<0){
    // Point the shaft from the actual grip to a spot slightly forward of
@@ -1199,6 +1209,12 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
  }
  // Leave the reaching hand free while the two walkers are beside one another.
  if(p.handPair&&p.handPair.child.kd===1&&!(pr&~(PR_.PACK|PR_.SCARF))&&!p.re&&!MV.wet)return;
+ // Release trouser and coat pocket poses on the approach. Leaving a hand
+ // fixed there lets rising knees break through the palm. arms() eases it back.
+ if(!p.k&&!p.l&&p.gn>760&&p.gn<784&&Math.abs(STN.s(p.gx,p.gn))<10.75){
+  if(L===F||L===F+1)L=0;
+  if(R===F||R===F+1)R=0
+ }
  ARMS[0]=L;ARMS[1]=R}
 const telling=p=>{const L=p.ld||p,u=T/3.7+L.ls*5.3,i=u|0,h=Math.sin(i*12.9898+L.ls)*43758.5453,v=h-Math.floor(h);return u-i<.72&&(p.ld?v>.5&&(v>.75?1:-1)===(p.sd>0?1:-1):v<.42)};
 /* they move there in a third of a second: first out of what they did, then into the next thing */
@@ -1228,6 +1244,37 @@ function castsInView(x,y,n){
  const t=1.45/d.y;
  return camSees(x-d.x*t,y,-n-d.z*t,1.55+t)
 }
+// The station has three flights of fourteen treads. Look out for the next
+// nosing before the feet arrive, lift the eyes on each flat return, and
+// lean further into the climb than the descent. Use the same neck and
+// spine controls as the glasses, hats and carried objects.
+function stationPose(p,x,n,d2,ph,k,pr,hy){
+ if(p.k||p.l||p.sit||p.act||p.rk||p.re||p.tip>.01||p.cv>.01||p.look>T||
+    p.lw>=0||Math.abs(STN.s(x,n))>10.75)return hy;
+ // On Olympic Way p.d is zero. Follow the same direction as walker().
+ const t=STN.t(x,n),h=p.ls%1,v=p.ls*.7361%1,down=!(p.mf?p.hm:p.b);
+ const w=sst(-1.45,-.05,t)*sst(STN.L+1.55,STN.L+.06,t)*sst(1521,729,d2);
+ if(!w)return hy;
+ // Each looks a slightly different distance ahead. The eyes come up
+ // between checks, independently of the alternating weight transfer.
+ const z=t+(down?-1:1)*(.35+.48*h),R=STN.run,L=R+STN.LAND;
+ const q=z-L*clamp(Math.floor((z+.5*STN.LAND)/L),0,2);
+ const flight=sst(-.78,.30,q)*sst(R+.78,R-.30,q);
+ const beat=Math.sin(ph*12.56637+p.ls*.53),scan=sst(.45,.99,Math.sin(T*(.97+h*.73)+p.ls*4.2));
+ const weight=w*(.52+.48*flight);
+ // A linked arm was solved against a fixed point before this adjustment.
+ if(!p.handPair&&!p.bug&&!p.dog)PST.l+=weight*PST.S*((down?.027:.067)+.041*v+.013*beat);
+ if(k!=='wt'&&k!=='tx'&&k!=='wp'&&!(pr>=0&&pr&PR_.PHONE)){
+  const check=w*(.53+.47*flight)*(1.-.56*scan)*(p.chat?.55:1);
+  const pitch=(down?.26+.23*h:.081+.145*h)+.033*beat;
+  PST.N=lerp(PST.N,pitch,check);
+  hy=lerp(hy,(v-.5)*.33,check*.83)
+ }
+ // A loose hand can swing past the outside of the raised thigh. Keep
+ // grips, the independent umbrella control and linked hands unchanged.
+ if(pr>=0&&!p.bug&&!p.dog&&!p.handPair&&PST.I<=.5)PST.I*=1.-.95*w;
+ return hy
+}
 function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2>3969&&behind(p,y,d2)){p.lv=-1;return}if(d2<16){if(atLens(p,x,y,n)){if(p){p.nq=0;p.lv=-1}return}if(p)p.nq=1}if(PHONE&&d2>GOV.crowd*GOV.crowd||d2>16&&!camSees(x,y+.9,-n,d2<3600||VF.on?5:1.4)){if(p)p.lv=-1;return}
  const shadow=d2<3600&&KEPT.on&&mode!=='cine'&&p&&!p.act&&!p.tb&&!(p.lw>=0)&&
   !camSees(x,y+.9,-n,pr<0||p.bug||p.fu>.01?2.1:1.6);
@@ -1249,6 +1296,7 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2
   PST.A=0;if(p.fu>.01){aR=fistUp(p);aL=leftCheer(p,aR)}else if(p.cv>.01&&d2<1000&&!p.sit){const e=p.cv*p.cv*(3-2*p.cv)*q_(d2);PST.A=aR=(p.cam===2?1.86:1.50)*e;aL=p.cam===2?.12*e:1.40*e}else if(pr<0&&!p.act&&!p.sit&&d2<1000){
    aR=umbrellaArm(q_(d2),w[7])
   }}else PST.l=PST.I=PST.h=PST.A=0;
+ if(p&&n>761&&n<783&&d2<1521)hy=stationPose(p,x,n,d2,ph,k,pr,hy);
  if(d2<729&&!shadow)soleGrade(p,x,y,n,yaw,d2);else PST.grade=0;
  const gear=shoulderGear(p,pr),hood=d2<484&&p&&!p.act&&!p.sit&&w[3]===1&&!(gear&PR_.PACK)&&HOOD_CUT.has(A.n)&&
   (w[8]===5&&w[7]*59%1<.64||(w[8]===6||w[8]===7)&&w[7]*73%1<.24||
@@ -1479,11 +1527,11 @@ function weave(p,ca,sa,T,m){const W=WV,L=p.ld||p,X=p.gx,N=p.gn,Y=p.gy;W.p=p;W.vx
  if(p.d0<90&&T-LENS.T<.3&&LENS.L>1.5){/* the strip between the lens and the rider: three rounds that ride along. They turn away who comes from outside; whoever is in the strip already walks out of it, and round a stopped bike as round any other */BKO.vx=LENS.vx;BKO.vn=LENS.vn;for(let k=0;k<3;k++){const q=LENS.L*k*.36;BKO.gx=LENS.x+LENS.c*q;BKO.gn=LENS.n+LENS.s*q;const r=k?.74:.95;if((X-BKO.gx)**2+(N-BKO.gn)**2>r*r&&(k<2||bk.v>.5))hitting(BKO,r)}BKO.vx=BKO.vn=0}
  /* and other cyclists as well */for(const q of CYC.near){const dx=q.x-X,dn=q.n-N;if(dx>6||dx<-6||dn>6||dn<-6)continue;BKO.gx=q.x;BKO.gn=q.n;BKO.vx=Math.cos(q.a)*q.v;BKO.vn=Math.sin(q.a)*q.v;hitting(BKO,q.v<.4?.80+Math.abs(Math.cos(q.a)*sa-Math.sin(q.a)*ca)*.62:.95);BKO.vx=BKO.vn=0}
  if(mode==='walk'||mode==='cine')hitting(ME_,mode==='cine'?1.5:.75);
- if(bk.on&&!BW.mv){// a stopped bike is furniture: curve round whichever end is nearer
+ if((bk.on||mode==='walk')&&!BW.mv){// a stopped bike is furniture: curve round whichever end is nearer
   const q=Math.abs(Math.cos(bk.a)*sa-Math.sin(bk.a)*ca),R=.80+q*.62;BKO.gx=bk.x;BKO.gn=bk.n;hitting(BKO,R);const dx=bk.x-X,dn=bk.n-N,f=dx*ca+dn*sa-(1-q)*.75,l=-dx*sa+dn*ca;if(f>-.3&&f<1.7&&Math.abs(l)<R-.08){W.s=Math.min(W.s,clamp((f-.75)/.9,0,1));if(T>(p.look||0)+5)p.look=T+1.3;/* and whoever has to stop for it steps out to the side: nobody queues behind a bicycle */if(W.t>1.2){W.t=1.2;W.l=l;W.r=R}}}
  if(ab)W.s*=1+clamp(ab,-2,2)*.15;
  if(T-p.rts<6){p.sS=p.rsv;p.sT=T+.5}
- if(W.t<9){if(!(p.sT>T))p.sS=W.l>0?-1:W.l<0?1:p.ls*31%1<.5?1:-1;p.sT=T+1.4;const good=p.sS*W.l<=0,need=good?W.r-Math.abs(W.l)+.05:W.r+Math.abs(W.l);AV_.w=p.sS*clamp(need/Math.max(.9,W.t),.08,.46)}else AV_.w=0;AV_.s=W.s;if(p.d0<420&&mode!=='cine'&&!(p.bT>T))eyeRoom(p,ca,sa,T);/* stuck against something: try the other way. Stuck is who gets nowhere, however fast they would like to go: held off by somebody who stands beside them, people pressed against that person for ever */if((p.va<.12||p.halt)&&p.v>.5&&!p.re&&!(T<p.hu)){p.stk=(p.stk||0)+Math.min(.32,Math.max(PPL_GR.dt,T-(p.sinceWeave||T)));if(p.stk>1.3){/* and give that a fair try before the next */p.stk=-2.5;p.sS=p.esc>T-6||!sq?-(p.sS||1):sq>0?-1:1;p.sT=T+3;p.esc=T+2.2}}else if(!(p.esc>T))p.stk=0;/* wedged in between two who stand: no more pushing, but out to the side where there is more room, and only then on */if(p.esc>T){AV_.w=p.sS*.55;AV_.s=.15}if(p.lane==null&&p.d0<2500&&(p.gT>T||ownWay(p)))roundGroup(p,ca,sa,T);if(bk.on&&!BW.mv&&p.d0<90&&p.lane==null&&Math.abs(p.gy-bk.y)<1.2)roundBike(p,ca,sa,T)}
+ if(W.t<9){if(!(p.sT>T))p.sS=W.l>0?-1:W.l<0?1:p.ls*31%1<.5?1:-1;p.sT=T+1.4;const good=p.sS*W.l<=0,need=good?W.r-Math.abs(W.l)+.05:W.r+Math.abs(W.l);AV_.w=p.sS*clamp(need/Math.max(.9,W.t),.08,.46)}else AV_.w=0;AV_.s=W.s;if(p.d0<420&&mode!=='cine'&&!(p.bT>T))eyeRoom(p,ca,sa,T);/* stuck against something: try the other way. Stuck is who gets nowhere, however fast they would like to go: held off by somebody who stands beside them, people pressed against that person for ever */if((p.va<.12||p.halt)&&p.v>.5&&!p.re&&!(T<p.hu)){p.stk=(p.stk||0)+Math.min(.32,Math.max(PPL_GR.dt,T-(p.sinceWeave||T)));if(p.stk>1.3){/* and give that a fair try before the next */p.stk=-2.5;p.sS=p.esc>T-6||!sq?-(p.sS||1):sq>0?-1:1;p.sT=T+3;p.esc=T+2.2}}else if(!(p.esc>T))p.stk=0;/* wedged in between two who stand: no more pushing, but out to the side where there is more room, and only then on */if(p.esc>T){AV_.w=p.sS*.55;AV_.s=.15}if(p.lane==null&&p.d0<2500&&(p.gT>T||ownWay(p)))roundGroup(p,ca,sa,T);if((bk.on||mode==='walk')&&!BW.mv&&p.d0<90&&p.lane==null&&Math.abs(p.gy-bk.y)<1.2)roundBike(p,ca,sa,T)}
 /* A bike that stands in the way. The post beside it, the room round the eye and the bike itself each used to say another side, and people danced to and fro before the front wheel for ever. Here one side is chosen, the nearer
    one that is open, and kept until they are past: first to the side, then on. Three seconds without getting anywhere: the other one */
 /* Held up by people who stand, or by them and a post together: a push to the side does not lead round a whole group. So after a second they look at all that stands there side by side without a gap to walk through, take the end that is nearer and
@@ -1531,7 +1579,7 @@ const CPU_=[0,0];function apart(p,x,n,a,first,dt){let ox=0,on=0,sx=0,sn=0;const 
    const s=r/Math.sqrt(d2)-1;ox+=dx*s;on+=dn*s
   }
  }
- /* and nobody is pressed into the bike */if(bk.on&&p.lane==null&&!first){const bx=x+ox-bk.x,bn=n+on-bk.n;if(bx*bx+bn*bn<2&&Math.abs(p.gy-bk.y)<1.2){const c=Math.cos(bk.a),s=Math.sin(bk.a),f=bx*c+bn*s,l=-bx*s+bn*c,e=f-clamp(f,-.5,.84),d=hyp2(e,l);if(d<.42&&d>.001){/* on the way past its end to the other side they are held off straight ahead only, or they would never get across */if(!BW.mv&&Math.abs(e)>.02&&Math.abs(p.vl)>.1&&(side*s+forward*c)*p.vl*l<0){const k=Math.sign(e)*(Math.sqrt(.1764-l*l)-Math.abs(e));ox+=c*k;on+=s*k}else{const k=(.42-d)/d;ox+=(c*e-s*l)*k;on+=(s*e+c*l)*k}}}}
+ /* and nobody is pressed into the bike */if((bk.on||mode==='walk')&&p.lane==null&&!first){const bx=x+ox-bk.x,bn=n+on-bk.n;if(bx*bx+bn*bn<2&&Math.abs(p.gy-bk.y)<1.2){const c=Math.cos(bk.a),s=Math.sin(bk.a),f=bx*c+bn*s,l=-bx*s+bn*c,e=f-clamp(f,-.5,.84),d=hyp2(e,l);if(d<.42&&d>.001){/* on the way past its end to the other side they are held off straight ahead only, or they would never get across */if(!BW.mv&&Math.abs(e)>.02&&Math.abs(p.vl)>.1&&(side*s+forward*c)*p.vl*l<0){const k=Math.sign(e)*(Math.sqrt(.1764-l*l)-Math.abs(e));ox+=c*k;on+=s*k}else{const k=(.42-d)/d;ox+=(c*e-s*l)*k;on+=(s*e+c*l)*k}}}}
  /* nor into another cyclist */if(p.lane==null&&!first)for(const q of CYC.near){const bx=x+ox-q.x,bn=n+on-q.n;if(bx*bx+bn*bn>2||Math.abs(p.gy-(q.y??p.gy))>1.2)continue;const c=Math.cos(q.a),s=Math.sin(q.a),f=bx*c+bn*s,l=-bx*s+bn*c,e=f-clamp(f,-.6,.84),d=hyp2(e,l);if(d<.46&&d>.001){const k=(.46-d)/d;ox+=(c*e-s*l)*k;on+=(s*e+c*l)*k}}
  const L=hyp2(ox,on),mx=first?9:Math.max(.02,dt*2.6);if(L>mx){ox*=mx/L;on*=mx/L}CPU_[0]=ox;CPU_[1]=on;return L>.0002}
 const LSTN=['ls','i1','i2'],TALK={t1:1,t2:1,ls:1,i1:1,i2:1};
@@ -1811,7 +1859,7 @@ function walker(p,i){if(p.th>3)thinned(p,i);
   }else if(p.ld){const e=p.l!==p.ld.l?0:p.rp&&p.l?(p.d===p.ld.d?(p.s-p.ld.s+p.go)*p.d:0):p.l?(p.d===p.ld.d?(p.s-p.ld.s-p.go)*p.d:0):(p.n-p.ld.n-p.go)*d;va*=clamp(1-(Math.abs(e)>5?0:e)*.22,.75,1.3)}else if(!p.jog)va*=1+.07*Math.sin(T*.23+p.ls*6);
   // Slow down when a child trails after going round someone. Keep moving through a blockage.
   /* but not beside a bike that stands there: whoever waits in front of its handlebars has the child behind them blocked as well, and stands in the rider's view */
-  if(p.fol&&p.vis&&!(p.d0<5&&bk.on&&!BW.mv&&ownWay(p)))for(let j=i+1;j<NP&&people[j].ld===p;j++){
+  if(p.fol&&p.vis&&!(p.d0<5&&(bk.on||mode==='walk')&&!BW.mv&&ownWay(p)))for(let j=i+1;j<NP&&people[j].ld===p;j++){
    const q=people[j];if(q.kd!==1||p.l!==q.l)continue;
    const gap=((p.l?p.s-q.s:p.n-q.n)+q.go)*d;
    if(gap>1&&gap<50)va=Math.min(va,p.v*Math.max(.35,1-(gap-1)*.5))

@@ -120,6 +120,39 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
  bmp=(src,sz)=>taken(src)||bmp_(src,sz),bmp_=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
+/* Full-size surface layers arrive in order. Decode the next while the
+   current one waits for its upload turn. There are at most two 1024²
+   pictures in hand, and still only one upload per scheduler turn. */
+async function sharpLayers(t,list){
+ const jobs=[];
+ const start=i=>{
+  if(i<list.length)jobs[i%2]=bmp(list[i]).then(image=>({image}),error=>({error}))
+ };
+ try{
+  if(SLO.stopped())return false;
+  start(0);start(1);
+  for(let i=0;i<list.length;i++){
+   const {image,error}=await jobs[i%2];
+   jobs[i%2]=null;
+   if(!image)throw error;
+   try{
+    if(SLO.stopped())return false;
+    if(SLO.on)await breathe(4);
+    if(SLO.stopped())return false;
+    arrPut(t,i,image)
+   }finally{image.close()}
+   start(i+2)
+  }
+  if(SLO.on)await breathe(4);
+  if(SLO.stopped())return false;
+  arrMip(t);
+  return true
+ }finally{
+  // If a decode, upload or context failed, dispose of the other
+  // picture too, even if it is still being decoded.
+  for(const job of jobs)job?.then(({image})=>image?.close())
+ }
+}
 await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));

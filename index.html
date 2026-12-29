@@ -202,6 +202,19 @@ body.cover>:not(#c):not(#load):not(script){opacity:0!important;pointer-events:no
 @media(pointer:coarse) and (min-width:721px) and (max-width:880px) and (min-height:521px){
  #head{top:calc(var(--t) + 62px)}
 }
+body[data-mode="seat"] #mode [data-v="walk"]{display:none}
+@media(max-width:550px),(max-width:675px) and (max-height:520px){
+ #bar #mode{display:grid;grid-template-columns:1fr 1.06fr 1.2fr .94fr 44px 44px;width:min(414px,calc(100vw - 40px));gap:1px}
+ #bar #mode button{padding:0;min-width:0;font-size:clamp(14px,4.3vw,17px)}
+ body[data-mode="seat"] #bar #mode{grid-template-columns:1fr 1.2fr .94fr 44px 44px}
+}
+@media(max-width:340px){
+ #bar{max-width:calc(100vw - 4px)}
+ #bar #mode{width:calc(100vw - 16px);grid-template-columns:1fr 1fr 1.18fr 1fr 44px 44px}
+}
+@media(min-width:560px) and (max-width:675px) and (max-height:520px){
+ #bar #mode{width:clamp(280px,calc(100vw - 166px - var(--l) - var(--r)),414px)}
+}
 @media(prefers-reduced-motion:reduce){#pad.cue i{animation:none}#head,#tip,#toast,#scenes,#bar{transition-property:opacity}}
 /* ---------- the entrance: the opening shot fills the screen from the first moment; the town loads behind it ---------- */
 #load{position:fixed;inset:0;z-index:9;overflow:hidden;background:linear-gradient(#99b4d1,#67707d,#5c5f69,#3c3f49,#3a3b40,#3c3639,#4f4344,#879d5d,#819950,#7f974b,#7f9647);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
@@ -311,7 +324,7 @@ window.ENT={start,part:()=>part,
 <div id="head" class="panel" role="status"><div id="where">Olympic Way</div><div id="about"></div><div id="found"></div></div>
 <div id="hint"></div><div id="keys" class="panel" hidden></div><div id="dhud" hidden><span><b>0</b>m high</span><span><b>0</b>mph</span></div><div id="tip" role="status"></div><div id="chips" hidden><button id="esc"><kbd>Esc</kbd><span>Menu</span></button><button id="sw"><kbd>Tab</kbd><span></span></button></div><div id="toast" role="status"></div><div id="scenes" role="group" aria-label="Light and weather"></div><div id="pad"><i></i></div><button id="ring" hidden aria-label="Ring the bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 16.6h13.6c-1.500-1.700-1.900-3.300-1.900-6.300A4.900 4.900 0 0 0 7.100 10.300c0 3-.4 4.600-1.900 6.300zM10.300 19.500a1.800 1.800 0 0 0 3.400 0M12 5.200V3.800"/></svg></button><div id="lift" hidden><button data-k="Space" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5M5.2 11.6L12 4.8l6.8 6.8"/></svg></button><button data-k="KeyC" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5V19M5.2 12.4L12 19.2l6.8-6.8"/></svg></button></div><canvas id="mini" width="320" height="320" role="button" aria-label="Open map" tabindex="0"></canvas>
 <div id="map" hidden><canvas id="mapc"></canvas><div class="panel" id="mapt">Where to?<i></i></div><button id="liveSky" class="panel" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><path d="M4 6 2.8 4.8M10 2v1.8M16 6l1.2-1.2M2 11h2M6 12a4 4 0 1 1 8-1M8 20a3.7 3.7 0 1 1 .2-7.4A5.3 5.3 0 0 1 18.6 14a3 3 0 0 1 0 6z"/></svg><span>Live weather</span></button><button id="mapx" class="panel">Close</button></div>
-<div id="bar" class="panel"><div class="seg" id="mode" aria-label="How to explore"><button data-v="ride">Bike</button><button data-v="drone">Drone</button><button id="filmb">Film</button><button id="mute" aria-label="Sound is on. Turn it off" title="Sound (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M3.5 9.4v5.2h3.6l4.9 4.1V5.3L7.1 9.4z"/><path class="wave" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.6 9.4l5.2 5.2M20.8 9.4l-5.2 5.2"/></svg></button><button id="send" aria-label="Send this view" title="Send this view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.600V3.600M7.900 7.500L12 3.400l4.100 4.100M7.600 10.900H5.400v9.300h13.200v-9.300h-2.200"/></svg></button></div></div>
+<div id="bar" class="panel"><div class="seg" id="mode" aria-label="How to explore"><button data-v="ride">Bike</button><button data-v="walk" aria-keyshortcuts="P" title="Walk (P) · select again to change view">Walk</button><button data-v="drone">Drone</button><button id="filmb">Film</button><button id="mute" aria-label="Sound is on. Turn it off" title="Sound (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M3.5 9.4v5.2h3.6l4.9 4.1V5.3L7.1 9.4z"/><path class="wave" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="M15.6 9.4l5.2 5.2M20.8 9.4l-5.2 5.2"/></svg></button><button id="send" aria-label="Send this view" title="Send this view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.600V3.600M7.900 7.500L12 3.400l4.100 4.100M7.600 10.900H5.400v9.300h13.200v-9.300h-2.200"/></svg></button></div></div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="credits.html" target="_blank" rel="noopener">Credits</a><span id="meteo" hidden> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span></div>
 <script>/* a start that stops says why, instead of standing still on its last message */
 {let told=0;const say=(why,e)=>{if(window.PLAY||told)return;told=window.STOPPED=1;const m=document.getElementById('msg');if(!m)return;const at=m.textContent.replace('\u2026','');m.textContent='Stopped while: '+at+'. '+why+(e?' ('+String(e).slice(0,140)+')':'');const b=document.createElement('button');b.className='again';b.textContent='Try again';b.onclick=()=>location.reload();m.after(b);window.ENT?.stop()};
@@ -1369,6 +1382,39 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
  bmp=(src,sz)=>taken(src)||bmp_(src,sz),bmp_=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
+/* Full-size surface layers arrive in order. Decode the next while the
+   current one waits for its upload turn. There are at most two 1024²
+   pictures in hand, and still only one upload per scheduler turn. */
+async function sharpLayers(t,list){
+ const jobs=[];
+ const start=i=>{
+  if(i<list.length)jobs[i%2]=bmp(list[i]).then(image=>({image}),error=>({error}))
+ };
+ try{
+  if(SLO.stopped())return false;
+  start(0);start(1);
+  for(let i=0;i<list.length;i++){
+   const {image,error}=await jobs[i%2];
+   jobs[i%2]=null;
+   if(!image)throw error;
+   try{
+    if(SLO.stopped())return false;
+    if(SLO.on)await breathe(4);
+    if(SLO.stopped())return false;
+    arrPut(t,i,image)
+   }finally{image.close()}
+   start(i+2)
+  }
+  if(SLO.on)await breathe(4);
+  if(SLO.stopped())return false;
+  arrMip(t);
+  return true
+ }finally{
+  // If a decode, upload or context failed, dispose of the other
+  // picture too, even if it is still being decoded.
+  for(const job of jobs)job?.then(({image})=>image?.close())
+ }
+}
 await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));
@@ -2131,13 +2177,15 @@ const squeezer=gl=>{const bc=gl.getExtension('EXT_texture_compression_bptc'),as=
 /* === in the town === */
 // On a software rasteriser the encoder competes with the drawing pass
 // for the same CPU. Skipping it saved time but added 939 MiB to a
-// desktop ride. Use that trade only on desktops with room for it.
-// Keep compression on mobile, hardware GPUs and unknown budgets.
+// desktop ride. A software renderer can also serve a touch screen.
+// Only opt out when the browser reports enough RAM and the last load
+// succeeded. After a graphics loss, or on the smallest town, conserve
+// memory. Hardware GPUs and unknown memory budgets keep compression.
 function skipCompression(){
  if(Q.has('nosq'))return true;
  if(Q.has('sq'))return false;
  if(SLO.full)return true;
- if(!SOFTWARE||mobile)return false;
+ if(!SOFTWARE||FAILS>0||LITE>1)return false;
  try{return navigator.deviceMemory>=8}catch{return false}
 }
 const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContext(),Z=squeezer(gl);if(!Z)return null;const I={q:[],on:null,mb:0,saved:0,n:0,back:0,left:0,log:[]},bind=gl.bindTexture,del=gl.deleteTexture,T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY;
@@ -3648,8 +3696,30 @@ FINISH.add('roof',{col:`bool pit=vNw.y<.97&&vNw.y>.2;vec3 dn=normalize(vec3(vNw.
 FINISH.add('bowlroof',{col:'vec2 gg=abs(fract(vW.xz/vec2(4.,9.))-.5);float jj=max(smoothstep(.49-fwidth(vW.x)*.25,.5,gg.x),smoothstep(.494-fwidth(vW.z)*.11,.5,gg.y));diffuseColor.rgb*=1.-.22*jj;diffuseColor.rgb*=.80+.3*fbm(vW.xz*.12);diffuseColor.rgb*=mix(vec3(1.),surfA(3.,vW.xz/4.),.5);if(!gl_FrontFacing)diffuseColor.rgb*=.5;',emis:/* after dark lamps on the cornice shine up the skirt, one in every bay between the posts of the lattice, which stands black before it (photograph 4c) */`if(uNight>.01&&vW.y>47.4&&vW.y<66.){float rh=vW.y-47.4,rt=atan(-vW.z-10.,vW.x),rs=sin(rt),re=58.6+6.*rs*rs,ru=(rt-(${(Math.PI/2+6/144).toFixed(5)}))*15.27887,rf_=(fract(ru+.5)-.5)*9.7,rw=1.1+.42*rh,rk=(.15+vn(vec2(ru*1.3,3.5)))*mix(1.,.72+.45*step(.38,fract(vW.y/.62)),clamp(1.6-fwidth(vW.y)*5.,0.,1.));totalEmissiveRadiance+=vec3(1.,.97,.86)*uNight*(.080+.26*diffuseColor.r)*rk*(.22+1.9*exp(-rf_*rf_/(rw*rw))/(1.+.012*rh*rh))*smoothstep(47.5,48.6,vW.y)*smoothstep(re+.4,re-.6,vW.y);}`});
 // weathered concrete: board texture, rain streaks from the coping, algae low down, a stained joint every few metres
 FINISH.add('concrete',{vis:1,col:'gvis=roofed();vec3 fn=normalize(vNw);vec2 fp=abs(fn.y)>.86?vW.xz:vec2(dot(vW.xz,vec2(-fn.z,fn.x)),vW.y);float fu=fp.x;bool teal=diffuseColor.g>diffuseColor.r*1.25;vec3 fa=surfA(1.,fp/2.6);diffuseColor.rgb*=mix(vec3(1.),vec3(dot(fa,vec3(.333))),teal?.25:.85);float fs=vn(fp*vec2(2.6,.22));diffuseColor.rgb*=1.-(teal?.18:.42)*smoothstep(.52,.86,fs);diffuseColor.rgb*=.86+.26*fbm(fp*vec2(.5,.9));float fj=abs(fract(fu/(teal?2.4:5.2))-.5)*(teal?2.4:5.2);diffuseColor.rgb*=1.-.55*smoothstep(.03+fwidth(fu),.01,fj);if(!teal)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.065,.03),.35*smoothstep(3.2,1.4,vW.y)*smoothstep(.4,.7,fbm(fp*vec2(.8,1.6)+9.)));diffuseColor.rgb*=1.-.3*uWet;',emis:'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.3;'});
-// the arena: concrete painted white and kept clean (photograph of March 2016): a trace of grey below the edges, board marks, a little dirt at the foot
-FINISH.add('arena',{col:'gvis=wallVis(vW+vNw,vNw);float au=vW.x+vW.z,ag=max(vW.y<15.35?15.3-vW.y:min(30.15,31.05-.28*abs(vW.z+230.2))-vW.y,0.);gvis*=1.-.35*exp(-ag*.9)*(1.-uNight);diffuseColor.rgb*=vec3(.965,.965,.955)*(.95+.08*fbm(vec2(au,vW.y*.35)*.6));diffuseColor.rgb*=1.-(.07*smoothstep(.20,.95,vn(vec2(au*5.3,ag*.22))*.6+vn(vec2(au*13.,ag*.5))*.4)*exp(-ag*.38)+.03*smoothstep(.45,.85,vn(vec2(au*2.1+7.,vW.y*.16)))+.04*exp(-ag*1.6)+.12*smoothstep(1.3,.0,vW.y-5.2+.8*vn(vec2(au*1.7,3.))))*vec3(.96,1.,1.07)*step(abs(vNw.y),.5);diffuseColor.rgb*=1.-.05*step(.5,fract(vW.y*3.3))*smoothstep(60.,20.,length(vW-cameraPosition));diffuseColor.rgb*=(1.-.15*uWet)*(1.-.86*uNight);',vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*(lampAt(vW.xz+vNw.xz*2.)*uNight*.20*exp(-max(vW.y-6.,0.)*.5)+uplit(vW,normalize(vNw))*uNight);'});
+// The concrete of the Empire Pool. Water runs off the sloping gable
+// coping, the straight parapet and the canopy at three separate heights.
+// See Wembley_Arena_2024-04-15.jpg on Wikimedia Commons, looking north.
+FINISH.add('arena',{col:`
+ gvis=wallVis(vW+vNw,vNw);
+ float au=vW.x+vW.z,ad=length(vW-cameraPosition);
+ float cap=30.15-.279*max(abs(vW.z+230.2)-3.3,0.);
+ float ag=max((vW.x< -175.&&vW.y>15.35?cap:vW.y<7.30?7.28:15.30)-vW.y,0.);
+ gvis*=1.-.35*exp(-ag*.9)*(1.-uNight);
+ float board=fbm(vec2(au*.60,vW.y*.20));
+ float damp=vn(vec2(au*2.1+7.,vW.y*.16));
+ float wash=vn(vec2(au*6.6,ag*.21));
+ float trail=vn(vec2(au*16.2,ag*.72));
+ float age=smoothstep(.38,.82,.52*wash+.48*trail);
+ float stain=(.12+age*.64)*exp(-ag*(1.9+3.2*damp))+.13*age*exp(-ag*.72);
+ stain+=.085*smoothstep(.53,.92,damp)+.23*(1.-smoothstep(0.,1.2,vW.y-5.2+.8*wash));
+ float atWall=1.-step(.5,abs(vNw.y));
+ // Faint horizontal board joins give way to the runoff at street scale.
+ float seam=abs(fract(vW.y*3.3+.024*wash)-.5);
+ float join=(1.-smoothstep(.005,.048,seam))*(1.-smoothstep(12.,36.,ad));
+ diffuseColor.rgb*=vec3(1.,.988,.958)*(.94+.10*board);
+ diffuseColor.rgb*=(1.-(stain*vec3(.96,1.,1.075)+join*.15)*atWall);
+ diffuseColor.rgb*=(1.-.15*uWet)*(1.-.86*uNight);
+`,vis:1,emis:'totalEmissiveRadiance+=diffuseColor.rgb*(lampAt(vW.xz+vNw.xz*2.)*uNight*.20*exp(-max(vW.y-6.,0.)*.5)+uplit(vW,normalize(vNw))*uNight);'});
 // station and lineside: painted steel; soffits and rooms under their own lights; rainscreen panels; green-tinted glass that mirrors the street
 // Powder coat wears at the base and on the seam. In a low sun the
 // streaks run down the shaft, while scuffs run across the finish.
@@ -3765,7 +3835,7 @@ FINISH.add('steplight',{col:`
 `});
 /* finishM(k, colour, roughness, metalness, o): a surface of the family. All pieces are written out once, on first use */
 const finishM=(k,c=0xffffff,r=.8,mt=0,o={})=>{const m=M(c,r,mt,{side:2,vertexColors:true,map:WHITE1,...o}),pick=(key,f)=>FINISH.list.map((e,i)=>e[key]?`if(uKd==${i}){${f?f(e):e[key]}}\n`:'').join('');m.userData.k='finish';m.userData.u={uKd:{value:FINISH[k]}};
- if(!finishM.f)finishM.f={'color_fragment':'#include <color_fragment>\nfloat gvis=1.,fR=0.;\n'+pick('col'),'roughnessmap_fragment':'float roughnessFactor=roughness;\n'+pick('rough'),'aomap_fragment':`if(${FINISH.list.map((e,i)=>e.vis?'uKd=='+i:'').filter(Boolean).join('||')}){${VIS}}${/* the arena's white keeps its shape by day: how steeply the sun meets a wall shows, and what it does not reach is darker with sky blue in it (photograph 5a: 202/209/220 beside 240); near white the camera curve would press that together */''}if(uKd==${FINISH.arena}){vec3 pk=vec3(.3,.6,.1);float pw=smoothstep(.50,.70,dot(diffuseColor.rgb,pk))*(1.-uNight)*(1.-.6*uSK.w),pl=smoothstep(.10,.85,dot(reflectedLight.directDiffuse,pk)/(dot(diffuseColor.rgb*uSunC,pk)*.318+1e-4));reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.34,.42,.54),vec3(.88),pl),pw);reflectedLight.directDiffuse*=mix(1.,mix(.45,.84,pl),pw);}`,'emissivemap_fragment':pick('emis'),'opaque_fragment':pick('out')+'#include <opaque_fragment>'};
+ if(!finishM.f)finishM.f={'color_fragment':'#include <color_fragment>\nfloat gvis=1.,fR=0.;\n'+pick('col'),'roughnessmap_fragment':'float roughnessFactor=roughness;\n'+pick('rough'),'aomap_fragment':`if(${FINISH.list.map((e,i)=>e.vis?'uKd=='+i:'').filter(Boolean).join('||')}){${VIS}}${/* the arena's white keeps its shape by day: how steeply the sun meets a wall shows, and what it does not reach is darker with sky blue in it (photograph 5a: 202/209/220 beside 240); near white the camera curve would press that together */''}if(uKd==${FINISH.arena}){vec3 pk=vec3(.3,.6,.1);float pw=smoothstep(.24,.40,dot(diffuseColor.rgb,pk))*(1.-uNight)*(1.-.6*uSK.w),pl=smoothstep(.10,.85,dot(reflectedLight.directDiffuse,pk)/(dot(diffuseColor.rgb*uSunC,pk)*.318+1e-4));reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.386,.40,.427),vec3(.88),pl),pw);reflectedLight.directDiffuse*=mix(1.,mix(.45,.84,pl),pw);}`,'emissivemap_fragment':pick('emis'),'opaque_fragment':pick('out')+'#include <opaque_fragment>'};
  return patch(m,'attribute float aE;varying float vE;varying vec3 vW,vNw;','vE=aE;vW=transformed;vNw=normal;','uniform int uKd;varying float vE;varying vec3 vW,vNw;'+LMG+`/* sky on the side that is looked at: out in the open all of it; under a roof, and on the underside of one, what the sides let in */
 vec3 uplit(vec3 p,vec3 w){${/* the arena after dark, as Wembley Park's own photographs show it. The low front in warm white: two spotlights stand on the canopy at every fin and shine up its sides and the wall beside it; the entrance has none, and under the canopy it is dark. Colour only on the gable: violet from both its ends, soon lost towards the middle and along the sides, where the green of the windows (04) just reaches the wall */''}
  float n=-p.z,b=max(p.y-${hT(-160,230).toFixed(2)},0.),e=abs(n-230.7);vec3 c=vec3(.012,.014,.020),V=vec3(.17,.008,.80);
@@ -4110,12 +4180,13 @@ const facRep={'color_fragment':`#include <color_fragment>
  bool ribbon=ty==4.&&wk==1.&&!g0;vec2 e=smoothstep(hs+fw,hs-fw,abs(c));if(ribbon)e.x=1.;float open=blank||part?0.:mix(e.x*e.y,ww*wh*.9,far);
  ${/* some buildings group two or three storeys behind one tall opening */''}
  float span=0.;if(grp>0.&&!lodge&&!g0&&!blank&&!part){float m=mod(row,grp),lastR=floor((H-gf-.9)/fh)-1.;bool lo=c.y<-hs.y&&m<.5,hi=c.y>hs.y&&(m>grp-1.5||row>=lastR-.5);if(!lo&&!hi)span=e.x*(1.-e.y);span=mix(span,ww*(1.-wh)*(1.-1./grp),far);}
- float dp=lodge?1.35:ty==2.?.05:ribbon?.085:ty==1.?.38:ty==5.?.075:grp>0.?.26:.23;if(g0)dp=.24;vec2 cg=c-vt*dp/cs;
+ bool arenaPane=ty==2.&&vC2.r<.0085&&vW.x< -160.&&vW.x> -178.&&vW.z< -193.&&vW.z> -267.;
+ float dp=lodge?1.35:arenaPane?.018:ty==2.?.05:ribbon?.085:ty==1.?.38:ty==5.?.075:grp>0.?.26:.23;if(g0)dp=.24;vec2 cg=c-vt*dp/cs;
  ${/* A ribbon has no masonry jamb between panes. */''}
  if(ribbon)cg.x=c.x;
  vec2 e2=smoothstep(hs+fw,hs-fw,abs(cg));if(ribbon)e2.x=1.;float glass=open*mix(e2.x*e2.y,1.,far);if(gk==2.)glass=0.;bool bk=lodge&&e2.x*e2.y>.5;if(lodge){glass*=mix(step(abs(cg.x),hs.x*.74)*step(cg.y,hs.y*.80),.6,far);}
  ${/* frames: outer frame, mullions and transoms by window kind */''}
- vec2 wm=cg*cs,ho=hs*cs;if(lodge){ho*=vec2(.74,.9);wm.y+=hs.y*cs.y*.1;}float ft=ty==2.||ribbon?.03:.05;vec2 bx=ho-abs(wm);float fr=max(aal(bx.x,ft,px),aal(bx.y,ft,py));
+ vec2 wm=cg*cs,ho=hs*cs;if(lodge){ho*=vec2(.74,.9);wm.y+=hs.y*cs.y*.1;}float ft=arenaPane?(vW.y>17.?.010:.017):ty==2.||ribbon?.03:.05;vec2 bx=ho-abs(wm);float fr=max(aal(bx.x,ft,px),aal(bx.y,ft,py));
  if(ty!=2.&&!part){float wi=ho.x*2.;
   if(g0){float nm=max(1.,floor(wi/1.45+.5)),gx=(wm.x/wi+.5)*nm;fr=max(fr,aal(abs(fract(gx+.5)-.5)*wi/nm,.028,px));if(gk==0.)fr=max(fr,aal(abs(wm.y-ho.y*.45),.03,py));}
   else if(wk==2.){float nx=max(2.,floor(wi/.62+.5)),gx=(wm.x/wi+.5)*nx,gy=(wm.y/(ho.y*2.)+.5)*3.;fr=max(fr,max(aal(abs(fract(gx+.5)-.5)*wi/nx,.021,px),aal(abs(fract(gy+.5)-.5)*ho.y*.667,.021,py)));}
@@ -4275,6 +4346,11 @@ const facRep={'color_fragment':`#include <color_fragment>
   frame+=vec3(.034)*trim;
  }
  diffuseColor.rgb=mix(wall,rev*ao,open);diffuseColor.rgb=mix(diffuseColor.rgb,frame,fr);gz=glass*(1.-fr);
+ if(arenaPane){
+  // Dark painted steel at the gable, aluminium around the foyer doors.
+  float rail=vW.y>17.?.05:vW.y<7.17?.34:.205;
+  diffuseColor.rgb=vec3(.99,1.,1.02)*rail*(.56+.44*fr+.12*nr*step(.5,f.y));
+ }
  ${/* brise-soleil: horizontal blades hung in front of the glass */''}
  if(ty==2.&&wk==6.&&!g0){float bp=.30,by=fract(v/bp),blw=smoothstep(.5+py/bp,.5-py/bp,abs(by-.5)*1.8);bl=mix(blw,.55,smoothstep(.08,.22,py));bl*=step(.12,f.y)*step(f.y,.93);vec3 bc=mix(vec3(.23,.235,.235),vec3(.30,.25,.19),step(.7,h21(vec2(floor(vF.x/6.),row))))*(.75+.5*by);diffuseColor.rgb=mix(diffuseColor.rgb,bc,bl);gz*=1.-bl;fr*=1.-bl;}
  if(!part)diffuseColor.rgb*=1.-gz;
@@ -4409,7 +4485,26 @@ const facRep={'color_fragment':`#include <color_fragment>
    gcol*=(1.-.83*gap)*(1.-nr*(1.-smoothstep(.02,.20,min(recess.x,recess.y)))*.32);}
   if(wk==7.&&ty==2.)gcol*=mix(vec3(.29,.46,.52),vec3(.83),uNight);
   if(wk==3.&&grp>=4.&&ty==8.)gcol*=mix(.19,.95,uNight);
-  if(ty==2.&&vC2.r<.0085){gcol*=.58;${/* the arena's windows after dark, after photographs from the square: behind the gable's one green light, turning blue in the last small ones; in the low front one looks into the foyer, storey by storey: a warm ceiling with small lamps in rows, a blue strip of light under it that turns green to the north, a back wall in broad bays, some of them dim, people near the glass */''}if(uNight>.01&&vW.x<-160.&&vW.x>-178.){vec3 ac;if(vW.y>17.){float am=abs(vW.z+230.7);ac=mix(vec3(0.,.27,.010),vec3(0.,.11,.17),smoothstep(17.,29.,am))*(.62+.22*r0+.16*smoothstep(26.,18.,vW.y));}else{
+  if(ty==2.&&vC2.r<.0085){gcol*=.58;
+   if(arenaPane){
+    // Reuse the directional sky and the existing trace across the square.
+    // The high translucent panes scatter light. The lower ones look into
+    // the concourse, where the canopy shades the first two metres.
+    float upper=step(17.,vW.y),face=step(7.16,vW.y);
+    float reflected=mix(.063,.128,face)+upper*.074;
+    vec3 haze=uAmb*vec3(.085,.072,.090)*upper;
+    gcol+=(rf*reflected*(.86+.28*r0)+haze*(.75+.38*r1))*(1.-uNight);
+    // The rolled glass on the high-level windows scatters the sky.
+    // Leave the clear foyer glass and its reflections directional.
+    float grain=vn(vW.zy*vec2(8.1,5.3)+seed);
+    float scatter=vn(vW.zy*vec2(2.5,1.7)+grain*.54);
+    float frostVar=(scatter-.50)*.43+(grain-.50)*.23;
+    float lum=dot(gcol,vec3(.2126,.7152,.0722));
+    vec3 opal=vec3(lum)*vec3(1.095,.964,1.045);
+    gcol=mix(gcol,opal,.18+.44*upper);
+    gcol*=1.+frostVar*upper*nr*(1.-uNight);
+   }
+   ${/* the arena's windows after dark, after photographs from the square: behind the gable's one green light, turning blue in the last small ones; in the low front one looks into the foyer, storey by storey: a warm ceiling with small lamps in rows, a blue strip of light under it that turns green to the north, a back wall in broad bays, some of them dim, people near the glass */''}if(uNight>.01&&vW.x<-160.&&vW.x>-178.){vec3 ac;if(vW.y>17.){float am=abs(vW.z+230.7);ac=mix(vec3(0.,.27,.010),vec3(0.,.11,.17),smoothstep(17.,29.,am))*(.62+.22*r0+.16*smoothstep(26.,18.,vW.y));}else{
    float y0=vW.y<7.2?${hT(-160,230).toFixed(2)}:vW.y<10.95?7.25:10.95,H=vW.y<7.2?2.5:3.55,yy=vW.y-y0,au=dot(vW.xz,Tg.xz),at=min(7./td.z,abs(td.y)<1e-3?99.:(td.y>0.?H-yy:-yy)/td.y);vec3 h=vec3(au,yy,0.)+td*at;float bay=h21(vec2(floor(h.x/6.93),y0)),bl=.16+.84*bay*bay*(3.-2.*bay),hz=exp(-h.z*.10),fw=dist*.0016;vec3 blu=mix(vec3(.10,.38,1.),vec3(.08,.85,.25),smoothstep(-6.,9.,-vW.z-231.)*step(y0,7.));
    if(at>=6.99/td.z)ac=vec3(.36,.22,.135)*(.35+.65*h21(vec2(floor(h.x/2.31),y0+3.)))*(.55+.45*h.y/H)+blu*1.1*exp(-abs(h.y-H+.55)*7.);
    else if(td.y>0.){vec2 g2=abs(fract(h.xz/vec2(1.155,1.4))-.5)*vec2(1.155,1.4);float rr2=.06+fw;ac=vec3(.40,.27,.18)*hz+blu*.35*exp(-abs(h.z-6.2)*1.5)+vec3(1.,.86,.62)*2.6*smoothstep(rr2,rr2*.4,length(g2))*(.0036/(rr2*rr2));}
@@ -6948,7 +7043,7 @@ PRE.go('10_wembley_park_station');
     fins 3.465 m apart as in the gable, 15.3 m high; the wall stands 1.25 m behind their edges. The same on both sides of the entrance: four bays with one tall window, then five with two windows one above the other.
     A thin canopy runs through at door height out to the fins' edges, under it glass down to the ground. The entrance is a double bay. At the south end a solid corner with windows round its edge */
  {const top=15.3,ps=3.465,nk=k=>231.2+(k-6)*ps,X=n=>-162.3-.0205*(n-194),D_=1.25,wh=K('#ffffff'),lo=K('#e9e7e0'),K0=-4,K1=16,EN=5,Bx=(xa,xb,na,nb,ya,yb,col)=>OV.box((xa+xb)/2,(na+nb)/2,ya,Math.abs(xb-xa),Math.abs(nb-na),yb-ya,0,col),
-   pane=(xa,na,xb,nb,ya,yb,cx,cy,sd=.4)=>{const k=WALLS.length,L=Math.hypot(xb-xa,nb-na);F.wall(xa,na,xb,nb,ya,yb,{...S(2,'#15191b',L/cx*1.001,(yb-ya)/cy*.999,.95,.95),fc:3,seed:sd},0,yb-ya+1.5/* the shader keeps the last 0.9 m of a wall blank for a parapet: a window has none */);WALLS.length=k},
+   pane=(xa,na,xb,nb,ya,yb,cx,cy,sd=.4)=>{const k=WALLS.length,L=Math.hypot(xb-xa,nb-na);F.wall(xa,na,xb,nb,ya,yb,{...S(2,'#15191b',L/cx*1.001,(yb-ya)/cy*.999,.979,.979),fc:3,seed:sd},0,yb-ya+1.5/* the shader keeps the last 0.9 m of a wall blank for a parapet: a window has none */);WALLS.length=k},
    win=(na,nb,ya,yb,cx,cy,o=0,sd)=>pane(X(na)-D_+.04-o,na,X(nb)-D_+.04-o,nb,ya,yb,cx,cy,sd),
    wall=(na,nb,ya,yb)=>OV.quad([X(na)-D_,ya,-na],[X(nb)-D_,ya,-nb],[X(nb)-D_,yb,-nb],[X(na)-D_,yb,-na],wh),E0=nk(EN),E1=nk(EN+2),Z0=nk(K0),Z1=nk(K1);
   wall(Z0,E0,g-1,top-.18);wall(E1,Z1,g-1,top-.18);wall(E0,E1,11.1,top-.18);
@@ -6958,6 +7053,31 @@ PRE.go('10_wembley_park_station');
    if(k>-2){Bx(X(a)-D_,X(a)-.02,nk(k)+.19,nk(k+1)-.19,7.14,7.28,wh);win(a,b,g,7.05,4,5,0,sd+.2)}}
   // the entrance: its own canopy higher up, glass across both bays, a pale beam over the doors
   Bx(X(E0)-D_,X(E0)-.02,E0+.19,E1-.19,11.0,11.14,wh);wall(E0,E1,g-1,11.1);win(E0+.3,E1-.3,g,7.25,6,1,0,.62);win(E0+.3,E1-.3,7.55,11,6,2,0,.31);
+  // At the fins the twin uplights stand on slotted brackets. They are
+  // aimed at the wall, inset from the edge of the shallow canopy. Keep
+  // these small parts in the same concrete/metal batch as the facade.
+  const rim=K('#aaa69d'),body=K('#807c70'),face=K('#34383a'),fix=K('#645f57'),
+   edge=K('#d9d4c9'),silver=K('#b8b9b6'),stepPlate=K('#888985');
+  for(let k=-1;k<K1;k++){
+   if(k===EN||k===EN+1)continue;
+   const n0=nk(k),n1=nk(k+1),n=(n0+n1)*.5,x=X(n),back=x-D_+.065;
+   // Flashing cap and the shadow line where the canopy meets the fascia.
+   Bx(x-D_+.065,x-.045,n0+.21,n1-.21,7.281,7.297,rim);
+   Bx(x-.058,x+.016,n0+.19,n1-.19,7.244,7.29,edge);
+   Bx(x-.04,x+.008,n0+.21,n1-.21,7.211,7.244,fix);
+   for(const t of [-1,1]){
+    const z=n+t*(ps*.5-.37),u=X(z)-.77;
+    Bx(u-.17,u+.09,z-.065,z+.065,7.298,7.34,fix);
+    Bx(u-.135,u+.028,z-.068,z+.068,7.34,7.47,body);
+    Bx(u-.125,u+.018,z-.058,z+.058,7.47,7.482,face);
+    // Pulls at the meeting stiles. The doors in the shadow of the canopy
+    // are set back from the projecting concrete fins.
+    const q=n+t*.092;
+    Bx(back-.009,back+.049,q-.017,q+.017,g+.91,g+1.14,silver);
+    Bx(back-.014,back+.061,q-.028,q+.028,g+1.1,g+1.15,edge);
+   }
+   Bx(back-.012,back+.048,n-1.36,n+1.36,g+.009,g+.057,stepPlate);
+  }
   // the south corner: solid out to the fins' edges, two rows of windows round its edge and along the side, grey at the foot with two glazed doors
   {const s=194.25,xs=X(s),e=Z0-.19;Bx(xs-D_-.1,xs,s,e,g-1,top,wh);OV.quad([x1,g-1,-s],[xs,g-1,-s],[xs,top,-s],[x1,top,-s],wh);
    for(const[y0,y1]of[[9.1,10.9],[12.3,14.1]]){pane(xs+.03,s+.02,X(s+1.75)+.03,s+1.75,y0,y1,3,3,.5);for(const[a,b,c_]of[[-164.15,xs,2],[-168.2,-165.7,3],[-172.1,-169.5,3],[-175.2,-173.6,2]])if(y0>12||a>-165)pane(a,s-.03,b,s-.03,y0,y1,c_,3,.3+a%1*.2)}
@@ -6980,7 +7100,7 @@ PRE.go('10_wembley_park_station');
  // gable (same photograph, heights hung from the surveyed roof edge): nineteen steel windows of small panes 3.465 m apart, their sills on one line high above the front range, their heads stepping up under the roof; one slim concrete pier between each two, down to the range's roof
  {const nw=19,w=3.465,wh=K('#ffffff'),X=x1+.05,cp=.4,c0=230.7,sill=18.1,hd=i=>i?27.75-.975*Math.max(0,Math.abs(i-9.5)-.5):19.0,up=(P,x,d)=>P.map(([n,y])=>[x,y+d,-n]);
   OV.quad([X,14,-n0],[X,14,-n1],[X,ev+cp,-n1],[X,ev+cp,-n0],wh);{const[a,b,c_,d]=up(RT,X,cp);OV.quad(a,d,c_,b,wh)}
-  for(let i=0;i<nw;i++){const a=c0+(i-9.5)*w-w/2,b=a+w,l=.46,s=i?sill:18.05;F.wall(X+.06,a+(i?l:.85),X+.06,b-l,s,hd(i),{...S(2,'#15191b',(w-(i?2*l:l+.85))/(i?3.001:5.001),(hd(i)-s)/Math.max(1,Math.round((hd(i)-s)/.97)),.95,.95),fc:3,seed:.1+i*.03},0,hd(i)-s+1.5);WALLS.pop();
+  for(let i=0;i<nw;i++){const a=c0+(i-9.5)*w-w/2,b=a+w,l=.46,s=i?sill:18.05;F.wall(X+.06,a+(i?l:.85),X+.06,b-l,s,hd(i),{...S(2,'#15191b',(w-(i?2*l:l+.85))/(i?3.001:5.001),(hd(i)-s)/Math.max(1,Math.round((hd(i)-s)/.97)),.984,.984),fc:3,seed:.1+i*.03},0,hd(i)-s+1.5);WALLS.pop();
    const t=Math.max(hd(i),i+1<nw?hd(i+1):0)+.1;OV.box(X+.36,b,14.6,.72,.42,t-14.6,0,wh)}
   // a narrow coping along the roof's edge, on the inside of it the drop to the sheets
   const f=up(RT,X-.1,cp),h=up(RT,X+.12,cp),j=up(RT,X+.12,cp-.3);for(let i=0;i<3;i++)OV.quad(h[i],h[i+1],f[i+1],f[i],wh),OV.quad(j[i],j[i+1],h[i+1],h[i],wh),OV.quad([f[i+1][0],f[i+1][1]-cp,f[i+1][2]],[f[i][0],f[i][1]-cp,f[i][2]],f[i],f[i+1],wh)}
@@ -14000,6 +14120,12 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
  if(hairEdge>0.){c=mix(c,edgeTone,hairEdge);gSk=1.-hairEdge;}
  {// the shade a face keeps in any light: under the brow, beside the nose, below lip and chin
   gRo=.61;gMo=vA-floor(vA+.5);gOc=mix(1.,mix(.50,1.,smoothstep(-.95,.30,vN0.y)),max(gSk,gHr));if(hd>.5&&vC<3.5){float fx=q.x-Fc.y+.15,hf=step(2.5,vC)*step(vC,3.5)*step(0.,fx),dy=q.y-Fc.x,az=abs(q.z),lY=LIP[int(vA+.5)];float e=exp(-pSq((az-.032)/.017)-pSq((dy-.043)/.011)),b=exp(-pSq((az-.034)/.020)-pSq((dy-.054)/.0045)),lp=exp(-pSq(az/.018)-pSq((dy+lY)/.006)),nz=exp(-pSq((az-.017)/.007)-pSq((dy-.002)/.010));
+  // The brow follows the supraorbital arch. Its inner end lies lower
+  // than its crest. Blend back to a single soft value as the face recedes.
+  float browX=(az-.036)/.022;
+  float archY=.054+.005*(fract(sd*43.)-.5)-.005*browX*browX+.0015*browX;
+  float ridge=exp(-pSq((dy-archY)/(.0029+.0021*fract(sd*53.)))-pSq(browX*browX));
+  b=mix(b,ridge*(1.25+.55*fract(sd*35.)),1.-smoothstep(.0025,.006,gPx));
   float brim=max(step(1024.,mod(vB.y,2048.)),step(1.5,Fc.z))*smoothstep(-.016,.058,dy)*smoothstep(.0,.06,fx);
   gOc*=1.-.27*brim;c*=1.-.21*brim;
   float k=hf*(gSk+gEy)*(1.-smoothstep(.006,.02,gPx));c*=1.-k*min(.72,.34*1.8*e+.40*b+.30*lp+.26*nz);c*=mix(vec3(1.),vec3(.60,.56,.54),gSk*hd*(1.-smoothstep(-.085,-.066,dy))*smoothstep(-.138,-.100,dy)*smoothstep(-.03,.02,fx)*(Fc.w<.86?.24:.70));
@@ -14012,9 +14138,9 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
    c*=1.-.26*smoothstep(.1,.8,L_)*gSk*exp(-pSq((az-.0165+dy*.52)/.0036))*smoothstep(-.005-lY,.005-lY,dy)*(1.-smoothstep(-.012,-.002,dy));
    float in_=(1.-smoothstep(1.-min(1.,gPx/max(.0001,h_)*.8+.12),1.,abs(t_)))*step(.0006,h_),te=smoothstep(.35-.8*lf,.65-.8*lf,t_)*(1.-.75*z2)*(1.-.22*lf*smoothstep(.62,.95,abs(cos(az*418.9)))*(1.-smoothstep(.0011,.0022,gPx)))*(.72+.28*(1.-smoothstep(.3,1.,t_)));c=mix(c,mix(vec3(.050,.012,.010),vec3(.46,.40,.33),te),in_);gSk*=1.-in_*.9;}`:''}
   // skin is not one surface: brow and nose shine a little, cheeks less, the rest is dull; lips and lids are damp
-  gRo=.58-.032*uWet;
+  gRo=.594+.043*fract(sd*19.)-.032*uWet;
   float T_z=hf*(exp(-pSq(az/.016))*smoothstep(-.02,.02,dy)+exp(-pSq(az/.040)-pSq((dy-.085)/.022)));
-  gRo=mix(gRo,.49,clamp(T_z,0.,1.));gRo=mix(gRo,.40,lp);
+  gRo=mix(gRo,.516,clamp(T_z,0.,1.));gRo=mix(gRo,.433,lp);
   ${mobile?'':`if(hf>.5&&gSk>.08&&gPx<.0035&&abs(dy)<.102){
    // The nasal tip is a little warmer. Under the eye, the thin skin
    // follows the lower lid and the fold drops towards the outside.
@@ -14024,7 +14150,12 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
    float nose=exp(-pSq((dy+.001)/.012)-pSq(az/.017));
    float flush=vn(q.zy*95.+sd*37.)-.5;
    float amt=gSk*(1.-smoothstep(.001,.0035,gPx));
-   c*=1.+amt*(nose*vec3(.056,-.042,-.068)+flush*vec3(.096,.07,.044)
+   // Keep the philtrum and the crease at the side of the nose distinct
+   // at conversational distance without baking a hard line into the mouth.
+   float fold=exp(-pSq((az-.015+dy*.39)/.0037)-pSq((dy+.011)/.016));
+   float groove=exp(-pSq(az/.0038)-pSq((dy+.017)/.008));
+   c*=1.-amt*(.16*fold+.12*groove);
+   c*=1.+amt*(nose*vec3(.056,-.042,-.068)+flush*vec3(.142,.112,.091)
       -shadow*vec3(.12,.15,.10)+rim*vec3(.18,.11,.084));
    gRo-=amt*(.136*rim+.044*nose);
   }
@@ -14034,8 +14165,8 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
    vec3 pores=textureLod(tPr,(vec2(30.,180.)+vec2(f.x*64.,-f.y*40.))/vec2(640.,512.),
      clamp(log2(max(.01,gPx*2130.)),0.,2.)).rgb;
    float amount=gSk*(1.-gEy)*(1.-smoothstep(.00036,.0016,gPx));
-   gSkinSlope=(pores.rg-.5)*(.21+.09*T_z)*amount;
-   c*=1.+(pores.b-.579)*.43*amount;
+   gSkinSlope=(pores.rg-.5)*(.265+.095*T_z)*amount;
+   c*=1.+(pores.b-.579)*.55*amount;
    gRo+=(pores.b-.579)*.052*amount+(vn(p*75.+sd*5.)-.5)*.045;
   }`}
   c*=mix(vec3(1.),vec3(1.05,.93,.92),hf*gSk*exp(-pSq((az-.042)/.018)-pSq((dy+.004)/.020)));
@@ -14236,6 +14367,13 @@ ${mobile?'':`    // threads: a loose even grain, coarser in some cloths; heather
  `,
  // sky light and reflections exist only once this chunk has run
  LIT2=`
+ // Skin has a dielectric reflectance around .028 above. Keep the
+ // brightest sunlit faces and fingers below the shoulder of the film
+ // curve. One factor per complexion preserves local contrast and hue.
+ {float skinWt=saturate(gSk*(1.-gHr)*(1.-gEy));
+  float albedo=smoothstep(.065,.49,dot(gTN,vec3(.3,.6,.1)));
+  reflectedLight.directDiffuse*=1.-skinWt*(.09+.205*albedo);
+  reflectedLight.indirectDiffuse*=1.-skinWt*(.044+.084*albedo);}
  {float rim=1.-saturate(dot(normal,normalize(vViewPosition)));rim*=rim*rim;reflectedLight.directDiffuse*=1.+gCl*.28*rim;reflectedLight.indirectDiffuse*=(1.+gCl*.4*rim+gSk*vec3(.13,.09,.07))*gOc;
   reflectedLight.indirectDiffuse*=1.+(.13*gSk+.055*gCl)*dot(normal,viewMatrix[1].xyz);reflectedLight.directSpecular*=mix(mix(1.,.55,max(gCl,gHr)),1.15,gCl*gSy);reflectedLight.indirectSpecular*=(1.-gHr*(.90-rim*(.22+.33*gSt)))*gOc*mix(1.,1.9,gBnc.w*gCl);}/* cloth has its own, small sheen above: part of what 01_renderer.js took off rough things comes back */
  `;
@@ -14252,7 +14390,7 @@ ${mobile?'':`    // threads: a loose even grain, coarser in some cloths; heather
    vec2 b=vec2(h21(vec2(i,sd*91.)),h21(vec2(sd*53.,i)));
    ev_=(mix(a,b,smoothstep(0.,.038,fract(t)))-.5)*vec2(.007,.0036);
   }
-  vec4 sampledDiffuseColor=texture2D(map,vMapUv+ev_);diffuseColor*=sampledDiffuseColor;`:'\n#include <map_fragment>')).replace('#include <color_fragment>',near?COLR(true):DISTANT).replace('#include <alphatest_fragment>',near?ALP(true):DIST_ALPHA).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat sheen=mix(1.,.27,max(gCl*(1.-gSy),gHr)); material.specularColor*=sheen;material.specularF90=mix(sheen,1.,gEy);/* hair shines along its strands (LIT), not like a painted ball *//* dry cloth hardly mirrors anything, skin does */').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.86,gRo,gSk),.55,gHr);roughnessFactor=mix(roughnessFactor,.10,gEy);roughnessFactor=mix(roughnessFactor,.56,gCl*gSy);roughnessFactor-=uWet*(.09*gCl+.045*gHr+.025*gSk);')
+  vec4 sampledDiffuseColor=texture2D(map,vMapUv+ev_);diffuseColor*=sampledDiffuseColor;`:'\n#include <map_fragment>')).replace('#include <color_fragment>',near?COLR(true):DISTANT).replace('#include <alphatest_fragment>',near?ALP(true):DIST_ALPHA).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat sheen=mix(1.,.27,max(gCl*(1.-gSy),gHr)); material.specularColor*=sheen*(1.-.31*gSk*(1.-gEy));material.specularF90=mix(sheen,1.,gEy);/* hair shines along its strands (LIT), not like a painted ball *//* dry cloth hardly mirrors anything, skin does */').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.86,gRo,gSk),.55,gHr);roughnessFactor=mix(roughnessFactor,.10,gEy);roughnessFactor=mix(roughnessFactor,.56,gCl*gSy);roughnessFactor-=uWet*(.09*gCl+.045*gHr+.025*gSk);')
    .replace('#include <normal_fragment_maps>',near?`
 {vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 N=normal,p1=cross(q1,N),p0=cross(N,q0);vec3 T=p1*s0.x+p0*s1.x,B=p1*s0.y+p0*s1.y;float d_=max(dot(T,T),dot(B,B)),sc_=d_==0.?0.:inversesqrt(d_);vec2 n2=(texture2D(tM,vMapUv).rg*2.-1.)*vec2(1.,NYS)*mix(1.15,.8,gSk)*(1.-min(gTl,1.)*step(.5,gSk)*.85)+gSkinSlope;normal=normalize((T*n2.x+B*n2.y)*sc_*(gl_FrontFacing||vC>3.5?1.:-1.)+N);if(gCl>.5&&gPx<.03)normal=slopeN(-vViewPosition,normal,dot(gG,dFdx(gQ0)),dot(gG,dFdy(gQ0)));if(gHr>.5||vC>3.5){/* hair is lit as one round mass, whichever side of a card is showing */vec3 V=normalize(vViewPosition),n0=normalize(vNormal);{/* some locks are stored facing into the head, and through a gap one sees the far side from within: both are lit as the outside */vec4 F_=uFc[int(vA+.5)];if(vC>3.5){if(dot(vN0,vec3(gQ0.x-F_.y+.10,gQ0.y-F_.x-.01,gQ0.z))<0.)n0=-n0;}else if(!gl_FrontFacing)n0=n0-V*(2.*min(0.,dot(n0,V)));}float d=dot(n0,V);normal=normalize(n0+V*max(0.,.22-d));vec3 cr=normalize(cross(viewMatrix[1].xyz,normal)+1e-4);vec3 hu=normalize(cross(normal,cr)+1e-4);normal=normalize(normal+cr*(gTl*.25*(1.-smoothstep(.0015,.006,gPx))+(gHc-.5)*.25)+hu*(gHf-.5)*.16);}}`.replace('NYS',PD.ny||'1.'):'')
    .replace('#include <lights_fragment_end>',(near?LIT:DIST_LIGHT)+'#include <lights_fragment_end>'+LIT2).replace('#include <aomap_fragment>','float gh=vR.y;float gvis=skyAt(vPw,0.)*mix(.5,1.,smoothstep(-.1,1.15,gh));'+VIS+/* paving and walls round a person throw light back at him, from below and more from one side: enough for a face under a hood and the folds of a black coat, and next to nothing where it is light already */'{float up_=dot(normal,viewMatrix[1].xyz),hv=dot(reflectedLight.indirectDiffuse,vec3(.3,.55,.15))/(dot(uAmb,vec3(.3,.55,.15))+1e-4);reflectedLight.indirectDiffuse+=(diffuseColor.rgb+vec3(.016))*(uAmb*.40+uSunC*.018)*(1.-.35*up_)*(.72+.55*normal.x)*exp(-hv*13.)*mix(.5,1.,gOc)*(1.-uNight);}').replace('#include <emissivemap_fragment>',`if(uNight>.01){float up_=.5+.5*dot(normal,viewMatrix[1].xyz);${near?`vec3 nw_=(vec4(normal,0.)*viewMatrix).xyz,l0_=lampAt(vPw.xz),l1_=lampAt(vPw.xz+nw_.xz*3.2);/* lamps stand to one side: what faces them is lit, what turns away is not, and so the folds show at night as well */l0_=clamp(l0_*(1.+.68*normal.x)+(l1_-l0_)*2.4,l0_*.35,l0_*1.6);/* the map of the lamps is coarse, 1.5 m to a dot: no shorter step than this */`:'vec3 l0_=lampAt(vPw.xz);'}totalEmissiveRadiance+=diffuseColor.rgb*(l0_*mix(.16,1.05,up_*up_)*gOc+.012)*uNight;}`)};
@@ -14794,7 +14932,7 @@ const KIT=(()=>{
  // describe the curvature and the metal fastenings are subpixel.
  for(let low=0;low<2;low++){
    // scarf: a folded strip wound once round the neck, two ends down the chest. Bars, ribs and fringe are drawn by the shader (glow slot -2 along the loop, -3 down an end)
-  {const P=[],ix=[],N=low?12:mobile?20:26,M_=low?5:8;for(let i=0;i<=N;i++)for(let j=0;j<M_;j++){const a=i/N*6.2832,b=j/M_*6.2832,cb=Math.cos(b),sb=Math.sin(b),wr=Math.sin(a*7+b)*.0035+Math.sin(a*3+1)*.003,rx=.013+wr*.6+(j%2)*.0015,ry=.036+Math.sin(a*2)*.004;P.push(Math.cos(a)*(.078+cb*rx+Math.max(0,-sb)*.012)+.004,.030+sb*ry-Math.cos(a)*.030+Math.sin(a*3)*.004+wr,Math.sin(a)*(.082+cb*rx+Math.max(0,-sb)*.012))}for(let i=0;i<N;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_;ix.push(a,b,a+M_,b,b+M_,a+M_)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();add(low?4:0,4,g,0,0,0,1,-2);
+  {const P=[],ix=[],N=low?12:mobile?20:26,M_=low?5:8;for(let i=0;i<=N;i++)for(let j=0;j<M_;j++){const a=i/N*6.2832,b=j/M_*6.2832,cb=Math.cos(b),sb=Math.sin(b),wr=Math.sin(a*7+b)*.0035+Math.sin(a*3+1)*.003,rx=.013+wr*.6+(j%2)*.0015,ry=.036+Math.sin(a*2)*.004;P.push(Math.cos(a)*(.078+cb*rx+Math.max(0,-sb)*.012)+.004,.052+sb*ry-Math.cos(a)*.052+Math.sin(a*3)*.004+wr,Math.sin(a)*(.082+cb*rx+Math.max(0,-sb)*.012))}for(let i=0;i<N;i++)for(let j=0;j<M_;j++){const a=i*M_+j,b=i*M_+(j+1)%M_;ix.push(a,b,a+M_,b,b+M_,a+M_)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();add(low?4:0,4,g,0,0,0,1,-2);
    // Two tapered folds pressed together at the neck and falling away as
    // the cloth clears the collar. Work from the top so the fringes can
    // swing freely. A distinct ridge continues down each fold to the hem.
@@ -15135,7 +15273,17 @@ function heldScarf(A,p,x,y,n,c,s,sc,h){
 function carry(A,f,pr,x,y,n,yaw,sc,w,p){const c=Math.cos(yaw),s=Math.sin(yaw),h=w[7],gear=shoulderGear(p,pr);_kr.setFromAxisAngle(_ky,yaw+PST.tw);
  /* what is carried follows the hand and the back as they are drawn, also while one pose turns into another */if(gear&PR_.PACK){jointL(A,0);_kv.set(A.hg.bx*(1+.07*(p&&p.bd||0))-.002-A.hd[9]+(A.g==='f'&&A!==AV[AX.Female_Adult_06]?.148/* a back that curves more: measured over every clip, no air left between it and the sack */:.118),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.premultiply(_kr);kit(1,0,KIT.pc[h*997%8|0],sc)}
  if(!mobile&&p&&(p.cm==='xr'||p.cm==='xk')&&gear&PR_.SCARF)heldScarf(A,p,x,y,n,c,s,sc,h);
- else if(gear&PR_.SCARF){jointL(A,1);_ks.copy(_kp);jointL(A,0);_kp.copy(_ks);/* goes along softly from one pose into the next, or it would sink into the chest of whoever gets up. Wound no tighter behind, but clear of the chest and the stomach in front */const sx=1+(CHEST[A.n]||30)/209;_kv.set(.078*(sx-1),0,0).applyQuaternion(_kq);_kp.add(_kv);toWorld(x,y,n,c,s,sc);_kq.multiply(_jr.setFromAxisAngle(_jz,.05+.13*Math.max(0,p.bd||0)));_kq.premultiply(_kr);kit(0,4,KIT.tm[p.team||0],sc*sx,sc,sc,h)}
+ else if(gear&PR_.SCARF){
+  jointL(A,1);_ks.copy(_kp);jointL(A,0);_kp.copy(_ks);
+  // Pin the back of the loop to the collar. Its leading edge falls
+  // across the clavicles, with more give when the chin dips. Keep
+  // the long ends on the chest as the wearer turns to look around.
+  const sx=1+(CHEST[A.n]??30)/209,dip=Math.min(.46,Math.max(0,PST.N||0));
+  _kv.set(.078*(sx-1)+.006,-.043-.058*dip,0).applyQuaternion(_kq);
+  _kp.add(_kv);toWorld(x,y,n,c,s,sc);
+  _kq.multiply(_jr.setFromAxisAngle(_jz,.05+.13*Math.max(0,p.bd||0)));
+  _kq.premultiply(_kr);kit(0,4,KIT.tm[p.team||0],sc*sx,sc,sc,h)
+ }
  if(pr&(PR_.PHONE|PR_.CUP|PR_.BAG|PR_.TOTE)||pr<0){const H=A.hb[1];jointL(A,4);handUp(A,f);handIn(A,f);_kp.z+=PST.h;_kv.copy(H.d).multiplyScalar(.085).addScaledVector(H.n,pr&PR_.PHONE?.028:.034).applyQuaternion(_kq);_kp.add(_kv);const fw=_kp.x;toWorld(x,y,n,c,s,sc);
   if(pr<0){
    // Point the shaft from the actual grip to a spot slightly forward of
@@ -15508,6 +15656,12 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
  }
  // Leave the reaching hand free while the two walkers are beside one another.
  if(p.handPair&&p.handPair.child.kd===1&&!(pr&~(PR_.PACK|PR_.SCARF))&&!p.re&&!MV.wet)return;
+ // Release trouser and coat pocket poses on the approach. Leaving a hand
+ // fixed there lets rising knees break through the palm. arms() eases it back.
+ if(!p.k&&!p.l&&p.gn>760&&p.gn<784&&Math.abs(STN.s(p.gx,p.gn))<10.75){
+  if(L===F||L===F+1)L=0;
+  if(R===F||R===F+1)R=0
+ }
  ARMS[0]=L;ARMS[1]=R}
 const telling=p=>{const L=p.ld||p,u=T/3.7+L.ls*5.3,i=u|0,h=Math.sin(i*12.9898+L.ls)*43758.5453,v=h-Math.floor(h);return u-i<.72&&(p.ld?v>.5&&(v>.75?1:-1)===(p.sd>0?1:-1):v<.42)};
 /* they move there in a third of a second: first out of what they did, then into the next thing */
@@ -15537,6 +15691,37 @@ function castsInView(x,y,n){
  const t=1.45/d.y;
  return camSees(x-d.x*t,y,-n-d.z*t,1.55+t)
 }
+// The station has three flights of fourteen treads. Look out for the next
+// nosing before the feet arrive, lift the eyes on each flat return, and
+// lean further into the climb than the descent. Use the same neck and
+// spine controls as the glasses, hats and carried objects.
+function stationPose(p,x,n,d2,ph,k,pr,hy){
+ if(p.k||p.l||p.sit||p.act||p.rk||p.re||p.tip>.01||p.cv>.01||p.look>T||
+    p.lw>=0||Math.abs(STN.s(x,n))>10.75)return hy;
+ // On Olympic Way p.d is zero. Follow the same direction as walker().
+ const t=STN.t(x,n),h=p.ls%1,v=p.ls*.7361%1,down=!(p.mf?p.hm:p.b);
+ const w=sst(-1.45,-.05,t)*sst(STN.L+1.55,STN.L+.06,t)*sst(1521,729,d2);
+ if(!w)return hy;
+ // Each looks a slightly different distance ahead. The eyes come up
+ // between checks, independently of the alternating weight transfer.
+ const z=t+(down?-1:1)*(.35+.48*h),R=STN.run,L=R+STN.LAND;
+ const q=z-L*clamp(Math.floor((z+.5*STN.LAND)/L),0,2);
+ const flight=sst(-.78,.30,q)*sst(R+.78,R-.30,q);
+ const beat=Math.sin(ph*12.56637+p.ls*.53),scan=sst(.45,.99,Math.sin(T*(.97+h*.73)+p.ls*4.2));
+ const weight=w*(.52+.48*flight);
+ // A linked arm was solved against a fixed point before this adjustment.
+ if(!p.handPair&&!p.bug&&!p.dog)PST.l+=weight*PST.S*((down?.027:.067)+.041*v+.013*beat);
+ if(k!=='wt'&&k!=='tx'&&k!=='wp'&&!(pr>=0&&pr&PR_.PHONE)){
+  const check=w*(.53+.47*flight)*(1.-.56*scan)*(p.chat?.55:1);
+  const pitch=(down?.26+.23*h:.081+.145*h)+.033*beat;
+  PST.N=lerp(PST.N,pitch,check);
+  hy=lerp(hy,(v-.5)*.33,check*.83)
+ }
+ // A loose hand can swing past the outside of the raised thigh. Keep
+ // grips, the independent umbrella control and linked hands unchanged.
+ if(pr>=0&&!p.bug&&!p.dog&&!p.handPair&&PST.I<=.5)PST.I*=1.-.95*w;
+ return hy
+}
 function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2>3969&&behind(p,y,d2)){p.lv=-1;return}if(d2<16){if(atLens(p,x,y,n)){if(p){p.nq=0;p.lv=-1}return}if(p)p.nq=1}if(PHONE&&d2>GOV.crowd*GOV.crowd||d2>16&&!camSees(x,y+.9,-n,d2<3600||VF.on?5:1.4)){if(p)p.lv=-1;return}
  const shadow=d2<3600&&KEPT.on&&mode!=='cine'&&p&&!p.act&&!p.tb&&!(p.lw>=0)&&
   !camSees(x,y+.9,-n,pr<0||p.bug||p.fu>.01?2.1:1.6);
@@ -15558,6 +15743,7 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null){if(p)p.foot0=y;if(p&&d2
   PST.A=0;if(p.fu>.01){aR=fistUp(p);aL=leftCheer(p,aR)}else if(p.cv>.01&&d2<1000&&!p.sit){const e=p.cv*p.cv*(3-2*p.cv)*q_(d2);PST.A=aR=(p.cam===2?1.86:1.50)*e;aL=p.cam===2?.12*e:1.40*e}else if(pr<0&&!p.act&&!p.sit&&d2<1000){
    aR=umbrellaArm(q_(d2),w[7])
   }}else PST.l=PST.I=PST.h=PST.A=0;
+ if(p&&n>761&&n<783&&d2<1521)hy=stationPose(p,x,n,d2,ph,k,pr,hy);
  if(d2<729&&!shadow)soleGrade(p,x,y,n,yaw,d2);else PST.grade=0;
  const gear=shoulderGear(p,pr),hood=d2<484&&p&&!p.act&&!p.sit&&w[3]===1&&!(gear&PR_.PACK)&&HOOD_CUT.has(A.n)&&
   (w[8]===5&&w[7]*59%1<.64||(w[8]===6||w[8]===7)&&w[7]*73%1<.24||
@@ -15788,11 +15974,11 @@ function weave(p,ca,sa,T,m){const W=WV,L=p.ld||p,X=p.gx,N=p.gn,Y=p.gy;W.p=p;W.vx
  if(p.d0<90&&T-LENS.T<.3&&LENS.L>1.5){/* the strip between the lens and the rider: three rounds that ride along. They turn away who comes from outside; whoever is in the strip already walks out of it, and round a stopped bike as round any other */BKO.vx=LENS.vx;BKO.vn=LENS.vn;for(let k=0;k<3;k++){const q=LENS.L*k*.36;BKO.gx=LENS.x+LENS.c*q;BKO.gn=LENS.n+LENS.s*q;const r=k?.74:.95;if((X-BKO.gx)**2+(N-BKO.gn)**2>r*r&&(k<2||bk.v>.5))hitting(BKO,r)}BKO.vx=BKO.vn=0}
  /* and other cyclists as well */for(const q of CYC.near){const dx=q.x-X,dn=q.n-N;if(dx>6||dx<-6||dn>6||dn<-6)continue;BKO.gx=q.x;BKO.gn=q.n;BKO.vx=Math.cos(q.a)*q.v;BKO.vn=Math.sin(q.a)*q.v;hitting(BKO,q.v<.4?.80+Math.abs(Math.cos(q.a)*sa-Math.sin(q.a)*ca)*.62:.95);BKO.vx=BKO.vn=0}
  if(mode==='walk'||mode==='cine')hitting(ME_,mode==='cine'?1.5:.75);
- if(bk.on&&!BW.mv){// a stopped bike is furniture: curve round whichever end is nearer
+ if((bk.on||mode==='walk')&&!BW.mv){// a stopped bike is furniture: curve round whichever end is nearer
   const q=Math.abs(Math.cos(bk.a)*sa-Math.sin(bk.a)*ca),R=.80+q*.62;BKO.gx=bk.x;BKO.gn=bk.n;hitting(BKO,R);const dx=bk.x-X,dn=bk.n-N,f=dx*ca+dn*sa-(1-q)*.75,l=-dx*sa+dn*ca;if(f>-.3&&f<1.7&&Math.abs(l)<R-.08){W.s=Math.min(W.s,clamp((f-.75)/.9,0,1));if(T>(p.look||0)+5)p.look=T+1.3;/* and whoever has to stop for it steps out to the side: nobody queues behind a bicycle */if(W.t>1.2){W.t=1.2;W.l=l;W.r=R}}}
  if(ab)W.s*=1+clamp(ab,-2,2)*.15;
  if(T-p.rts<6){p.sS=p.rsv;p.sT=T+.5}
- if(W.t<9){if(!(p.sT>T))p.sS=W.l>0?-1:W.l<0?1:p.ls*31%1<.5?1:-1;p.sT=T+1.4;const good=p.sS*W.l<=0,need=good?W.r-Math.abs(W.l)+.05:W.r+Math.abs(W.l);AV_.w=p.sS*clamp(need/Math.max(.9,W.t),.08,.46)}else AV_.w=0;AV_.s=W.s;if(p.d0<420&&mode!=='cine'&&!(p.bT>T))eyeRoom(p,ca,sa,T);/* stuck against something: try the other way. Stuck is who gets nowhere, however fast they would like to go: held off by somebody who stands beside them, people pressed against that person for ever */if((p.va<.12||p.halt)&&p.v>.5&&!p.re&&!(T<p.hu)){p.stk=(p.stk||0)+Math.min(.32,Math.max(PPL_GR.dt,T-(p.sinceWeave||T)));if(p.stk>1.3){/* and give that a fair try before the next */p.stk=-2.5;p.sS=p.esc>T-6||!sq?-(p.sS||1):sq>0?-1:1;p.sT=T+3;p.esc=T+2.2}}else if(!(p.esc>T))p.stk=0;/* wedged in between two who stand: no more pushing, but out to the side where there is more room, and only then on */if(p.esc>T){AV_.w=p.sS*.55;AV_.s=.15}if(p.lane==null&&p.d0<2500&&(p.gT>T||ownWay(p)))roundGroup(p,ca,sa,T);if(bk.on&&!BW.mv&&p.d0<90&&p.lane==null&&Math.abs(p.gy-bk.y)<1.2)roundBike(p,ca,sa,T)}
+ if(W.t<9){if(!(p.sT>T))p.sS=W.l>0?-1:W.l<0?1:p.ls*31%1<.5?1:-1;p.sT=T+1.4;const good=p.sS*W.l<=0,need=good?W.r-Math.abs(W.l)+.05:W.r+Math.abs(W.l);AV_.w=p.sS*clamp(need/Math.max(.9,W.t),.08,.46)}else AV_.w=0;AV_.s=W.s;if(p.d0<420&&mode!=='cine'&&!(p.bT>T))eyeRoom(p,ca,sa,T);/* stuck against something: try the other way. Stuck is who gets nowhere, however fast they would like to go: held off by somebody who stands beside them, people pressed against that person for ever */if((p.va<.12||p.halt)&&p.v>.5&&!p.re&&!(T<p.hu)){p.stk=(p.stk||0)+Math.min(.32,Math.max(PPL_GR.dt,T-(p.sinceWeave||T)));if(p.stk>1.3){/* and give that a fair try before the next */p.stk=-2.5;p.sS=p.esc>T-6||!sq?-(p.sS||1):sq>0?-1:1;p.sT=T+3;p.esc=T+2.2}}else if(!(p.esc>T))p.stk=0;/* wedged in between two who stand: no more pushing, but out to the side where there is more room, and only then on */if(p.esc>T){AV_.w=p.sS*.55;AV_.s=.15}if(p.lane==null&&p.d0<2500&&(p.gT>T||ownWay(p)))roundGroup(p,ca,sa,T);if((bk.on||mode==='walk')&&!BW.mv&&p.d0<90&&p.lane==null&&Math.abs(p.gy-bk.y)<1.2)roundBike(p,ca,sa,T)}
 /* A bike that stands in the way. The post beside it, the room round the eye and the bike itself each used to say another side, and people danced to and fro before the front wheel for ever. Here one side is chosen, the nearer
    one that is open, and kept until they are past: first to the side, then on. Three seconds without getting anywhere: the other one */
 /* Held up by people who stand, or by them and a post together: a push to the side does not lead round a whole group. So after a second they look at all that stands there side by side without a gap to walk through, take the end that is nearer and
@@ -15840,7 +16026,7 @@ const CPU_=[0,0];function apart(p,x,n,a,first,dt){let ox=0,on=0,sx=0,sn=0;const 
    const s=r/Math.sqrt(d2)-1;ox+=dx*s;on+=dn*s
   }
  }
- /* and nobody is pressed into the bike */if(bk.on&&p.lane==null&&!first){const bx=x+ox-bk.x,bn=n+on-bk.n;if(bx*bx+bn*bn<2&&Math.abs(p.gy-bk.y)<1.2){const c=Math.cos(bk.a),s=Math.sin(bk.a),f=bx*c+bn*s,l=-bx*s+bn*c,e=f-clamp(f,-.5,.84),d=hyp2(e,l);if(d<.42&&d>.001){/* on the way past its end to the other side they are held off straight ahead only, or they would never get across */if(!BW.mv&&Math.abs(e)>.02&&Math.abs(p.vl)>.1&&(side*s+forward*c)*p.vl*l<0){const k=Math.sign(e)*(Math.sqrt(.1764-l*l)-Math.abs(e));ox+=c*k;on+=s*k}else{const k=(.42-d)/d;ox+=(c*e-s*l)*k;on+=(s*e+c*l)*k}}}}
+ /* and nobody is pressed into the bike */if((bk.on||mode==='walk')&&p.lane==null&&!first){const bx=x+ox-bk.x,bn=n+on-bk.n;if(bx*bx+bn*bn<2&&Math.abs(p.gy-bk.y)<1.2){const c=Math.cos(bk.a),s=Math.sin(bk.a),f=bx*c+bn*s,l=-bx*s+bn*c,e=f-clamp(f,-.5,.84),d=hyp2(e,l);if(d<.42&&d>.001){/* on the way past its end to the other side they are held off straight ahead only, or they would never get across */if(!BW.mv&&Math.abs(e)>.02&&Math.abs(p.vl)>.1&&(side*s+forward*c)*p.vl*l<0){const k=Math.sign(e)*(Math.sqrt(.1764-l*l)-Math.abs(e));ox+=c*k;on+=s*k}else{const k=(.42-d)/d;ox+=(c*e-s*l)*k;on+=(s*e+c*l)*k}}}}
  /* nor into another cyclist */if(p.lane==null&&!first)for(const q of CYC.near){const bx=x+ox-q.x,bn=n+on-q.n;if(bx*bx+bn*bn>2||Math.abs(p.gy-(q.y??p.gy))>1.2)continue;const c=Math.cos(q.a),s=Math.sin(q.a),f=bx*c+bn*s,l=-bx*s+bn*c,e=f-clamp(f,-.6,.84),d=hyp2(e,l);if(d<.46&&d>.001){const k=(.46-d)/d;ox+=(c*e-s*l)*k;on+=(s*e+c*l)*k}}
  const L=hyp2(ox,on),mx=first?9:Math.max(.02,dt*2.6);if(L>mx){ox*=mx/L;on*=mx/L}CPU_[0]=ox;CPU_[1]=on;return L>.0002}
 const LSTN=['ls','i1','i2'],TALK={t1:1,t2:1,ls:1,i1:1,i2:1};
@@ -16120,7 +16306,7 @@ function walker(p,i){if(p.th>3)thinned(p,i);
   }else if(p.ld){const e=p.l!==p.ld.l?0:p.rp&&p.l?(p.d===p.ld.d?(p.s-p.ld.s+p.go)*p.d:0):p.l?(p.d===p.ld.d?(p.s-p.ld.s-p.go)*p.d:0):(p.n-p.ld.n-p.go)*d;va*=clamp(1-(Math.abs(e)>5?0:e)*.22,.75,1.3)}else if(!p.jog)va*=1+.07*Math.sin(T*.23+p.ls*6);
   // Slow down when a child trails after going round someone. Keep moving through a blockage.
   /* but not beside a bike that stands there: whoever waits in front of its handlebars has the child behind them blocked as well, and stands in the rider's view */
-  if(p.fol&&p.vis&&!(p.d0<5&&bk.on&&!BW.mv&&ownWay(p)))for(let j=i+1;j<NP&&people[j].ld===p;j++){
+  if(p.fol&&p.vis&&!(p.d0<5&&(bk.on||mode==='walk')&&!BW.mv&&ownWay(p)))for(let j=i+1;j<NP&&people[j].ld===p;j++){
    const q=people[j];if(q.kd!==1||p.l!==q.l)continue;
    const gap=((p.l?p.s-q.s:p.n-q.n)+q.go)*d;
    if(gap>1&&gap<50)va=Math.min(va,p.v*Math.max(.35,1-(gap-1)*.5))
@@ -18188,26 +18374,58 @@ const PL=[['Olympic Steps',-6,250,34],['Bobby Moore Bridge',-29,746,24],['Wemble
 const NMR=D.lines.filter(l=>l.nm&&!/^(footway)$/.test(l.c)),streetAt=(x,n,bd=14)=>{let b='';for(const l of NMR)for(let i=2;i<l.p.length;i+=2){const ax=l.p[i-2],an=l.p[i-1],dx=l.p[i]-ax,dn=l.p[i+1]-an;if(Math.min(Math.abs(ax-x),Math.abs(l.p[i]-x))>120+Math.abs(dx))continue;const u=clamp(((x-ax)*dx+(n-an)*dn)/(dx*dx+dn*dn||1),0,1),d=Math.hypot(x-ax-dx*u,n-an-dn*u)-l.w/2;if(d<bd){bd=d;b=l.nm}}return b};
 const placeName=(x,n)=>{if(Math.hypot(x-owX(n),0)<26&&n>300&&n<700)return'Olympic Way';const pk=x>122&&x<196&&n>232&&n<345/* the lawns and the pond; its paths bear no name of their own */,st=streetAt(x,n,pk?1.5:14);if(st)return st;if(pk)return'Union Park';let b='Wembley Park',bd=1;for(const[k,a,c,r]of PL){const d=Math.hypot(x-a,n-c)/r;if(d<bd){bd=d;b=k}}return b};
 let mode='orbit',third=false,yaw=0,pit=0,ty=0,tp_=0,flySpeed=16,roll=0,bob=0,bobA=0,stepT=0,fovK=0;const keys={},me={x:-13,n:560,y:0,vy:0,vx:0,vn:0,crouch:0,air:false};let padV=[0,0];
-const HINT={walk:'<b>W A S D</b> walk, <b>Shift</b> jog, <b>Space</b> jump, <b>C</b> crouch, <b>V</b> first or third person, <b>M</b> map.'};
+const HINT={walk:'<b>W A S D</b> walk &nbsp; <b>Shift</b> jog &nbsp; <b>V</b> view &nbsp; <b>P</b> back to bike'};
 function spawn(x,n){let r=0;while(blocked(x,n)&&r<60){r+=1.5;const a=r*2.4;if(!blocked(x+Math.cos(a)*r,n+Math.sin(a)*r)){x+=Math.cos(a)*r;n+=Math.sin(a)*r;break}}me.x=x;me.n=n;me.vx=me.vn=me.vy=0;me.y=groundAt(x,n,me.y+1)}
-let hintT=0;function setMode(m){if(document.pointerLockElement&&!['walk','drone','ride','intro','seat'].includes(m))document.exitPointerLock();const was=mode;mode=m;document.querySelectorAll('#mode button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));document.body.dataset.mode=m;if(m!=='ride'&&m!=='intro'){bk.on=false;if(was==='ride')placeBike(0)}rider.o.visible=m==='ride'||m==='cine'||m==='intro';if(m!=='ride')hands(false);if(m!=='cine')stopCine();
+let hintT=0;function setMode(m){if(document.pointerLockElement&&!['walk','drone','ride','intro','seat'].includes(m))document.exitPointerLock();const was=mode;mode=m;document.querySelectorAll('#mode button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));document.body.dataset.mode=m;if(m!=='ride'&&m!=='intro'){bk.offT=0;bk.on=false;if(was==='ride')placeBike(0)}rider.o.visible=m==='ride'||m==='cine'||m==='intro';if(m!=='ride')hands(false);if(m!=='cine')stopCine();
  const h=$('#hint');h.innerHTML=HINT[m]||'';h.style.opacity=HINT[m]&&!touch?1:0;clearTimeout(hintT);hintT=setTimeout(()=>h.style.opacity=0,5000);$('#pad').style.display=$('#padz').style.display=(m==='walk'||m==='drone'||m==='ride')&&touch?'block':'none';$('#ring').hidden=!(touch&&m==='ride');$('#lift').hidden=!(touch&&m==='drone');if($('#lift').hidden)liftOff();avatar.on=false;keyUI(true);pointerUI();DRONE.visible=false;
  if(m==='drone'){vel.set(0,3,0);dTurn=0;roll=0;uPit=0;if(was==='ride'||was==='walk'||was==='intro'){const a=was==='ride'?bk.a:null;droneUp=1.5;if(a!==null){cam.position.set(bk.x-Math.cos(a)*5,bk.y+4,-(bk.n-Math.sin(a)*5));cam.quaternion.setFromEuler(_e.set(-.15,a-Math.PI/2,0,'YXZ'))}}}
  if(m==='ride'&&!bk.on&&was==='drone'){/* land near by where the way is open, thirteen metres and more, and turned to where it goes on: towards the mark, or without one the way you were flying. Never with the nose to a wall */const X=cam.position.x,N=-cam.position.z,h=WAY.f&&hyp2(WAY.f[1]-X,WAY.f[2]-N)>25?Math.atan2(WAY.f[2]-N,WAY.f[1]-X):yaw+Math.PI/2,lvl=(x,n)=>cam.position.y>POD&&inPoly(TER,x,n)?POD:hP(x,n)/* over the terrace of the stadium one lands on it, not under it */,free=(x,n)=>{const y=lvl(x,n),o=openWay(x,n,h,y);let L=o[1],g=y;if(L<4.5)return[o[0],L];const c=Math.cos(o[0]),s=Math.sin(o[0]);for(;L<14;L+=.7){const a=x+c*L,b=n+s*L,q=groundAt(a,b,g+.3);if(Math.abs(q-g)>.45||hit(a,b)||inWater(a,b,.4)||solidPush(a,b,.45,q+.3)||wallPush(a,b,.45,q)||vehPush(a,b,.6,q))break;g=q}return[o[0],L]},ok=(x,n)=>{const y=lvl(x,n);return AREA.far(x,n)<AREA.EDGE-15&&!indoors(x,n,y)&&!hit(x,n)&&!inWater(x,n,.8)&&!solidPush(x,n,.75,y+.3)&&!vehPush(x,n,1.2,y)&&!wallPush(x,n,.7,y)&&Math.hypot(x,n-10)>150&&Math.abs(lvl(x+1,n)-y)<.6&&Math.abs(lvl(x,n+1)-y)<.6&&!personNear(x,n,.9)};let r=null,far=0;for(let q=0;q<90&&far<13;q++){const d=q*.55,a=q*2.4,x=X+Math.cos(a)*d,n=N+Math.sin(a)*d;if(!ok(x,n))continue;const o=free(x,n);/* a little nearer is worth a little less room */if(!r||o[1]-d*.12>r[4]){r=[x,n,o[0],lvl(x,n),o[1]-d*.12];far=o[1]}}if(!r){r=toRoad(X,N)||SPOT;if(Math.cos(r[2]-h)<0)r[2]+=Math.PI}mount(r[0],r[1],r[2],r[3]);toast('Landed at '+placeName(r[0],r[1]))}
  if(m==='ride'&&!bk.on){const r=nearestBike()||(cam.position.y<60?toRoad(cam.position.x,-cam.position.z):null)||SPOT;mount(...r)}
  if(m==='walk'||m==='drone'){const d=new V3(0,0,-1).applyQuaternion(cam.quaternion);yaw=ty=Math.atan2(-d.x,-d.z);pit=tp_=clamp(Math.asin(d.y),-1.2,1.2);if(m==='walk'){me.y=cam.position.y;const g=groundAt(cam.position.x,-cam.position.z,cam.position.y);if(cam.position.y-g>7||Math.hypot(cam.position.x,-cam.position.z)<150&&g<20){me.y=1;spawn(-13,560);yaw=ty=Math.PI+.02;pit=tp_=.05}else{me.y=g;spawn(cam.position.x,-cam.position.z)}}}}
-/* few choices: bike, drone, film. A second press on the one you are in changes the view: from the saddle, or from behind */document.querySelectorAll('#mode button[data-v]').forEach(b=>b.onclick=e=>{if(mode===b.dataset.v){if(mode==='ride')nextView();else if(mode==='drone')droneView()}else setMode(b.dataset.v);el.focus();audioOn();/* A laptop may have both a mouse and a touch screen. A tap should not lock the pointer and hide the controls. */if(e.pointerType!=='touch'&&!e.sourceCapabilities?.firesTouchEvents)capture()});
+/* Select a way to travel. A second press changes the camera. */document.querySelectorAll('#mode button[data-v]').forEach(b=>b.onclick=e=>{const m=b.dataset.v;
+ if(m==='walk'){
+  if(mode==='walk'&&!REST.on)walkView();
+  else changeTravel()
+ }else if(m==='ride'&&mode==='walk')changeTravel();
+ else if(mode===m){
+  if(mode==='ride'){if(bk.offT)changeTravel();else nextView()}
+  else if(mode==='drone')droneView()
+ }else setMode(m);
+ el.focus();audioOn();/* A laptop may have both a mouse and a touch screen. A tap should not lock the pointer and hide the controls. */if(e.pointerType!=='touch'&&!e.sourceCapabilities?.firesTouchEvents)capture()});
 const el=renderer.domElement;let drag=null;const mb={go:0,back:0},locked=()=>document.pointerLockElement===el,PLAY=m=>m==='seat'||m==='walk'||m==='drone'||m==='ride'||m==='intro';
 /* the mouse belongs to the game while you play. Escape hands it back; one click takes it again */
-let noLock=false,grabT=0,wasIn=false;function capture(again){if(touch||noLock||locked()||!PLAY(mode)||!el.requestPointerLock)return;clearTimeout(grabT);const fail=()=>{if(locked())return;/* browsers refuse for a moment after Escape: wait it out quietly */if(!again)grabT=setTimeout(()=>capture(true),1150);else if(!wasIn){noLock=true;document.body.classList.remove('fresh')}};let p;try{p=el.requestPointerLock({unadjustedMovement:true})}catch{fail();return}p?.catch?.(e=>{if(e?.name==='NotSupportedError'){const q=el.requestPointerLock();q?.catch?.(fail)}else fail()})}
+let noLock=false,grabT=0,wasIn=false;
+function capture(again){
+ if(touch||noLock||locked()||!PLAY(mode)||!el.requestPointerLock||!$('#map').hidden)return;
+ clearTimeout(grabT);
+ const fail=()=>{
+  if(locked()||!$('#map').hidden)return;
+  // A request just after Escape can fail. Try again once after the cooldown.
+  if(!again)grabT=setTimeout(()=>capture(true),1150);
+  else if(!wasIn){noLock=true;document.body.classList.remove('fresh')}
+ };
+ let p;
+ try{p=el.requestPointerLock({unadjustedMovement:true})}catch{fail();return}
+ p?.catch?.(e=>{
+  if(e?.name!=='NotSupportedError')return fail();
+  if(!$('#map').hidden||!PLAY(mode)||locked())return;
+  try{el.requestPointerLock()?.catch?.(fail)}catch{fail()}
+ })
+}
 function pointerUI(){const on=locked();document.body.classList.toggle('play',on);if(on){wasIn=true;document.body.classList.remove('fresh')}}const turn=(dx,dy,k=1)=>{if(mode==='ride'){bk.look=clamp(bk.look-dx*.0019*k,-2.6,2.6);bk.lookP=clamp(bk.lookP-dy*.0019*k,-.55,.7);return}if(mode==='drone'){ty-=dx*.0019*k;uPit=clamp(uPit-dy*.0019*k,-1.25,1.1);return}ty-=dx*.0021*k;tp_=clamp(tp_-dy*.0021*k,-1.48,1.48)};
 el.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerup',()=>{mb.go=mb.back=0});el.addEventListener('pointerdown',e=>{if(locked()&&(mode==='ride'||mode==='drone')){if(e.button===2)mb.back=1;else mb.go=1;return}audioOn();if(mode==='intro'&&intro)intro.skip=true;if(mode==='walk'||mode==='drone'||mode==='ride'||mode==='seat'){if(e.pointerType==='mouse'){capture()}/* one finger looks, whatever the others do: the stick, up, down */if(!drag)drag=[e.clientX,e.clientY,e.pointerId];try{el.setPointerCapture(e.pointerId)}catch{}}});
 el.addEventListener('pointermove',e=>{if(mode!=='walk'&&mode!=='drone'&&mode!=='ride'&&mode!=='seat')return;if(document.pointerLockElement===el){if(performance.now()-lockT>120&&(dLook=T,1)&&Math.abs(e.movementX)<220&&Math.abs(e.movementY)<220)turn(e.movementX,e.movementY)}else if(drag&&drag[2]===e.pointerId){dLook=T;turn(e.clientX-drag[0],e.clientY-drag[1],1.5);drag[0]=e.clientX;drag[1]=e.clientY}});;(()=>{for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(drag&&drag[2]===e.pointerId)drag=null});})();document.addEventListener('mousedown',e=>{if(locked()&&(mode==='ride'||mode==='drone')){if(e.button===2)mb.back=1;else mb.go=1}});document.addEventListener('mouseup',()=>{mb.go=mb.back=0});
 el.addEventListener('wheel',e=>{if(mode==='drone'){flySpeed=clamp(flySpeed*Math.exp(-e.deltaY*.0012),2,70);toast('Up to '+Math.round(flySpeed*2.23694)+' mph')}else if(mode==='walk'&&third)boom=clamp(boom+e.deltaY*.004,1.8,7)},{passive:true});
-let lockT=0;document.addEventListener('pointerlockchange',()=>{lockT=performance.now();mb.go=mb.back=0;drag=null;pointerUI();keyUI(true)});let toastT=0;function toast(t){if(!window.RIDE)return;const o=$('#toast');o.textContent=t;o.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>o.classList.remove('show'),1300+t.length*32)}
+let lockT=0;document.addEventListener('pointerlockchange',()=>{
+ lockT=performance.now();mb.go=mb.back=0;drag=null;
+ // A first keystroke can start a request whose reply arrives after M.
+ // In that case clicks must still reach the map below the cursor.
+ if(locked()&&!$('#map').hidden){document.exitPointerLock();return}
+ pointerUI();keyUI(true)
+});let toastT=0;function toast(t){if(!window.RIDE)return;const o=$('#toast');o.textContent=t;o.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>o.classList.remove('show'),1300+t.length*32)}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;if(e.code==='Tab'&&mode!=='title'&&mode!=='intro'){e.preventDefault();if(!keys.Tab)setMode(mode==='drone'?'ride':'drone')}
- if(!keys[e.code]){if(e.code==='KeyH')document.body.classList.toggle('clean');if(e.code==='KeyM')toggleMap();if(e.code==='KeyN')setMuted(!muted,1);if(mode==='intro'&&intro)intro.skip=true;if(mode==='ride'){if(e.code==='KeyB'&&!e.repeat&&!e.altKey)changeAssist();if(e.code==='KeyV')nextView();if(e.code==='KeyF')bell();if(e.code==='KeyR'){const r=toRoad(bk.x,bk.n,bk.a);if(r){mount(...r);toast('Back on the road')}}}else if(mode==='walk'&&e.code==='KeyE'){const b=nearestBike();if(b)getOn(...b);else toast('No bike nearby. The map shows the cycle stands')}
- if(e.code==='KeyV'&&mode==='drone')droneView();if(e.code==='KeyV'&&mode==='walk'){third=!third;toast(third?'Third person':'First person')}if(e.code==='Escape'){/* the mouse is not held, so Escape has nothing to let go of: it still brings the menu, as the chip says */if($('#map').hidden&&PLAY(mode)&&mode!=='intro'&&!locked()&&!document.body.classList.contains('clean')){if(noLock)openMore();else if(!wasIn)letGo()}$('#map').hidden=true;if(document.body.classList.contains('clean'))document.body.classList.remove('clean')}}keys[e.code]=1;if((mode==='walk'||mode==='drone'||mode==='ride')&&/Arrow|Space/.test(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',releaseControls);
+ if(!keys[e.code]){if(e.code==='KeyP'&&!e.repeat&&!e.altKey&&$('#map').hidden)changeTravel();if(e.code==='KeyH')document.body.classList.toggle('clean');if(e.code==='KeyM')toggleMap();if(e.code==='KeyN')setMuted(!muted,1);if(mode==='intro'&&intro)intro.skip=true;if(mode==='ride'){if(e.code==='KeyB'&&!e.repeat&&!e.altKey)changeAssist();if(e.code==='KeyV')nextView();if(e.code==='KeyF')bell();if(e.code==='KeyR'){const r=toRoad(bk.x,bk.n,bk.a);if(r){mount(...r);toast('Back on the road')}}}else if(mode==='walk'&&e.code==='KeyE'){const b=nearestBike();if(b)getOn(...b);else toast('No bike nearby. The map shows the cycle stands')}
+ if(e.code==='KeyV'&&mode==='drone')droneView();if(e.code==='KeyV'&&mode==='walk')walkView();if(e.code==='Escape'){/* the mouse is not held, so Escape has nothing to let go of: it still brings the menu, as the chip says */if($('#map').hidden&&PLAY(mode)&&mode!=='intro'&&!locked()&&!document.body.classList.contains('clean')){if(noLock)openMore();else if(!wasIn)letGo()}$('#map').hidden=true;if(document.body.classList.contains('clean'))document.body.classList.remove('clean')}}keys[e.code]=1;if((mode==='walk'||mode==='drone'||mode==='ride')&&/Arrow|Space/.test(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',releaseControls);
 /* A switch to another app can take the fingers away without a last pointer event. */
 function releaseControls(){for(const k in keys)keys[k]=0;mb.go=mb.back=0;drag=null;liftOff();stickOff()}
 /* A finger that comes alone begins anew. Safari does not always say that the one before has gone (a call, the share sheet, a gesture of the phone), and whoever still held on to it was deaf to every finger after it */
@@ -18231,7 +18449,7 @@ function navigate(dt){keyLights(dt);if(!$('#map').hidden&&mode!=='ride')for(cons
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-padV[1]-(gp?.y||0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+padV[0]+(gp?.x||0);const m=hyp2(f,s);if(m>1){f/=m;s/=m}const run=keys.ShiftLeft||keys.ShiftRight||gp?.run,sy=Math.sin(yaw),cy=Math.cos(yaw);
  if(mode==='walk'){ // human speeds: 1.5 m/s stroll, 3.9 m/s jog, with weight
   const cr=keys.KeyC||gp?.crouch,sp=cr?.8:run?3.9:1.55*(f<0?.75:1),wx_=(-sy*f+cy*s)*sp,wn=(cy*f+sy*s)*sp,ac=1-Math.exp(-dt*(me.air?1.2:m>.05?7:11));me.vx+=(wx_-me.vx)*ac;me.vn+=(wn-me.vn)*ac;
-  const tryMove=(x,n)=>{if(blocked(x,n)&&!blocked(me.x,me.n))return false;const g=groundAt(x,n,me.y);if(g-me.y>.62)return false;return true};const ox_=me.x,on_=me.n,nx=me.x+me.vx*dt,nn=me.n+me.vn*dt;if(tryMove(nx,me.n))me.x=nx;else me.vx=0;if(tryMove(me.x,nn))me.n=nn;else me.vn=0;{const o={x:me.x,n:me.n};if(pushOut(o,.24,me.y+.3)&&!blocked(o.x,o.n)){me.x=o.x;me.n=o.n}else{me.x=ox_;me.n=on_;me.vx*=.5;me.vn*=.5}}{const q=pplPush(me.x,me.n,.20,me.y,me.vx,me.vn);if(q&&q[2]>.002){const X=me.x+q[0]*q[2],N=me.n+q[1]*q[2],d=me.vx*q[0]+me.vn*q[1];if(d<0){me.vx-=d*q[0];me.vn-=d*q[1]}if(!blocked(X,N)){me.x=X;me.n=N}else{me.x=ox_;me.n=on_}}if(deepAt(me.x,me.n)&&!deepAt(ox_,on_)){me.x=ox_;me.n=on_;me.vx=me.vn=0}}[me.x,me.n]=AREA.pull(me.x,me.n,AREA.EDGE);
+  const tryMove=(x,n)=>{if(blocked(x,n)&&!blocked(me.x,me.n)||closeToBike(x,n,me.y)&&!closeToBike(me.x,me.n,me.y))return false;const g=groundAt(x,n,me.y);if(g-me.y>.62)return false;return true};const ox_=me.x,on_=me.n,nx=me.x+me.vx*dt,nn=me.n+me.vn*dt;if(tryMove(nx,me.n))me.x=nx;else me.vx=0;if(tryMove(me.x,nn))me.n=nn;else me.vn=0;{const o={x:me.x,n:me.n};if(pushOut(o,.24,me.y+.3)&&!blocked(o.x,o.n)){me.x=o.x;me.n=o.n}else{me.x=ox_;me.n=on_;me.vx*=.5;me.vn*=.5}}{const q=pplPush(me.x,me.n,.20,me.y,me.vx,me.vn);if(q&&q[2]>.002){const X=me.x+q[0]*q[2],N=me.n+q[1]*q[2],d=me.vx*q[0]+me.vn*q[1];if(d<0){me.vx-=d*q[0];me.vn-=d*q[1]}if(!blocked(X,N)){me.x=X;me.n=N}else{me.x=ox_;me.n=on_}}if(deepAt(me.x,me.n)&&!deepAt(ox_,on_)||closeToBike(me.x,me.n,me.y)&&!closeToBike(ox_,on_,me.y)){me.x=ox_;me.n=on_;me.vx=me.vn=0}}[me.x,me.n]=AREA.pull(me.x,me.n,AREA.EDGE);
   const g=groundAt(me.x,me.n,me.y);if((keys.Space||gp?.jump)&&!me.air){me.vy=3.3;me.air=true}if(me.air){me.vy-=9.81*dt;me.y+=me.vy*dt;if(me.y<=g){me.y=g;me.air=false;bobA=Math.min(1,-me.vy*.12);foot(1)}}else if(me.y-g>.75){me.air=true;me.vy=0}else me.y+=(g-me.y)*(1-Math.exp(-dt*14));
   const sp2=hyp2(me.vx,me.vn);me.crouch+=((cr?1:0)-me.crouch)*(1-Math.exp(-dt*9));const cad=sp2<2.2?sp2/1.42:1.05+sp2/2.9;if(!me.air&&sp2>.2){const o=bob;bob+=dt*cad;if((o*2|0)!==(bob*2|0))foot(sp2>2.4?.9:.5)}bobA*=Math.exp(-dt*7);
   const am=Math.min(1,sp2/1.4),by=Math.abs(Math.sin(bob*6.2832))*.030*am*(sp2>2.4?1.7:1),bx=Math.sin(bob*6.2832)*.014*am,eye=lerp(1.66,1.05,me.crouch)-bobA*.16;
@@ -18276,7 +18494,7 @@ function placeDrone(dt,fwd,lat,alt,hs){const see=dChase;DRONE.visible=true;const
  if((dHudT+=dt)>.12){dHudT=0;const b=$('#dhud').querySelectorAll('b');b[0].textContent=Math.max(0,Math.round(h));b[1].textContent=Math.round(hs*2.237)}}
 const dSway=new V3(),_dq=new THREE.Quaternion();let droneUp=0,dTurn=0,dLook=-9,uPit=0,aPit=-.15;
 // on-screen keys: show what each one does, light up as they are pressed, then fade once you have the hang of it
-const KUI={seat:[[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'change seat'],[['Shift','ShiftLeft ShiftRight'],'zoom in'],[['E','KeyE'],'leave']],ride:[[['W','KeyW ArrowUp mgo'],['S','KeyS ArrowDown mback'],'go, brake'],[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'steer'],[['Shift','ShiftLeft ShiftRight'],'faster'],[['B','KeyB'],'assist'],[['V','KeyV'],'view'],[['M','KeyM'],'map'],[['Tab','Tab'],'fly the drone']],drone:[[['W','KeyW ArrowUp mgo'],['S','KeyS ArrowDown mback'],'forward, back'],[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'turn'],[['Space','Space KeyE'],['C','KeyC KeyQ'],'up, down'],[['Shift','ShiftLeft ShiftRight'],'faster'],[['M','KeyM'],'map'],[['Tab','Tab'],'land']]};let kuT=0,kuA=0,kuL=[];
+const KUI={walk:[[['W','KeyW ArrowUp'],['S','KeyS ArrowDown'],'walk'],[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'sidestep'],[['Shift','ShiftLeft ShiftRight'],'jog'],[['Space','Space'],'jump'],[['C','KeyC'],'crouch'],[['P','KeyP'],'back to bike'],[['V','KeyV'],'view'],[['M','KeyM'],'map'],[['Tab','Tab'],'fly']],seat:[[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'change seat'],[['Shift','ShiftLeft ShiftRight'],'zoom in'],[['E','KeyE'],'leave']],ride:[[['W','KeyW ArrowUp mgo'],['S','KeyS ArrowDown mback'],'go, brake'],[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'steer'],[['Shift','ShiftLeft ShiftRight'],'faster'],[['B','KeyB'],'assist'],[['P','KeyP'],'walk'],[['V','KeyV'],'view'],[['M','KeyM'],'map'],[['Tab','Tab'],'fly the drone']],drone:[[['W','KeyW ArrowUp mgo'],['S','KeyS ArrowDown mback'],'forward, back'],[['A','KeyA ArrowLeft'],['D','KeyD ArrowRight'],'turn'],[['Space','Space KeyE'],['C','KeyC KeyQ'],'up, down'],[['Shift','ShiftLeft ShiftRight'],'faster'],[['M','KeyM'],'map'],[['Tab','Tab'],'land']]};let kuT=0,kuA=0,kuL=[];
 function keyUI(fresh){const o=$('#keys'),L=KUI[mode];o.hidden=!L||touch||locked()||!wasIn;$('#dhud').hidden=mode!=='drone';if(mode!=='drone')dSpot.visible=false;if(o.hidden)return;if(fresh)kuT=kuA=0;kuL=[];o.textContent='';for(const g of L){const s=document.createElement('span');for(const k of g.slice(0,-1)){const b=document.createElement('kbd');b.textContent=k[0];s.append(b);kuL.push([b,k[1].split(' '),false])}s.append(' '+g.at(-1));o.append(s)}}
 function keyLights(dt){const o=$('#keys');if(o.hidden||!KUI[mode])return;let any=false;for(const k of kuL){const on=k[1].some(c=>c==='mgo'?mb.go:c==='mback'?mb.back:keys[c]);any||=on;if(on!==k[2]){k[2]=on;k[0].classList.toggle('on',!!on)}}kuT+=dt;if(any)kuA+=dt;/* gone as soon as you are clearly moving */const op='1';if(o.style.opacity!==op)o.style.opacity=op}
 let bl_=3.4;const vel=new V3();const bTop=new Map();const hAt_=(x,n)=>{const k=(Math.round(x)+4000)*10000+Math.round(n)+2000;if(bTop.has(k))return bTop.get(k);let h=-9;for(const b of D.B){if(b._o===undefined){b._o=pts(b.p);let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const q of b._o){a=Math.min(a,q.x);c=Math.max(c,q.x);d=Math.min(d,q.y);e=Math.max(e,q.y)}b._bb=[a,c,d,e]}const q=b._bb;if(x<q[0]||x>q[1]||n<q[2]||n>q[3])continue;if(b.t>h&&inPoly(b._o,x,n))h=b.t}if(bTop.size>4e4)bTop.clear();/* a long ride would fill it with every metre of the town */bTop.set(k,h);return h};
@@ -18289,7 +18507,19 @@ const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,/* in 
 ;(()=>{{const i=setInterval(()=>{if(location.protocol==='file:'/* opened from the disk: nothing to fetch, but the browser unpacks it on the spot, so before the ride */||window.RIDE&&performance.now()-window.RIDE>(mobile?2500:900)&&!SLO.win){clearInterval(i);AIR.ask()}},250)}})();
 const mm=$('#mini'),mx=mm.getContext('2d'),mapS=cBig.width/GW;let mmT=0;
 const MMV=[];/* what the little map shows: drawn again only when that has moved by a sixth of a point or more */
-function minimap(){if(++mmT%3||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const go_=(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===(AIR.s||_mi)&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=AIR.s||_mi;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);mx.scale(s/mapS,s/mapS);mx.translate(-(px-TR.x0)*mapS,-(TR.n0-pn)*mapS);if(AIR.k<1&&_mi)mx.drawImage(_mi,0,0);if(AIR.s){AIR.k=Math.min(1,(performance.now()-AIR.t)/700);mx.globalAlpha=AIR.k;mx.drawImage(AIR.s,(AIR.x-TR.x0)*mapS,(TR.n0-AIR.n)*mapS,AIR.m*mapS,AIR.m*mapS);mx.globalAlpha=1}mx.fillStyle='#19c2b2';for(const q of STANDS){if(Math.hypot(q.x-px,q.n-pn)>z)continue;/* outside the frame */const X=(q.x-TR.x0)*mapS,Y=(TR.n0-q.n)*mapS;mx.beginPath();mx.arc(X,Y,4.2*mapS*z/170*.55,0,7);mx.fill()}mx.restore();const f=(mode==='ride'||mode==='drone')&&WAY.f,ca=Math.cos(a),sa=Math.sin(a);if(f){let dx=(f[1]-px)*s,dy=-(f[2]-pn)*s;[dx,dy]=[dx*ca+dy*sa,-dx*sa+dy*ca];const l=hyp2(dx,dy),R=W/2-22;if(l>R){dx*=R/l;dy*=R/l}mx.fillStyle='#ffce5c';mx.strokeStyle='rgba(20,16,6,.75)';mx.lineWidth=3;mx.beginPath();mx.arc(W/2+dx,W/2+dy,8.5,0,7);mx.stroke();mx.fill()}
+// A bicycle symbol only appears while exploring on foot. The player's
+// arrow always gets priority when rider and cycle are a few steps apart.
+function bikePin(g,x,y,k){
+ g.save();g.translate(x,y);g.scale(k,k);
+ g.fillStyle='#124a34';g.lineWidth=1.5;g.strokeStyle='#fff';
+ g.beginPath();g.arc(0,0,11,0,Math.PI*2);g.fill();g.stroke();
+ g.lineWidth=1.1;g.lineCap='round';g.lineJoin='round';g.beginPath();
+ for(const i of [-4.7,4.7]){g.moveTo(i+2.95,2);g.arc(i,2,2.95,0,Math.PI*2)}
+ g.moveTo(-4.7,2);g.lineTo(-1.5,-2);g.lineTo(3.3,-2);g.lineTo(0,2);g.closePath();
+ g.moveTo(0,2);g.lineTo(-2,-3.6);g.moveTo(-3.3,-3.6);g.lineTo(-1.3,-3.6);
+ g.moveTo(4.7,2);g.lineTo(2.7,-4);g.lineTo(4.8,-4);g.stroke();g.restore()
+}
+function minimap(){if(++mmT%3||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===(AIR.s||_mi)&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=AIR.s||_mi;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);mx.scale(s/mapS,s/mapS);mx.translate(-(px-TR.x0)*mapS,-(TR.n0-pn)*mapS);if(AIR.k<1&&_mi)mx.drawImage(_mi,0,0);if(AIR.s){AIR.k=Math.min(1,(performance.now()-AIR.t)/700);mx.globalAlpha=AIR.k;mx.drawImage(AIR.s,(AIR.x-TR.x0)*mapS,(TR.n0-AIR.n)*mapS,AIR.m*mapS,AIR.m*mapS);mx.globalAlpha=1}mx.fillStyle='#19c2b2';for(const q of STANDS){if(Math.hypot(q.x-px,q.n-pn)>z)continue;/* outside the frame */const X=(q.x-TR.x0)*mapS,Y=(TR.n0-q.n)*mapS;mx.beginPath();mx.arc(X,Y,4.2*mapS*z/170*.55,0,7);mx.fill()}mx.restore();const f=go_,ca=Math.cos(a),sa=Math.sin(a);if(f){let dx=(f[1]-px)*s,dy=-(f[2]-pn)*s;[dx,dy]=[dx*ca+dy*sa,-dx*sa+dy*ca];const l=hyp2(dx,dy),R=W/2-22;if(l>R){dx*=R/l;dy*=R/l}if(walking){if(l>32)bikePin(mx,W/2+dx,W/2+dy,1.84)}else{mx.fillStyle='#ffce5c';mx.strokeStyle='rgba(20,16,6,.75)';mx.lineWidth=3;mx.beginPath();mx.arc(W/2+dx,W/2+dy,8.5,0,7);mx.stroke();mx.fill()}}
  mx.fillStyle='#fff';mx.strokeStyle='rgba(16,22,28,.8)';mx.lineWidth=5;mx.lineJoin='round';mx.beginPath();mx.moveTo(W/2,W/2-16);mx.lineTo(W/2+12,W/2+13);mx.lineTo(W/2,W/2+6);mx.lineTo(W/2-12,W/2+13);mx.closePath();mx.stroke();mx.fill();mx.font='600 23px "Cabin","Avenir Next",system-ui';mx.textAlign='center';mx.textBaseline='middle';mx.lineWidth=4;const r=W/2-19,nx=W/2-sa*r,ny=W/2-ca*r;mx.strokeText('N',nx,ny);mx.fillText('N',nx,ny)}
 /* the name of a place is said once, when you have really come to it, and again only much later */
 const HERE={n:'',t:0,busy:0,said:new Map(),h:0};
@@ -18315,17 +18545,26 @@ function landing(k){let L=GETOFF[k];if(!L){const f=FIND.find(f=>f[0]===k),p=PL.f
 /* three metres in front of one are free after a jump by the map, as after the match (17a_crowd.js) */
 function roomAhead(){const r=mode==='ride',w=mode==='walk';if(!r&&!w)return;const a=r?bk.a:Math.atan2(Math.cos(yaw),-Math.sin(yaw)),x=r?bk.x:me.x,n=r?bk.n:me.n;PPL_GR.room=[x+Math.cos(a)*2.6,n+Math.sin(a)*2.6,9.6,(r?bk.y:me.y)||.01]}
 function landAt(L,k){const yw=a=>Math.atan2(-Math.cos(a),Math.sin(a));if(k==='The top of the arch'){/* one flies there: over the crown, with the stadium below and London behind it */if(mode!=='drone')setMode('drone');cam.position.set(-5.5,161,-141);vel.set(0,0,0);droneUp=0;ty=yaw=yw(-Math.PI/2);uPit=pit=tp_=-.30;arrive(k);return}if(mode==='ride')mount(L.x,L.n,L.a,L.y);else if(mode==='drone'){const x=L.x-Math.cos(L.a)*22,n=L.n-Math.sin(L.a)*22;cam.position.set(x,Math.max(L.y+22,hAt_(x,n)+12),-n);ty=yaw=yw(L.a);pit=tp_=-.28}else{if(mode!=='walk'){cam.position.set(L.x,L.y+2,-L.n);setMode('walk')}me.y=L.y+1;spawn(L.x,L.n);ty=yaw=yw(L.a)}arrive(k==='Stadium concourse'?'Wembley Stadium':k)}
-function toggleMap(){const m=$('#map');m.hidden=!m.hidden;if(m.hidden){capture();return}if(document.pointerLockElement)document.exitPointerLock();$('#mapt i').textContent=found.size?found.size+' of '+FIND.length+' places visited':'';drawMap()}
+function toggleMap(){const m=$('#map');m.hidden=!m.hidden;if(m.hidden){capture();return}clearTimeout(grabT);if(document.pointerLockElement)document.exitPointerLock();$('#mapt i').textContent=found.size?found.size+' of '+FIND.length+' places visited':'';drawMap()}
 function drawMap(){const c=$('#mapc'),r=c.getBoundingClientRect(),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio);c.width=r.width*dpr;c.height=r.height*dpr;const cx=-45,cn=clamp(307,TR.n0-GH+c.height/c.width*560,1e9)/* the whole of the map, its golden line with some room round it, and never beyond the end of the ground */,z=Math.min(c.width/1110,c.height/1350),X=x=>c.width/2+(x-cx)*z,Y=n=>c.height/2-(n-cn)*z;g.fillStyle='#6d7063';g.fillRect(0,0,c.width,c.height);if(!AIR.s&&_mi)g.drawImage(_mi,X(TR.x0),Y(TR.n0),GW*z,GH*z);/* paler than the ground itself, like paper: the names are what is read here */if(AIR.i)AIR.lay(g,X,Y,z,c.width,c.height);else{if(AIR.s){g.imageSmoothingQuality='high';g.drawImage(AIR.s,X(AIR.x),Y(AIR.n),AIR.m*z,AIR.m*z)}else{g.fillStyle='rgba(247,243,234,.46)';g.fillRect(0,0,c.width,c.height)}AIR.ask()}g.lineJoin='round';if(mode==='walk')for(const q of STANDS){/* only who is on foot looks for a bike */g.fillStyle='#0d7f78';g.beginPath();g.arc(X(q.x),Y(q.n),2.3*dpr,0,7);g.fill()}
  const used=[],fs=(c.width/dpr<560?13.5:16)*dpr;g.textAlign='center';g.textBaseline='middle';/* a place for the name beside its dot where it covers nothing; false if there is none */const spot=(k,x,n,dot,id,used)=>{g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width,s=w/2+11*dpr;for(const[dx,dy]of dot?[[s,0],[-s,0],[s,-.85],[s,.85],[-s,-.85],[-s,.85],[-s,-1.6],[s,-1.6],[s,1.6],[-s,1.6],[0,-1.2],[0,1.25]]:[[0,0],[0,-1.2],[0,1.2]]){const X0=X(x)+dx,y=Y(n)+dy*fs;if(X0-w/2<8*dpr||X0+w/2>c.width-8*dpr||y<fs||y>c.height-fs||used.some(u=>Math.abs(X0-u[0])<(w+u[2])/2+4*dpr&&Math.abs(y-u[1])<fs*1.22))continue;used.push([X0,y,w,id]);return[k,X0,y,dot]}return null},
   write=q=>{const[k,x,y,dot]=q;g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;g.lineWidth=(AIR.s?4.5:4)*dpr;g.strokeStyle=AIR.s?'rgba(12,16,20,.72)':'rgba(247,243,234,.88)';g.fillStyle=AIR.s?dot?'#fff':'rgba(255,255,255,.80)':dot?'#12181e':'#4d555a';g.strokeText(k,x,y);g.fillText(k,x,y)};
  /* on a match day the pitch is where the final is played: one click and one walks in */const fin=match&&SEAT.can(),NM=k=>k==='The pitch'&&fin?'Watch the final':k;for(const[k,x,n]of FIND){const on=!found.has(k)||fin&&k==='The pitch';g.beginPath();g.arc(X(x),Y(n),(on?5.5:4.5)*dpr,0,7);g.fillStyle=on?'#ffb81f':'#fff';g.strokeStyle='#12181e';g.lineWidth=3*dpr;g.stroke();g.fill();used.push([X(x),Y(n),9*dpr,k])}
+ if(mode==='walk'&&!REST.on&&hyp2(bk.x-me.x,bk.n-me.n)*z>26*dpr){
+   const px=X(bk.x),py=Y(bk.n);
+   // Don't cover a destination or turn a tap on a landmark into a trip back.
+   if(!used.some(u=>hyp2(px-u[0],py-u[1])<20*dpr)){
+    bikePin(g,px,py,dpr);used.push([px,py,21*dpr,'Your bike']);
+    const name=spot('Your bike',bk.x,bk.n,1,'Your bike',used);
+    if(name)write(name)
+   }
+  }
  /* where many stand together not every order leaves room for all: the first one that does */if(fin){const k=NM('The pitch'),x=X(0),y=Y(10);g.font=`600 ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width+22*dpr,h=fs*.95;g.fillStyle='#12181e';g.beginPath();g.roundRect(x-w/2,y-h,w,h*2,h);g.fill();g.fillStyle='#ffc64d';g.fillText(k,x,y+fs*.04);used.push([x,y,w,'The pitch'])}
  {let best=null;for(let i=0;i<FIND.length*2;i++){const L=[...FIND.slice(i%FIND.length),...FIND.slice(0,i%FIND.length)];if(i>=FIND.length)L.reverse();if(fin)L.splice(L.findIndex(f=>f[0]==='The pitch'),1);const u=used.slice(),o=L.map(f=>spot(NM(f[0]),f[1],f[2],1,f[0],u)).filter(Boolean);if(!best||o.length>best[0].length)best=[o,u];if(o.length===L.length)break}used.splice(0,used.length,...best[1]);best[0].forEach(write)}for(const[k,x,n]of PL)if(!FIND.some(f=>f[0]===k)){const q=spot(k==='Stadium concourse'?'Wembley Stadium':k,x,n,0,k,used);if(q)write(q)}
  {const px=cam.position.x,pn=-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),k=dpr*.95;g.save();g.translate(X(px),Y(pn));g.rotate(Math.atan2(d.x,-d.z));g.fillStyle='#12181e';g.strokeStyle='#fff';g.lineWidth=4.5*dpr;g.beginPath();g.moveTo(0,-13*k);g.lineTo(9.5*k,10*k);g.lineTo(0,5*k);g.lineTo(-9.5*k,10*k);g.closePath();g.stroke();g.fill();g.restore()}
  c.onclick=e=>{/* During a turn the canvas may already have its new shape while the map still has its old one. */
   const q=c.getBoundingClientRect();if(!q.width||!q.height||!z)return;
-  const px=(e.clientX-q.left)*c.width/q.width,py=(e.clientY-q.top)*c.height/q.height,[x,n]=AREA.pull(cx+(px-c.width/2)/z,cn-(py-c.height/2)/z,AREA.EDGE-25)/* a click outside takes one to the nearest place inside */;$('#map').hidden=true;setTimeout(capture,0);if(REST.on)REST.up();/* a name or its dot: to where one sees that very thing */{const m=(touch?9:4)*dpr;let b=null,bd=1e9;for(const u of used){const d=Math.max(Math.abs(px-u[0])-u[2]/2,Math.abs(py-u[1])-(u[2]>10*dpr?fs*.55:u[2]/2));if(d<m&&d<bd){bd=d;b=u[3]}}if(b==='The pitch'&&fin){SEAT.enter();audioOn();return}const L=b&&landing(b);if(L){jump(()=>{landAt(L,b);roomAhead()});return}}jump(()=>{if(mode==='ride'){const r=toRoad(x,n);if(r){mount(...r);roomAhead();arrive(placeName(r[0],r[1]))}return}if(mode==='drone'){cam.position.set(x,Math.max(30,hAt_(x,n)+12),-n);/* towards the arch, not at whatever wall is near */if(Math.hypot(x,n-99)>60){ty=yaw=Math.atan2(x,99-n);uPit=-.1}}else{if(mode!=='walk'){cam.position.set(x,groundAt(x,n,3)+2,-n);setMode('walk')}me.y=hT(x,n)+1;spawn(x,n);roomAhead()}arrive(placeName(x,n))})}}
+  const px=(e.clientX-q.left)*c.width/q.width,py=(e.clientY-q.top)*c.height/q.height,[x,n]=AREA.pull(cx+(px-c.width/2)/z,cn-(py-c.height/2)/z,AREA.EDGE-25)/* a click outside takes one to the nearest place inside */;$('#map').hidden=true;setTimeout(capture,0);if(REST.on)REST.up();/* a name or its dot: to where one sees that very thing */{const m=(touch?9:4)*dpr;let b=null,bd=1e9;for(const u of used){const d=Math.max(Math.abs(px-u[0])-u[2]/2,Math.abs(py-u[1])-(u[2]>10*dpr?fs*.55:u[2]/2));if(d<m&&d<bd){bd=d;b=u[3]}}if(b==='Your bike'&&mode==='walk'){jump(changeTravel);return}if(b==='The pitch'&&fin){SEAT.enter();audioOn();return}const L=b&&landing(b);if(L){jump(()=>{landAt(L,b);roomAhead()});return}}jump(()=>{if(mode==='ride'){const r=toRoad(x,n);if(r){mount(...r);roomAhead();arrive(placeName(r[0],r[1]))}return}if(mode==='drone'){cam.position.set(x,Math.max(30,hAt_(x,n)+12),-n);/* towards the arch, not at whatever wall is near */if(Math.hypot(x,n-99)>60){ty=yaw=Math.atan2(x,99-n);uPit=-.1}}else{if(mode!=='walk'){cam.position.set(x,groundAt(x,n,3)+2,-n);setMode('walk')}me.y=hT(x,n)+1;spawn(x,n);roomAhead()}arrive(placeName(x,n))})}}
 $('#mini').onclick=toggleMap;$('#mapx').onclick=()=>{$('#map').hidden=true;capture()};
 function setMuted(m,say){muted=m;const b=$('#mute');b.classList.toggle('no',m);b.setAttribute('aria-label',m?'Sound is off. Turn it on':'Sound is on. Turn it off');if(!m)audioOn();if(say)toast(m?'Sound off':'Sound on')}
 $('#mute').onclick=()=>{setMuted(!muted);el.focus()};
@@ -19187,13 +19426,75 @@ function rideSense(b,dt){const user=Math.abs(rin.s)>.08;if(user)b.ht=T;/* a hand
  }
  /* held up behind people: a ring of the bell, and they drift aside */b.wt_=b.ah&&rin.f>0&&b.v<3.4?(b.wt_||0)+dt:0;if(b.wt_>.9&&T-(bk.bell||-9)>3.5){b.wt_=0;bell()}}
 function rideInput(){if(!$('#map').hidden||wasIn&&!locked()&&!noLock&&!touch&&!Object.keys(keys).some(k=>keys[k])&&!mb.go){rin.f=rin.s=0;rin.hard=rin.hop=rin.wh=false;rin.brake=true;return}const gp=padRaw();rin.f=clamp((keys.KeyW||keys.ArrowUp||mb.go?1:0)-(keys.KeyS||keys.ArrowDown||mb.back?1:0)-padV[1]+(gp?gp.t:0),-1,1);rin.s=clamp((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+padV[0]+(gp?gp.x:0),-1,1);rin.hard=!!(keys.ShiftLeft||keys.ShiftRight||gp?.hard);rin.hop=!!(keys.Space||gp?.hop);rin.brake=!!(keys.KeyQ||gp?.brake);rin.wh=!!(keys.KeyX||gp?.wh);if((keys.KeyW||keys.ArrowUp||mb.go)&&(keys.KeyS||keys.ArrowDown||mb.back))rin.brake=true}
-let gpP={};;(()=>{{const ri=rideInput;rideInput=function(){ri();if(bk.offT){if(Math.abs(bk.v)<.9||T-bk.offT>4){bk.v=0;queueMicrotask(getOff)}rin.f=0;rin.s*=.3;rin.hard=rin.hop=rin.wh=false;rin.brake=true}}}})();
+let gpP={};;(()=>{{
+ const read=rideInput;
+ rideInput=function(){
+  read();if(!bk.offT)return;
+  rin.f=0;rin.s*=.3;rin.hard=rin.hop=rin.wh=false;rin.brake=true;
+  if(bk.offT===1&&canStepOff()){
+   bk.offT=2;
+   // Let the suspension and wheel transforms finish before changing camera.
+   queueMicrotask(()=>{if(bk.offT===2&&mode==='ride')getOff()})
+  }
+ }
+}})();
 function padRaw(){const g=navigator.getGamepads?.()[0];if(!g)return null;const z=x=>Math.abs(x)<.12?0:x,ed=i=>{const d=!!g.buttons[i]?.pressed,e=d&&!gpP[i];gpP[i]=d;return e};if(ed(3))nextView();if(ed(2))bell();ed(1);bk.look-=z(g.axes[2]||0)*.045;bk.lookP=clamp(bk.lookP-z(g.axes[3]||0)*.02,-.5,.6);return{x:z(g.axes[0]||0),t:(g.buttons[7]?.value||0)-(g.buttons[6]?.value||0),hard:g.buttons[5]?.pressed,hop:g.buttons[0]?.pressed,wh:g.buttons[4]?.pressed}}
 function nextView(){bk.view=bk.view?0:1;camInit=true}
 /* nobody steps off at speed: brake first, then get down on whichever side is free */
-function getOff(){if(Math.abs(bk.v)>1.1&&!bk.offT){bk.offT=T;return}bk.offT=0;bk.on=false;let P=[bk.x,bk.n];for(const[f,l]of[[0,.8],[0,-.8],[-1.4,0],[1.6,0],[0,1.4],[0,-1.4]]){const o={x:bk.x+Math.cos(bk.a)*f-Math.sin(bk.a)*l,n:bk.n+Math.sin(bk.a)*f+Math.cos(bk.a)*l},x0=o.x,n0=o.n;if(blocked(o.x,o.n)||Math.abs(groundAt(o.x,o.n,bk.y+.3)-bk.y)>.5||deepAt(o.x,o.n)||personNear(o.x,o.n,.45))continue;if(pushOut(o,.24,bk.y+.3)&&Math.hypot(o.x-x0,o.n-n0)<.3){P=[o.x,o.n];break}}cam.position.set(P[0],bk.y+1.66,-P[1]);cam.quaternion.setFromEuler(_e.set(0,bk.a-Math.PI/2,0,'YXZ'));bk.v=0;setMode('walk');toast('Press E near a bike to ride')}
-function getOn(x,n,a){mount(x,n,a);setMode('ride')}
-function nearestBike(){let b=null,bd=3.6;const q=mode==='walk'?me:{x:cam.position.x,n:-cam.position.z},d0=Math.hypot(bk.x-q.x,bk.n-q.n);if(d0<bd){bd=d0;b=[bk.x,bk.n,bk.a]}for(const s of STANDS){const d=Math.hypot(s.x-q.x,s.n-q.n);if(d<bd){bd=d;b=[s.x-Math.sin(s.a)*1.9,s.n+Math.cos(s.a)*1.9,s.a]}}return b}
+// A step either side is preferable to teleporting into a wall, another
+// pedestrian or the frame. Keep the bicycle where the brakes brought it to rest.
+function closeToBike(x,n,y){
+ if(Math.abs(y-bk.y)>1.05)return false;
+ const dx=x-bk.x,dn=n-bk.n,c=Math.cos(bk.a),s=Math.sin(bk.a),u=clamp(dx*c+dn*s,-.61,.61);
+ return (dx-u*c)**2+(dn-u*s)**2<.40**2
+}
+function stepOffPoint(){
+ const c=Math.cos(bk.a),s=Math.sin(bk.a);
+ for(const[f,l]of[[0,.8],[0,-.8],[-.7,.8],[-.7,-.8],[1,.75],[1,-.75],[-1.4,0],[1.6,0],[0,1.4],[0,-1.4]]){
+  const X=bk.x+c*f-s*l,N=bk.n+s*f+c*l,o={x:X,n:N};
+  if(!pushOut(o,.25,bk.y+.3)||Math.hypot(o.x-X,o.n-N)>.28)continue;
+  const {x,n}=o,y=groundAt(x,n,bk.y+.35);
+  if(Math.abs(y-bk.y)>.5||AREA.far(x,n)>AREA.EDGE||blocked(x,n)||underDeck(x,n,y)||
+     deepAt(x,n)||closeToBike(x,n,y)||vehPush(x,n,.25,y)||personNear(x,n,.49))continue;
+  return {x,n,y}
+ }
+ return null
+}
+// 20k_passage adds the short camera arc between the saddle and the kerb.
+let parkView=fn=>fn();
+function canStepOff(){return Math.abs(bk.v)<.65&&bk.air<=0&&!(bk.hp>0)&&Math.abs(bk.wh)<.035}
+function getOff(){
+ if(mode!=='ride'||!bk.on)return;
+ if(!canStepOff()){if(!bk.offT)toast('Braking to a stop…');bk.offT=1;return}
+ bk.offT=0;
+ const p=stepOffPoint();
+ if(!p){toast('No room here. Move a little and try again.');return}
+ parkView(()=>{
+  bk.v=0;bk.lean=bk.wh=0;bk.ft=1;
+  cam.position.set(p.x,p.y+1.66,-p.n);
+  cam.quaternion.setFromEuler(_e.set(0,bk.a-Math.PI/2,0,'YXZ'));
+  setMode('walk');document.body.classList.remove('newhere');
+  // setMode may have taken us to the nearest public road under a raised deck.
+  Object.assign(me,p,{vx:0,vn:0,vy:0,air:false,crouch:0});
+  yaw=ty=bk.a-Math.PI/2;pit=tp_=bob=bobA=0;
+  avatar.yaw=bk.a;
+  if(touch)toast('Tap Bike to ride again')
+ },true)
+}
+function walkView(){third=!third;toast(third?'Third person':'First person')}
+function changeTravel(){
+ if(REST.on){REST.up();return}
+ if(mode==='walk'){getOn(bk.x,bk.n,bk.a,bk.y);return}
+ if(mode==='drone'){parkView(()=>{setMode('ride');getOff()},false);return}
+ if(mode!=='ride')return;
+ if(bk.offT){bk.offT=0;toast('Staying on the bike')}else getOff()
+}
+function getOn(x,n,a,y){
+ const take=()=>{mount(x,n,a,y);setMode('ride')};
+ if(mode==='walk')parkView(take,Math.hypot(me.x-x,me.n-n)<3.8);
+ else take()
+}
+function nearestBike(){let b=null,bd=3.6;const q=mode==='walk'?me:{x:cam.position.x,n:-cam.position.z},d0=Math.hypot(bk.x-q.x,bk.n-q.n);if(d0<bd){bd=d0;b=[bk.x,bk.n,bk.a,bk.y]}for(const s of STANDS){const d=Math.hypot(s.x-q.x,s.n-q.n);if(d<bd){bd=d;b=[s.x-Math.sin(s.a)*1.9,s.n+Math.cos(s.a)*1.9,s.a]}}return b}
 /* a: the way you are heading, which is kept */
 function toRoad(x,n,a){let b=null,bd=1e9;for(const e of edges){if(e.shut)continue;const ux=(e.b.x-e.a.x)/e.L,un=(e.b.n-e.a.n)/e.L,back=a!==undefined&&ux*Math.cos(a)+un*Math.sin(a)<0;if(back&&!e.ow)continue;const k=clamp((x-e.a.x)*ux+(n-e.a.n)*un,0,e.L),o=e.ow?0:Math.min(2.4,e.w*.27),px=e.a.x+ux*k-un*o,pn=e.a.n+un*k+ux*o,d=Math.hypot(px-x,pn-n);if(d<bd&&!nearObst(px,pn,.6)&&!hit(px,pn)&&AREA.far(px,pn)<AREA.EDGE-15){bd=d;b=[px,pn,back?Math.atan2(-un,-ux):Math.atan2(un,ux),lerp(e.a.y,e.b.y,k/e.L)]}}return b}
 /* out of a place where the bike cannot be: to the road if there is one within 25 metres, or back to where it last stood clear, or to a free place close by. Never across the town */
@@ -19277,10 +19578,10 @@ function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'
 /* no menu: the page opens in the saddle. The first key or click also wakes the sound and takes the mouse */
 /* the first ride begins with the town and nothing else: the lights, the buttons and the map come at the first stop, or after half a minute */
 function quiet(){if(GUIDE.i.ride||GUIDE.i.touch||Q.has('shot'))return;const c=document.body.classList;c.add('newhere');let rode=0,t0=performance.now(),q=null;/* and at once for whoever taps the picture and looks for something */el.addEventListener('pointerdown',e=>{q=e.pointerType==='touch'?[e.clientX,e.clientY]:null});el.addEventListener('pointerup',e=>{if(q&&Math.hypot(e.clientX-q[0],e.clientY-q[1])<12)t0=-1e6});const i=setInterval(()=>{if(Math.abs(bk.v)>2)rode=performance.now();if(rode&&Math.abs(bk.v)<.3&&performance.now()-rode>700||performance.now()-t0>32e3||mode!=='ride'||!$('#map').hidden||keys.Escape||keys.KeyM){clearInterval(i);c.remove('newhere')}},200)}
-function begin(){quiet();document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');if(window.SENT)foundBefore();if(window.BACK)comeBack(BACK);else foundBefore();const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'||e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
+function begin(){quiet();document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');if(window.SENT)foundBefore();if(window.BACK)comeBack(BACK);else foundBefore();const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'?e.code!=='KeyM':e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
  /* phones let sound begin only when the finger is lifted again: ask at every touch while it does not run, also later, when a call or another app has stopped it */const ear=()=>{if(!muted&&AC?.state!=='running')audioOn()};for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,ear,true)}
 /* a small, constant reminder of the other way to get around */
-let swMode='';function swChip(){const o=$('#chips'),on=!touch&&(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='ride'?'Drone':'Bike'}}
+let swMode='';function swChip(){const o=$('#chips'),on=!touch&&(mode==='ride'||mode==='drone'||mode==='walk'&&!REST.on)&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='drone'?'Bike':'Drone'}}
 /* somewhere to go: the nearest place not yet visited, marked in the world */
 const WAY={f:null,x:0,y:0,t:0,w:0,h:0};
 /* what lies on the screen now, looked up four times a second: the marker steps clear of it */
@@ -19687,7 +19988,7 @@ const REST={on:false,k:0,p0:new V3(),q0:new THREE.Quaternion(),e:[0,0,0],P:null,
  const nav=navigate,_qq=new THREE.Quaternion();navigate=dt=>{if(!REST.on){nav(dt);return}if(mode!=='walk'){REST.off();nav(dt);return}
   REST.k=Math.min(1,REST.k+dt/2.4);const k=sm5(REST.k),s=1-Math.exp(-dt*5);yaw+=(ty-yaw)*s;pit+=(tp_-pit)*s;cam.position.set(REST.e[0],REST.e[1]+Math.sin(T*1.25)*.004,REST.e[2]);cam.rotation.set(pit,yaw,0,'YXZ');if(k<1){_qq.copy(cam.quaternion);cam.quaternion.slerpQuaternions(REST.q0,_qq,k);_a.copy(cam.position);cam.position.lerpVectors(REST.p0,_a,k)}fovT(innerWidth<innerHeight?70:54,dt*.4);me.x=REST.e[0];me.n=-REST.e[2]===SN1+.1?SN1-.1:-REST.e[2];/* those who come up the steps go round you */me.vx=me.vn=0};
  /* a phone: a tap gets one up, a finger that is drawn along looks round */{let q=null;el.addEventListener('pointerdown',e=>{q=REST.on&&e.pointerType==='touch'?[e.clientX,e.clientY]:null});el.addEventListener('pointerup',e=>{if(q&&REST.on&&Math.hypot(e.clientX-q[0],e.clientY-q[1])<12)setTimeout(()=>REST.on&&REST.up(),0);else if(q&&REST.on)toast('Tap to ride on');q=null})}
- addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(REST.on){if(/^(Key[WASDERV]|Arrow|Space|Tab|Escape|Enter)/.test(e.code)&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();if(REST.k>.5)REST.up()}}else if(e.code==='KeyE'&&!e.repeat&&REST.here()){e.preventDefault();e.stopImmediatePropagation();REST.sit()}},true)}})();
+ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(REST.on){if(/^(Key[WASDERVP]|Arrow|Space|Tab|Escape|Enter)/.test(e.code)&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();if(REST.k>.5)REST.up()}}else if(e.code==='KeyE'&&!e.repeat&&REST.here()){e.preventDefault();e.stopImmediatePropagation();REST.sit()}},true)}})();
 
 if(performance.now()-tick.t>tick.gap)await tick.air();
 PRE.go('20j_evening');
@@ -19808,6 +20109,7 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
  {const f=setMode;setMode=m=>{if(m!==mode&&(mode==='ride'&&m==='drone'||mode==='drone'&&m==='ride'))return go_(()=>f(m));live();f(m)}}
  {const f=nextView;nextView=()=>go_(f,{small:1,d:.24})}{const f=goSeat,g=step;let at=null;goSeat=i=>{const r=SEAT.walk?f(i):go_(()=>f(i));at=SEAT.wait!=null?[mode,bk.x,bk.n]:null;return r};/* asked for, but the teams are not ready: whoever rides on or takes off meanwhile has changed their mind, and is not fetched back */step=dt=>{if(at){if(SEAT.wait==null)at=null;else if(mode!==at[0]||mode==='ride'&&Math.hypot(bk.x-at[1],bk.n-at[2])>12){SEAT.wait=null;at=null}}g(dt)}}{const f=leaveSeat;leaveSeat=q=>go_(()=>f(q))}
  jump=f=>go_(f);
+ parkView=(fn,near)=>go_(fn,near?{small:1,d:.4}:{});
  /* a key or a finger that comes after the start wants to be there: the rest of the way goes quickly */
  for(const k of['keydown','pointerdown'])addEventListener(k,e=>{if(V.on&&!e.repeat&&performance.now()-V.at>150)V.hurry=4},{passive:true,capture:true});
  {const i=setInterval(()=>{if(window.READY&&window.RIDE){clearInterval(i);puff()}},900)}
@@ -22421,9 +22723,10 @@ await TEAM_.first();
 /* ---------- the finest level of the scanned surfaces ----------
    The ride starts with every surface at half size. The full pictures go into the empty top level of the same texture, one a frame, and then the sharpest level in use slides from 1 to 0:
    the card blends the two on the way, so stone and asphalt come into focus instead of changing. */
-if(SLO.end<performance.now())await breathe(55004);;await(async()=>{if(!mobile)await SLO.with('data/tex2.js',async()=>{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);const L=window.WTEX2,t=U.tA.value;if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);for(let i=0;i<L.length;i++){if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);const m=await bmp(L[i]);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);if(SLO.on)await breathe(4);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);arrPut(t,i,m);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);m.close()}
- if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55005);if(SLO.on)await breathe(4);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55005);arrMip(t);if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55005);window.WTEX2=null;
- if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55006);if(!SLO.on)arrLod(t,0);else{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55006);const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/1500);arrLod(t,1-k);if(k<1)requestAnimationFrame(f)};if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55006);f()}},scene);})();
+if(SLO.end<performance.now())await breathe(55004);;await(async()=>{if(!mobile)await SLO.with('data/tex2.js',async()=>{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55004);const L=window.WTEX2,t=U.tA.value;
+ if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55005);if(!await sharpLayers(t,L))return;
+ if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55006);window.WTEX2=null;
+ if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55007);if(!SLO.on)arrLod(t,0);else{if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55007);const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/1500);arrLod(t,1-k);if(k<1)requestAnimationFrame(f)};if(SLO.end<9e15&&SLO.end<performance.now())await breathe(55007);f()}},scene);})();
 
 SLO.made++;
 await TEAM_.first();

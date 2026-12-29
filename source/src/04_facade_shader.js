@@ -121,12 +121,13 @@ const facRep={'color_fragment':`#include <color_fragment>
  bool ribbon=ty==4.&&wk==1.&&!g0;vec2 e=smoothstep(hs+fw,hs-fw,abs(c));if(ribbon)e.x=1.;float open=blank||part?0.:mix(e.x*e.y,ww*wh*.9,far);
  ${/* some buildings group two or three storeys behind one tall opening */''}
  float span=0.;if(grp>0.&&!lodge&&!g0&&!blank&&!part){float m=mod(row,grp),lastR=floor((H-gf-.9)/fh)-1.;bool lo=c.y<-hs.y&&m<.5,hi=c.y>hs.y&&(m>grp-1.5||row>=lastR-.5);if(!lo&&!hi)span=e.x*(1.-e.y);span=mix(span,ww*(1.-wh)*(1.-1./grp),far);}
- float dp=lodge?1.35:ty==2.?.05:ribbon?.085:ty==1.?.38:ty==5.?.075:grp>0.?.26:.23;if(g0)dp=.24;vec2 cg=c-vt*dp/cs;
+ bool arenaPane=ty==2.&&vC2.r<.0085&&vW.x< -160.&&vW.x> -178.&&vW.z< -193.&&vW.z> -267.;
+ float dp=lodge?1.35:arenaPane?.018:ty==2.?.05:ribbon?.085:ty==1.?.38:ty==5.?.075:grp>0.?.26:.23;if(g0)dp=.24;vec2 cg=c-vt*dp/cs;
  ${/* A ribbon has no masonry jamb between panes. */''}
  if(ribbon)cg.x=c.x;
  vec2 e2=smoothstep(hs+fw,hs-fw,abs(cg));if(ribbon)e2.x=1.;float glass=open*mix(e2.x*e2.y,1.,far);if(gk==2.)glass=0.;bool bk=lodge&&e2.x*e2.y>.5;if(lodge){glass*=mix(step(abs(cg.x),hs.x*.74)*step(cg.y,hs.y*.80),.6,far);}
  ${/* frames: outer frame, mullions and transoms by window kind */''}
- vec2 wm=cg*cs,ho=hs*cs;if(lodge){ho*=vec2(.74,.9);wm.y+=hs.y*cs.y*.1;}float ft=ty==2.||ribbon?.03:.05;vec2 bx=ho-abs(wm);float fr=max(aal(bx.x,ft,px),aal(bx.y,ft,py));
+ vec2 wm=cg*cs,ho=hs*cs;if(lodge){ho*=vec2(.74,.9);wm.y+=hs.y*cs.y*.1;}float ft=arenaPane?(vW.y>17.?.010:.017):ty==2.||ribbon?.03:.05;vec2 bx=ho-abs(wm);float fr=max(aal(bx.x,ft,px),aal(bx.y,ft,py));
  if(ty!=2.&&!part){float wi=ho.x*2.;
   if(g0){float nm=max(1.,floor(wi/1.45+.5)),gx=(wm.x/wi+.5)*nm;fr=max(fr,aal(abs(fract(gx+.5)-.5)*wi/nm,.028,px));if(gk==0.)fr=max(fr,aal(abs(wm.y-ho.y*.45),.03,py));}
   else if(wk==2.){float nx=max(2.,floor(wi/.62+.5)),gx=(wm.x/wi+.5)*nx,gy=(wm.y/(ho.y*2.)+.5)*3.;fr=max(fr,max(aal(abs(fract(gx+.5)-.5)*wi/nx,.021,px),aal(abs(fract(gy+.5)-.5)*ho.y*.667,.021,py)));}
@@ -286,6 +287,11 @@ const facRep={'color_fragment':`#include <color_fragment>
   frame+=vec3(.034)*trim;
  }
  diffuseColor.rgb=mix(wall,rev*ao,open);diffuseColor.rgb=mix(diffuseColor.rgb,frame,fr);gz=glass*(1.-fr);
+ if(arenaPane){
+  // Dark painted steel at the gable, aluminium around the foyer doors.
+  float rail=vW.y>17.?.05:vW.y<7.17?.34:.205;
+  diffuseColor.rgb=vec3(.99,1.,1.02)*rail*(.56+.44*fr+.12*nr*step(.5,f.y));
+ }
  ${/* brise-soleil: horizontal blades hung in front of the glass */''}
  if(ty==2.&&wk==6.&&!g0){float bp=.30,by=fract(v/bp),blw=smoothstep(.5+py/bp,.5-py/bp,abs(by-.5)*1.8);bl=mix(blw,.55,smoothstep(.08,.22,py));bl*=step(.12,f.y)*step(f.y,.93);vec3 bc=mix(vec3(.23,.235,.235),vec3(.30,.25,.19),step(.7,h21(vec2(floor(vF.x/6.),row))))*(.75+.5*by);diffuseColor.rgb=mix(diffuseColor.rgb,bc,bl);gz*=1.-bl;fr*=1.-bl;}
  if(!part)diffuseColor.rgb*=1.-gz;
@@ -420,7 +426,26 @@ const facRep={'color_fragment':`#include <color_fragment>
    gcol*=(1.-.83*gap)*(1.-nr*(1.-smoothstep(.02,.20,min(recess.x,recess.y)))*.32);}
   if(wk==7.&&ty==2.)gcol*=mix(vec3(.29,.46,.52),vec3(.83),uNight);
   if(wk==3.&&grp>=4.&&ty==8.)gcol*=mix(.19,.95,uNight);
-  if(ty==2.&&vC2.r<.0085){gcol*=.58;${/* the arena's windows after dark, after photographs from the square: behind the gable's one green light, turning blue in the last small ones; in the low front one looks into the foyer, storey by storey: a warm ceiling with small lamps in rows, a blue strip of light under it that turns green to the north, a back wall in broad bays, some of them dim, people near the glass */''}if(uNight>.01&&vW.x<-160.&&vW.x>-178.){vec3 ac;if(vW.y>17.){float am=abs(vW.z+230.7);ac=mix(vec3(0.,.27,.010),vec3(0.,.11,.17),smoothstep(17.,29.,am))*(.62+.22*r0+.16*smoothstep(26.,18.,vW.y));}else{
+  if(ty==2.&&vC2.r<.0085){gcol*=.58;
+   if(arenaPane){
+    // Reuse the directional sky and the existing trace across the square.
+    // The high translucent panes scatter light. The lower ones look into
+    // the concourse, where the canopy shades the first two metres.
+    float upper=step(17.,vW.y),face=step(7.16,vW.y);
+    float reflected=mix(.063,.128,face)+upper*.074;
+    vec3 haze=uAmb*vec3(.085,.072,.090)*upper;
+    gcol+=(rf*reflected*(.86+.28*r0)+haze*(.75+.38*r1))*(1.-uNight);
+    // The rolled glass on the high-level windows scatters the sky.
+    // Leave the clear foyer glass and its reflections directional.
+    float grain=vn(vW.zy*vec2(8.1,5.3)+seed);
+    float scatter=vn(vW.zy*vec2(2.5,1.7)+grain*.54);
+    float frostVar=(scatter-.50)*.43+(grain-.50)*.23;
+    float lum=dot(gcol,vec3(.2126,.7152,.0722));
+    vec3 opal=vec3(lum)*vec3(1.095,.964,1.045);
+    gcol=mix(gcol,opal,.18+.44*upper);
+    gcol*=1.+frostVar*upper*nr*(1.-uNight);
+   }
+   ${/* the arena's windows after dark, after photographs from the square: behind the gable's one green light, turning blue in the last small ones; in the low front one looks into the foyer, storey by storey: a warm ceiling with small lamps in rows, a blue strip of light under it that turns green to the north, a back wall in broad bays, some of them dim, people near the glass */''}if(uNight>.01&&vW.x<-160.&&vW.x>-178.){vec3 ac;if(vW.y>17.){float am=abs(vW.z+230.7);ac=mix(vec3(0.,.27,.010),vec3(0.,.11,.17),smoothstep(17.,29.,am))*(.62+.22*r0+.16*smoothstep(26.,18.,vW.y));}else{
    float y0=vW.y<7.2?${hT(-160,230).toFixed(2)}:vW.y<10.95?7.25:10.95,H=vW.y<7.2?2.5:3.55,yy=vW.y-y0,au=dot(vW.xz,Tg.xz),at=min(7./td.z,abs(td.y)<1e-3?99.:(td.y>0.?H-yy:-yy)/td.y);vec3 h=vec3(au,yy,0.)+td*at;float bay=h21(vec2(floor(h.x/6.93),y0)),bl=.16+.84*bay*bay*(3.-2.*bay),hz=exp(-h.z*.10),fw=dist*.0016;vec3 blu=mix(vec3(.10,.38,1.),vec3(.08,.85,.25),smoothstep(-6.,9.,-vW.z-231.)*step(y0,7.));
    if(at>=6.99/td.z)ac=vec3(.36,.22,.135)*(.35+.65*h21(vec2(floor(h.x/2.31),y0+3.)))*(.55+.45*h.y/H)+blu*1.1*exp(-abs(h.y-H+.55)*7.);
    else if(td.y>0.){vec2 g2=abs(fract(h.xz/vec2(1.155,1.4))-.5)*vec2(1.155,1.4);float rr2=.06+fw;ac=vec3(.40,.27,.18)*hz+blu*.35*exp(-abs(h.z-6.2)*1.5)+vec3(1.,.86,.62)*2.6*smoothstep(rr2,rr2*.4,length(g2))*(.0036/(rr2*rr2));}

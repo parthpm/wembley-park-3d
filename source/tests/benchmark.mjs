@@ -6,6 +6,9 @@
 // Keep QUERY empty for the ordinary entry experience.
 // Set PROGRESS=1 for a status line every 15 seconds on long software runs.
 // Writes JSON lines to stdout. Diagnostic messages go to stderr.
+// firstMotion and control are separate navigation-relative timestamps.
+// Frame intervals start at the first moving render observed after input.
+// They measure the game's frame submissions, not scan-out on a physical display.
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
@@ -52,6 +55,7 @@ try {
   const context = await browser.newContext({viewport, deviceScaleFactor, isMobile:phone, hasTouch:phone});
   for (let visit = 1; visit <= (+opts.VISITS || 2); visit++) {
     const page = await context.newPage();
+    const client = phone ? await context.newCDPSession(page) : null;
     const errors = [], failed = [];
     let navigations = 0;
     page.on('framenavigated', f => {
@@ -103,50 +107,92 @@ try {
       const stopped = await page.evaluate(() => window.STOPPED && document.getElementById('msg')?.textContent);
       if (stopped) throw Error(stopped);
       const elapsed = Date.now() - begin;
-      const atRide = await page.evaluate(() => {
-        const r = APP.x.renderer, gl = r.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+      phase = 'ride';
+      // Arm before the trusted event. With a long compositor stall, an
+      // observer installed after keyboard.down() can miss several frames.
+      // Asking GL for its renderer string can itself wait for queued draws.
+      const atRide = await page.evaluate(({phone, frames}) => {
         const net = performance.getEntriesByType('resource').filter(r => r.name.startsWith('http'));
+        const target = phone && document.querySelector('#pad')?.getBoundingClientRect();
+        if (phone && !target?.width) throw Error('No thumbstick');
+        const type = phone ? 'pointerdown' : 'keydown';
+        const test = window.__wpRun = {ft:[], cpu:[], submit:[], started:false};
+        function start(e) {
+          if (!e.isTrusted || (phone ? e.pointerType !== 'touch' : e.code !== 'KeyW')) return;
+          test.delivered = performance.now();
+          test.requested = e.timeStamp;
+          test.target = e.target.id || e.target.nodeName;
+          test.started = true;
+          removeEventListener(type, start, true);
+          const {x,n} = APP.bk;
+          let previous = APP.fr;
+          function sample() {
+            const now = performance.now();
+            if (APP.fr !== previous) {
+              previous = APP.fr;
+              const distance = Math.hypot(APP.bk.x-x, APP.bk.n-n);
+              if (!test.first && distance > .0001 && Math.abs(APP.bk.v) > .01) {
+                test.first = test.last = now;
+                test.x = APP.bk.x;
+                test.n = APP.bk.n;
+                test.sim = APP.dbg().T;
+              } else if (test.first) {
+                test.ft.push(now-test.last);
+                test.cpu.push(APP.ms[0]);
+                test.submit.push(APP.ms[1]);
+                test.last = now;
+              }
+              if (!test.metre && distance >= 1) test.metre = now;
+              if (test.ft.length >= frames) {
+                test.metres = Math.hypot(APP.bk.x-test.x, APP.bk.n-test.n);
+                test.simSeconds = APP.dbg().T-test.sim;
+                test.mode = APP.dbg().mode;
+                test.done = true;
+                return;
+              }
+            }
+            requestAnimationFrame(sample);
+          }
+          requestAnimationFrame(sample);
+        }
+        addEventListener(type, start, true);
         return {
           fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
-          // Some older ?full builds assign the PLAY mode predicate to RIDE.
-          // The matching scene timestamp is still captured on that same line.
           firstScene:window.PLAY, control:typeof window.RIDE==='number'?window.RIDE:null, whole:APP.SLO.t2,
-          gpu:ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
-          dimensions:[gl.drawingBufferWidth, gl.drawingBufferHeight], lite:APP.LITE, eco:!!APP.ECO,
+          observed:performance.now(), memory:navigator.deviceMemory, software:APP.SOFTWARE, compression:!!APP.SQUEEZE,
+          dimensions:[APP.x.renderer.domElement.width, APP.x.renderer.domElement.height], lite:APP.LITE, eco:!!APP.ECO,
           resources:net.length, bytes:net.reduce((n,r) => n+r.transferSize, 0),
-          programs:r.info.programs.length, pacing:APP.PACE.log
+          programs:APP.x.renderer.info.programs.length, pacing:APP.PACE.log,
+          thumb:phone ? {x:target.x+target.width/2, y:target.y+target.height/2-50} : null
         };
-      });
+      }, {phone,frames:Math.max(1,+opts.FRAMES || 240)});
       console.error('Riding', JSON.stringify(atRide));
-      phase = 'ride';
-      await page.keyboard.down('w');
-      const measured = await page.evaluate(async ({frames, timeout}) => {
-        const start = performance.now(), {x,n} = APP.bk;
-        const ft = [], step = [], draw = [];
-        let last = start, previous = APP.fr;
-        while (ft.length < frames) {
-          await new Promise(requestAnimationFrame);
-          const now = performance.now();
-          if (now-start > timeout) throw Error('Timed out during ride after '+ft.length+' frames');
-          if (APP.fr === previous) continue;
-          previous = APP.fr;
-          ft.push(now-last);
-          last = now;
-          step.push(APP.ms[0]);
-          draw.push(APP.ms[1]);
-        }
-        const gl = APP.x.renderer.getContext();
+      if (phone) {
+        await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[atRide.thumb]});
+      } else await page.keyboard.down('w');
+      try {
+        await page.waitForFunction(() => window.__wpRun?.done || window.STOPPED, null, {timeout,polling:100});
+      } finally {
+        if (phone) await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        else await page.keyboard.up('w');
+      }
+      const measured = await page.evaluate(() => {
+        const t = window.__wpRun;
+        if (!t?.done) throw Error('The page stopped before completing the ride');
+        const gl = APP.x.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
         const stats = a => {
-          const t = a.slice().sort((a,b) => a-b);
-          const q = x => t[Math.max(0,Math.ceil(x*t.length)-1)];
-          return {p50:q(.5), p95:q(.95), p99:q(.99), max:t.at(-1)};
+          const values = a.slice().sort((a,b) => a-b);
+          const q = x => values[Math.max(0,Math.ceil(x*values.length)-1)];
+          return {p50:q(.5), p95:q(.95), p99:q(.99), max:values.at(-1)};
         };
-        const metres = Math.hypot(APP.bk.x-x, APP.bk.n-n);
-        return {metres, mode:APP.dbg().mode, nans:window.NANS, failures:window.HULLS||[], frames:ft.length, fps:ft.length*1000/(last-start),
-          frameMs:stats(ft), stepMs:stats(step), submitMs:stats(draw), stalls:ft.filter(x=>x>50).length,
-          endSize:[gl.drawingBufferWidth, gl.drawingBufferHeight], rawMs:ft.map(x=>+x.toFixed(2))};
-      }, {frames:+opts.FRAMES || 240, timeout});
-      await page.keyboard.up('w');
+        return {inputTarget:t.target, inputRequested:t.requested, inputDelivered:t.delivered,
+          inputDelay:t.delivered-t.requested, firstMotion:t.first, inputToMotion:t.first-t.requested,
+          firstMetre:t.metre??null, simSeconds:t.simSeconds, metres:t.metres, mode:t.mode,
+          nans:window.NANS, failures:window.HULLS||[], frames:t.ft.length, fps:t.ft.length*1000/(t.last-t.first),
+          frameMs:stats(t.ft), stepMs:stats(t.cpu), submitMs:stats(t.submit), stalls:t.ft.filter(x=>x>50).length,
+          gpu:ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+          endSize:[gl.drawingBufferWidth, gl.drawingBufferHeight], rawMs:t.ft.map(x=>+x.toFixed(2))};
+      });
       if (measured.nans || measured.failures.length || !(measured.metres>0) || measured.mode !== 'ride') errors.push('Did not complete a valid ride');
       console.log(JSON.stringify({...tag, elapsed, navigations, ...atRide, ...measured, errors, failed}));
       if (errors.length || failed.length) process.exitCode = 1;
@@ -156,6 +202,7 @@ try {
       break;
     } finally {
       clearTimeout(watchdog);
+      await client?.detach().catch(() => {});
       await page.close();
     }
   }

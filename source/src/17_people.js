@@ -640,6 +640,12 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
  if(hairEdge>0.){c=mix(c,edgeTone,hairEdge);gSk=1.-hairEdge;}
  {// the shade a face keeps in any light: under the brow, beside the nose, below lip and chin
   gRo=.61;gMo=vA-floor(vA+.5);gOc=mix(1.,mix(.50,1.,smoothstep(-.95,.30,vN0.y)),max(gSk,gHr));if(hd>.5&&vC<3.5){float fx=q.x-Fc.y+.15,hf=step(2.5,vC)*step(vC,3.5)*step(0.,fx),dy=q.y-Fc.x,az=abs(q.z),lY=LIP[int(vA+.5)];float e=exp(-pSq((az-.032)/.017)-pSq((dy-.043)/.011)),b=exp(-pSq((az-.034)/.020)-pSq((dy-.054)/.0045)),lp=exp(-pSq(az/.018)-pSq((dy+lY)/.006)),nz=exp(-pSq((az-.017)/.007)-pSq((dy-.002)/.010));
+  // The brow follows the supraorbital arch. Its inner end lies lower
+  // than its crest. Blend back to a single soft value as the face recedes.
+  float browX=(az-.036)/.022;
+  float archY=.054+.005*(fract(sd*43.)-.5)-.005*browX*browX+.0015*browX;
+  float ridge=exp(-pSq((dy-archY)/(.0029+.0021*fract(sd*53.)))-pSq(browX*browX));
+  b=mix(b,ridge*(1.25+.55*fract(sd*35.)),1.-smoothstep(.0025,.006,gPx));
   float brim=max(step(1024.,mod(vB.y,2048.)),step(1.5,Fc.z))*smoothstep(-.016,.058,dy)*smoothstep(.0,.06,fx);
   gOc*=1.-.27*brim;c*=1.-.21*brim;
   float k=hf*(gSk+gEy)*(1.-smoothstep(.006,.02,gPx));c*=1.-k*min(.72,.34*1.8*e+.40*b+.30*lp+.26*nz);c*=mix(vec3(1.),vec3(.60,.56,.54),gSk*hd*(1.-smoothstep(-.085,-.066,dy))*smoothstep(-.138,-.100,dy)*smoothstep(-.03,.02,fx)*(Fc.w<.86?.24:.70));
@@ -652,9 +658,9 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
    c*=1.-.26*smoothstep(.1,.8,L_)*gSk*exp(-pSq((az-.0165+dy*.52)/.0036))*smoothstep(-.005-lY,.005-lY,dy)*(1.-smoothstep(-.012,-.002,dy));
    float in_=(1.-smoothstep(1.-min(1.,gPx/max(.0001,h_)*.8+.12),1.,abs(t_)))*step(.0006,h_),te=smoothstep(.35-.8*lf,.65-.8*lf,t_)*(1.-.75*z2)*(1.-.22*lf*smoothstep(.62,.95,abs(cos(az*418.9)))*(1.-smoothstep(.0011,.0022,gPx)))*(.72+.28*(1.-smoothstep(.3,1.,t_)));c=mix(c,mix(vec3(.050,.012,.010),vec3(.46,.40,.33),te),in_);gSk*=1.-in_*.9;}`:''}
   // skin is not one surface: brow and nose shine a little, cheeks less, the rest is dull; lips and lids are damp
-  gRo=.58-.032*uWet;
+  gRo=.594+.043*fract(sd*19.)-.032*uWet;
   float T_z=hf*(exp(-pSq(az/.016))*smoothstep(-.02,.02,dy)+exp(-pSq(az/.040)-pSq((dy-.085)/.022)));
-  gRo=mix(gRo,.49,clamp(T_z,0.,1.));gRo=mix(gRo,.40,lp);
+  gRo=mix(gRo,.516,clamp(T_z,0.,1.));gRo=mix(gRo,.433,lp);
   ${mobile?'':`if(hf>.5&&gSk>.08&&gPx<.0035&&abs(dy)<.102){
    // The nasal tip is a little warmer. Under the eye, the thin skin
    // follows the lower lid and the fold drops towards the outside.
@@ -664,7 +670,12 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
    float nose=exp(-pSq((dy+.001)/.012)-pSq(az/.017));
    float flush=vn(q.zy*95.+sd*37.)-.5;
    float amt=gSk*(1.-smoothstep(.001,.0035,gPx));
-   c*=1.+amt*(nose*vec3(.056,-.042,-.068)+flush*vec3(.096,.07,.044)
+   // Keep the philtrum and the crease at the side of the nose distinct
+   // at conversational distance without baking a hard line into the mouth.
+   float fold=exp(-pSq((az-.015+dy*.39)/.0037)-pSq((dy+.011)/.016));
+   float groove=exp(-pSq(az/.0038)-pSq((dy+.017)/.008));
+   c*=1.-amt*(.16*fold+.12*groove);
+   c*=1.+amt*(nose*vec3(.056,-.042,-.068)+flush*vec3(.142,.112,.091)
       -shadow*vec3(.12,.15,.10)+rim*vec3(.18,.11,.084));
    gRo-=amt*(.136*rim+.044*nose);
   }
@@ -674,8 +685,8 @@ if(uHb[int(vA+.5)].w<-1.5&&hd>.5&&q.y<Fc.x-.115){
    vec3 pores=textureLod(tPr,(vec2(30.,180.)+vec2(f.x*64.,-f.y*40.))/vec2(640.,512.),
      clamp(log2(max(.01,gPx*2130.)),0.,2.)).rgb;
    float amount=gSk*(1.-gEy)*(1.-smoothstep(.00036,.0016,gPx));
-   gSkinSlope=(pores.rg-.5)*(.21+.09*T_z)*amount;
-   c*=1.+(pores.b-.579)*.43*amount;
+   gSkinSlope=(pores.rg-.5)*(.265+.095*T_z)*amount;
+   c*=1.+(pores.b-.579)*.55*amount;
    gRo+=(pores.b-.579)*.052*amount+(vn(p*75.+sd*5.)-.5)*.045;
   }`}
   c*=mix(vec3(1.),vec3(1.05,.93,.92),hf*gSk*exp(-pSq((az-.042)/.018)-pSq((dy+.004)/.020)));
@@ -876,6 +887,13 @@ ${mobile?'':`    // threads: a loose even grain, coarser in some cloths; heather
  `,
  // sky light and reflections exist only once this chunk has run
  LIT2=`
+ // Skin has a dielectric reflectance around .028 above. Keep the
+ // brightest sunlit faces and fingers below the shoulder of the film
+ // curve. One factor per complexion preserves local contrast and hue.
+ {float skinWt=saturate(gSk*(1.-gHr)*(1.-gEy));
+  float albedo=smoothstep(.065,.49,dot(gTN,vec3(.3,.6,.1)));
+  reflectedLight.directDiffuse*=1.-skinWt*(.09+.205*albedo);
+  reflectedLight.indirectDiffuse*=1.-skinWt*(.044+.084*albedo);}
  {float rim=1.-saturate(dot(normal,normalize(vViewPosition)));rim*=rim*rim;reflectedLight.directDiffuse*=1.+gCl*.28*rim;reflectedLight.indirectDiffuse*=(1.+gCl*.4*rim+gSk*vec3(.13,.09,.07))*gOc;
   reflectedLight.indirectDiffuse*=1.+(.13*gSk+.055*gCl)*dot(normal,viewMatrix[1].xyz);reflectedLight.directSpecular*=mix(mix(1.,.55,max(gCl,gHr)),1.15,gCl*gSy);reflectedLight.indirectSpecular*=(1.-gHr*(.90-rim*(.22+.33*gSt)))*gOc*mix(1.,1.9,gBnc.w*gCl);}/* cloth has its own, small sheen above: part of what 01_renderer.js took off rough things comes back */
  `;
@@ -892,7 +910,7 @@ ${mobile?'':`    // threads: a loose even grain, coarser in some cloths; heather
    vec2 b=vec2(h21(vec2(i,sd*91.)),h21(vec2(sd*53.,i)));
    ev_=(mix(a,b,smoothstep(0.,.038,fract(t)))-.5)*vec2(.007,.0036);
   }
-  vec4 sampledDiffuseColor=texture2D(map,vMapUv+ev_);diffuseColor*=sampledDiffuseColor;`:'\n#include <map_fragment>')).replace('#include <color_fragment>',near?COLR(true):DISTANT).replace('#include <alphatest_fragment>',near?ALP(true):DIST_ALPHA).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat sheen=mix(1.,.27,max(gCl*(1.-gSy),gHr)); material.specularColor*=sheen;material.specularF90=mix(sheen,1.,gEy);/* hair shines along its strands (LIT), not like a painted ball *//* dry cloth hardly mirrors anything, skin does */').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.86,gRo,gSk),.55,gHr);roughnessFactor=mix(roughnessFactor,.10,gEy);roughnessFactor=mix(roughnessFactor,.56,gCl*gSy);roughnessFactor-=uWet*(.09*gCl+.045*gHr+.025*gSk);')
+  vec4 sampledDiffuseColor=texture2D(map,vMapUv+ev_);diffuseColor*=sampledDiffuseColor;`:'\n#include <map_fragment>')).replace('#include <color_fragment>',near?COLR(true):DISTANT).replace('#include <alphatest_fragment>',near?ALP(true):DIST_ALPHA).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nfloat sheen=mix(1.,.27,max(gCl*(1.-gSy),gHr)); material.specularColor*=sheen*(1.-.31*gSk*(1.-gEy));material.specularF90=mix(sheen,1.,gEy);/* hair shines along its strands (LIT), not like a painted ball *//* dry cloth hardly mirrors anything, skin does */').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.86,gRo,gSk),.55,gHr);roughnessFactor=mix(roughnessFactor,.10,gEy);roughnessFactor=mix(roughnessFactor,.56,gCl*gSy);roughnessFactor-=uWet*(.09*gCl+.045*gHr+.025*gSk);')
    .replace('#include <normal_fragment_maps>',near?`
 {vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);vec3 N=normal,p1=cross(q1,N),p0=cross(N,q0);vec3 T=p1*s0.x+p0*s1.x,B=p1*s0.y+p0*s1.y;float d_=max(dot(T,T),dot(B,B)),sc_=d_==0.?0.:inversesqrt(d_);vec2 n2=(texture2D(tM,vMapUv).rg*2.-1.)*vec2(1.,NYS)*mix(1.15,.8,gSk)*(1.-min(gTl,1.)*step(.5,gSk)*.85)+gSkinSlope;normal=normalize((T*n2.x+B*n2.y)*sc_*(gl_FrontFacing||vC>3.5?1.:-1.)+N);if(gCl>.5&&gPx<.03)normal=slopeN(-vViewPosition,normal,dot(gG,dFdx(gQ0)),dot(gG,dFdy(gQ0)));if(gHr>.5||vC>3.5){/* hair is lit as one round mass, whichever side of a card is showing */vec3 V=normalize(vViewPosition),n0=normalize(vNormal);{/* some locks are stored facing into the head, and through a gap one sees the far side from within: both are lit as the outside */vec4 F_=uFc[int(vA+.5)];if(vC>3.5){if(dot(vN0,vec3(gQ0.x-F_.y+.10,gQ0.y-F_.x-.01,gQ0.z))<0.)n0=-n0;}else if(!gl_FrontFacing)n0=n0-V*(2.*min(0.,dot(n0,V)));}float d=dot(n0,V);normal=normalize(n0+V*max(0.,.22-d));vec3 cr=normalize(cross(viewMatrix[1].xyz,normal)+1e-4);vec3 hu=normalize(cross(normal,cr)+1e-4);normal=normalize(normal+cr*(gTl*.25*(1.-smoothstep(.0015,.006,gPx))+(gHc-.5)*.25)+hu*(gHf-.5)*.16);}}`.replace('NYS',PD.ny||'1.'):'')
    .replace('#include <lights_fragment_end>',(near?LIT:DIST_LIGHT)+'#include <lights_fragment_end>'+LIT2).replace('#include <aomap_fragment>','float gh=vR.y;float gvis=skyAt(vPw,0.)*mix(.5,1.,smoothstep(-.1,1.15,gh));'+VIS+/* paving and walls round a person throw light back at him, from below and more from one side: enough for a face under a hood and the folds of a black coat, and next to nothing where it is light already */'{float up_=dot(normal,viewMatrix[1].xyz),hv=dot(reflectedLight.indirectDiffuse,vec3(.3,.55,.15))/(dot(uAmb,vec3(.3,.55,.15))+1e-4);reflectedLight.indirectDiffuse+=(diffuseColor.rgb+vec3(.016))*(uAmb*.40+uSunC*.018)*(1.-.35*up_)*(.72+.55*normal.x)*exp(-hv*13.)*mix(.5,1.,gOc)*(1.-uNight);}').replace('#include <emissivemap_fragment>',`if(uNight>.01){float up_=.5+.5*dot(normal,viewMatrix[1].xyz);${near?`vec3 nw_=(vec4(normal,0.)*viewMatrix).xyz,l0_=lampAt(vPw.xz),l1_=lampAt(vPw.xz+nw_.xz*3.2);/* lamps stand to one side: what faces them is lit, what turns away is not, and so the folds show at night as well */l0_=clamp(l0_*(1.+.68*normal.x)+(l1_-l0_)*2.4,l0_*.35,l0_*1.6);/* the map of the lamps is coarse, 1.5 m to a dot: no shorter step than this */`:'vec3 l0_=lampAt(vPw.xz);'}totalEmissiveRadiance+=diffuseColor.rgb*(l0_*mix(.16,1.05,up_*up_)*gOc+.012)*uNight;}`)};

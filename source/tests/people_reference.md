@@ -15,3 +15,11 @@ The [Wembley Park cup final guide](https://wembleypark.com/attractions/wembley-s
 From the repository root, run `node source/tests/people_seats.mjs`. This reads the actual detailed meshes, runs the worker on two skeletons and samples the half-float pose rows the shaders use. It compares arm lengths and wrist locations across the two rendering paths, tests hand vertices against the surface directly below them, and checks finger closure, widths between scarf grips and quaternion signs across the celebration samples. The contact check uses a 20 mm footprint over the thigh. It samples two bodies and selected idle frames, so it cannot rule out occasional cloth intersections during movement.
 
 Run `node source/tests/people_hands.mjs` for carried items and hand-holding, `node source/tests/people_feet.mjs` for foot placement, and `node source/tests/people_families.mjs` for different ages and routes. The phone uses simpler fingers and fewer close characters. Check both paths after changing the bone texture layout.
+
+## Down the station stairs
+
+Look north from the lower landing, slightly west of the centre rail. Compare head pitch and the movement of the free hands between people climbing and descending. Follow a pushchair and a linked pair. At the ends of the slope, the pose should ease back into a normal walk. Run `node source/tests/people_steps.mjs` to check the two directions, the hand targets and the different route fields used for match day and a regular afternoon.
+
+## Scarves at close range
+
+Check near the FA Cup banners on Olympic Way. As a fan dips their head, the front fold should stay on the collar, below their lips. The two knitted ends should move separately on the chest. A supporter lifting a scarf in both hands uses a different attachment. Run `node source/tests/people_scarves.mjs` to compare the three neck meshes against the measured lip lines and skeletons at five head pitches. This is a vertical clearance check in the rest pose with a nod. It cannot detect every collision in motion, especially with a turn of the head.

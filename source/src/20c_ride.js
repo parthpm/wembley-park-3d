@@ -241,13 +241,75 @@ function rideSense(b,dt){const user=Math.abs(rin.s)>.08;if(user)b.ht=T;/* a hand
  }
  /* held up behind people: a ring of the bell, and they drift aside */b.wt_=b.ah&&rin.f>0&&b.v<3.4?(b.wt_||0)+dt:0;if(b.wt_>.9&&T-(bk.bell||-9)>3.5){b.wt_=0;bell()}}
 function rideInput(){if(!$('#map').hidden||wasIn&&!locked()&&!noLock&&!touch&&!Object.keys(keys).some(k=>keys[k])&&!mb.go){rin.f=rin.s=0;rin.hard=rin.hop=rin.wh=false;rin.brake=true;return}const gp=padRaw();rin.f=clamp((keys.KeyW||keys.ArrowUp||mb.go?1:0)-(keys.KeyS||keys.ArrowDown||mb.back?1:0)-padV[1]+(gp?gp.t:0),-1,1);rin.s=clamp((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+padV[0]+(gp?gp.x:0),-1,1);rin.hard=!!(keys.ShiftLeft||keys.ShiftRight||gp?.hard);rin.hop=!!(keys.Space||gp?.hop);rin.brake=!!(keys.KeyQ||gp?.brake);rin.wh=!!(keys.KeyX||gp?.wh);if((keys.KeyW||keys.ArrowUp||mb.go)&&(keys.KeyS||keys.ArrowDown||mb.back))rin.brake=true}
-let gpP={};{const ri=rideInput;rideInput=function(){ri();if(bk.offT){if(Math.abs(bk.v)<.9||T-bk.offT>4){bk.v=0;queueMicrotask(getOff)}rin.f=0;rin.s*=.3;rin.hard=rin.hop=rin.wh=false;rin.brake=true}}}
+let gpP={};{
+ const read=rideInput;
+ rideInput=function(){
+  read();if(!bk.offT)return;
+  rin.f=0;rin.s*=.3;rin.hard=rin.hop=rin.wh=false;rin.brake=true;
+  if(bk.offT===1&&canStepOff()){
+   bk.offT=2;
+   // Let the suspension and wheel transforms finish before changing camera.
+   queueMicrotask(()=>{if(bk.offT===2&&mode==='ride')getOff()})
+  }
+ }
+}
 function padRaw(){const g=navigator.getGamepads?.()[0];if(!g)return null;const z=x=>Math.abs(x)<.12?0:x,ed=i=>{const d=!!g.buttons[i]?.pressed,e=d&&!gpP[i];gpP[i]=d;return e};if(ed(3))nextView();if(ed(2))bell();ed(1);bk.look-=z(g.axes[2]||0)*.045;bk.lookP=clamp(bk.lookP-z(g.axes[3]||0)*.02,-.5,.6);return{x:z(g.axes[0]||0),t:(g.buttons[7]?.value||0)-(g.buttons[6]?.value||0),hard:g.buttons[5]?.pressed,hop:g.buttons[0]?.pressed,wh:g.buttons[4]?.pressed}}
 function nextView(){bk.view=bk.view?0:1;camInit=true}
 /* nobody steps off at speed: brake first, then get down on whichever side is free */
-function getOff(){if(Math.abs(bk.v)>1.1&&!bk.offT){bk.offT=T;return}bk.offT=0;bk.on=false;let P=[bk.x,bk.n];for(const[f,l]of[[0,.8],[0,-.8],[-1.4,0],[1.6,0],[0,1.4],[0,-1.4]]){const o={x:bk.x+Math.cos(bk.a)*f-Math.sin(bk.a)*l,n:bk.n+Math.sin(bk.a)*f+Math.cos(bk.a)*l},x0=o.x,n0=o.n;if(blocked(o.x,o.n)||Math.abs(groundAt(o.x,o.n,bk.y+.3)-bk.y)>.5||deepAt(o.x,o.n)||personNear(o.x,o.n,.45))continue;if(pushOut(o,.24,bk.y+.3)&&Math.hypot(o.x-x0,o.n-n0)<.3){P=[o.x,o.n];break}}cam.position.set(P[0],bk.y+1.66,-P[1]);cam.quaternion.setFromEuler(_e.set(0,bk.a-Math.PI/2,0,'YXZ'));bk.v=0;setMode('walk');toast('Press E near a bike to ride')}
-function getOn(x,n,a){mount(x,n,a);setMode('ride')}
-function nearestBike(){let b=null,bd=3.6;const q=mode==='walk'?me:{x:cam.position.x,n:-cam.position.z},d0=Math.hypot(bk.x-q.x,bk.n-q.n);if(d0<bd){bd=d0;b=[bk.x,bk.n,bk.a]}for(const s of STANDS){const d=Math.hypot(s.x-q.x,s.n-q.n);if(d<bd){bd=d;b=[s.x-Math.sin(s.a)*1.9,s.n+Math.cos(s.a)*1.9,s.a]}}return b}
+// A step either side is preferable to teleporting into a wall, another
+// pedestrian or the frame. Keep the bicycle where the brakes brought it to rest.
+function closeToBike(x,n,y){
+ if(Math.abs(y-bk.y)>1.05)return false;
+ const dx=x-bk.x,dn=n-bk.n,c=Math.cos(bk.a),s=Math.sin(bk.a),u=clamp(dx*c+dn*s,-.61,.61);
+ return (dx-u*c)**2+(dn-u*s)**2<.40**2
+}
+function stepOffPoint(){
+ const c=Math.cos(bk.a),s=Math.sin(bk.a);
+ for(const[f,l]of[[0,.8],[0,-.8],[-.7,.8],[-.7,-.8],[1,.75],[1,-.75],[-1.4,0],[1.6,0],[0,1.4],[0,-1.4]]){
+  const X=bk.x+c*f-s*l,N=bk.n+s*f+c*l,o={x:X,n:N};
+  if(!pushOut(o,.25,bk.y+.3)||Math.hypot(o.x-X,o.n-N)>.28)continue;
+  const {x,n}=o,y=groundAt(x,n,bk.y+.35);
+  if(Math.abs(y-bk.y)>.5||AREA.far(x,n)>AREA.EDGE||blocked(x,n)||underDeck(x,n,y)||
+     deepAt(x,n)||closeToBike(x,n,y)||vehPush(x,n,.25,y)||personNear(x,n,.49))continue;
+  return {x,n,y}
+ }
+ return null
+}
+// 20k_passage adds the short camera arc between the saddle and the kerb.
+let parkView=fn=>fn();
+function canStepOff(){return Math.abs(bk.v)<.65&&bk.air<=0&&!(bk.hp>0)&&Math.abs(bk.wh)<.035}
+function getOff(){
+ if(mode!=='ride'||!bk.on)return;
+ if(!canStepOff()){if(!bk.offT)toast('Braking to a stop…');bk.offT=1;return}
+ bk.offT=0;
+ const p=stepOffPoint();
+ if(!p){toast('No room here. Move a little and try again.');return}
+ parkView(()=>{
+  bk.v=0;bk.lean=bk.wh=0;bk.ft=1;
+  cam.position.set(p.x,p.y+1.66,-p.n);
+  cam.quaternion.setFromEuler(_e.set(0,bk.a-Math.PI/2,0,'YXZ'));
+  setMode('walk');document.body.classList.remove('newhere');
+  // setMode may have taken us to the nearest public road under a raised deck.
+  Object.assign(me,p,{vx:0,vn:0,vy:0,air:false,crouch:0});
+  yaw=ty=bk.a-Math.PI/2;pit=tp_=bob=bobA=0;
+  avatar.yaw=bk.a;
+  if(touch)toast('Tap Bike to ride again')
+ },true)
+}
+function walkView(){third=!third;toast(third?'Third person':'First person')}
+function changeTravel(){
+ if(REST.on){REST.up();return}
+ if(mode==='walk'){getOn(bk.x,bk.n,bk.a,bk.y);return}
+ if(mode==='drone'){parkView(()=>{setMode('ride');getOff()},false);return}
+ if(mode!=='ride')return;
+ if(bk.offT){bk.offT=0;toast('Staying on the bike')}else getOff()
+}
+function getOn(x,n,a,y){
+ const take=()=>{mount(x,n,a,y);setMode('ride')};
+ if(mode==='walk')parkView(take,Math.hypot(me.x-x,me.n-n)<3.8);
+ else take()
+}
+function nearestBike(){let b=null,bd=3.6;const q=mode==='walk'?me:{x:cam.position.x,n:-cam.position.z},d0=Math.hypot(bk.x-q.x,bk.n-q.n);if(d0<bd){bd=d0;b=[bk.x,bk.n,bk.a,bk.y]}for(const s of STANDS){const d=Math.hypot(s.x-q.x,s.n-q.n);if(d<bd){bd=d;b=[s.x-Math.sin(s.a)*1.9,s.n+Math.cos(s.a)*1.9,s.a]}}return b}
 /* a: the way you are heading, which is kept */
 function toRoad(x,n,a){let b=null,bd=1e9;for(const e of edges){if(e.shut)continue;const ux=(e.b.x-e.a.x)/e.L,un=(e.b.n-e.a.n)/e.L,back=a!==undefined&&ux*Math.cos(a)+un*Math.sin(a)<0;if(back&&!e.ow)continue;const k=clamp((x-e.a.x)*ux+(n-e.a.n)*un,0,e.L),o=e.ow?0:Math.min(2.4,e.w*.27),px=e.a.x+ux*k-un*o,pn=e.a.n+un*k+ux*o,d=Math.hypot(px-x,pn-n);if(d<bd&&!nearObst(px,pn,.6)&&!hit(px,pn)&&AREA.far(px,pn)<AREA.EDGE-15){bd=d;b=[px,pn,back?Math.atan2(-un,-ux):Math.atan2(un,ux),lerp(e.a.y,e.b.y,k/e.L)]}}return b}
 /* out of a place where the bike cannot be: to the road if there is one within 25 metres, or back to where it last stood clear, or to a free place close by. Never across the town */

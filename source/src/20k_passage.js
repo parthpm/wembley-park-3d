@@ -57,6 +57,7 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
  {const f=setMode;setMode=m=>{if(m!==mode&&(mode==='ride'&&m==='drone'||mode==='drone'&&m==='ride'))return go_(()=>f(m));live();f(m)}}
  {const f=nextView;nextView=()=>go_(f,{small:1,d:.24})}{const f=goSeat,g=step;let at=null;goSeat=i=>{const r=SEAT.walk?f(i):go_(()=>f(i));at=SEAT.wait!=null?[mode,bk.x,bk.n]:null;return r};/* asked for, but the teams are not ready: whoever rides on or takes off meanwhile has changed their mind, and is not fetched back */step=dt=>{if(at){if(SEAT.wait==null)at=null;else if(mode!==at[0]||mode==='ride'&&Math.hypot(bk.x-at[1],bk.n-at[2])>12){SEAT.wait=null;at=null}}g(dt)}}{const f=leaveSeat;leaveSeat=q=>go_(()=>f(q))}
  jump=f=>go_(f);
+ parkView=(fn,near)=>go_(fn,near?{small:1,d:.4}:{});
  /* a key or a finger that comes after the start wants to be there: the rest of the way goes quickly */
  for(const k of['keydown','pointerdown'])addEventListener(k,e=>{if(V.on&&!e.repeat&&performance.now()-V.at>150)V.hurry=4},{passive:true,capture:true});
  {const i=setInterval(()=>{if(window.READY&&window.RIDE){clearInterval(i);puff()}},900)}

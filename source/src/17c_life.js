@@ -39,6 +39,7 @@
      c=mix(c,(w_<1.5?vec3(.03,.06,.14):w_<2.5?vec3(.20,.03,.03):w_<3.5?vec3(.16,.17,.13):vec3(.35,.33,.28))*clamp(.55+22.*lu,.5,1.9),cp);}
     if(w_<1.5||w_>2.5)c*=mix(vec3(1.),w_<1.5?vec3(1.60,2.05,2.75):w_<3.5?vec3(1.15,1.26,1.45):vec3(1.45,1.80,2.35),(1.-cp)*(1.-hr)*max(skin,bd_));}}
    float sk=vRS.x;c=mix(c,pow(c,vec3(1.15))*vec3(.42,.36,.32),sk*max(skin,hd*step(.05,l)*step(.10,sat)));diffuseColor.rgb=c;}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.02*uNight;')};m.customProgramCacheKey=()=>'riderLife2';const q=new THREE.InstancedMesh(g,m,N),d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.onBeforeCompile=vs;d.customProgramCacheKey=()=>'riderID';q.customDepthMaterial=d;q.frustumCulled=false;q.castShadow=q.receiveShadow=true;q.userData.live=1;q.userData.x='ppl';LIFE.r=q;shMesh(q,[ph,...['rT','rB','rS'].map(k=>g.attributes[k])]);q.own=['rT','rB','rS'].map(k=>g.attributes[k]).map(a=>[a,a.array.slice(),a.itemSize]);q.at=-1;scene.add(q);
+ cycleDetail.build(LIFE);
  const RL=D.lines.filter(l=>/^(tertiary|unclassified|secondary|primary)$/.test(l.c)&&!l.pk&&l.p.length>6&&NEARBY(l.p[0],l.p[1])),len=l=>{let L=0;for(let i=2;i<l.p.length;i+=2)L+=Math.hypot(l.p[i]-l.p[i-2],l.p[i+1]-l.p[i-1]);return L};
  for(let i=0;i<N;i++){const ow=i%2===0;if(ow)LIFE.cy.push({ow,s:310+rnd()*400,d:rnd()<.5?1:-1,o:3.6+rnd()*2.8,v:3.6+rnd()*1.6,k:rnd(),w:rnd()*9});else{const l=RL[rnd()*RL.length|0];LIFE.cy.push({l,L:len(l),s:rnd()*len(l),d:l.o||rnd()<.5?1:-1,v:4.6+rnd()*2.2,k:rnd(),w:0})}}LIFE.RL=RL;LIFE.len=len;/* and one who goes to and fro through the way under Royal Route */const u=LIFE.cy.findLast(c=>!c.ow);if(u){u.l={p:[-289.2,-80,-290.6,-14,-287.7,-6.6,-285.1,2.5,-281.4,9.4,-268.8,26.9,-255.1,44.3,-223.1,87.3],w:4,back:1};u.L=len(u.l);u.s=u.L*.3;u.d=1;u.v=4.2}}
 {// pigeons: peck about, scatter when you ride at them, wheel round and settle again
@@ -84,9 +85,26 @@
 const _lo=new THREE.Object3D(),lifePut=(m,own,o,M,sh,f)=>{const j=m.count++;m.setMatrixAt(j,M);for(const[a,s,k]of own)for(let q=0;q<k;q++)a.array[j*k+q]=s[o*k+q];f(j);if(sh)shFirst(m,j)},
  lifeShut=(m,A)=>{m.visible=m.count>0||!m.up;/* once even with nobody in view, so that the shape is on the card when it is wanted */if(!m.count)return;shShut(m);sendNew(m.instanceMatrix,m.count*16);for(const a of A)sendNew(a,m.count*a.itemSize)};
 function moveLife(dt){const L=LIFE;L.t+=dt;const cx=cam.position.x,cz=cam.position.z;L.van.visible=match;if(match)L.blue.color.setRGB(...(L.t*3.2%1<.5?[.3,.9,6]:[.02,.06,.3]));
+ cycleDetail.start(L);
  L.r.count=L.r.ns=0;for(let b=0;b<2;b++)L.B[b].m.count=L.B[b].m.ns=0;L.pm.count=L.pm.ns=0;
  cyMove(dt);/* how they ride: 17c_m_cyclists.js */L.cy.forEach((c,i)=>{const x=c.x,n=c.n,q=(x-cx)**2+(n+cz)**2,vis=q<62500,on=c.ow||c.back,at=(X,N)=>on?hP(X,N)+.02:roadY(X,N,c.Y[c.i])+.005;/* only those in view are sent, and each brings its own colours along */if(!vis||!camSees(x,(c.y??0)+1,-n,q<3600?10:4)&&c.y!=null&&q>3600){c.y=vis?at(x,n):null;return}
-  /* both wheels on the ground */let y,z=0;if(q<4900){const ca=Math.cos(c.a)*.55,sa=Math.sin(c.a)*.55,f=at(x+ca,n+sa),r=at(x-ca,n-sa);y=(f+r)/2;z=clamp((f-r)/1.1,-.2,.2)}else y=at(x,n);c.y=c.y==null||Math.abs(y-c.y)>.5?y:c.y+(y-c.y)*Math.min(1,dt*16);c.pt=(c.pt||0)+(z-(c.pt||0))*Math.min(1,dt*8);_lo.scale.setScalar(1);_lo.position.set(x,c.y,-n);_lo.rotation.set(c.ln,c.a,c.pt,'YXZ');_lo.updateMatrix();if(!camSees(x,c.y+1,-n,q<3600?10:4))return;const sh=shSees(x,c.y+1,-n,1.5);lifePut(L.r,L.r.own,i,_lo.matrix,sh,j=>{L.ph.array[j]=(c.k+.5)%1+Math.floor(c.ft*15)/* whole numbers: the foot on its way to the ground */});for(let b=0;b<2;b++){const B_=L.B[b],o=B_.id.indexOf(i);if(o>=0)lifePut(B_.m,B_.own,o,_lo.matrix,sh,j=>{B_.aI.array[j*4]=c.wa;B_.aI.array[j*4+1]=c.k%1})}});lifeShut(L.r,[L.ph,...L.r.own.map(o=>o[0])]);for(let b=0;b<2;b++)lifeShut(L.B[b].m,L.B[b].own.map(o=>o[0]));
+  /* both wheels on the ground */let y,z=0;if(q<4900){const ca=Math.cos(c.a)*.55,sa=Math.sin(c.a)*.55,f=at(x+ca,n+sa),r=at(x-ca,n-sa);y=(f+r)/2;z=clamp((f-r)/1.1,-.2,.2)}else y=at(x,n);c.y=c.y==null||Math.abs(y-c.y)>.5?y:c.y+(y-c.y)*Math.min(1,dt*16);c.pt=(c.pt||0)+(z-(c.pt||0))*Math.min(1,dt*8);_lo.scale.setScalar(1);_lo.position.set(x,c.y,-n);_lo.rotation.set(c.ln,c.a,c.pt,'YXZ');_lo.updateMatrix();if(!camSees(x,c.y+1,-n,q<3600?10:4))return;const sh=shSees(x,c.y+1,-n,1.5);
+  const distant=cycleDetail.far(L,c,x,c.y+1,-n)&&L.distant;
+  const rider=distant&&distant[2],phase=rider?rider.phase:L.ph;
+  lifePut(rider?rider.m:L.r,rider?rider.own:L.r.own,i,_lo.matrix,sh,j=>{
+   phase.array[j]=(c.k+.5)%1+Math.floor(c.ft*15) // whole numbers: a foot on its way down
+  });
+  for(let b=0;b<2;b++){
+   const B_=L.B[b],o=B_.id.indexOf(i);
+   if(o<0)continue;
+   const other=distant&&distant[b],parts=other||B_,ai=other?other.phase:B_.aI;
+   lifePut(parts.m,parts.own,o,_lo.matrix,sh,j=>{
+    ai.array[j*4]=c.wa;ai.array[j*4+1]=c.k%1
+   })
+  }
+ });
+ cycleDetail.end(L);
+ lifeShut(L.r,[L.ph,...L.r.own.map(o=>o[0])]);for(let b=0;b<2;b++)lifeShut(L.B[b].m,L.B[b].own.map(o=>o[0]));
  const bx=bk.on?bk.x:mode==='walk'?me.x:cam.position.x,bn=bk.on?bk.n:mode==='walk'?me.n:-cam.position.z,low=cam.position.y-hT(cx,-cz)<6;L.pg.forEach((p,i)=>{p.t-=dt;if(p.st===0){const d=Math.hypot(p.x-bx,p.n-bn);if(low&&d<3.2+Math.abs(bk.on?bk.v:1)*.55||p.t<-60-i%9){p.st=1;p.t=5+Math.random()*3;p.sp=(p.sp+1+(p.g%3))%L.spots.length;const s=L.spots[p.sp];p.tx=s[0]+(Math.random()-.5)*5;p.tn=s[1]+(Math.random()-.5)*5;p.h=Math.atan2(p.n-bn,p.x-bx)+(Math.random()-.5)*1.2;p.vy=2.6+Math.random()*1.4;p.v=3.5;p.T=0}else{if(p.t<0&&p.t>-59)p.t=1.2+Math.random()*3,p.wk=Math.random()<.55,p.h+=(Math.random()-.5)*2.4;if(p.wk){p.x+=Math.cos(p.h)*.32*dt;p.n+=Math.sin(p.h)*.32*dt}p.y=hP(p.x,p.n)+.005;p.f+=(0-p.f)*Math.min(1,dt*9)}}
   if(p.st===1){p.T+=dt;const dx=p.tx-p.x,dn=p.tn-p.n,d=Math.hypot(dx,dn),g=hP(p.x,p.n);let q=Math.atan2(dn,dx)-p.h;q=Math.atan2(Math.sin(q),Math.cos(q));p.h+=clamp(q,-1.6,1.6)*dt*(p.T>1.1?1.5:.2);p.v+=((d<9?3:9.5)-p.v)*Math.min(1,dt*1.4);const ty=g+(d<14?d*.34:7+(i%9)*.35);p.vy+=(clamp((ty-p.y)*.9,-3,3.6)-p.vy)*Math.min(1,dt*(p.T<1?.4:2.2));p.x+=Math.cos(p.h)*p.v*dt;p.n+=Math.sin(p.h)*p.v*dt;p.y=Math.max(g,p.y+p.vy*dt);p.f+=(1-p.f)*Math.min(1,dt*14);if(p.T>1.5&&d<1.1&&p.y-g<.7||p.T>26){p.st=0;p.t=1;p.y=g}}
   p.ph+=dt*(p.st?34:0);_lo.position.set(p.x,p.y+(p.st?0:-.004),-p.n);_lo.rotation.set(0,p.h,p.st?clamp(p.vy*.08,-.3,.4):(!p.wk&&(L.t*1.3+i)%3<.5?-.5:0),'YXZ');if((p.x-cx)**2+(p.n+cz)**2>9e4||!camSees(p.x,p.y+.2,-p.n,4))return;_lo.scale.setScalar(1.05);_lo.updateMatrix();lifePut(L.pm,[],i,_lo.matrix,shSees(p.x,p.y+.2,-p.n,.5),j=>{L.fl.array[j*2]=p.f;L.fl.array[j*2+1]=p.ph})});lifeShut(L.pm,[L.fl]);

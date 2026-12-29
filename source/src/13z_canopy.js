@@ -34,11 +34,11 @@ function crownLight(m){
   vec2 dx=dFdx(vMapUv),dy=dFdy(vMapUv);
   vec3 a=dFdx(vT.xyz),b=dFdy(vT.xyz);
   bool shrub=uLf>.98;
-  vec4 diffuseColor=texture2D(map,vMapUv,shrub?.35:-.12);
+  vec4 diffuseColor=texture2D(map,vMapUv,shrub?.20:mix(-.24,-.64,vLt.x));
   #include <color_fragment>
   float lod=clamp(.5*log2(1.+max(dot(dx,dx),dot(dy,dy))*1048576.),0.,6.);
   float avenue=vLt.x;
-  float coverage=diffuseColor.a*(1.+lod*(shrub?.14:mix(.032,.015,avenue)));
+  float coverage=diffuseColor.a*(1.+lod*(shrub?.14:mix(.026,-.008,avenue)));
   // Only a multisampled target can use alpha as coverage. At middling
   // distances preserve the openings between sprays and the fine twigs.
   #ifdef ALPHA_TO_COVERAGE
@@ -65,16 +65,19 @@ function crownLight(m){
   float change=vLt.y-.5;
   float sky=clamp(vLt.z,.08,1.);
   float open_=clamp(vSh,.03,1.);
+  // The finer secondary sprays were scanned in stronger light.
+  // Match the body of the foliage while retaining bright new growth.
   vec3 albedo=diffuseColor.rgb;
+  if(avenue>.5&&(vMapUv.y>.25||vMapUv.x<.75))albedo*=vec3(.52,.46,.76);
   float l=dot(albedo,vec3(.25,.63,.12));
-  albedo=mix(vec3(l),albedo,mix(.76,.53,avenue))*vec3(1.00,1.07,1.03)*mix(vec3(.90,.91,1.03),vec3(1.10,1.07,.90),vLt.y);
+  albedo=mix(vec3(l),albedo,mix(.80,.78,avenue))*vec3(1.00,1.07,1.03)*mix(vec3(.90,.91,1.03),vec3(1.10,1.07,.90),vLt.y);
   float green=smoothstep(.005,.045,albedo.g-albedo.r);
   // Leaves at the tips are younger, lighter and more yellow than the
   // older leaves at the centre. No tint on the scanned twigs.
   albedo*=mix(vec3(1.),vec3(1.14,1.08,.9),green*open_*open_);
   albedo*=1.-.14*uWet;
-  float skyLight=(.46+.54*sky)*(.27+.95*open_)*(.94+.31*twig.y);
-  float bounce=(.27+.32*sky)*(.33+.67*open_)*(.86+.38*change);
+  float skyLight=(.46+.54*sky)*(.21+.92*open_)*(.94+.31*twig.y);
+  float bounce=(.27+.32*sky)*(.22+.78*open_)*(.86+.38*change);
   vec3 ambient=uAmb*albedo*(skyLight+vec3(.92,1.,.79)*bounce);
   float dir=clamp((facing+.22)/1.22,0.,1.)*(.22+.78*open_);
   float forward=max(0.,-dot(V,L));
@@ -93,8 +96,8 @@ function crownLight(m){
   // In the avenue, gaps show blue sky or shaded stone. The eye sees
   // that cooler colour between leaves well beyond the last clear gaps.
   vec3 c=ambient+direct+lamps;
-  vec3 scattered=uAmb*vec3(.004,.007,.014)*(.5+.5*open_);
-  c=mix(c,c*vec3(.76,.80,.97)+scattered,avenue*(1.-.45*detail));
+  vec3 scattered=uAmb*vec3(.003,.004,.007)*(.5+.5*open_);
+  c=mix(c,c*vec3(.80,.81,.95)+scattered,avenue*(1.-.45*detail));
   gl_FragColor=vec4(c,coverage);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

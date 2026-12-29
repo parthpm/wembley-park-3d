@@ -99,7 +99,7 @@ ${PHONE?'}':''}}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);
 scene.fog=new THREE.FogExp2(0xbfd0de,.00025);
 const TR=D.ter,GW=(TR.nx-1)*TR.s,GH=(TR.nz-1)*TR.s;
-const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uLight:{value:null},uMatch:{value:1},tA:{value:null},tN:{value:null},uH:{value:null},uHC:{value:null},uVis:{value:null},
+const U={uTime:{value:0},uBreeze:{value:new V3(1,0,1)},uNight:{value:0},uWet:{value:0},uLight:{value:null},uMatch:{value:1},tA:{value:null},tN:{value:null},uH:{value:null},uHC:{value:null},uVis:{value:null},
  uS0:{value:null},uS1:{value:null},uSkyTilt:{value:new THREE.Vector2(1,1)},uSK:{value:new THREE.Vector4(0,0,0,1)},uE0:{value:new C(1,1,1)},uE1:{value:new C(1,1,1)},uSunD:{value:new V3(0,1,0)},uSunC:{value:new C(1,1,1)},uAmb:{value:new C(.3,.3,.3)},uFog:{value:new C()},uRefl:{value:1},...(PHONE?{uPa:{value:null},uPc:{value:new THREE.Vector4()},uPd:{value:new THREE.Vector4(0,0,0,-1)}}:{})};
 let farH,pitchMat,railGlow,STAIRM,bannerMats,lampMat,railMat,railMesh,leafHide;let TREES;const ledRib=[],screens=[],players=[],tunnelLED=[],glowSigns=[],trainGlow=[];
 /* scanned surfaces -> texture arrays; layers: */

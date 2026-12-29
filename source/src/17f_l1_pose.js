@@ -34,7 +34,18 @@ const LPOSE=LDATA?await(async()=>{
  const mix=(A_,B_,n,w)=>{if(w<=0)return;for(let i=0;i<n;i+=4){const s=A_[i]*B_[i]+A_[i+1]*B_[i+1]+A_[i+2]*B_[i+2]+A_[i+3]*B_[i+3]<0?-w:w,u=1-w;let a=A_[i]*u+B_[i]*s,b=A_[i+1]*u+B_[i+1]*s,c=A_[i+2]*u+B_[i+2]*s,d=A_[i+3]*u+B_[i+3]*s;const L=1/Math.sqrt(a*a+b*b+c*c+d*d);A_[i]=a*L;A_[i+1]=b*L;A_[i+2]=c*L;A_[i+3]=d*L}};
  function sample(c,ph,W_,h,FL_,hipT){let f;if(c.loop){ph-=Math.floor(ph);f=ph*c.n}else f=clamp(ph,0,1)*(c.n-1);let i=Math.min(c.n-1,f|0),j=i+1;const t=f-i,u=1-t;if(j>=c.n)j=c.loop?0:c.n-1;const Q_=c.s.Q,a=(c.f0+i)*88,b=(c.f0+j)*88;
   for(let k=0;k<88;k+=4){const s=Q_[a+k]*Q_[b+k]+Q_[a+k+1]*Q_[b+k+1]+Q_[a+k+2]*Q_[b+k+2]+Q_[a+k+3]*Q_[b+k+3]<0?-t:t;const w=Q_[a+k]*u+Q_[b+k]*s,x=Q_[a+k+1]*u+Q_[b+k+1]*s,y=Q_[a+k+2]*u+Q_[b+k+2]*s,z=Q_[a+k+3]*u+Q_[b+k+3]*s,L=1/Math.sqrt(w*w+x*x+y*y+z*z);W_[k]=x*L;W_[k+1]=y*L;W_[k+2]=z*L;W_[k+3]=w*L}
-  const H_=c.s.H,sc=hipT/c.hip/1e4;for(let k=0;k<3;k++)h[k]=(H_[(c.f0+i)*3+k]*u+H_[(c.f0+j)*3+k]*t)*sc;const q=c.s.F;for(let k=0;k<120;k+=4){FL_[k]=q[c.fi+k+1]/32767;FL_[k+1]=q[c.fi+k+2]/32767;FL_[k+2]=q[c.fi+k+3]/32767;FL_[k+3]=q[c.fi+k]/32767}}
+  const H_=c.s.H,sc=hipT/c.hip/1e4;for(let k=0;k<3;k++)h[k]=(H_[(c.f0+i)*3+k]*u+H_[(c.f0+j)*3+k]*t)*sc;FL_.set(c.fingers)}
+ // A clip has only one set of finger rotations. Decode that set once,
+ // including for the two hands overlaid on a moving torso.
+ for(const g of [CL.m,CL.f])for(const c of Object.values(g)){
+  if(c.fingers)continue;
+  const q=c.s.F,v=c.fingers=new Float32Array(120);
+  for(let k=0;k<120;k+=4){
+   v[k]=q[c.fi+k+1]/32767;v[k+1]=q[c.fi+k+2]/32767;
+   v[k+2]=q[c.fi+k+3]/32767;v[k+3]=q[c.fi+k]/32767
+  }
+ }
+ const bodyW=W.subarray(0,88);
  function joints(hd,from=1){for(let b=from;b<NB;b++){const p=PAR[b]*3,j=b*3;rot(t3,S,PAR[b]*4,hd[j]-hd[p],hd[j+1]-hd[p+1],hd[j+2]-hd[p+2]);P[j]=P[p]+t3[0];P[j+1]=P[p+1]+t3[1];P[j+2]=P[p+2]+t3[2]}}
  // turn a bone and everything on it about a body axis
  const turn=(b,x,y,z,a)=>{if(Math.abs(a)<1e-4)return;const s=Math.sin(a/2),c=Math.cos(a/2);x*=s;y*=s;z*=s;for(const j of KIDS[b]){const o=j*4;mul(S,o,x,y,z,c,S[o],S[o+1],S[o+2],S[o+3])}};
@@ -67,15 +78,40 @@ const LPOSE=LDATA?await(async()=>{
  const newFoot=()=>({on:0,pw:NaN,mh:NaN,pt:0,px:0,pn:0,pyaw:0,dx:0,dn:0,dy:0,st:0,d0x:0,d0n:0,d0y:0,gy:0,lift:0,wx:0,wn:0,sl:0});
  const newHand=()=>({w:0,tw:0,rt:4,fr:0,x:0,y:0,z:0,or:0,d:[1,0,0],n:[0,-1,0],g:0,ga:0,q:[0,0,0,1],ex:0,ey:-1,ez:0,ew:.6,lx:0,ly:0,lz:0,kx:0,ky:0,kz:0,off:.085});
  /* one person. a.x a.n a.y a.yaw say where they are; the rest is read off the fields set by the scenes */
- function solve(a,dt){const A=AV[a.a],L=A.lv,hd=A.hd,sc=a.sc,cy=Math.cos(a.yaw),sy=Math.sin(a.yaw);
+ // A visible actor normally has the same column and slot on successive
+ // frames. The GPU pose, attachment joints and fingertip data are all still
+ // there until the slot is overwritten. Reuse them at long range only, with
+ // no extra copy and without keeping any actors outside this fixed pool.
+ const slots=Array.from({length:ROWS*COL},()=>({owner:null,avatar:-1,previous:-1,age:0,x:0,n:0,y:0,angle:0}));
+ function solve(a,dt,period=0){
+  const A=AV[a.a],L=A.lv,hd=A.hd,sc=a.sc,r=used[L.col];
+  if(r>=ROWS)return false;
+  const slot=slots[L.col*ROWS+r],previous=slot.owner===a&&slot.avatar===a.a&&
+   a.fa===H0+r-L.off&&slot.previous===PPL_GR.t-1;
+  slot.previous=PPL_GR.t;
+  if(previous){
+   dt+=slot.age;
+   if(period&&!crowdDue(T,dt-slot.age,a.ls*60|0,period)&&dt<=.103&&Math.abs(a.yaw-slot.angle)<.035){
+    // The instance origin keeps moving each frame. Move the palms and any
+    // props secured to them through the same displacement.
+    for(const h of a.hd){h.kx+=a.x-slot.x;h.ky+=a.y-slot.y;h.kn+=a.n-slot.n}
+    slot.age=dt;slot.x=a.x;slot.n=a.n;slot.y=a.y;
+    used[L.col]++;return true
+   }
+  }
+  slot.owner=period?a:null;slot.avatar=a.a;
+  if(period){slot.age=0;slot.x=a.x;slot.y=a.y;slot.n=a.n;slot.angle=a.yaw}
+  const cy=Math.cos(a.yaw),sy=Math.sin(a.yaw);
   // 1 motion capture, blended
-  sample(a.c,a.cp,W,h1,FL,hd[1]);if(a.c2&&a.c2w>0){sample(a.c2,a.c2p,W2,h2,FL2,hd[1]);mix(W,W2,88,a.c2w);mix(FL,FL2,120,a.c2w);for(let k=0;k<3;k++)h1[k]+=(h2[k]-h1[k])*a.c2w}
+  if(a.c2&&a.c2w===1)sample(a.c2,a.c2p,W,h1,FL,hd[1]);
+  else sample(a.c,a.cp,W,h1,FL,hd[1]);
+  if(a.c2&&a.c2w>0&&a.c2w!==1){sample(a.c2,a.c2p,W2,h2,FL2,hd[1]);mix(W,W2,88,a.c2w);mix(FL,FL2,120,a.c2w);for(let k=0;k<3;k++)h1[k]+=(h2[k]-h1[k])*a.c2w}
   if(a.u&&a.uw>0){// arms, or one arm, or arms and head, from something else, carried on this chest
    sample(a.u,a.up,W2,h2,FL2,hd[1]);const o=12;/* chest now * inverse chest there */mul(qa,0,W[o],W[o+1],W[o+2],W[o+3],-W2[o],-W2[o+1],-W2[o+2],W2[o+3]);const w=a.uw,m=a.um;
    for(let b=4;b<14;b++){if(b<6?!(m&4):b<10?!(m&1):!(m&2))continue;const i=b*4;mul(q4,0,qa[0],qa[1],qa[2],qa[3],W2[i],W2[i+1],W2[i+2],W2[i+3]);const s=q4[0]*W[i]+q4[1]*W[i+1]+q4[2]*W[i+2]+q4[3]*W[i+3]<0?-w:w,u=1-w,x=W[i]*u+q4[0]*s,y=W[i+1]*u+q4[1]*s,z=W[i+2]*u+q4[2]*s,v=W[i+3]*u+q4[3]*s,l=1/Math.hypot(x,y,z,v);W[i]=x*l;W[i+1]=y*l;W[i+2]=z*l;W[i+3]=v*l}
    for(let s=0;s<2;s++)if(m&(1<<s))for(let i=s*60;i<s*60+60;i+=4){const q=FL[i]*FL2[i]+FL[i+1]*FL2[i+1]+FL[i+2]*FL2[i+2]+FL[i+3]*FL2[i+3]<0?-w:w,u=1-w,x=FL[i]*u+FL2[i]*q,y=FL[i+1]*u+FL2[i+1]*q,z=FL[i+2]*u+FL2[i+2]*q,v=FL[i+3]*u+FL2[i+3]*q,l=1/Math.hypot(x,y,z,v);FL[i]=x*l;FL[i+1]=y*l;FL[i+2]=z*l;FL[i+3]=v*l}}
   if(a.bt>0){const u=a.bt/a.bT,w=u*u*(3-2*u);mix(W,a.sW,88,w);mix(FL,a.sF,120,w);for(let k=0;k<3;k++)h1[k]+=(a.sH[k]-h1[k])*w;a.bt-=dt}
-  a.lW.set(W.subarray(0,88));a.lF.set(FL);a.lH[0]=h1[0];a.lH[1]=h1[1];a.lH[2]=h1[2];a.lH[3]=1;
+  a.lW.set(bodyW);a.lF.set(FL);a.lH[0]=h1[0];a.lH[1]=h1[1];a.lH[2]=h1[2];a.lH[3]=1;
   toS(L.Bi);P[0]=h1[0];P[1]=h1[1];P[2]=h1[2];joints(hd);soles(A);
   // 2 weight on the ground
   const run=a.c2w>.5&&a.c2.st>1.7*(a.c2.hip/.92),low=run?runLow(A,a.c2):Math.min(SO[0],SO[2]);let lift=-low;if(a.bt>0||a.lf_==null)a.lf_=a.lf_==null?lift:a.lf_+(lift-a.lf_)*Math.min(1,dt*14);else a.lf_+=(lift-a.lf_)*(run?Math.min(1,dt*10):1);lift=a.lf_;
@@ -135,7 +171,7 @@ const LPOSE=LDATA?await(async()=>{
   for(let s=0;s<2;s++){const h=a.hd[s],b=9+s*4,H=A.hb[s];rot(t3,S,b*4,H.d.x*.085*L.k+H.n0.x*.034,H.d.y*.085*L.k+H.n0.y*.034,H.d.z*.085*L.k+H.n0.z*.034);const x=(P[b*3]+t3[0])*sc,z=(P[b*3+2]+t3[2])*sc;h.kx=a.x+x*cy+z*sy;h.kn=a.n+x*sy-z*cy;h.ky=a.y+(P[b*3+1]+t3[1])*sc;const o=b*4,q=Math.sin(a.yaw/2),c=Math.cos(a.yaw/2);mul(h.q,0,0,q,0,c,S[o],S[o+1],S[o+2],S[o+3])}
   a.lp[0]=P[0];a.lp[1]=P[1];a.lp[2]=P[2];for(let k=0;k<3;k++){a.lp[3+k]=P[48+k];a.lp[6+k]=P[60+k]}
   // 7 hand it to the graphics card
-  const r=used[L.col]++;if(r>=ROWS){used[L.col]=ROWS;return false}const X0=L.col*BN*2,row=r*TW;for(let b=0;b<BN;b++){const t=(row+X0+b*2)*4,o=b*4,j=b*3;LIVE[t]=hf(S[o]);LIVE[t+1]=hf(S[o+1]);LIVE[t+2]=hf(S[o+2]);LIVE[t+3]=hf(S[o+3]);LIVE[t+4]=hf(P[j]);LIVE[t+5]=hf(P[j+1]-.9);LIVE[t+6]=hf(P[j+2])}
+  used[L.col]++;const X0=L.col*BN*2,row=r*TW;for(let b=0;b<BN;b++){const t=(row+X0+b*2)*4,o=b*4,j=b*3;LIVE[t]=hf(S[o]);LIVE[t+1]=hf(S[o+1]);LIVE[t+2]=hf(S[o+2]);LIVE[t+3]=hf(S[o+3]);LIVE[t+4]=hf(P[j]);LIVE[t+5]=hf(P[j+1]-.9);LIVE[t+6]=hf(P[j+2])}
   const fa=H0+r-L.off,bp=A.bp,K=PB.KB;for(let j=0;j<7;j++){const o=(fa*7+j)*7,b=K[j];for(let q=0;q<4;q++)bp[o+q]=S[b*4+q];for(let q=0;q<3;q++)bp[o+4+q]=P[b*3+q]}if(A.bs){A.bs[fa*4]=P[21];A.bs[fa*4+1]=P[22];A.bs[fa*4+2]=P[33];A.bs[fa*4+3]=P[34]}
   a.fa=fa;return true}
  /* a pose nobody recorded (arms folded, hands on the head...), kept for good: o says which clip it stands on, how the trunk bends and where the hands go. Gives the row it lies in, or -1 */

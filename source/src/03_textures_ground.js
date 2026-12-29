@@ -234,9 +234,9 @@ void parkStone(vec2 w){pavers(w,vec2(.24,.16),.5,vec3(.325,.312,.285),vec3(.283,
 ${/* the carriageway of Engineers Way between Empire Way's end and Rutherford Way is dark blue-grey block, laid in courses across the road */''}
 bool settRoad(vec2 w){float z=-w.y;return w.x>-205.&&w.x<48.&&abs(z-(283.1+(w.x+266.2)*.0303))<7.;}
 ${/* the grass bank on Brook Avenue: laid by its colour (03a_land.js); k metres behind the kerb, its edge a little ragged */''}bool bankG(vec2 w,vec3 c,float k){return w.x<-240.&&w.y<-890.&&w.x>-362.&&w.y>-992.&&k>.9&&c.g>c.r*(1.10+.17*vn(w*3.1)+.14*vn(w*11.));}
-vec2 gX2,gY2;void gSetup(vec2 w,vec3 p){gX2=dFdx(p.xz);gY2=dFdy(p.xz);gT=vec2(0.);gJ=0.;gX=dFdx(w);gY=dFdy(w);gFw=vec2(length(vec2(gX.x,gY.x)),length(vec2(gX.y,gY.y)));gD=length(cameraPosition-p);${PHONE?'{float a=length(gX),b=length(gY),j=max(a,b);gL=log2(512.*max(sqrt(a*b),j*.5)+1e-6);}':''}}
+bool ostep;vec2 gX2,gY2;void gSetup(vec2 w,vec3 p){ostep=false;gX2=dFdx(p.xz);gY2=dFdy(p.xz);gT=vec2(0.);gJ=0.;gX=dFdx(w);gY=dFdy(w);gFw=vec2(length(vec2(gX.x,gY.x)),length(vec2(gX.y,gY.y)));gD=length(cameraPosition-p);${PHONE?'{float a=length(gX),b=length(gY),j=max(a,b);gL=log2(512.*max(sqrt(a*b),j*.5)+1e-6);}':''}}
 ${/* everything that is walked and ridden on. md 0 the ground, 1 decks and steps (w is the place on the slab, N how it faces), 2 kerbs (vK: along, out from the road, room to the next crossing, strip) */''}
-void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float rd=1.,lf=0.,so=0.,wy=0.,wg=0.,wa=0.,wv=0.,wp=0.,px=max(gFw.x,gFw.y),rag=0.,ed=0.,pvk=0.,z=-w.y,ox=0.,bk=0.,cv=-1.,dk=.85,dv=.8;vec3 b0=vec3(0.);bool ow=false,tb=false,st=false,pz=false,way=false,fore=false,ub=false,ostep=false;vec2 fa=vec2(0.),wd_=vec2(9.);
+void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float rd=1.,lf=0.,so=0.,wy=0.,wg=0.,wa=0.,wv=0.,wp=0.,px=max(gFw.x,gFw.y),rag=0.,ed=0.,pvk=0.,z=-w.y,ox=0.,bk=0.,cv=-1.,dk=.85,dv=.8;vec3 b0=vec3(0.);bool ow=false,tb=false,st=false,pz=false,way=false,fore=false,ub=false;vec2 fa=vec2(0.),wd_=vec2(9.);
  if(md==0){vec2 uv=vec2((w.x-(${TR.x0}.))/${GW}.,1.-(w.y+${TR.n0}.)/${GH}.),cu=vec2((w.x-(${CR[0]}.))/${CR[2]-CR[0]}.,(-w.y-${CR[1]}.)/${CR[3]-CR[1]}.);bool co=cu.x>.002&&cu.x<.998&&cu.y>.002&&cu.y<.998;
   float aa=clamp(px*.9,.03,.5);const vec2 s1=vec2(${(1/GW).toFixed(9)},${(-1/GH).toFixed(9)}),s2=vec2(${(1/(CR[2]-CR[0])).toFixed(9)},${(-1/(CR[3]-CR[1])).toFixed(9)});vec3 k=co?textureGrad(uCls2,cu,gX*s2,gY*s2).rgb:textureGrad(uCls,uv,gX*s1,gY*s1).rgb;if(!co&&k.g>.08&&k.g<.92&&px<.25){rag=1.;k.g+=(fbm(w*1.9)*.62+vn(w*9.)*.30+vn(w*31.)*.22-.55)*.62*(1.-px*4.);}rf=texture2D(uRF,vec2((w.x-(${TR.x0}.)+.5)/${RFW}.,(w.y+${TR.n0}.+.5)/${RFH}.)).rg;
   b0=co?textureGrad(uCore,cu,gX*s2,gY*s2).rgb:textureGrad(uBig,uv,gX*s1,gY*s1).rgb;
@@ -290,7 +290,7 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
   else if(i==5){kind(7,w,vec4(4.,.95,0.,0.),vec4(.5,5.,0.,0.));l0=w.x>108.&&w.x<138.&&z>212.&&z<244.?vec3(.47,.315,.185)${/* before the nursery: warm sand to pale orange (its photograph) */''}:vec3(.37,.305,.215);}
   else if(i==6){if(inPark(w))parkStone(w);else if(w.x>-76.&&w.x<-36.&&z>738.&&z<790.)osq(vec2(w.x,z));else if(w.x<-190.&&z<112.&&z>-2.&&blv(vec2(w.x,z))){}else if(bankG(w,b0,rf.x))lawn(w,b0,9.);else slabs(w,vec2(.60,.45),.5,vec3(.262,.252,.232));}
   else if(i==7){
-   if(uPv>.5&&uPv<1.5&&vW.z<-233.4&&vW.z>-265.7&&abs(vW.x+5.85)<19.07&&vW.y>5.1&&vW.y<13.8&&abs(N.x)<.5){
+   if(uPv>.5&&uPv<1.5&&vW.z<-233.4&&vW.z>-265.7&&abs(vW.x+5.85)<19.07&&vW.y>5.04&&vW.y<13.8&&abs(N.x)<.5){
     
     const float R_=${ST_R.toFixed(6)},T_=${((SN0-SN1-3*ST_L)/44).toFixed(6)};ostep=true;dk=.7;dv=.85;bool tr=abs(N.y)>.45;float y=(vW.y-${ST0})/R_,k=floor(tr?y+.5:y+.98),t=mod(${SN0}+vW.z,T_*11.+${ST_L.toFixed(2)}),l=t-T_*11.;
     if(tr&&l>0.&&abs(abs(l-${(ST_L/2).toFixed(2)})-${(ST_L/2-.45).toFixed(2)})<.2)cord(vec2(vW.x,l+.05),l);else{kind(10,w,vec4(10.,.8,0.,0.),vec4(.7,31.,.27,8.));l0=tr?vec3(.405,.40,.385):vec3(.335,.325,.305);l1=vec3(vW.x+5.85+.93*mod(k,2.),tr?l>0.?l:mod(t,T_):fract(y+.02)*R_,k);lB=tr?1.:0.;lA=l;lM=T_;}}
@@ -316,7 +316,21 @@ const G_OUT=`float gvis=skyAt(vW,uDeck);float dist=gD;float pud=uWet*smoothstep(
 const GREYSHINE=to=>`if(uSK.w>.5&&uNight<.5&&uWet<.5){vec3 v_=normalize(vW-cameraPosition);float s_=max(dot(normalize(v_.xz+1e-4),normalize(uSunD.xz+1e-4)),0.);s_*=s_*s_;${to}+=uAmb*(min(.03+.72*pow(1.-min(abs(v_.y),1.),4.2),.5)*(.10+.36*s_)+.22*s_)*clamp(dot(diffuseColor.rgb,vec3(2.3)),.35,1.6)*gvis;}`;
 const paveRep=body=>({'color_fragment':'#include <color_fragment>\n'+body+G_OUT,'roughnessmap_fragment':'float roughnessFactor=mix(gR,gR>.92?.78:.33-.05*gT.x,uWet);roughnessFactor=mix(roughnessFactor,.10,pud);',
  'normal_fragment_maps':'vec2 nx=gN.xy*(1.-pud)*(1.-.55*uWet*smoothstep(3.,14.,dist))*clamp(1.15-dist*.016,0.,1.);normal=normalize(normal+(viewMatrix*vec4(nx.x,0.,-nx.y,0.)).xyz);','aomap_fragment':VIS+'reflectedLight.indirectSpecular*=(1.-.80*uWet)*(1.-pud);',
- 'emissivemap_fragment':'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*mix(1.05,.36,uWet);',
+ 'emissivemap_fragment':`vec3 lightOnStone=lampAt(vW.xz)*mix(1.05,.36,uWet);
+ if(ostep&&uNight>.0){
+  // Light beneath each handrail falls across the pale granite. The
+  // ninth strip is at the other edge. The black inserts stay dark.
+  float rail=abs(fract((vW.x-(${STRIP.toFixed(2)}))/4.52+.5)-.5)*4.52;
+  float d=max(0.,rail-.29);
+  float wash=.49+.37/(1.+d*d*3.);
+  float row=(vW.y-${ST0})/${ST_R.toFixed(6)};
+  float lip=fract(row+.005);
+  float face=mix(1.10,.84,smoothstep(.2,.85,abs(fN.y)));
+  // Slightly less light at the back where two stones meet.
+  float seam=1.-.18*(1.-smoothstep(.01,.22,lip))*(1.-abs(fN.y));
+  lightOnStone=.13*lightOnStone+vec3(1.,.47,.137)*wash*face*seam*(1.-.15*uWet);
+ }
+ totalEmissiveRadiance+=diffuseColor.rgb*lightOnStone*uNight;`,
  'opaque_fragment':(PHONE?`if(uDeck<.5){${GREYSHINE('outgoingLight')}}`:'')+`if((uWet>.5${PHONE?'':'||uSK.w>.5&&uNight<.5&&uDeck<.5'})&&dist<240.){vec3 V0=normalize(cameraPosition-vW);vec2 dh=-normalize(V0.xz+1e-4);float nv=clamp(V0.y,0.,1.),e0=V0.y/max(length(V0.xz),.05);
  ${/* the film of water on stone: what stands along the line of sight, smeared up and down and never sharp. Each block leans a little, so the edges break up stone by stone */''}
  float fa_=1.-smoothstep(10.,34.,dist),w1=vn(vW.xz*.7)-.5,w2=vn(vW.xz*vec2(5.,5.))-.5,lean=(gT.x+gT.y)*mix(.10,.010,uNight)*fa_+w1*.03+w2*.012*uNight,${/* by night every stone looks for the houses a little nearer or farther than the next: at the same few distances for all, their outline lay on the ground as a jagged edge. What is finer than a dot of the picture fades out, or it would glitter while one rides */''}far_=1.+uNight*((vn(vW.xz*.11)-.5)*.55+w1*.60*(1.-smoothstep(25.,70.,dist))+(w2*.30+gT.x*.28)*fa_);vec2 d1=dh*mat2(cos(lean),-sin(lean),sin(lean),cos(lean));vec3 fc=vec3(0.);float ac=0.;vec3 lk=vec3(0.);for(int k=-1;k<=1;k+=2){vec2 d2=normalize(d1+vec2(-d1.y,d1.x)*float(k)*.045);float r=(6.+2.*float(k))*far_,am=0.;for(int i=0;i<4;i++){vec2 q=vW.xz+d2*r;float a=smoothstep(e0-.22,e0+.48,(hAt(q)-vW.y)/r)*(1.-am);vec3 c=textureLod(uHC,gUV(q),0.).rgb;c*=c;fc+=mix(c,vec3(dot(c,vec3(.33))),mix(.78,.30,uNight))${/* by day the film is thin and grey: with the full colour of its front the paving before the Novotel looked like red brick in the rain */''}*a*.5;am+=a;if(i<2)lk+=lampAt(q);r*=2.35;}ac+=am*.5;}

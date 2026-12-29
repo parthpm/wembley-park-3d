@@ -5,7 +5,10 @@ const sent=(t,k=.5)=>{if(PIC.take(t,k))return t;let c=t.image;if(LITE&&k<1&&c.wi
 // The short side of the anti-vehicle blocks faces the Steps. The middle row
 // of removable posts has four flared shoes between two flush posts (Olympic Steps,
 // London Travel Geek). In the other line the coloured signs take their place.
-const HVM=[],MASTS=[],ZONE_SIGNS=[[6.12,0],[-4.75,1],[-15.85,2],[-27.4,3]];
+// Shaft to pair-spacing ratios in "2023 Challenge Cup Final Wembley Stadium
+// from Olympic Way 02" and Wembley Park’s Euros photo are 19:867 and
+// 15:688. With 16.8 m spacing these suggest a diameter around 37 cm.
+const MAST_R=.185,HVM=[],MASTS=[],ZONE_SIGNS=[[6.12,0],[-4.75,1],[-15.85,2],[-27.4,3]];
 for(const [n,xs]of [[280.2,[-31.5,-29,-14.77,-3.67,5.04,18.4]],[297,[-31.5,-24.5,-15.45,-5.09,3.7,13.5,18.4]]])for(const x of xs)HVM.push([x,n]);
 {// banner artwork. Ordinary days: BOXPARK's pair and Quintain Living. Match days: the 2026 Emirates FA Cup Final artwork
  const cupB=(sd,wh)=>(g,w,h)=>{pour(g,0,0,w,h,sd,wh);const G=LG_(g,0,h*.30,0,h*.72,['rgba(90,10,17,0)','rgba(90,10,17,.92)','rgba(90,10,17,.92)','rgba(90,10,17,0)']);g.fillStyle=G;g.fillRect(0,h*.30,w,h*.42);LOGO.facup(g,w/2,h*.51,w*1.02,true)};
@@ -19,12 +22,41 @@ for(const [n,xs]of [[280.2,[-31.5,-29,-14.77,-3.67,5.04,18.4]],[297,[-31.5,-24.5
   const Y=h*.585,P=(...p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g[i?'lineTo':'moveTo'](p[i]*w,Y+p[i+1]*w);g.fill()};P(0,0,1,.91,1,1.25,0,.36);P(.49,.28,.69,.28,1,.52,1,.69);P(.82,.28,1,.28,1,.42);P(0,.78,.12,.78,.49,1.14,1,1.56,1,1.77,.0,1.77,0,1.70,.47,1.27,0,.86);P(0,.98,.33,1.27,0,1.56,0,1.40,.14,1.27,0,1.14);
   g.fillStyle=pap;P(.49,.60,.62,.78,.36,.78);P(.49,.94,.49,.78,.34,.78);P(.48,1.45,.80,1.77,.18,1.77);g.fillStyle=ink;P(.49,.62,.49,.78,.62,.78);P(.49,1.61,.49,1.77,.34,1.77)};
  const sh=sheetS(288,1139,9,1,[mar(['YOU','COULD','IF YOU','LIVED','HERE.']),mar(['RENT A','BRAND','NEW','HOME.']),mar(['WITH','GYMS','& WFH','SPACES.']),mar(['STUDIO','1, 2, 3','OR 4','BED','STYLISH','HOMES.']),mar(['LOVE','WHERE','YOU','RENT.']),bxp('#17181a','#e9e7e1',[['STREET',.50],['FOOD,',.40],['BARS &',.52],['EVENTS',.52]]),bxp('#f1efe9','#17181a',[['EAT.',.27],['DRINK.',.46],['PLAY.',.36]],1),cupB(11,.62),cupB(17,.40)]);
- bannerMats=[0].map(()=>{const m=new THREE.MeshStandardMaterial({map:sh,roughness:.72,side:2,emissive:0xffffff,emissiveMap:sh,emissiveIntensity:0});m.customProgramCacheKey=()=>'banner5';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute vec2 aB;varying vec2 vB2;uniform float uTime;varying float vFo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vB2=aB;{float q=uTime*1.43+instanceMatrix[3].z*.16+position.y*.64+position.x*1.28,loose=1.-position.y*position.y/12.25;float fold=q*1.8+position.x*5.+.4*sin(position.y*1.7+q);transformed.z+=loose*(sin(q)*.084+sin(fold)*.014);vFo=loose*(cos(q)*.46+cos(fold)*.42);}');
-  s.fragmentShader='varying vec2 vB2;varying float vFo;uniform float uMatch,uNight;uniform vec3 uSunC,uSunD;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 bu=vec2(gl_FrontFacing?vMapUv.x:1.-vMapUv.x,vMapUv.y);vec2 b1=vec2((clamp(bu.x,.006,.994)+floor(mix(vB2.x,vB2.y,step(.5,uMatch))+.5))/9.,bu.y);diffuseColor*=texture2D(map,b1);
+ bannerMats=[0].map(()=>{const m=new THREE.MeshStandardMaterial({map:sh,roughness:.72,side:2,emissive:0xffffff,emissiveMap:sh,emissiveIntensity:0});m.customProgramCacheKey=()=>'banner6';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=`
+   attribute vec2 aB;
+   varying vec2 vB2;
+   uniform float uTime;
+   uniform vec3 uBreeze;
+   varying float vFo;
+  `+s.vertexShader.replace('#include <beginnormal_vertex>',`
+   #include <beginnormal_vertex>
+   vB2=aB;
+   // The crossbars hold both hems. Wind passes the line of masts
+   // with the same direction, phase and strength as the planes below.
+   vec2 root=instanceMatrix[3].xz,axis=uBreeze.xy;
+   float across=dot(root,vec2(-axis.y,axis.x)),ahead=dot(root,axis);
+   float gust=.58+.35*sin(uTime*.31-ahead*.058+across*.017)+.21*sin(uTime*.83-ahead*.139);
+   float blow=uBreeze.z*gust;
+   float t=uTime*(1.32+.62*uBreeze.z)-ahead*.38+across*.37;
+   float x=position.x,y=position.y;
+   float loose=max(0.,1.-y*y/12.25);
+   float slope=1.95*axis.x;
+   float q=t+.63*y+slope*x,crease=2.3*t+axis.x*6.6*x-.77*y;
+   float gather=4.3*x+sin(root.x*.72+root.y*.43)+.62*y;
+   float g=.012*sin(gather)+blow*(.073*sin(q)+.018*sin(crease)-.115*axis.y);
+   float dx1=.0516*cos(gather)+blow*(.073*slope*cos(q)+.1188*axis.x*cos(crease));
+   float dy1=.00744*cos(gather)+blow*(.04599*cos(q)-.01386*cos(crease));
+   // The normal follows the analytic slope of the moving fabric.
+   objectNormal=normalize(vec3(-dx1*loose,y*g/6.125-dy1*loose,1.));
+   vFo=loose*(.46*cos(gather)+.28*blow*cos(crease));
+  `).replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   transformed.z+=loose*g;`);
+  s.fragmentShader='varying vec2 vB2;varying float vFo;uniform float uMatch,uNight;uniform vec3 uSunC,uSunD;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec2 bu=vec2(gl_FrontFacing?vMapUv.x:1.-vMapUv.x,vMapUv.y);vec2 b1=vec2((clamp(bu.x,.006,.994)+floor(mix(vB2.x,vB2.y,step(.5,uMatch))+.5))/9.,bu.y);diffuseColor*=texture2D(map,b1,-.52);
    float dx=min(bu.x,1.-bu.x),dy=min(bu.y,1.-bu.y);
    float seam=(1.-smoothstep(.018,.028,dx))*smoothstep(.010,.014,dx)+1.-smoothstep(.007,.014,dy);
    float weave=sin(bu.x*772.)*sin(bu.y*3216.)*(1.-smoothstep(.001,.004,fwidth(bu.x)));
-   diffuseColor.rgb*=(1.-.20*seam)*(1.+vFo*.19+.043*weave)*(.966+.035*sin(bu.x*11.+sin(bu.y*5.)*2.));
+   diffuseColor.rgb*=(1.-.20*seam)*(1.+vFo*.112+.049*weave)*(.966+.035*sin(bu.x*11.+sin(bu.y*5.)*2.));
    diffuseColor.rgb*=mix(.68,1.,smoothstep(.0,.064,dy));
    `).replace('#include <emissivemap_fragment>','/* at night the lamps on the arm wash the cloth from above (p016); a low sun shines through it */totalEmissiveRadiance*=diffuseColor.rgb*(.07+2.45*bu.y*bu.y)/(1.+1.5*dot(diffuseColor.rgb,vec3(.3,.6,.1)))/* pale cloth must not burn out: the words are to be read */*vec3(1.20,.91,.46)+emissive*vec3(1.,.80,.46)*.05*pow(bu.y,7.);totalEmissiveRadiance+=diffuseColor.rgb*uSunC*mix(.085,.035,smoothstep(.25,.60,uSunD.y))*(1.-uNight);')};return m});const bg=new THREE.PlaneGeometry(1.8,7,6,14);const heads=[],dim=[],o=new THREE.Object3D(),BL=[];
  /* masts: 13.5 m high, 16.8 m from one of a pair to the other, arm 4.6 m, cloth 7.0 x 1.8 m with its lower edge at 5.3 m. Measured as proportions in four photographs (1a 2a 3b 7b: pair apart 1.24, cloth .52, arm .35 of the mast), which agree with the
@@ -32,18 +64,18 @@ for(const [n,xs]of [[280.2,[-31.5,-29,-14.77,-3.67,5.04,18.4]],[297,[-31.5,-24.5
  const MH=13.5,HALF=8.4,ARM=12.75;
  /* Seventeen banner pairs and a pair of screen pylons at the crossing, 24.6 m from one to the next, the first at n 721 by the bridge: seven photographs placed through surveyed buildings alone, without a mast, then 58 sightings of masts read in them. Their middle keeps 1.4 m west of the mapped line,
     from the bridge to the ramp half way between the walls (survey). The one at the cafe's south end hides the corner of its roof in 1a */
- for(let i=0;i<17;i++)for(const s of[-1,1]){const n=721-24.6*i,x=([-22.4,-21.7,-21.79,-21.2][i]||owX(n)-1.4)+s*(i===2?7.81:HALF),y=hT(x,n);PLOB.push([x,n,.24]);MASTS.push([x,n,y,s]);tube(v(x-s*4.6,y+ARM,n),v(x,y+ARM,n),.10);for(let j=0;j<14;j++)(j&1?dim:heads).push([x-s*(4.435-j*.17),y+ARM-.156,n,j&1?.36:.50,j&1?1.8:1.5]);/* every second one is lit: seven glaring points on an arm */
+ for(let i=0;i<17;i++)for(const s of[-1,1]){const n=721-24.6*i,x=([-22.4,-21.7,-21.79,-21.2][i]||owX(n)-1.4)+s*(i===2?7.81:HALF),y=hT(x,n);PLOB.push([x,n,MAST_R]);MASTS.push([x,n,y,s]);tube(v(x-s*4.6,y+ARM,n),v(x,y+ARM,n),.10);for(let j=0;j<14;j++)(j&1?dim:heads).push([x-s*(4.435-j*.17),y+ARM-.156,n,j&1?.36:.50,j&1?1.8:1.5]);/* every second one is lit: seven glaring points on an arm */
   // from the bridge Quintain Living, in the order photographed; from Fulton Road on BOXPARK's two in turn, the white one first on the east side (2a)
   BL.push([x-s*1.24,y+8.8,n,i>7?5+(i+(s<0))%2:[4,0,1,2,0,3,1,4][i],7+((i+(s>0))&1)]);for(const h of[5.27,12.34])tube(v(x-s*.1,y+h,n),v(x-s*2.2,y+h,n),.05)}
  {const g=bg.clone(),a=new Float32Array(BL.length*2),m=new THREE.InstancedMesh(g,bannerMats[0],BL.length);BL.forEach((b,i)=>{a[i*2]=b[3];a[i*2+1]=b[4];o.position.copy(v(b[0],b[1],b[2]));o.rotation.set(0,Math.PI,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});g.setAttribute('aB',new THREE.InstancedBufferAttribute(a,2));m.castShadow=true;m.frustumCulled=false;scene.add(m)}
  /* the pools these lamps throw, painted into the shared lamp map right under their arms: a soft core, no carpet of light: in photograph 2a the paving under the lamps is hardly paler than between them */
- {const L=U.uLight.value,im=L.image,g=im.getContext('2d'),k=im.width/GW;g.save();g.globalCompositeOperation='lighter';for(const[x,n,,s,R]of[...MASTS,...BLVM.map(([,[a,b]])=>[(a[0]+b[0])/2,(a[1]+b[1])/2,0,0,9])]){const X=(x-s*3.2-TR.x0)*k,Y=(TR.n0-n)*k,r=(R||22)*k,G=g.createRadialGradient(X,Y,0,X,Y,r);for(const[q,a]of[[0,.46],[.12,.40],[.28,.27],[.45,.18],[.61,.12],[.82,.03],[1,0]])G.addColorStop(q,`rgba(242,232,212,${a})`);g.fillStyle=G;g.fillRect(X-r,Y-r,2*r,2*r)}for(const[x,n,h]of STAIRM){/* small and steep: round spots */const X=(x-TR.x0)*k,Y=(TR.n0-n-1.6)*k,r=(h>14?11:5)*k,G=g.createRadialGradient(X,Y,0,X,Y,r);for(const[q,a]of h>14?/* the tall ones: a bright spot at the foot that falls off fast (4c) */[[0,.86],[.20,.74],[.36,.42],[.60,.15],[1,0]]:[[0,.70],[.42,.62],[.66,.20],[1,0]])G.addColorStop(q,`rgba(${h>14?'244,226,196':'222,230,244'},${a})`);g.fillStyle=G;g.fillRect(X-r,Y-r,2*r,2*r)}
+ {const L=U.uLight.value,im=L.image,g=im.getContext('2d'),k=im.width/GW;g.save();g.globalCompositeOperation='lighter';for(const[x,n,,s,R]of[...MASTS,...BLVM.map(([,[a,b]])=>[(a[0]+b[0])/2,(a[1]+b[1])/2,0,0,9])]){const X=(x-s*3.2-TR.x0)*k,Y=(TR.n0-n)*k,r=(R||22)*k,G=g.createRadialGradient(X,Y,0,X,Y,r);for(const[q,a]of[[0,.46],[.12,.40],[.28,.27],[.45,.18],[.61,.12],[.82,.03],[1,0]])G.addColorStop(q,`rgba(242,232,212,${a})`);g.fillStyle=G;g.fillRect(X-r,Y-r,2*r,2*r)}for(const[x,n,h]of STAIRM){/* small and steep: round spots */const X=(x-TR.x0)*k,Y=(TR.n0-n-1.6)*k,r=(h>14?11:5)*k,G=g.createRadialGradient(X,Y,0,X,Y,r);for(const[q,a]of h>14?/* The five on the stair aim up the flights. Less spill behind them on the approach. */n===266.6?[[0,.25],[.20,.19],[.36,.12],[.60,.055],[1,0]]:[[0,.86],[.20,.74],[.36,.42],[.60,.15],[1,0]]:[[0,.70],[.42,.62],[.66,.20],[1,0]])G.addColorStop(q,`rgba(${h>14?'244,226,196':'222,230,244'},${a})`);g.fillStyle=G;g.fillRect(X-r,Y-r,2*r,2*r)}
   /* the lit bowl lights the terrace at its foot: brightest under the glass, gone some twenty metres out */{const X=-TR.x0*k,Y=(TR.n0-10)*k,a=143.4*k,b=166*k,G=g.createRadialGradient(X,Y,a,X,Y,b);for(const[q,c]of[[0,0],[.002,.62],[.14,.44],[.34,.23],[.62,.08],[1,0]])G.addColorStop(q,`rgba(250,236,198,${c})`);g.fillStyle=G;g.fillRect(X-b,Y-b,2*b,2*b)}
   g.restore();L.needsUpdate=true}
  // the masts at the steps (08) carry one thin line of small warm points on the upper part, towards whoever comes up the street
  for(const[x,n,h,y]of STAIRM)for(let j=0;j<26;j++)heads.push([x,y+h*(.61+j*.0146),n+h*.0105,.2,1.3]);
  {const mm=M(0xd9dcdc,.45,.2);flushTubes(mm,10);/* the masts themselves: one piece of the family of surfaces (03b), which knows how high up it is and which side the lamps are on */
-  const ms=new THREE.Mesh(mergeGeometries(MASTS.map(([x,n,y])=>{const g=new THREE.CylinderGeometry(.24,.24,MH,18,1,true).translate(0,MH/2,0),P=g.attributes.position,c=new Float32Array(P.count*3).fill(1),e=new Float32Array(P.count);for(let i=0;i<P.count;i++)e[i]=P.getY(i)/MH;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('aE',new THREE.BufferAttribute(e,1));return g.translate(x,y,-n)})),finishM('mast',0xd9dcdc,.45,.2));ms.castShadow=ms.receiveShadow=true;scene.add(ms)}
+  const ms=new THREE.Mesh(mergeGeometries(MASTS.map(([x,n,y])=>{const g=new THREE.CylinderGeometry(MAST_R,MAST_R,MH,18,1,true).translate(0,MH/2,0),P=g.attributes.position,c=new Float32Array(P.count*3).fill(1),e=new Float32Array(P.count);for(let i=0;i<P.count;i++)e[i]=P.getY(i)/MH;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('aE',new THREE.BufferAttribute(e,1));return g.translate(x,y,-n)})),finishM('mast',0xd9dcdc,.45,.2));ms.castShadow=ms.receiveShadow=true;scene.add(ms)}
 
  // bollards, benches, planters
  const bol=[];
@@ -77,5 +109,6 @@ for(const [n,xs]of [[280.2,[-31.5,-29,-14.77,-3.67,5.04,18.4]],[297,[-31.5,-24.5
  const rl=railGlow;for(const[a,b]of rl)tube(a,b,.013);railMat=new THREE.MeshBasicMaterial({color:0xfff0d0});railMesh=flushTubes(railMat,4);railMesh.castShadow=false}
 
 {const m=DK.mesh(mPave(0x9a948a,1));m.userData.x='deck';scene.add(m)}
-scene.add(F.mesh());{const r=R.mesh(mRoof);r.userData.x='roof';scene.add(r)}
+scene.add(CUT.district(F.mesh()));
+{const r=R.mesh(mRoof);r.userData.x='roof';scene.add(CUT.district(r))}
 

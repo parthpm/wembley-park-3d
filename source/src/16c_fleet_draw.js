@@ -6,7 +6,13 @@ const PKC=[];// parked: matrix, wheel matrices, model, colour, sheet row
   PKC.push({m:o.matrix.clone(),W,mod,...D_,x:o.position.x,y:o.position.y,z:o.position.z,a:p[2]})}}
 /* how large the body is, is asked for once here: the taxi is made here and brings no box with it. When the drone comes near (flyPush) its corners have long been let go of, a box round nothing is not a number, and the drone was nowhere from then on */
 const fleetMesh=q=>{if(!q.body.boundingBox)q.body.computeBoundingBox();q.ok=q.near?0:1;q.nr??={value:0};const n=VT.filter(c=>c.mod===q).length+PKC.filter(c=>c.mod===q).length,near=Math.min(n,70),mk=(g,k,lit,mat=q.mat)=>{const h=new THREE.BufferGeometry();for(const a in g.attributes)h.setAttribute(a,g.attributes[a]);if(g.index)h.setIndex(g.index);const m=new THREE.InstancedMesh(h,mat,Math.max(1,k));if(lit){m.lit=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,k)*3),3);h.setAttribute('aB',m.lit);m.lit.setUsage(THREE.DynamicDrawUsage)}m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;for(let i=0;i<k;i++)m.setColorAt(i,K('#ffffff'));m.userData.live=1;scene.add(m);return lit?shMesh(m,[m.lit]):m};
- q.cap=near;q.mb=mk(q.body,near,1);q.ml=mk(q.lod,n,1);q.mw=q.wheel?mk(q.wheel,near*(q.nw||4)):null;if(q.mw&&KEPT_ON)shMesh(q.mw,[]);
+ q.cap=near;q.mb=mk(q.body,near,1);q.ml=mk(q.lod,n,1);
+ // Rigid poses with the origin at the axles. Include their offset from
+ // the geometric centre and a margin for the light fittings.
+ if(!q.lod.boundingSphere)q.lod.computeBoundingSphere();
+ const ball=q.lod.boundingSphere;
+ q.ml.reachR=ball.radius+ball.center.length()+.65;
+ q.mw=q.wheel?mk(q.wheel,near*(q.nw||4)):null;if(q.mw&&KEPT_ON)shMesh(q.mw,[]);
  if(q.sign){const g=q.sign.clone();q.mr=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)),1);g.setAttribute('aR',q.mr);q.ms=new THREE.InstancedMesh(g,q.signM,Math.max(1,n));q.ms.frustumCulled=false;q.ms.receiveShadow=true;q.ms.count=0;q.ms.userData.live=1;scene.add(q.ms)}};
 for(const q of MOD)if(!q.late)fleetMesh(q);
 /* The middle shape is always there. A failed or slow file must hold up neither the ride nor other models. Variants share one request and one fade. */
@@ -35,5 +41,11 @@ let _fT=0;function fleetStart(){const t_=performance.now(),dt_=Math.min(.05,(t_-
 /* returns true when the detailed body is drawn, so its own wheels are wanted */
 function fleetPut(q,bm,col,row,d,lamp,l,r,c){if(q.late)return false;let near=d<40.6&&q.ok===1;if(near&&q.mb.count>=q.cap)near=false;const far=d>35||!near||q.nr.value>0,e=bm.elements,sh=(c||!KEPT.on)&&shSees(e[12],e[13]+1.5,e[14],q.len*.5+3);const put=(m,b)=>{const i=m.count++;m.setMatrixAt(i,bm);m.setColorAt(i,col);m.lit.setXYZ(i,lamp+b,l,r);if(sh)shFirst(m,i)};if(near)put(q.mb,far?4:0);if(far)put(q.ml,near?8:0);if(q.ms&&d<(q.k==='bus'||q.k==='van'?170:60)){q.mr.setX(q.ms.count,row);q.ms.setMatrixAt(q.ms.count++,bm)}
  if(d<110)fxPut(roadFX.dark,bm,(q.x0+q.x1)/2,.035,(q.x1-q.x0)*1.10,q.nw===2?1.0:q.w*2.45);if(c&&U.uNight.value>.05&&d<130){fxPut(roadFX.beam,bm,q.x1+10.6,.05,22,q.nw===2?5:9);fxPut(roadFX.red,bm,q.x0-1.1,.07,2.4,2.8)}return near}
-function fleetEnd(){for(const q of MOD){if(q.late)continue;for(const m of[q.mb,q.ml,q.mw]){if(!m)continue;m.visible=m.count>0;if(!m.count)continue;if(m.shA)shShut(m);sendNew(m.instanceMatrix,m.count*16);if(m!==q.mw){sendNew(m.instanceColor,m.count*3);sendNew(m.lit,m.count*m.lit.itemSize)}}if(q.ms){q.ms.visible=q.ms.count>0;if(q.ms.count){sendNew(q.ms.instanceMatrix,q.ms.count*16);sendNew(q.mr,q.ms.count*q.mr.itemSize)}}}for(const k in roadFX){const m=roadFX[k];m.visible=m.count>0;if(m.count)sendNew(m.instanceMatrix,m.count*16)}}
+function fleetEnd(){
+ const screen=carsToDraw&&OCC.n&&CUT.screen(cam);
+ carsToDraw=false;
+ for(const q of MOD){
+  if(q.late)continue;
+  if(screen&&q.ml.count>q.ml.ns)visibleCars(q.ml,screen,cam.position,q.k==='bus'||q.k==='van'?180:145);
+  for(const m of[q.mb,q.ml,q.mw]){if(!m)continue;m.visible=m.count>0;if(!m.count)continue;if(m.shA)shShut(m);sendNew(m.instanceMatrix,m.count*16);if(m!==q.mw){sendNew(m.instanceColor,m.count*3);sendNew(m.lit,m.count*m.lit.itemSize)}}if(q.ms){q.ms.visible=q.ms.count>0;if(q.ms.count){sendNew(q.ms.instanceMatrix,q.ms.count*16);sendNew(q.mr,q.ms.count*q.mr.itemSize)}}}for(const k in roadFX){const m=roadFX[k];m.visible=m.count>0;if(m.count)sendNew(m.instanceMatrix,m.count*16)}}
 _s=1779888549;// one more parked car than before Canada Gardens was built: the dice go back to where they lay, so the people stay who and where they were

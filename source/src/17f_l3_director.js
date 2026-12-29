@@ -60,7 +60,7 @@ const LSC=LPROP?(()=>{
   sit(v){this.fix=v?1:0},
   watch(q,y){this.eye=q;this.ey=y}};
  function actor(s,o){const g=AV[o.a].g,A=AV[o.a];/* the same fields in the same order for every actor, as for the crowd (PSN in 17a_crowd.js) */const a={__proto__:PROTO_A,act:1,scn:s,a:o.a,g,sc:.5,x:.5,n:.5,y:.5,gy:.5,yaw:.5,gx:.5,gn:.5,vx:.5,vn:.5,vis:0,l:null,ld:null,o:0,s:0,d:1,L:0,re:0,rt:0,rx:0,rn:0,rs:0,rv:0,rk:0,kd:0,ht:-9,tip:.5,mvd:0,look:0,ls:R()*99,hy:.5,k:1,v:.5,va:.5,vl:0,pr:0,pm:0,ck:null,tt:1,le:0,sw:0,bd:.5,ag:1,ao:0,ax:0,lv:-1,lf:.5,sg:null,sm:null,pz:-1,sT:.5,sS:0,
-   show:false,free:false,flat:0,fix:0,busy:0,spd:.5,head:0,c:CL[g].i1,cp:R(),cr:.5,rr:.85+R()*.3,one:false,c2:CL[g].w1,c2p:.5,c2w:.5,u:null,up:.5,ur:1,um:3,uw:.5,uT:0,bt:.5,bT:.5,lf_:null,stT:.36,sW:new Float32Array(88),sF:new Float32Array(120),sH:[0,0,0],lW:new Float32Array(88),lF:new Float32Array(120),lH:[0,.9,0],
+   flowTime:-1,flowAngle:0,flowSide:0,flowSpeed:1,show:false,free:false,flat:0,fix:0,busy:0,spd:.5,head:0,c:CL[g].i1,cp:R(),cr:.5,rr:.85+R()*.3,one:false,c2:CL[g].w1,c2p:.5,c2w:.5,u:null,up:.5,ur:1,um:3,uw:.5,uT:0,bt:.5,bT:.5,lf_:null,stT:.36,sW:new Float32Array(88),sF:new Float32Array(120),sH:[0,0,0],lW:new Float32Array(88),lF:new Float32Array(120),lH:[0,.9,0],
    ft:[LPOSE.newFoot(),LPOSE.newFoot()],hd:[LPOSE.newHand(),LPOSE.newHand()],fT:[0,1].map(()=>({w:0,tw:0,x:0,y:0,z:0,p:0,yw:0,kx:1,ky:.25,kz:0,kw:.6})),hx_:0,hy_:.5,hip:[0,0,0],hipW:0,hipT:0,pp:.5,pr_:0,ln:.5,sd_:.5,tw:0,nod:.5,lnT:.5,nodT:.5,hyT:.5,twT:.5,ppT:.5,sdT:.5,
    idle:'i1',gait_:GAIT[R()*3|0],gc:null,path:null,pi:0,vk:.5,end:null,ty:null,sh:0,sx:0,sn:0,eye:null,ey:0,ox:0,on:0,wait:.5,gen:null,dead:false,slide:0,
    pr0:undefined,lo_:undefined,nx:undefined,hu:undefined,bug:undefined,fol:undefined,lk:undefined,sf:undefined,nq:undefined,wo:undefined,nw:undefined,wt:undefined,wd:undefined,nr:undefined,wk:undefined,y_:undefined,ww:undefined,ws:undefined,vf:undefined,stk:undefined,rd:undefined,bs:undefined,owe:undefined,wp0:undefined,foot0:undefined,gt:undefined,lane:undefined,lm:undefined,sl:undefined,lj:undefined,rtk:undefined,rto:undefined,rtd:undefined,rtt:undefined,rnr:undefined,rnw:undefined,rcl:undefined,lq:undefined,lqS:undefined,lqT:undefined,ex:undefined,en:undefined,pa:undefined,d0:undefined,fo:undefined,fl:undefined,halt:undefined,am:undefined,ad:undefined,mo:undefined,nom:undefined,od:undefined,om:undefined,bad:undefined,axm:undefined,script:undefined,home:undefined,near:undefined,nobody:undefined,hv:undefined,id0:undefined,atNet:undefined,wr:undefined,fan:undefined,team:undefined,scf:undefined,scarf:undefined,back:undefined,ride:undefined,bkm:undefined,hdl:undefined,still:undefined,sit_:undefined,yf:undefined,thru:undefined,gy0:undefined,hid:undefined,st0:undefined,nar:undefined,yT:undefined,yawv:undefined,ph:undefined,kerb:undefined,fa:undefined,k_:undefined,lp0:undefined,sc_:undefined,fl_:undefined,trayOn:undefined,go_:undefined,cl:undefined,climb:undefined,climbing:undefined,slide_:undefined,bk:undefined,bg:undefined,pg:undefined,sh_:undefined,br:undefined,rd_:undefined};a.vk=a.bT=a.lf=a.cr=a.sc=1;a.tip=a.c2p=a.c2w=a.gy=a.pp=a.spd=a.sdT=a.sd_=a.v=a.y=a.wait=a.vn=a.ln=a.vx=a.bt=a.lnT=a.gn=a.nodT=a.bd=a.up=a.hy=a.ppT=a.x=a.nod=a.gx=a.hyT=a.n=a.yaw=a.tw=a.uw=a.hy_=a.twT=a.va=a.sT=0;Object.assign(a,o);
@@ -81,7 +81,17 @@ const LSC=LPROP?(()=>{
   if(!a.re&&a.path){let tx=a.path[a.pi],tn=a.path[a.pi+1],dx=tx-a.x,dn=tn-a.n,d=Math.hypot(dx,dn);const last=a.pi>=a.path.length-2;if(!last&&d<.45){a.pi+=2;tx=a.path[a.pi];tn=a.path[a.pi+1];dx=tx-a.x;dn=tn-a.n;d=Math.hypot(dx,dn)}
    let rest=d;if(!last)for(let i=a.pi;i<a.path.length-2&&rest<4;i+=2)rest+=Math.hypot(a.path[i+2]-a.path[i],a.path[i+3]-a.path[i+1]);
    const k=a.gc||a.gait_,cl=CL[a.g][k],st=cl.st*(AV[a.a].hd[1]/cl.hip)*a.sc,v0=st/cl.dur*a.vk;a.v=v0;hd=Math.atan2(dn,dx);const dec=v0>2?2.2:1.3;v=Math.min(v0,Math.sqrt(2*dec*Math.max(0,rest-.015)));if(rest<.035){v=0;a.path=null;a.gc=null;if(a.end!=null)a.ty=a.end;arr=1}
-   else if(rest>1.1&&!a.nar){a.va=a.spd;weave(a,c(hd),z(hd),T,2);strafe=AV_.w*Math.min(1.9,a.spd);v*=AV_.s}}
+   else if(rest>1.1&&!a.nar){
+    a.va=a.spd;
+    // Distant walkers need not scan every neighbouring cell every frame.
+    // Turning, a close pass, or the start of a new route forces a fresh look.
+    if(!(a.d0>169)||T<=a.flowTime||T-a.flowTime>.128||Math.abs(hd-a.flowAngle)>.13||
+       a.re||a.esc>T||a.rd||SCN.dbg||crowdDue(T,dt,a.ls*60|0,a.d0<625?4:7)){
+     weave(a,c(hd),z(hd),T,2);
+     a.flowTime=T;a.flowAngle=hd;a.flowSide=AV_.w;a.flowSpeed=AV_.s
+    }
+    strafe=a.flowSide*Math.min(1.9,a.spd);v*=a.flowSpeed
+   }}
   else if(!a.re&&a.sh){const dx=a.sx-a.x,dn=a.sn-a.n,d=Math.hypot(dx,dn),m=Math.min(d,.42*dt);if(d<.004)a.sh=0;else{a.x+=dx/d*m;a.n+=dn/d*m}}
   // traffic
   if(v>.05&&!a.thru&&(!crowdDue(T,dt,a.ls*9|0,4)?a.kerb:a.kerb=lineGap(a.x,a.n,true)<3.2&&cars(a.x,a.n,hd,Math.max(v,.9),a.scn.f.bus)))v=0;
@@ -104,7 +114,13 @@ const LSC=LPROP?(()=>{
   else if(a.spd<.1&&!a.still)hy+=Math.sin(T*.5+a.ls)*Math.sin(T*.23+a.ls*3)*.4;
   a.hy+=(hy-a.hy)*(1-Math.exp(-dt*5));a.nod+=(nd-a.nod)*(1-Math.exp(-dt*5))}
  function draw(a,dt){const dx=a.x-cam.position.x,dn=a.n+cam.position.z,dy=a.y+1-cam.position.y,d2=dx*dx+dn*dn+dy*dy;a.d0=d2;const seen=!SCN.blind&&(SCN.all||camSees(a.x,a.y+1,-a.n,d2<1600?4:2));if(!seen){a.hid=1;return}if(a.hid){a.hid=0;for(const f of a.ft){f.on=0;f.dx=f.dn=f.dy=0;f.st=0}for(const h of a.hd)h.on=0}
-  if(!LPOSE.solve(a,dt))return;PZ.a=PZ.b=a.fa;PZ.f=0;a.pz=PPL_GR.t;a.lk='i1';const s=a.sit_?1:0;a.sit=s;const pr=a.mf&&a.scf&&a.pr>=0&&!(a.pr&1)?a.pr|PR_.SCARF:a.pr,w=a.mf?a.wm:a.w;a.k_=1;if(a.thru&&!inside(a.thru,a.x,a.y,a.n,a.thru.r||.36,.9)){a.sit=0;return}if(a.thru){a.k_=IN[3];for(const h of a.hd){h.kx=cam.position.x+(h.kx-cam.position.x)*IN[3];h.ky=cam.position.y+(h.ky-cam.position.y)*IN[3];h.kn=-cam.position.z+(h.kn+cam.position.z)*IN[3]}put(a.a,IN[0],IN[1],IN[2],a.yaw,a.sc*IN[3],'i1',0,w,d2,a.hy,pr,a)}else put(a.a,a.x,a.y,a.n,a.yaw,a.sc,'i1',0,w,d2,a.hy,pr,a);a.sit=0}
+  // At most a few pixels of movement between solves. Keep the full
+  // cadence for close interactions, cyclists, thresholds and fast turns.
+  const moving=a.spd>.32,res=LODR.f*LODR.f,
+   period=d2<(moving?2704:1225)*res||a.re||a.thru||a.hdl||a.ride||a.spd>1.9||
+    a.bt>0||SCN.dbg||a.hd[0].hard||a.hd[1].hard||a.sh||mode==='cine'?0:
+    moving?d2<6400*res?2:3:d2<625?3:d2<2500?4:6;
+  if(!LPOSE.solve(a,dt,period))return;PZ.a=PZ.b=a.fa;PZ.f=0;a.pz=PPL_GR.t;a.lk='i1';const s=a.sit_?1:0;a.sit=s;const pr=a.mf&&a.scf&&a.pr>=0&&!(a.pr&1)?a.pr|PR_.SCARF:a.pr,w=a.mf?a.wm:a.w;a.k_=1;if(a.thru&&!inside(a.thru,a.x,a.y,a.n,a.thru.r||.36,.9)){a.sit=0;return}if(a.thru){a.k_=IN[3];for(const h of a.hd){h.kx=cam.position.x+(h.kx-cam.position.x)*IN[3];h.ky=cam.position.y+(h.ky-cam.position.y)*IN[3];h.kn=-cam.position.z+(h.kn+cam.position.z)*IN[3]}put(a.a,IN[0],IN[1],IN[2],a.yaw,a.sc*IN[3],'i1',0,w,d2,a.hy,pr,a)}else put(a.a,a.x,a.y,a.n,a.yaw,a.sc,'i1',0,w,d2,a.hy,pr,a);a.sit=0}
  /* what stands behind a doorway is drawn between the doorway and the eye, smaller by just as much as it is nearer. From where you are it looks the same, and the wall does
     not have to be cut open for it. False when the edge of the opening hides it. d: x, n, a (which way it faces), cx cn the middle of the opening, hw half its width */
  const IN=[0,0,0,1];function inside(d,x,y,n,r,h){const c=Math.cos(d.a),z=Math.sin(d.a),cx=cam.position.x,cn=-cam.position.z,sc=(cx-d.cx)*c+(cn-d.cn)*z,sp=(x-d.cx)*c+(n-d.cn)*z;IN[0]=x;IN[1]=y;IN[2]=n;IN[3]=1;if(sp>r+.03)return true;if(sc<.45||sp<-.05&&d.op<.03)return false;

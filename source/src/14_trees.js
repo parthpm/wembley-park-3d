@@ -39,7 +39,7 @@ packVT=list=>{
  t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
  return{t,vn,cv:0}
 },
-VTV=`uniform highp sampler2D tV;uniform float uVN,uTime,uCV,uFc;attribute vec4 iV;varying vec4 vI;varying vec4 vT;varying float vSh;
+VTV=`uniform highp sampler2D tV;uniform float uVN,uTime,uCV,uFc;uniform vec3 uBreeze;attribute vec4 iV;varying vec4 vI;varying vec4 vT;varying float vSh;
 void vtx(out vec4 a,out vec4 b,out vec4 c){int k=(int(iV.x+.5)*int(uVN+.5)+gl_VertexID)*3;a=texelFetch(tV,ivec2(k%${VTW},k/${VTW}),0);b=texelFetch(tV,ivec2((k+1)%${VTW},(k+1)/${VTW}),0);c=texelFetch(tV,ivec2((k+2)%${VTW},(k+2)/${VTW}),0);}
 /* between two levels of detail the sprays of one draw back into their twigs, one after another, while those of the next grow out: no pattern of dots.
    iV.z: 1 all there, 1..0 leaving, -0..-1 arriving. Wood (uCV 0) changes over in one step, both have the same outline by then */
@@ -54,9 +54,18 @@ vec3 spray(mat4 im,vec3 eye,float par){int j=gl_VertexID&3,c=gl_VertexID/4,k0=(i
  vec3 v=normalize((par>.5?eye:eye-(im*vec4(b,1.)).xyz)*mat3(im));y/=h;y=normalize(y-v*dot(y,v)*.55);vec3 x=normalize(cross(y,v)+vec3(1e-4,0.,0.)),z=cross(x,y);float a=(fract(float(c)*.754878+iV.y)-.5)*1.75;
  return b+f*(y*h*float(j>>1)+(x*cos(a)+z*sin(a))*w*(float(j&1)-.5));}
 /* boughs swing slowly and together, twigs quiver on their own; both follow gusts that cross the park */
-vec3 windy(vec3 p,float flex,float ph,float fl,vec3 o,float H){float g=.55+.45*sin(uTime*.31+o.x*.021-o.z*.017)+.25*sin(uTime*.83+o.x*.05);float s=iV.y*6.28;
- float a=sin(uTime*1.05+s+ph*6.28)*.6+sin(uTime*1.9+ph*17.+s)*.28;p.x+=g*(.0042*p.y*p.y*(1.2+sin(uTime*.9+s))+a*flex*.014);p.z+=g*(.0030*p.y*p.y*sin(uTime*.7+s*2.)+a*flex*.009);p.y+=g*flex*.010*sin(uTime*1.3+ph*11.+s);
- float q=fl*g*.0035*min(1.,9./H);p+=q*vec3(sin(uTime*6.1+ph*61.),sin(uTime*7.3+ph*37.+fl*2.),cos(uTime*5.3+ph*47.));return p;}
+vec3 windy(vec3 p,float flex,float ph,float fl,vec3 o,float H){// uBreeze.xy is downwind in the horizontal plane. All the branches
+ // meet the same moving gust. Leaves and shoots yield by different amounts.
+ vec2 axis=uBreeze.xy;
+ float ahead=dot(o.xz,axis),across=dot(o.xz,vec2(-axis.y,axis.x));
+ float g=.58+.35*sin(uTime*.31-ahead*.058+across*.017)+.21*sin(uTime*.83-ahead*.139);
+ float T=iV.y*6.28,alpha=uTime*1.17+T-.043*ahead;
+ float a=sin(alpha+ph*6.28)*.6+sin(uTime*1.9+ph*17.+T)*.28;
+ float bend=p.y*p.y*.0056;
+ vec2 swing=vec2(bend*(1.12+sin(alpha))+.018*a*flex,.54*bend*sin(uTime*.77+T*2.)+.01*a*flex);
+ g*=uBreeze.z;
+ p.xz+=g*mat2(axis,vec2(-axis.y,axis.x))*swing;p.y+=g*flex*.010*sin(uTime*1.3+ph*11.+T);
+ float q=fl*g*.0039*min(1.,9./H);p+=q*vec3(sin(uTime*6.1+ph*61.),sin(uTime*7.3+ph*37.+fl*2.),cos(uTime*5.3+ph*47.));return p;}
 `,vtPatch=(m,vt,frag,rep,extra='',lift='',pre='')=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{tV:{value:vt.t},uVN:{value:vt.vn},uCV:{value:vt.cv},uFc:{value:vt.fc|0},tNrm:{value:m.userData.nrm||null},tBk:{value:natT.bark},uLf:{value:(m.userData.k||'')[0]==='B'?1:.96}});
  const uvs=s.vertexShader.includes('#include <uv_vertex>');s.vertexShader=VTV+pre+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvec4 a0,a1,a2;vtx(a0,a1,a2);vI=iV;vSh=a1.w;'+(extra||'')).replace('#include <beginnormal_vertex>','vec3 objectNormal=a1.xyz;').replace('#include <begin_vertex>','vec3 transformed=windy('+(vt.cv?'uFc>.5?spray(instanceMatrix,'+(lift?'cameraPosition,0.':'vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]),1.')+'):':'')+'lodv(a0.xyz),a0.w,a2.z,a2.w,instanceMatrix[3].xyz,length(instanceMatrix[1].xyz));\nvT=vec4((instanceMatrix*vec4(transformed,1.)).xyz,a1.w);').replace('#include <fog_vertex>','#include <fog_vertex>\n'+lift);
  s.fragmentShader='varying vec4 vI,vT;varying float vSh;uniform sampler2D tNrm;'+frag+'\n'+s.fragmentShader;for(const k in rep)s.fragmentShader=s.fragmentShader.replace(`#include <${k}>`,rep[k])};m.customProgramCacheKey=()=>'vt'+frag.length+'_'+extra.length+'_'+Object.values(rep).join('').length;return m},
@@ -126,24 +135,41 @@ function limbTube(A,P,r0,r1,k,ph,fx,v0=0){let L=v0;const M_=P.length,o=A.length/
 function growTree(S_,sd,lod){_ns=1000+sd*777;const Wd=[],WI=[],tw=[],tr=S_.tr,wob=[nu(-1,1),nu(-1,1),nu(0,6),nu(0,6)],top=.965,ax=t=>V_(Math.sin(t*4.2+wob[2])*.012*wob[0]*t*3+wob[1]*.03*t*t,t*top,Math.sin(t*3.6+wob[3])*.012*t*3);
  const TP=[];for(let i=0;i<=(lod?5:11);i++){const t=i/(lod?5:11);TP.push(ax(t))}TP[0].y=-.02;
  {// root flare, then a steady taper into the leader
-  const k=lod?(lod>1?4:5):9,P=lod>1?TP:lod?[V_(0,-.02,0),V_(0,.030,0),...TP.slice(2)]:[V_(0,-.02,0),V_(0,.012,0),V_(0,.045,0),...TP.slice(1)];const o=Wd.length/12;let L=0;P.forEach((p,i)=>{if(i)L+=p.distanceTo(P[i-1]);const t=clamp(p.y/top,0,1),r=Math.max(.0016,tr*(1-t)**.85*(1+(lod>1?0:.75*Math.exp(-p.y*34))));for(let j=0;j<=k;j++){const g=j/k*6.28319,fl=1+(lod?0:.16*Math.sin(g*4+sd)*Math.exp(-p.y*30));Wd.push(p.x+Math.cos(g)*r*fl,p.y,p.z+Math.sin(g)*r*fl,0,Math.cos(g),.05,Math.sin(g),1,j/k*Math.max(1,Math.round(tr*6.28*8*1.1))/8*1,L,0,0)}});for(let i=0;i<P.length-1;i++)for(let j=0;j<k;j++){const q=o+i*(k+1)+j;WI.push(q,q+k+2,q+1,q,q+k+1,q+k+2)}}
+  const k=lod?(lod>1?4:5):9,P=lod>1?TP:lod?[V_(0,-.02,0),V_(0,.030,0),...TP.slice(2)]:[V_(0,-.02,0),V_(0,.012,0),V_(0,.045,0),...TP.slice(1)];const o=Wd.length/12;let L=0;P.forEach((p,i)=>{if(i)L+=p.distanceTo(P[i-1]);const t=clamp(p.y/top,0,1),r=Math.max(.0016,tr*(1-t)**.85*(1+(lod>1?0:.75*Math.exp(-Math.max(0,p.y)*34))));for(let j=0;j<=k;j++){const g=j/k*6.28319,fl=1+(lod?0:.16*Math.sin(g*4+sd)*Math.exp(-Math.max(0,p.y)*30));Wd.push(p.x+Math.cos(g)*r*fl,p.y,p.z+Math.sin(g)*r*fl,0,Math.cos(g),.05,Math.sin(g),1,j/k*Math.max(1,Math.round(tr*6.28*8*1.1))/8*1,L,0,0)}});for(let i=0;i<P.length-1;i++)for(let j=0;j<k;j++){const q=o+i*(k+1)+j;WI.push(q,q+k+2,q+1,q,q+k+1,q+k+2)}}
  const az0=nu(0,6.28),lop=nu(0,6.28);
- for(let i=0;i<(lod>1?0:S_.nl);i++){const t=(i+.5)/S_.nl,y=S_.cl+(1-S_.cl)*Math.pow(t,S_.q?1.4:.92)*.93,p0=ax(y/top),az=az0+i*2.39996+nu(-.35,.35),len=S_.R*S_.sh(t)*nu(.74,1.14)*(1+.16*Math.cos(az-lop)),ph=nr();if(len<.03)continue;let el=lerp(S_.e0,S_.e1,t)+nu(-.12,.12);const P=[p0],a2={v:az},n=6;let q=p0.clone();
-  for(let s=0;s<n;s++){el+=S_.dr*(s/n)*.9+nu(-.10,.10);a2.v+=nu(-.16,.16);q=q.clone().add(V_(Math.cos(a2.v)*Math.cos(el),Math.sin(el),Math.sin(a2.v)*Math.cos(el)).multiplyScalar(len/n));P.push(q)}
+ for(let i=0;i<(lod>1?0:S_.nl);i++){const t=(i+.5)/S_.nl,y=S_.cl+(1-S_.cl)*Math.pow(t,S_.q?1.17:.92)*.93,p0=ax(y/top),az=az0+i*2.39996+nu(-.35,.35)+(S_.q?.23*Math.sin(i*1.1+az0):0),len=S_.R*S_.sh(t)*(S_.q?nu(.65,1.18):nu(.74,1.14))*(1+.16*Math.cos(az-lop)),ph=nr();if(len<.03)continue;let el=lerp(S_.e0,S_.e1,t)+(S_.q?nu(-.26,.21):nu(-.12,.12));const P=[p0],a2={v:az},n=6;let q=p0.clone();
+  for(let s=0;s<n;s++){el+=S_.dr*(s/n)*.9+(S_.q?nu(-.20,.20)+.055*(s-2):nu(-.10,.10));a2.v+=S_.q?nu(-.29,.29):nu(-.16,.16);q=q.clone().add(V_(Math.cos(a2.v)*Math.cos(el),Math.sin(el),Math.sin(a2.v)*Math.cos(el)).multiplyScalar(len/n));P.push(q)}
   const r0=Math.max(.0022,tr*(1-y)**.8*.52);WI.push(...limbTube(Wd,lod?[P[0],P[2],P[4]]/* the tips stay inside the leaves: bare ones look like poles */:[P[0],P[1],P[2],P[4],P[6]],r0,.0012,lod?3:5,ph,len));
-  const ns=lod?3:5;for(let s=0;s<ns;s++){const u=S_.q?.16+.76*(s+.4)/ns:.30+.62*(s+.4)/ns,f=u*n,z=Math.min(n-1,f|0),b0=P[z].clone().lerp(P[z+1],f-z),d=P[z+1].clone().sub(P[z]).normalize(),sd_=s%2?1:-1,side=new V3().crossVectors(d,V_(0,1,0)).normalize().multiplyScalar(sd_*nu(.7,1.2)),l2=(S_.q?S_.R*.12+len:len)*nu(.34,.52)*(1.15-u*.5);const Q_=[b0];let c=b0.clone(),dd=d.clone().multiplyScalar(.7).add(side).add(V_(0,nu(-.1,.55),0)).normalize();for(let k=0;k<3;k++){dd.y+=S_.dr*.35+nu(-.08,.08);dd.normalize();c=c.clone().addScaledVector(dd,l2/3);Q_.push(c)}
+  // Draw identical buds for near and medium levels. Consuming three
+  // random branches here in the coarser tree moved every subsequent
+  // limb and could detach the foliage from its supports.
+  const ns=5;for(let s=0;s<ns;s++){const u=S_.q?.16+.76*(s+.4)/ns:.30+.62*(s+.4)/ns,f=u*n,z=Math.min(n-1,f|0),b0=P[z].clone().lerp(P[z+1],f-z),d=P[z+1].clone().sub(P[z]).normalize(),sd_=s%2?1:-1,side=new V3().crossVectors(d,V_(0,1,0)).normalize().multiplyScalar(sd_*nu(.7,1.2)),l2=(S_.q?(S_.R*.16+len)*nu(.38,.69):len*nu(.34,.52))*(1.15-u*.5);const Q_=[b0];let c=b0.clone(),dd=d.clone().multiplyScalar(S_.q?.43:.7).add(side).add(V_(0,S_.q?nu(-.57,.81):nu(-.1,.55),0)).normalize();for(let k=0;k<3;k++){dd.y+=S_.dr*.35+(S_.q?nu(-.17,.30):nu(-.08,.08));dd.normalize();c=c.clone().addScaledVector(dd,l2/3);Q_.push(c)}
    if(!lod)WI.push(...limbTube(Wd,[Q_[0],Q_[2],Q_[3]],Math.max(.0013,r0*.42),.0008,3,ph,len*.8));tw.push([Q_,ph,len*(.5+u*.5),l2])}
   tw.push([P.slice(3),ph,len,len*.5])}
  tw.push([[ax(.90),ax(.95),ax(.995)],.5,.05,.09]);if(S_.q)for(let i=0;i<Wd.length;i+=12)Wd[i+7]=clamp(1-(Wd[i+1]-S_.cl-.03)*9,-.45,1);/* inside the crown the wood stands in deep shade */return{Wd,WI,tw}}
 // a skeleton is grown once and shared by its wood and every level of its leaves
 const GROWN=new Map(),grown=(S_,sd,l)=>{const k=sd*4+l;let t=GROWN.get(k);if(!t)GROWN.set(k,t=growTree(S_,sd,l));return t};
-function leafSet(S_,sd,lod,N){const{tw}=grown(S_,sd,0),A=[],tot=tw.reduce((a,t)=>a+t[3],0),cy=(S_.cl+1)/2+.02,hy=(1-S_.cl)/2+.03,mk=(S_.q?[1,2.15,4.1,5.3]:[1,1.62,2.6,4.0])[lod];_ns=555+sd*31;let n=0;const L=[];for(const t of tw)for(let i=0,c=Math.max(1,Math.round(N*1.25*t[3]/tot));i<c;i++)L.push([t,(i+nr()*.7)/c]);
+function leafSet(S_,sd,lod,N){const{tw}=grown(S_,sd,0),A=[],tot=tw.reduce((a,t)=>a+t[3],0),cy=(S_.cl+1)/2+.02,hy=(1-S_.cl)/2+.03,mk=(S_.q?[1.12,2.5,4.5,5.6]:[1,1.62,2.6,4.0])[lod];_ns=555+sd*31;let n=0;const L=[];for(const t of tw)for(let i=0,c=Math.max(1,Math.round(N*1.25*t[3]/tot));i<c;i++)L.push([t,(i+nr()*.7)/c]);
  // keep an even subset when fewer cards are wanted
  while(L.length>N)L.splice(nr()*L.length|0,1);
  /* leaf standing over a point: near and above, thinning out sideways */const at=([[P],u])=>{const g=(.12+.86*u)*(P.length-1),z=Math.min(P.length-2,g|0);return P[z].clone().lerp(P[z+1],g-z)},pn=Math.min(170,L.length),pt=new Float32Array(pn*3);for(let i=0;i<pn;i++){const q=at(L[i*L.length/pn|0]);pt[i*3]=q.x;pt[i*3+1]=q.y;pt[i*3+2]=q.z}const OCC=p=>{let o=0;const x=p.x,y=p.y,z=p.z;for(let i=0;i<pn*3;i+=3){const dy=pt[i+1]-y;if(dy<.015||dy>.30)continue;const a=pt[i]-x,b=pt[i+2]-z,r=.05+dy*.55,w=(a*a+b*b)/(r*r);if(w<1)o+=1-w}return .50+.62*Math.exp(-o*220/pn*.17)};
  for(const[[P,ph,fx],u]of L){const f=.12+.86*u,g=f*(P.length-1),z=Math.min(P.length-2,g|0),p=P[z].clone().lerp(P[z+1],g-z),d=P[z+1].clone().sub(P[z]).normalize(),o=V_(p.x*2.4,(p.y-cy)*1.1,p.z*2.4),rr=Math.hypot(p.x,p.z)/(S_.R*1.02),hh=(p.y-cy)/hy,env=clamp(Math.hypot(rr,hh*.9),0,1.15);const dir=d.multiplyScalar(.9).add(V_(nu(-.6,.6),nu(-.35,.45)-S_.hg,nu(-.6,.6))).add(o.clone().normalize().multiplyScalar(.5)),nn=o.clone().normalize().add(V_(nu(-.7,.7),nu(.1,1.0),nu(-.7,.7))),sh=S_.q?clamp((.10+.78*env**2.4+.05*hh)*(.45+.55*OCC(p)),.05,.9):clamp((.06+.90*env**2.2+.16*hh)*OCC(p),.03,1),cn=o.clone().normalize().multiplyScalar(S_.q?.62:.85).add(V_(0,S_.q?.62:.35,0)).normalize();
   let pos=p;if(S_.q&&lod){/* large sprays stand further in, or the crown would swell with the distance */const e=[1,.985,.89,.90][lod];p.x*=e;p.z*=e;p.y=cy+(p.y-cy)*(1+(e-1)*.6)}if(lod)pos=p.clone().addScaledVector(dir.clone().normalize(),-S_.s*mk*.42);
-  const tip=lod<2&&nr()<.5&&!S_.q;card(A,pos,dir,nn,S_.s*mk*(lod?nu(.78,1.2):nu(.70,1.12)),lod?(lod===1&&nr()<.5?S_.c:S_.f):S_.c,cn,sh,fx,ph+nr()*.12,0,tip?.36:0,nr()<.5,S_.q&&!lod?nr()*4|0:-1,true/* it turns with the eye: its own slant means nothing */);n++}return A}
+  // A wider spray fills the heart of the crown. Open twigs with a
+  // visible leader break up the outline. The holes survive reduction
+  // into the middle distance. No additional cards or texture fetches.
+  const tip=lod<2&&nr()<.5&&!S_.q;
+  let size=S_.s*mk*(lod?nu(.78,1.2):nu(.70,1.12)),cell=lod?(lod===1&&nr()<.5?S_.c:S_.f):S_.c;
+  const phase=ph+nr()*.12,mirror=nr()<.5;
+  let part=S_.q&&!lod?nr()*4|0:-1;
+  if(S_.q&&lod<=1){
+   const key=(phase*19.351+u*2.37)%1;
+   if(key<.08+.40*u+.13*env){
+    cell=key<.16?1:key<.32?2:sd%2?11:3;
+    size*=lod?.92:1.06;part=-1
+   }
+  }
+  card(A,pos,dir,nn,size,cell,cn,sh,fx,phase,0,tip?.36:0,mirror,part,true);n++}return A}
 const CI=[[0,1,4,0,4,3,1,2,5,1,5,4],[0,1,3,0,3,2]],
  vtGeo=(vn,idx)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vn*3),3));g.setIndex(idx);g.boundingSphere=new THREE.Sphere(new V3(),1e5);return g},
  cardIdx=(n,fold)=>{const I=[],q=CI[fold?0:1],k=fold?6:4;for(let i=0;i<n;i++)for(const j of q)I.push(i*k+j);return I};
@@ -151,20 +177,72 @@ const CI=[[0,1,4,0,4,3,1,2,5,1,5,4],[0,1,3,0,3,2]],
 const GROVE_SH={on:true};
 class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n=items.length;this.cells=[];const G=new Map(),o=new THREE.Object3D();this.M=new Float32Array(this.n*16);this.C=new Float32Array(this.n*3);items.forEach((t,i)=>{o.position.set(t.x,t.y,-t.n);o.rotation.set(t.lx||0,t.r,t.lz||0);o.scale.set(t.w,t.h,t.w);o.updateMatrix();this.M.set(o.matrix.elements,i*16);this.C.set(t.c,i*3);const k=Math.floor(t.x/cell)*9999+Math.floor(t.n/cell);let g=G.get(k);if(!g)G.set(k,g=[]);g.push(i)});
   for(const g of G.values()){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of g){const t=items[i],r=t.w*.5;a=[Math.min(a[0],t.x-r),Math.min(a[1],t.y),Math.min(a[2],-t.n-r)];b=[Math.max(b[0],t.x+r),Math.max(b[1],t.y+t.h),Math.max(b[2],-t.n+r)]}this.cells.push({g,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,z:(a[2]+b[2])/2,r:Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2})}
-  for(const l of levels){l.v=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);l.v.setUsage(THREE.DynamicDrawUsage);l.ms=l.parts.map(([g,m,dm])=>{g.setAttribute('iV',l.v);const q=new THREE.InstancedMesh(g,m,this.n);q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(this.n*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.instanceColor.setUsage(THREE.DynamicDrawUsage);if(dm)q.customDepthMaterial=dm;q.castShadow=l.sh!==false;q.receiveShadow=true;q.frustumCulled=false;q.userData={live:1,x:'grove'};q.count=0;scene.add(q);return q});for(const q of l.ms.slice(1)){q.instanceMatrix=l.ms[0].instanceMatrix;q.instanceColor=l.ms[0].instanceColor}/* those whose shadow falls into the shadow picture stand first (00g_draw.js) */if(l.sh!==false)for(const q of l.ms)shMesh(q,[l.v])}
+  // The same five values are touched for every patch in the district.
+  // Keep them in a dense array and test distance without a square root.
+  const bb=this.bounds=new Float64Array(5*this.cells.length),limit=levels[levels.length-1].d1;
+  for(let j=0;j<this.cells.length;j++){
+   const c=this.cells[j],k=j*5;
+   bb[k]=c.x;bb[k+1]=c.y;bb[k+2]=c.z;bb[k+3]=c.r;bb[k+4]=(limit+c.r)**2
+  }
+  for(const l of levels){
+   l.row=new Int32Array(this.n);
+   l.fade=new Float32Array(this.n);
+   l.previous=new Int32Array(this.n);
+   l.v=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);l.v.setUsage(THREE.DynamicDrawUsage);l.ms=l.parts.map(([g,m,dm])=>{g.setAttribute('iV',l.v);const q=new THREE.InstancedMesh(g,m,this.n);q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(this.n*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.instanceColor.setUsage(THREE.DynamicDrawUsage);if(dm)q.customDepthMaterial=dm;q.castShadow=l.sh!==false;q.receiveShadow=true;q.frustumCulled=false;q.userData={live:1,x:'grove'};q.count=0;scene.add(q);return q});for(const q of l.ms.slice(1)){q.instanceMatrix=l.ms[0].instanceMatrix;q.instanceColor=l.ms[0].instanceColor}/* those whose shadow falls into the shadow picture stand first (00g_draw.js) */if(l.sh!==false)for(const q of l.ms)shMesh(q,[l.v])}
   this.lp=new V3(1e9,0,0);this.lq=new THREE.Quaternion();GROVES.push(this)}
- put(l,i,f){const k=l.c++,A=l.ms[0].instanceMatrix.array,B=l.ms[0].instanceColor.array,V=l.v.array,M_=this.M,t=this.it[i];for(let j=0,a=k*16,b=i*16;j<16;j++)A[a+j]=M_[b+j];B[k*3]=this.C[i*3];B[k*3+1]=this.C[i*3+1];B[k*3+2]=this.C[i*3+2];V[k*4]=t.v;V[k*4+1]=t.s;V[k*4+2]=f;V[k*4+3]=t.y;if(!l.ms[0].shA);else if(GROVE_SH.on?shSees(t.x,t.y+t.h*.5,-t.n,hyp2(t.h,t.w)*.6+1.5):true)shFirst(l.ms[0],k)}
+ // Shadow casters occupy a prefix. Swap only the plant numbers and
+ // fade amounts while forming that prefix. Their matrices and colour
+ // channels can stay in GPU memory until the final order changes.
+ put(l,i,f){
+  const m=l.ms[0],t=this.it[i],k=l.c++;
+  let j=k;
+  if(m.shA&&(!GROVE_SH.on||shSees(t.x,t.y+t.h*.5,-t.n,hyp2(t.h,t.w)*.6+1.5))){
+   j=m.ns++;
+   if(j!==k){l.row[k]=l.row[j];l.fade[k]=l.fade[j]}
+  }
+  l.row[j]=i;l.fade[j]=f
+ }
+ fill(l){
+  const n=l.c,first=l.ms[0],a=first.instanceMatrix,b=first.instanceColor,v=l.v,
+   X=a.array,Y=b.array,V=v.array,M=this.M,C=this.C,last=l.previous;
+  let lo=n,hi=0,fl=n,fh=0;
+  for(let k=0;k<n;k++){
+   const i=l.row[k],f=l.fade[k],q=k*4;
+   if(last[k]!==i+1){
+    const t=this.it[i];
+    if(k<lo)lo=k;hi=k+1;
+    for(let j=0,x=k*16,y=i*16;j<16;j++)X[x+j]=M[y+j];
+    Y[k*3]=C[i*3];Y[k*3+1]=C[i*3+1];Y[k*3+2]=C[i*3+2];
+    V[q]=t.v;V[q+1]=t.s;V[q+3]=t.y;
+    last[k]=i+1
+   }else if(f===V[q+2])continue;
+   V[q+2]=f;
+   if(k<fl)fl=k;fh=k+1
+  }
+  if(hi){sendPart(a,lo*16,hi*16);sendPart(b,lo*3,hi*3)}
+  if(fh)sendPart(v,fl*4,fh*4)
+ }
  update(p,q){const sd=SHB.d+SHB.b*7+SHB.r;if(p.distanceToSquared(this.lp)<.0025&&Math.abs(q.dot(this.lq))>.9999995&&sd===this.sd)return;this.sd=sd;this.lp.copy(p);this.lq.copy(q);const L=this.L,only=L[0].only??-1;for(const l of L){l.c=0;l.ms[0].ns=0}
-  const cells=this.cells,last=L[L.length-1];for(let q=0;q<cells.length;q++){const c=cells[q],dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z,dc=Math.sqrt(dx*dx+dy*dy+dz*dz)-c.r;if(dc>last.d1||!camSees(c.x,c.y,c.z,c.r+(KEPT.on?1:dc<70?16:dc<170?6:1)))continue;
+  const bb=this.bounds,kept=KEPT.on,sky=kept&&OCC.n&&OCC.sky;
+  for(let j=0;j<bb.length;j+=5){
+   const x=bb[j],y=bb[j+1],z=bb[j+2],r=bb[j+3];
+   const dx=x-p.x,dy=y-p.y,dz=z-p.z,d2=dx*dx+dy*dy+dz*dz;
+   if(d2>bb[j+4]+1e-6)continue;
+   if(!camSees(x,y,z,r+(kept?1:d2<(70+r)**2?16:d2<(170+r)**2?6:1)))continue;
+   // Shadow maps kept in world space are filled independently of
+   // these rows. Keep extra space for a leaning trunk and moving sprays.
+   if(sky&&d2>(r+160)**2&&sky.hidden(x,y,z,r*1.5+3,r*1.5+3,r*1.5+3))continue;
+   const c=this.cells[j/5];
    const g=c.g;for(let j=0;j<g.length;j++){const i=g[j],t=this.it[i],x=t.x-p.x,y=t.y+t.h*.5-p.y,z=-t.n-p.z,d=Math.sqrt(x*x+y*y+z*z);if(!camSees(t.x,t.y+t.h*.5,-t.n,t.h*.62+(KEPT.on?1:d<60?14:d<150?5:1)))continue;
     for(let k=t.v<only?1:0;k<L.length;k++){const l=L[k],d0=k===1&&t.v<only?0:l.d0;if(d<d0-l.b0||d>=l.d1)continue;let f=1;if(d<d0)f=-(d0-d)/l.b0;else if(d>l.d1-l.b1)f=(l.d1-d)/l.b1;if(f===0)f=1e-3;this.put(l,i,f)}}}
-  for(const l of L){const n=l.c;for(const m of l.ms){
+  for(const l of L){const n=l.c;if(n)this.fill(l);for(const m of l.ms){
    // Leaves and wood share rows. Trim collapsed wood from the end only, so no leaf
    // changes place. In lodv below half, a ring is a point even after wind.
    let count=n;
    if(m!==l.ms[0])while(count){const f=l.v.array[count*4-2];if((f<0?1+f:f)>=.49999)break;count--}
    m.count=count;m.visible=count>0;if(m.shA){m.ns=Math.min(count,l.ms[0].ns);shShut(m)}
-  }if(!n)continue;for(const[a,s]of[[l.ms[0].instanceMatrix,16],[l.ms[0].instanceColor,3],[l.v,4]])sendNew(a,n*s)}}}
+  }
+  }}}
 {const NO=mobile?[170,56,18,10]:[560,155,43,16]/* turned to the eye, two sprays cover what took three */,N=mobile?[620,108,27,10]:[760,124,31,14]/* the feathered ones; the rest of the row stays empty for the others */,kinds=[];SPEC.forEach((s,i)=>{for(const v of[0,1])kinds.push([s,i*2+v])});
  // Four more silhouettes, including high clear stems visible from the
  // bike, using the same twig atlas and the existing four draw ranges.
@@ -199,7 +277,13 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
   if(woods.some(q=>inPoly(q,x,n)))return r<.3?1:r<.62?3:r<.85?2:5;if(h>12)return r<.55?0:r<.8?3:r<.93?2:6;const q=g*.6+r*.4;return q<.2?0:q<.42?3:q<.6?4:q<.76?1:q<.9?2:7},
  HU=[[.96,1.0,.86],[1.10,1.08,.88],[.94,1.0,.92],[1.0,1.02,.86],[1.0,.98,.86],[1,1,1],[.80,.98,.95],[.82,.80,.95],[1,1,.94]];
  /* the trees of Wembley Park Boulevard are planes (photographs of June 2019) */const BLV=D.lines.filter(l=>l.nm==='Wembley Park Boulevard').map(l=>l.p);
- const items=TREES.map(([x,n,h,yy])=>{const k0=kind(x,n,h,yy),k=n<190&&BLV.some(p=>segD(p,x,n)<16)?0:k0,b=nu(.80,1.14),w=nu(-.09,.09),q=HU[k];return{x,n,h,y:(yy===undefined?hT(x,n):yy)-.04,w:h*(k===5?1:.92)*nu(.86,1.12)*(h<5?.95:1),r:nr()*6.283,v:k*2+(nr()<.5?1:0),s:nr(),lx:nu(-.03,.03),lz:nu(-.03,.03),k,c:(k0<5||k0===8)&&nr()<.13?[1.12*b,1.08*b,.80*b]:[q[0]*b*(1+w),q[1]*b,q[2]*b*(1-w)]}});/* no two trees of a row are quite the same green: some stand warmer, some cooler, paler or darker (photographs 2b, 3a, 6b: from yellow-green to blue-green) */for(const t of items){const e=(t.s*7.31)%1-.5,f=1+.34*((t.s*13.7)%1-.5);t.c=[t.c[0]*f*(1.05+.56*e),t.c[1]*f*(1+.04*e),t.c[2]*f*(.95-.24*e)]}TREES.forEach((t,i)=>{t.k=items[i].k;items[i].lost=t.lost});TREES=TREES.filter(t=>!t.lost);
+ // All 19 trees in Market Square are double-flowered wild cherries.
+ // Blossom peaked in early April in 2025. For a mid-May final use the
+ // cherry leaf scan and its spreading habit. Still draw the old dice for
+ // colour so the planting beyond the square keeps its original seed.
+ // https://wembleypark.greentalk.eco/story/countdown-to-market-square-cherry-blossom
+ const inMarketSquare=(x,n)=>x>=-74&&x<=-54&&n>=300&&n<=335;
+ const items=TREES.map(([x,n,h,yy])=>{const k0=kind(x,n,h,yy),k=inMarketSquare(x,n)?4:n<190&&BLV.some(p=>segD(p,x,n)<16)?0:k0,b=nu(.80,1.14),w=nu(-.09,.09),q=HU[k];return{x,n,h,y:(yy===undefined?hT(x,n):yy)-.04,w:h*(k===5?1:.92)*nu(.86,1.12)*(h<5?.95:1),r:nr()*6.283,v:k*2+(nr()<.5?1:0),s:nr(),lx:nu(-.03,.03),lz:nu(-.03,.03),k,c:(k0<5||k0===8)&&nr()<.13?[1.12*b,1.08*b,.80*b]:[q[0]*b*(1+w),q[1]*b,q[2]*b*(1-w)]}});/* no two trees of a row are quite the same green: some stand warmer, some cooler, paler or darker (photographs 2b, 3a, 6b: from yellow-green to blue-green) */for(const t of items){const e=(t.s*7.31)%1-.5,f=1+.34*((t.s*13.7)%1-.5);t.c=[t.c[0]*f*(1.05+.56*e),t.c[1]*f*(1+.04*e),t.c[2]*f*(.95-.24*e)]}TREES.forEach((t,i)=>{t.k=items[i].k;items[i].lost=t.lost});TREES=TREES.filter(t=>!t.lost);
  for(const t of items)if(t.k===8)avenueTree(t);
  const LV0={only:HAS||undefined,d0:0,b0:0,d1:mobile?16:26,b1:4,parts:[leafP(0),woodP(0)]},GV=new Grove(items.filter(t=>!t.lost),[LV0,{d0:mobile?16:26,b0:4,d1:mobile?60:92,b1:9,parts:[leafP(1),woodP(1)]},{d0:mobile?60:92,b0:9,d1:260,b1:20,parts:[leafP(2),woodP(2)]},{d0:260,b0:20,d1:4000,b1:1,parts:[leafP(3),woodP(2,true)]}]);
  if(HAS){const t=lv[0].t,D_=t.image.data;t.userData.live=1;LATER.push(async()=>{for(let i=0;i<HAS;i++){const k=NS[0];storePlant(D_,i*lv[0].vn*12,leafSet(kinds[i][0],kinds[i][1],0,NO[0]));NS[0]=k;await calm()}t.needsUpdate=true;renderer.initTexture(t);delete t.userData.live;LV0.only=undefined;GV.lp.set(1e9,0,0);GROWN.clear()})}else GROWN.clear();

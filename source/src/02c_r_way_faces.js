@@ -28,7 +28,7 @@ for(const b of D.B)if(b.n==='Wembley Park Gate'&&b.t>20){
   const way=b.ownBalcony(p,q),corner=p.x<31&&q.x<31&&p.y>306&&p.y<307&&q.y<302;
   if(way)b.gateFaces.push([p,q]);
   const L=Math.hypot(q.x-p.x,q.y-p.y);
-  const wall=corner?{...st,bal:null,t:2,x:2,bw:L/3,ww:.954,wh:.864,wk:0,fc:2,
+  const wall=corner?{...st,bal:null,t:2,x:2,bw:L/3,ww:.954,wh:.864,wk:7,fc:2,
     c:K('#504641'),c2:K('#435151')}:way?{...st,bal:null}:st;
   F.wall(p.x,p.y,q.x,q.y,y,b.t,wall,y-f0,H);
   if(corner)for(const x of[.064,L/3,L*2/3,L-.064]){

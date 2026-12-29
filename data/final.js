@@ -2,7 +2,10 @@
    Two things are fixed, the rest is alive: WHEN something happened (minute, side, shirt number, kind of ending: the list MOM, from the match reports named in the README), and that
    nothing else may count. For a moment the hand lets the right side have the ball, sends the right men to the right places and gives the last touch its ending; every pass, run, dive
    and bounce in between is the simulation's own. Between moments it watches one thing only: a ball that would go in, and that the keeper would not reach, leaves the boot a little wider.
-   Shirt numbers only. What the reports do not say stays open: a substitute whose number is not known wears none, and the added time of the first half is not claimed.
+   Shirt numbers, substitution order and minimum added time were checked against
+   https://www.bbc.co.uk/sport/football/live/clypx2em7drt
+   https://www.espn.com/soccer/commentary/_/gameId/401867655
+   Times cue play. A substitution still has to wait for a break in play.
    Attacking frame of a side: f metres from the centre spot towards the goal it attacks, r metres to its own right. */
 /* a file of its own: it comes with the teams, to those who come near the ground (17e_match.js puts it over the simulation) */
 window.WFINAL=FB=>{FB.real=(()=>{const{X,S,TM,emit,TU,angD}=FB,{P,B,HX,HZ,PW,PH,BR,hyp,cl,mix,rr,gs,plan,free_,roll,near,foul,stop,kick,fly,doPass,dirU,glance}=X,abs=Math.abs,at2=Math.atan2,sg=x=>x<0?-1:1;
@@ -29,11 +32,13 @@ const MOM=[
  {at:M(76,30),t:0,c:[[10,20,6],[ANY,43,-6]],e:'fall'},
  {at:M(79),t:0,c:[[10,18,4],[7,42,-10]],e:'save'},
  {at:M(84,10),t:1,c:[[20,14,4],[27,36,11]],e:'post'},{at:M(84,50),t:1,c:[[ANY,36,-7]],e:'save'},
- {at:M(91,5),t:0,foul:25},
- {at:M(93),t:0,c:[[10,24,14],[27,40,24],[0,46,0,1]],e:'over'}],
-SUB=[{at:M(64,20),t:1,off:16,on:0},{at:M(73,50),t:0,off:3,on:7,four:1},{at:M(82,20),t:0,off:24,on:9,two:1},{at:M(84,40),t:0,off:20,on:0}],
+ // 90+1. A header from the centre from 27's cross, before the last booking.
+ {at:M(90,4),t:0,c:[[10,24,14],[27,40,24],[9,46,0,1]],e:'over'},
+ {at:M(91,5),t:0,foul:25}],
+SUB=[{at:M(64,34),t:1,off:16,on:8},{at:M(73,41),t:0,off:3,on:7,four:1},{at:M(82,6),t:0,off:24,on:9,two:1},{at:M(85,3),t:0,off:20,on:49}],
 FOUR=[['RB',.02,.78,.40,.92],['CB',0,.27,0,.36],['CB',0,-.27,0,-.36],['LB',.02,-.78,.34,-.90],['DM',.33,.2,.27,.16],['DM',.33,-.22,.44,-.24],['LW',.66,-.8,.86,-.88],['RW',.66,.8,.86,.86],['AM',.80,0,.74,.05],['ST',1,0,1.04,0]],FOURK=[4,1,2,3,5,6,7,8,9,10];
-const D0=P.map(p=>[p.num,p.role,p.df,p.at]),K2=3660/* the second half begins at 16:01: 45 minutes, a quarter of an hour, and what was added is not known */,END=6660;
+const D0=P.map(p=>[p.num,p.role,p.df,p.at]),FIRST_ADDED=180,FIRST_END=2700+FIRST_ADDED,
+ K2=3660/* City clock used for the second half and the replay shortcuts. */,END=6660;
 const H={on:0,rate:1,sec:-2880,m:0,s:0,st:0,see:false,leak:0,log:[],card:null,beat:0,fly:null,quick:8};
 let mo=null,i=0,tI=0,t0=0,corner=null,busy=0,lastT=0;
 const man=(t,n,f,r)=>{if(n===ANY||!TM[t].some(p=>p.k&&p.num===n)){const d=S.dir[t],x=d*f,z=-d*r;let b=null,bd=1e9;for(const p of TM[t]){if(!p.k||p===S.own||p===S.last)continue;const q=hyp(p.x-x,p.z-z);if(q<bd){bd=q;b=p}}return b}return TM[t].find(p=>p.k&&p.num===n)},
@@ -84,7 +89,7 @@ function lane(dt){const v=hyp(B.vx,B.vz),L=H.lane;let ux,uz,far;if(L&&S.T<L[2]&&
  const side=S.own?S.own.t:S.last?S.last.t:-1;for(const p of P){if(p.t===side||p===S.rec||p===S.last&&S.bt-S.lastT<.5||!p.k||p.wall||p.act&&(p.act.b&&!p.act.done||p.act.k==='fall'||p.act.k==='slide'))continue;const x=p.x-B.x,z=p.z-B.z,a=x*ux+z*uz;if(a<.25||a>far)continue;const c=x*-uz+z*ux,w=.56-abs(c);if(w<=0)continue;const q=Math.min(w,dt*(a<4?3.6:2.4))*(c<0?-1:1);p.x+=-uz*q;p.z+=ux*q}}
 function men(dt){const T=S.T;lane(dt);if(S.phase==='play'&&!S.own&&!H.on&&!B.held)for(const t of[0,1]){/* a slow ball that rolls past a keeper's boots is his */const k=TM[t][0],d=S.dir[t],v=hyp(B.vx,B.vz);if(k.act||k.stun>0||B.vx*d>-.3||v>9||B.y>.9||hyp(B.x-k.x,B.z-k.z)>1.05)continue;const mine=S.last&&S.last.t===t&&S.last!==k;plan(k,mine?'trap':'pick',mine?'f':'g',.05,.4,()=>mine?X.first(k):X.hold(k),{u:X.inc()})}
  if(H.card)card(dt);subs();const L=MOM[H.m];
- if(!mo){if(!L||S.clk<L.at||S.phase==='goal')return;if(S.clk>L.at+(L.foul?330:110)&&!L.must){H.log.push([L.e||'foul',+(S.clk/60).toFixed(2),0]);H.m++;return}if(S.half===1&&L.at>2700)return;mo=L;for(const c of L.c||[])c.m=null;H.st=1;i=0;t0=T;corner=null;H.slide=null;H.fly=null}
+ if(!mo){if(!L||S.clk<L.at||S.phase==='goal'||S.half===1&&L.at>2700)return;if(S.clk>L.at+(L.foul?330:110)&&!L.must){H.log.push([L.e||'foul',+(S.clk/60).toFixed(2),0]);H.m++;return}mo=L;for(const c of L.c||[])c.m=null;H.st=1;i=0;t0=T;corner=null;H.slide=null;H.fly=null}
  if(H.st===1&&S.phase!=='play'&&!mo.fk&&!mo.corner)t0+=dt;
  if(H.st!==3&&H.st&&T-t0>(mo.foul?170:75)&&!mo.must){H.on=0;done(0);return}
  if(mo.foul){const p=man(mo.t,mo.foul),o=S.own;if(S.phase!=='play'||!o)return;if(o.t===mo.t)return;const d=S.dir[mo.t];if(!o.k||p.x*d<-HX+18&&abs(p.z)<20.5)return;const D=hyp(p.x-o.x,p.z-o.z);go_(p,o.x+o.vx*.5,o.z+o.vz*.5,1);if(D<(T-t0>90?3:T-t0>40?2.3:1.6)&&!p.act){plan(p,D>1&&p.spd>3?'slide':'poke','',.2,.8,()=>{},{u:dirU(at2(o.z-p.z,o.x-p.x))});foul(p,o);S.dead.wait=Math.max(S.dead.wait,17);H.card={p,t:-3.5};done(1)}return}
@@ -119,11 +124,17 @@ const now=()=>S.phase==='pre'||S.phase==='ht'||S.phase==='ft'?H.sec:S.half===1?S
 const clean=()=>{P.forEach((p,j)=>{const q=D0[j];p.num=q[0];p.role=q[1];p.df=q[2];p.at=q[3];p.act=p.job=null;p.throw=p.stun=p.mood=0;p.ges=null;p.wall=0});mo=null;H.on=H.st=H.m=H.s=H.beat=H.in_=H.pace=0;H.fly=H.card=H.slide=H.out=H.lane=null;H.w8=0;S.refs[0].go=S.refs[0].yawT=null;for(const m of MOM)m.tr=0;S.cele=null;S.shot=null;S.own=null;S.rec=null;S.refs[0].act=null};
 /* put the match where that moment of the day finds it */
 function seek(sec,walk){H.sec=sec;S.hd=H;clean();FB.restart();if(sec<-50){S.phase='pre';S.dead=null;for(const p of P){const g=p.t?-1:1;if(walk){p.x=g;p.z=41+p.k;p.yaw=-1.571}else{p.x=g*WP[p.i][0];p.z=WP[p.i][1]}p.vx=p.vz=0}B.x=99;return}
- if(sec<60){if(walk)FB.enter();return}const sc=sec-K2>=M(71,40)-2700;const half=sec<2720?1:2;S.clk=half===1?sec:Math.max(2700,sec-K2+2700);if(half===2){if(sec>=K2)change({t:1,off:7,on:10});S.score=[0,sc?1:0];S.stats.goal=sc?1:0}
- while(MOM[H.m]&&MOM[H.m].at<S.clk-20)H.m++;if(!sc)while(H.m>0&&MOM.findIndex(m=>m.must)<H.m)H.m--;while(SUB[H.s]&&SUB[H.s].at<S.clk)change(SUB[H.s++]);
- if(half===2)S.dir=[1,-1];S.half=half;if(sec>=2720&&sec<K2){S.half=1;S.clk=2700;S.dir=[-1,1];S.phase='ht';S.brk=S.T;S.dead=null;for(const p of P){p.x=p.tx=rr(-1.2,1.2);p.z=p.tz=44+p.i*.9;p.vx=p.vz=0}return}
+ if(sec<60){if(walk)FB.enter();return}const sc=sec-K2>=M(71,40)-2700;const half=sec<FIRST_END?1:2;S.clk=half===1?sec:Math.max(2700,sec-K2+2700);if(half===2){if(sec>=K2)change({t:1,off:7,on:10});S.score=[0,sc?1:0];S.stats.goal=sc?1:0}
+ // In first-half stoppage time 46:20 still belongs to the second half.
+ while(MOM[H.m]&&MOM[H.m].at<Math.min(half===1?2700:1e9,S.clk-20))H.m++;if(!sc)while(H.m>0&&MOM.findIndex(m=>m.must)<H.m)H.m--;while(SUB[H.s]&&SUB[H.s].at<S.clk)change(SUB[H.s++]);
+ if(half===2)S.dir=[1,-1];S.half=half;if(sec>=FIRST_END&&sec<K2){S.half=1;S.clk=2700;S.dir=[-1,1];S.phase='ht';S.brk=S.T;S.dead=null;for(const p of P){p.x=p.tx=rr(-1.2,1.2);p.z=p.tz=44+p.i*.9;p.vx=p.vz=0}return}
  if(sec>=END){S.phase='ft';S.clk=5700;S.brk=S.T-60;S.dead=null;after(.02);for(const p of P){p.x=p.tx;p.z=p.tz;p.vx=p.vz=0}return}
- const c=S.clk;X.kickoff(half===1?0:1,true);S.clk=c+.01;S.dead.wait=.1;const k=S.hd;for(let n=0;n<160;n++)FB.step(.04);S.clk=c}
+ // Let the players find their places. Keep the match clock at the
+ // chosen instant. Previously these 6.4 seconds could put a substitute
+ // on the pitch before the change was due, especially after fast play.
+ const c=S.clk,rate=H.rate;X.kickoff(half===1?0:1,true);S.clk=c;S.dead.wait=.1;H.rate=0;
+ try{for(let n=0;n<160;n++)FB.step(.04)}finally{H.rate=rate;S.clk=c}
+}
 function second(){change({t:1,off:7,on:10});S.half=2;S.clk=2700;S.add=0;S.dir=[1,-1];X.kickoff(1,!H.see)}
 /* once a picture, before the simulation's step. see: is the pitch in sight? Out of sight the day goes on faster, as it does on the steps in the evening */
 function tick(dt,see){H.see=see;const ph=S.phase;H.rate=1;
@@ -141,6 +152,6 @@ const empty=()=>S.phase==='pre'?-cl(-(H.sec+300)/4200,0,.62):S.phase==='ft'?cl((
 function lead(p){const c=mo&&mo.c[i-1],d=S.dir[p.t],w=c?W(p.t,c[1],c[2]):[p.x+d*9,p.z*.9],D=hyp(w[0]-p.x,w[1]-p.z);p.da=D>2.5?at2(w[1]-p.z,w[0]-p.x):at2(-p.z*.6,d*HX-p.x);p.ds=D>2.5?3.2:p.x*d>HX-8?.6:1.3;const g=angD(p.da,p.yaw);if(abs(g)>1.6)p.da=p.yaw+sg(g)*1.6}
 Object.assign(H,{lead,decide,receive,guard,frame,men,goal,restart,rest,tick,seek,empty,change,now,MOM,SUB,
  off:t=>H.on&&(!mo||t!==mo.t||H.st===3&&!0),not:p=>H.on&&mo&&p.t===mo.t&&S.rec&&S.rec.t===p.t&&p!==S.rec,
- sh:1.9/* fewer shots of its own: the reports name those there were */,tk:(p,own)=>H.st===1&&mo&&!mo.foul&&own.t!==mo.t?.75:TU.tk,add:()=>S.half===1?15:300,/* the referee lets the last of it be played */wait:()=>S.half===2&&(!!mo||!!H.card||H.m<MOM.length)&&S.clk<5820,
+ sh:1.9/* fewer shots of its own: the reports name those there were */,tk:(p,own)=>H.st===1&&mo&&!mo.foul&&own.t!==mo.t?.75:TU.tk,add:()=>S.half===1?FIRST_ADDED:300,/* the referee lets the last of it be played */wait:()=>S.half===2&&(!!mo||!!H.card||H.m<MOM.length)&&S.clk<5820,
  hour:()=>15+now()/3600});
 return H})();};

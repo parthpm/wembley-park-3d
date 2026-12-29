@@ -88,12 +88,14 @@ const PIC={L:new Map(),on:LITE>0&&!LEAN.keep,busy:false,vx:new V3(1e9,0,0),v:0,t
  // 0 small, 1 and 2: 256 and 512 a side, 3 in full
  level(r,n){const s=Math.sqrt(r.w*r.h);let l=n<=100?0:n<=210?1:n<=430?2:3;while(l&&l<3&&s<128*2**l*1.25)l++;return Math.min(l,3)},
  up(r,im,l){r.lv=l;let i=im;if(l<3){const q=128*2**l/Math.sqrt(r.w*r.h),w=Math.round(r.w*q),h=Math.round(r.h*q),[c,g]=canv(w,h);g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);i=c}PIC.put(r,i);r.t.onUpdate=()=>{r.t.onUpdate=null;r.t.source.data={width:i.width,height:i.height};if(l<3)i.width=i.height=0}},
- async look(){if(PIC.busy||document.hidden)return;PIC.busy=true;try{PIC.first();const p=cam.position,now=performance.now(),dt=(now-PIC.t)/1000;PIC.v=dt>0&&dt<3?Math.min(40,p.distanceTo(PIC.vx)/dt):0;PIC.vx.copy(p);PIC.t=now;let best=null,bn=0,bl=0,out=null,ol=0,pack=null;
+ // This timer and its pending image decodes outlive the last frame.
+ // The restored context belongs to a fresh page, never to these textures.
+ async look(){if(HAND.lost||PIC.busy||document.hidden)return;PIC.busy=true;try{PIC.first();const p=cam.position,now=performance.now(),dt=(now-PIC.t)/1000;PIC.v=dt>0&&dt<3?Math.min(40,p.distanceTo(PIC.vx)/dt):0;PIC.vx.copy(p);PIC.t=now;let best=null,bn=0,bl=0,out=null,ol=0,pack=null;
    for(const r of PIC.L.values()){if(!r.n)continue;const n=PIC.need(r),l=PIC.level(r,n);if(l>r.lv){if(n/2**r.lv>bn){bn=n/2**r.lv;best=r;bl=l}}else if(l<r.lv){const o=PIC.level(r,PIC.need(r,-30)*1.2);if(o<r.lv){out=r;ol=o}}if(!pack&&r.src.tagName==='CANVAS'&&r.t.source.data!==r.src)pack=r}
    const r=best||out,l=best?bl:ol;
    if(r&&l===0){r.lv=0;PIC.put(r,r.small)}
    else if(r&&r.src.tagName==='CANVAS'){PIC.up(r,r.src,l);renderer.initTexture(r.t)}
-   else if(r){/* unpacked beside the page, so that sending it takes no time */const fl=l===3&&r.t.flipY;let i;try{i=await createImageBitmap(r.src,{imageOrientation:fl?'flipY':'none',premultiplyAlpha:l===3&&!r.t.premultiplyAlpha?'none':'premultiply',colorSpaceConversion:'none'})}catch{const u=URL.createObjectURL(r.src);try{i=await loadImg(u);await i.decode()}finally{URL.revokeObjectURL(u)}}try{PIC.up(r,i,l);renderer.initTexture(r.t)}finally{i.close?.()}}
+   else if(r){/* unpacked beside the page, so that sending it takes no time */const fl=l===3&&r.t.flipY;let i;try{i=await createImageBitmap(r.src,{imageOrientation:fl?'flipY':'none',premultiplyAlpha:l===3&&!r.t.premultiplyAlpha?'none':'premultiply',colorSpaceConversion:'none'})}catch{const u=URL.createObjectURL(r.src);try{i=await loadImg(u);await i.decode()}finally{URL.revokeObjectURL(u)}}try{if(HAND.lost)return;PIC.up(r,i,l);renderer.initTexture(r.t)}finally{i.close?.()}}
    else if(pack){/* also while the town is still coming in: just then memory is shortest, and the packing is done beside the page */const c=pack.src,b=await PIC.pack(c);if(b&&pack.t.source.data!==c){pack.src=b;c.width=c.height=0}}}catch(e){console.warn('picture',e)}finally{PIC.busy=false}}};
 const _pm=new THREE.Matrix4(),_pv=new V3();
 if(PIC.on)setInterval(()=>{if(window.PLAY||window.READY)PIC.look()},300);

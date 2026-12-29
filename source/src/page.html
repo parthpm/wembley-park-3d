@@ -238,7 +238,17 @@ window.ENT={start,part:()=>part,
 <script>/* a start that stops says why, instead of standing still on its last message */
 {let told=0;const say=(why,e)=>{if(window.PLAY||told)return;told=window.STOPPED=1;const m=document.getElementById('msg');if(!m)return;const at=m.textContent.replace('\u2026','');m.textContent='Stopped while: '+at+'. '+why+(e?' ('+String(e).slice(0,140)+')':'');const b=document.createElement('button');b.className='again';b.textContent='Try again';b.onclick=()=>location.reload();m.after(b);window.ENT?.stop()};
 addEventListener('error',e=>{if(e.message)say('Something went wrong',e.message+' '+(e.lineno||''))});addEventListener('unhandledrejection',e=>{const r=e.reason;say('Something went wrong',r&&(r.message||r.type)||r)});
-addEventListener('webglcontextlost',()=>say('The browser ran out of graphics memory. Close other tabs, then try again'),true)}</script>
+/* Only the game canvas can stop a start. A live view has its own
+   recovery screen, including one opened directly without the flight. */
+addEventListener('webglcontextlost',e=>{
+ if(e.target===document.getElementById('c')&&!window.RIDE)
+  say('The browser ran out of graphics memory. Close other tabs, then try again')
+},true);
+/* A stopped start can only continue on a new page. Some graphics
+   resources exist only on the old card by this point. */
+addEventListener('webglcontextrestored',e=>{
+ if(window.STOPPED&&e.target===document.getElementById('c'))e.stopPropagation()
+},true)}</script>
 <script src="data/renderer.js" onload="LP()"></script>
 <script src="data/data.js" onload="LP()"></script>
 <script src="data/styles.js" onload="LP()"></script>

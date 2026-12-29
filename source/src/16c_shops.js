@@ -53,6 +53,12 @@ const B={
 'Lidl':{bg:'#0050aa',w:[SQ(mk.lidl)],q:[SQ(mk.lidl)],qb:'#0050aa',one:1,s:1.35},
 'JD Sports':{bg:'#0c0c0d',ac:'#ffe500',w:[T('JD','montb',Wt,{sk:1}),SP(.25),T('SPORTS','montb',Wt,{sk:1,k:.62})],q:[T('JD','montb',Wt,{sk:1,k:.7})]},
 'Tesco Express':{bg:'#f7f7f5',w:[X(3.05,(g,h)=>{txt(g,'TESCO','serif',h*.76,h*1.5,h*.38,'#e51c23');for(let i=0;i<5;i++)pl(g,'#00539f',h*(.12+i*.56),h*.80,h*(.52+i*.56),h*.80,h*(.44+i*.56),h*.98,h*(.02+i*.56),h*.98)}),SP(.25),T('express','hel','#00539f',{k:.62,y:.04})],q:[X(1,(g,h)=>{txt(g,'TESCO','serif',h*.29,h*.5,h*.42,'#e51c23');for(let i=0;i<5;i++)pl(g,'#00539f',h*(.06+i*.18),h*.62,h*(.20+i*.18),h*.62,h*(.17+i*.18),h*.70,h*(.02+i*.18),h*.70)})],qb:'#f7f7f5'},
+// Sign panels above the door and the adjoining pane at the Civic Centre
+// (wembleypark.com/shops-markets/sainsburys-local-wembley-park).
+'Civic Local':{lines:2,bg:'#3c393f',fr:'#303032',np:1,w:[X(2.14,(g,h,w)=>{
+ txt(g,"Sainsbury’s",'hel',h*.42,w*.024,h*.265,'#ffac24','left',w*.955);
+ txt(g,'Local','helr',h*.426,w*.024,h*.704,'#faf9f6','left');
+})],q:[T('S','hel',Wt)]},
 "Sainsbury's Local":{bg:'#ee6b00',w:[T("Sainsbury's",'hel',Wt),SP(.22),T('Local','helr',Wt)],q:[T('S','hel',Wt,{k:.95})]},
 'Co-op Food':{bg:'#14323c',w:[SQ(mk.coop),SP(.3),T('food','round',Wt,{k:.7})],q:[SQ(mk.coop)],qb:'#ffffff'},
 'Costa':{bg:'#6c1c34',w:[SQ((g,h)=>mk.bean(g,h)),SP(.22),T('COSTA','mont',Wt,{ls:.06}),SP(.2),T('COFFEE','mont',Wt,{ls:.06,k:.5})],q:[SQ((g,h)=>mk.bean(g,h))]},
@@ -74,7 +80,19 @@ const B={
 'Wimpy':{bg:'#d8121c',w:[X(2.2,mk.wimpy)],q:[X(1,(g,h)=>{g.save();g.translate(0,h*.27);g.scale(.45,.45);mk.wimpy(g,h);g.restore()})]},
 'itsu':{bg:'#17181a',w:[X(2.1,(g,h)=>mk.itsu(g,h))],q:[X(1,(g,h)=>txt(g,'[itsu]','round',h*.36,h*.5,h*.5,Wt))],qb:'#e5007e'},
 "Wenzel's":{bg:'#1f2a44',w:[T("Wenzel's",'script','#f3e3c3',{k:.74,y:-.05}),SP(.3),T('THE BAKERS','jostb','#f3e3c3',{k:.36,ls:.12})],q:[T('W','script','#f3e3c3',{k:.75})]},
-'Bread Ahead':{bg:'#0f1012',w:[T('BREAD AHEAD','osw',Wt,{ls:.04})],q:[X(1,(g,h)=>{txt(g,'BREAD','osw',h*.3,h*.5,h*.36,Wt);txt(g,'AHEAD','osw',h*.3,h*.5,h*.68,Wt)})]},
+// The two white lines are fastened to the glass. The blade has just
+// the outline B (Wembley Park’s 2026 FA Cup final guide, 'Where to eat').
+'Bread Ahead':{lines:2,bg:'#131519',fr:'#222429',w:[X(1.55,(g,h,w)=>{
+ g.fillStyle=Wt;g.font=FN.helr.replace('$',h*.53);g.letterSpacing=h*.025+'px';
+ g.textAlign='left';g.textBaseline='alphabetic';
+ for(const [i,t]of ['BREAD','AHEAD'].entries()){
+  const a=g.measureText(t);g.save();g.translate(0,h*(.46+i*.50));
+  g.scale(w/a.width,h*.418/a.actualBoundingBoxAscent);g.fillText(t,0,0);g.restore();
+ }
+})],q:[X(.72,(g,h,w)=>{
+ g.font=FN.hel.replace('$',h*1.14);g.textAlign='center';g.textBaseline='middle';
+ g.lineWidth=h*.029;g.strokeStyle='#fff2dd';g.strokeText('B',w*.5,h*.55,w);
+})]},
 'Slim Chickens':{bg:'#bf1128',fr:'#222327',np:1,w:[T('SLIM CHICKENS','anton','#fff8e7',{ls:.02})],q:[X(1,(g,h)=>{txt(g,'SLIM','anton',h*.36,h*.5,h*.34,'#c8202d');txt(g,'CHICKENS','anton',h*.22,h*.5,h*.70,'#1c1a19')})],qb:'#f4f0e6'},
 'Butlers Fine Foods & Provisions':{bg:'#1e3a34',w:[T('Butlers','serif','#e6d5a6'),SP(.3),T('FINE FOODS & PROVISIONS','jost','#e6d5a6',{k:.42,ls:.1})],q:[T('B','serif','#e6d5a6')]},
 'Masalchi by Atul Kochhar':{bg:'#1f3d33',fr:'#1b2f29',np:1,w:[T('MASALCHI','jostb','#efece2',{ls:.06})],q:[T('M','jostb','#efece2')]},
@@ -270,7 +288,7 @@ let DRY=false,RE=false,BUF=null;const PLACES=new Map(),PSZ=120,ZR=60,AW=2048,sc0
 // a picture on the sheet of this place: its corner numbers are in pixels until the sheet is finished
 const cell=(w,h,f)=>{w=Math.ceil(w);h=Math.ceil(h);if(DRY)return[0,0,1,1,w/h];const b=BUF;if(b.ax+w+4>AW){b.ax=2;b.ay+=b.ah+6;b.ah=0}const x=b.ax,y=b.ay;b.cells.push([x,y,w,h,f]);b.ax+=w+6;b.ah=Math.max(b.ah,h);return[x,-(y+h),x+w,-y,w/h]};
 const rowCell=(L,h=70,pad=6)=>{const w=wid(L,h),k=Math.min(1,760/w);return cell(w*k+pad*2,h*k+pad*2,g=>{g.translate(pad,pad);g.scale(k,k);row(g,L,0,0,h)})};
-const art=n=>once('a '+n,()=>{const b=B[n]||{bg:'#1c1d1f',w:[T(n,'jostb',Wt,{k:.7})],q:[T(n[0],'jostb',Wt)]};if(DRY)return{b,w:[0,0,1,1,6],q:[0,0,1,1,1],t:null};return{b,w:b.none?null:rowCell(b.w),q:b.none?null:cell(98,98,(g,w)=>{g.fillStyle=b.qb||b.bg;g.fillRect(0,0,w,w);const a=wid(b.q,71),k=Math.min(1,82/a);g.translate(w/2-a*k/2,w/2-35.5*k);g.scale(k,k);row(g,b.q,0,0,71)}),t:TAG[n]?rowCell([T(TAG[n],'jostb',Wt,{k:.8})],72,8):null}});
+const art=n=>once('a '+n,()=>{const b=B[n]||{bg:'#1c1d1f',w:[T(n,'jostb',Wt,{k:.7})],q:[T(n[0],'jostb',Wt)]};if(DRY)return{b,w:[0,0,1,1,6],q:[0,0,1,1,1],t:null};return{b,w:b.none?null:rowCell(b.w,b.lines===2?124:70),q:b.none?null:cell(98,98,(g,w)=>{g.fillStyle=b.qb||b.bg;g.fillRect(0,0,w,w);const a=wid(b.q,71),k=Math.min(1,82/a);g.translate(w/2-a*k/2,w/2-35.5*k);g.scale(k,k);row(g,b.q,0,0,71)}),t:TAG[n]?rowCell([T(TAG[n],'jostb',Wt,{k:.8})],72,8):null}});
 const stick=()=>once('stick',()=>cell(200,120,g=>{g.fillStyle='#fff';g.beginPath();g.roundRect(4,4,192,112,10);g.fill();ic(g,'contactlesspayment',14,14,46,'#111');ic(g,'visa',68,6,60,'#1a1f71');ic(g,'mastercard',138,14,46,'#eb001b')}));
 /* opening hours by the door, as each shop's own page on wembleypark.com gives them (read 25 December 2026; Bread Ahead: breadahead.com). A name in LDO_H stands in the Outlet: a branch of the same house elsewhere gets none. Whoever is not in here has no hours on the glass */
 const HOURS={BOXPARK:"Mon – Sat;11am – 11pm|Sunday;11am – 10pm","Black Sheep Coffee":"Mon – Fri;6am – 9pm|Sat – Sun;6.30am – 9pm","Bread Ahead":"Mon – Sat;7am – 8pm|Sunday;9am – 6pm","Meat & Social":"Sun – Thu;12pm – 10.30pm|Fri – Sat;12pm – 11pm","Butlers Fine Foods & Provisions":"Mon – Fri;7am – 11pm|Sat – Sun;8am – 11pm","Co-op Food":"Daily;7am – 11pm","Five Guys":"Sun – Thu;11am – 10pm|Fri – Sat;11am – 11pm","Haute Dolci":"Daily;10am – 12am","Masalchi by Atul Kochhar":"Mon – Thu;11am – 10pm|Fri – Sat;11am – 10.30pm|Sunday;11.30am – 9.30pm","The White Horse":"Mon – Sat;12pm – 11pm|Sunday;12pm – 10.30pm","Estadio Lounge":"Sun – Thu;9am – 11pm|Fri – Sat;9am – 12am","Choppaluna":"Daily;11am – 9pm","itsu":"Daily;11am – 9pm","Tesco Express":"Daily;7am – 11pm","Sainsbury's Local":"Monday;6am – 11pm|Tue – Sat;6am – 12am|Sunday;12pm – 6pm","Mooboo":"Mon – Sat;11am – 6.30pm|Sunday;11am – 5pm","Remoli":"Sun – Thu;11am – 10pm|Fri – Sat;11am – 11pm","Chop Chop":"Mon – Fri;10am – 8pm|Saturday;9am – 7pm|Sunday;11am – 6pm","Specsavers":"Mon – Sat;9am – 6pm|Sunday;11am – 5pm","Urban Rose Beauty":"Mon – Fri;10am – 8pm|Saturday;10am – 6pm|Sunday;11am – 5pm","The Cuddle Club":"Sun – Mon;10am – 5pm|Tuesday;10am – 6pm|Wed – Sat;9am – 6pm","The Grocery Store":"Daily;8am – 8pm","Thermomix":"Tue – Sat;9am – 5pm","Tian Tian Market":"Sun – Thu;10am – 9pm|Fri – Sat;10am – 9.30pm"},LDO_H={"Big Moe's Diner":"Mon – Thu;11.30am – 9.30pm|Friday;11.30am – 10.30pm|Saturday;9am – 10.30pm|Sunday;9am – 9.30pm","Afrikana":"Daily;10am – 8pm","Amorino":"Daily;10am – 12am","Beirut Wonders":"Mon – Thu;10am – 8pm|Fri – Sat;9am – 9pm|Sunday;11am – 6pm","Chaboba":"Mon – Sat;10.15am – 7.45pm|Sunday;10am – 6.45pm","DumDums":"Daily;10am – 8pm","Frankie & Benny's":"Mon – Thu;12pm – 10pm|Friday;12pm – 11pm|Saturday;9am – 11pm|Sunday;9am – 10pm","JRC Global Buffet":"Mon – Thu;1pm – 9.30pm|Friday;1pm – 10pm|Saturday;12pm – 10.30pm|Sunday;12pm – 9.30pm","Las Iguanas":"Sun – Thu;12pm – 10pm|Fri – Sat;11am – 11.30pm","Mowchi":"Mon – Fri;8am – 8pm|Sat – Sun;10am – 8pm","Nando's":"Daily;11.30am – 10pm","Opa! Greek Bakery":"Mon – Sat;6.30am – 8pm|Sunday;7.30am – 6pm","PizzaExpress":"Sun – Thu;11.30am – 10pm|Fri – Sat;11.30am – 11pm","Zizzi":"Sun – Thu;11.30am – 10pm|Fri – Sat;11.30am – 11pm","Subway":"Mon – Sat;6am – 9pm|Sunday;6am – 8pm","Tandoori Fusion":"Mon – Sat;11am – 9pm|Sunday;11am – 8pm","TGI Fridays":"Sun – Thu;10am – 10pm|Fri – Sat;10am – 10.30pm","Wagamama":"Sun – Thu;11am – 10pm|Fri – Sat;11am – 11pm","Wenzel's":"Daily;7.30am – 6pm","You Me Sushi":"Mon – Wed;11am – 10pm|Thursday;11am – 10.30pm|Fri – Sat;11am – 11pm|Sunday;11am – 10.30pm","Adidas":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;12pm – 6pm","Crocs":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 7pm","ASICS":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 7pm","Columbia":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 7pm","Timberland":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 7pm","Moss":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 7pm","M&S Outlet":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 5pm","The North Face":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;11am – 5pm","Converse":"Mon – Wed;10am – 8pm|Thu – Sat;10am – 9pm|Sunday;10am – 7pm","GAP":"Mon – Sat;10am – 7pm|Sunday;10am – 5pm","Clarks":"Mon – Sat;10am – 8pm|Sunday;11am – 5pm","Nike":"Mon – Sat;10am – 8pm|Sunday;11am – 5pm","Skechers":"Mon – Sat;10am – 8pm|Sunday;11am – 5pm","The Cosmetics Company Store":"Mon – Sat;10am – 8pm|Sunday;10am – 6pm","BOSS":"Daily;10am – 8pm","Calvin Klein":"Daily;10am – 8pm","Tommy Hilfiger":"Daily;10am – 8pm","Carvela":"Daily;10am – 8pm","French Connection":"Daily;10am – 8pm","Rituals":"Daily;10am – 8pm","Hair Focus":"Daily;10am – 7pm","Kate Spade":"Daily;10am – 7pm","The Label Yard":"Daily;10am – 7pm","Le Creuset":"Daily;10am – 7pm","Lovisa":"Daily;10am – 7pm","Skopes":"Daily;10am – 7pm","Wembley Beauty Clinic":"Daily;10am – 7pm","Beauty Outlet":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Chapelle Jewellery":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Lindt":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Dune London":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Holland & Barrett":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Kurt Geiger":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Levi's":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","New Balance":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","New Era":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Puma":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Vans":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Police Lifestyle Outlet":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","ProCook":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Sony":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Sunglass Hut":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Superdry":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","The Body Shop":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","The Fragrance Shop":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Trespass":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm","Villeroy & Boch":"Mon – Sat;10am – 8pm|Sunday;10am – 7pm"},
@@ -418,20 +436,33 @@ if(OUT_PASS){
   ['Holland & Barrett','nutrition',.604,.736],['Moss','clothes',.74,.894]
  ]);
  mall([OUT_PASS.south[1],OUT_PASS.south[0]],[
-  ['Clarks','shoes',.109,.58],['Skopes','clothes',.586,.817],['Lindt','chocolate',.822,.988]
+  // Units 93–94 are unlabelled on the guide. Keep the display
+  // windows free of retailer branding.
+  ['#blankG','shoes',.109,.58],['Skopes','clothes',.586,.817],['Lindt','chocolate',.822,.988]
  ]);
 }
-for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caffè'){_s=69946560;continue}/* stands inside the front of Canada Gardens (09i, 14b_i); the dice as if it had been drawn here */const s=fix||x>-125&&FXs(nm)||site(x,n,W0||WD[nm]||6.6,lv);if(!s){miss.push(nm);continue}s.lv=lv;placed.push(s);s.nm=nm;unit(s.x,s.n,()=>{const lo_=lv?0:-.8;const sd=hash(nm+li),A=art(nm),b=A.b,W=s.W,h2=W/2,w=s.w,st=w[6],gy=[-.45,0,.45].map(t=>onDeck(s.x+s.rx*W*t+s.ox*.7,s.n+s.rn*W*t+s.on*.7));s.y=s.fy!==undefined?s.fy:lv?OUT_Y[lv]:Math.max(gy[1],(gy[0]+gy[2])/2);if(s.top)s.ht=s.top-s.y;if(s.bs){(s.bs>1?CNP:BSC)(s,A,sd,ty);return}
+for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caffè'){_s=69946560;continue}/* stands inside the front of Canada Gardens (09i, 14b_i); the dice as if it had been drawn here */const s=fix||x>-125&&FXs(nm)||site(x,n,W0||WD[nm]||6.6,lv);if(!s){miss.push(nm);continue}s.lv=lv;placed.push(s);s.nm=nm;unit(s.x,s.n,()=>{const lo_=lv?0:-.8;const bread=nm==='Bread Ahead',civic=nm==="Sainsbury's Local"&&Math.abs(x+93)<3&&Math.abs(n-341)<3;
+ const sd=hash(nm+li),A=art(civic?'Civic Local':nm),b=A.b,W=s.W,h2=W/2,w=s.w,st=w[6],gy=[-.45,0,.45].map(t=>onDeck(s.x+s.rx*W*t+s.ox*.7,s.n+s.rn*W*t+s.on*.7));s.y=s.fy!==undefined?s.fy:lv?OUT_Y[lv]:Math.max(gy[1],(gy[0]+gy[2])/2);if(s.top)s.ht=s.top-s.y;if(s.bs){(s.bs>1?CNP:BSC)(s,A,sd,ty);return}
  let clr=s.clr??99;if(s.clr===undefined)for(const r of D.ribs)for(let i=0;i<r.r.length;i+=3){const dx=r.r[i]-s.x,dn=r.r[i+1]-s.n;if(Math.abs(dx*s.rx+dn*s.rn)<h2+5&&Math.abs(dx*s.ox+dn*s.on)<4.5&&r.r[i+2]>s.y+2.4)clr=Math.min(clr,r.r[i+2]-1.05-s.y)}
  s.clr=clr;if(und)clr=Math.min(clr,OUT_Y[1]-.45-s.y);if(lv)clr=4.35;
- const wt=w[5]-s.y,base=w[4]-w[7],gt=st.gf>2.8?base+st.gf-s.y:wt-.35,Ht=/^(Arena Express|The Early Bird)$/.test(nm)?3.1:s.ht||s.par?s.ht||s.par.sh:lv?4.35:Math.max(2.72,Math.min(5.2,clr,Math.max(2.9,Math.min(gt,wt-.12)))),hf=s.top?s.top-s.hb:Ht>4.2?.92:Ht>3.5?.78:.62,Hg=Ht-hf,ty2=BK[nm]||TK[ty]||ty,food=/cafe|rest|fast|bak|bistro/.test(ty2),shop=/clothes|fashion|mens/.test(ty2),grocer=/superm|conven/.test(ty2);
- const fr=K(s.playPark?'#242527':b.fr||(sd>.72?'#8f9496':'#1b1d1f')),bg=K(b.bg),steel_=K('#b9bdbf'),dk=K('#26282a'),riser=food||grocer?.42:.14,pw=.2,G=.2;
+ const wt=w[5]-s.y,base=w[4]-w[7],gt=st.gf>2.8?base+st.gf-s.y:wt-.35,Ht=bread?Math.min(clr,wt-.24,6.30):civic?3.50:/^(Arena Express|The Early Bird)$/.test(nm)?3.1:s.ht||s.par?s.ht||s.par.sh:lv?4.35:Math.max(2.72,Math.min(5.2,clr,Math.max(2.9,Math.min(gt,wt-.12)))),hf=civic?1.13:s.top?s.top-s.hb:Ht>4.2?.92:Ht>3.5?.78:.62,Hg=Ht-hf,ty2=BK[nm]||TK[ty]||ty,food=/cafe|rest|fast|bak|bistro/.test(ty2),shop=/clothes|fashion|mens/.test(ty2),grocer=/superm|conven/.test(ty2);
+ const fr=K(s.playPark?'#242527':b.fr||(sd>.72?'#8f9496':'#1b1d1f')),bg=K(b.bg),steel_=K('#b9bdbf'),dk=K('#26282a'),riser=bread||civic?.09:food||grocer?.42:.14,pw=.2,G=.2;
  // carcass: side pilasters, plinth, fascia box with a trim line
  bx(s,-h2,-h2+pw,lo_,Ht,0,.36,fr);bx(s,h2-pw,h2,lo_,Ht,0,.36,fr);bx(s,-h2+pw,h2-pw,lo_,riser,0,.27,grocer?dk:fr.clone().multiplyScalar(.8));
- if(s.playPark||s.gelato){
+ if(bread){
+  bx(s,-h2,h2,Ht-.085,Ht,0,.33,fr);
+  // Two narrow leaf stops behind the raised letters.
+  for(const u of[-.67,.67])bx(s,u-.016,u+.016,Ht-2.68,Ht-.08,.197,.304,fr);
+ }else if(s.playPark||s.gelato){
   // Letters fixed to the glass, and Slim Chickens' projecting red
   // light box. The black louvre above spans the pair of shop doors.
   const panel=s.playPark===2,span=s.lw*.5+.16;
+  if(s.playPark===1){
+   // The two coloured lines continue down the display glass.
+   for(const [u,col] of [[-2.53,'#b31c22'],[-1.17,'#1639b4'],[1.97,'#183ba6'],[2.23,'#aa1726']]){
+    bx(s,u-.018,u+.018,riser+.04,Ht-.075,.204,.218,K(col),0,1.5);
+   }
+  }
   if(s.playPark===3){
    const slats=cell(144,64,(g,w,h)=>{
     g.fillStyle='#211f22';g.fillRect(0,0,w,h);g.fillStyle='#37373a';
@@ -454,39 +485,114 @@ for(const[li,[nm,x,n,ty,W0,lv=0,und,fix]]of LIST.entries()){if(nm==='Mileto Caff
  if(b.ck)for(let i=0;i<W/.16-1;i++)for(let j=0;j<2;j++)if((i+j)&1)bx(s,-h2+i*.16,-h2+i*.16+.16,Hg+.02+j*.1,Hg+.12+j*.1,.44,.446,K(b.ck));
  if(b.str)for(let i=0;i<W/.25-1;i+=2)bx(s,-h2+i*.25,-h2+i*.25+.25,Hg-.34,Hg-.05,.38,.44,K('#f4f1ea'));
  // glazing and doors
- const dw=W>8?2.0:W>5.6?1.7:1.0,ds=(sd*7%1)<.4?-1:(sd*7%1)<.6?0:1,du0=s.mall||s.playPark===1?0:s.playPark===2?-1.74:clamp(ds*(h2-pw-dw/2-(W>9?1.4:.12)),-h2+pw+dw/2,h2-pw-dw/2),dt=2.3,seed=sd*37;
- const g0=-h2+pw,g1=h2-pw;Object.assign(s,{ty,ty2,Hg,Ht,riser,b,sd,g0,g1,du0,dw,dt,ds,food,shop,grocer});if(!(b.shut||s.par?.o.shut)){glass(s,g0,g1,riser,s.playPark||s.gelato?Ht-.04:Hg-.05,G);glass(s,du0-dw/2,du0+dw/2,.03,riser+.001,G+.075)}
- const post=(u,h0,h1,wd=.06,d=.29)=>bx(s,u-wd/2,u+wd/2,h0,h1,G-.02,d,fr),rail=(u0,u1,h,ht=.06,d=.29)=>bx(s,u0,u1,h-ht/2,h+ht/2,G-.02,d,fr);
+ const dw=W>8?2.0:W>5.6?1.7:1.0,ds=(sd*7%1)<.4?-1:(sd*7%1)<.6?0:1,du0=bread||civic||s.mall||s.playPark===1?0:s.playPark===2?-1.74:clamp(ds*(h2-pw-dw/2-(W>9?1.4:.12)),-h2+pw+dw/2,h2-pw-dw/2),dt=2.3,seed=sd*37;
+ const g0=-h2+pw,g1=h2-pw;Object.assign(s,{ty,ty2,Hg,Ht,riser,b,sd,g0,g1,du0,dw,dt,ds,food,shop,grocer});if(!(b.shut||s.par?.o.shut)){glass(s,g0,g1,riser,bread||s.playPark||s.gelato?Ht-.04:Hg-.05,G);glass(s,du0-dw/2,du0+dw/2,.03,riser+.001,G+.075)}
+ const post=(u,h0,h1,wd=.06,d=.29)=>bx(s,u-wd/2,u+wd/2,h0,bread&&h1>3?Ht-.07:h1,G-.02,d,fr),rail=(u0,u1,h,ht=.06,d=.29)=>bx(s,u0,u1,h-ht/2,h+ht/2,G-.02,d,fr);
  for(const[a,e]of[[g0,du0-dw/2],[du0+dw/2,g1]]){if(e-a<.25)continue;const k=Math.max(1,Math.round((e-a)/1.75));for(let i=1;i<k;i++)post(lerp(a,e,i/k),riser,Hg-.05)}
  if(Hg>3)rail(g0,g1,dt+.05);rail(g0,g1,riser+.02,.05,.31);
  post(du0-dw/2,-.1,Hg-.05,.1,.33);post(du0+dw/2,-.1,Hg-.05,.1,.33);if(dw>1.2)post(du0,0,dt,.09,.32);rail(du0-dw/2,du0+dw/2,dt+.05,.12,.33);bx(s,du0-dw/2,du0+dw/2,-.2,.16,G-.05,.31,fr);bx(s,du0-dw/2,du0+dw/2,-.3,.025,.2,.62,K('#6d6e6c'));
- const SHUT=b.shut||s.par?.o.shut;if(!SHUT)for(const e of dw>1.2?[-1,1]:[1]){const u=dw>1.2?du0+e*.13:du0+dw/2-.16;bx(s,u-.018,u+.018,.82,1.55,.36,.396,steel_);for(const h of[.88,1.49])bx(s,u-.014,u+.014,h-.014,h+.014,.3,.37,steel_)}
- if(dw>1.2&&!SHUT)dfront(s,du0+.34,1.2,.16,.06,G+.008,pullC(),[1,1,1],0);
- if(!SHUT)dfront(s,du0+(dw>1.2?.55:-.1),1.42,.2,.12,G+.008,stick(),[1,1,1],.1);
+ const SHUT=b.shut||s.par?.o.shut;if(!SHUT&&!civic)for(const e of dw>1.2?[-1,1]:[1]){const u=dw>1.2?du0+e*.13:du0+dw/2-.16;bx(s,u-.018,u+.018,.82,1.55,.36,.396,steel_);for(const h of[.88,1.49])bx(s,u-.014,u+.014,h-.014,h+.014,.3,.37,steel_)}
+ if(dw>1.2&&!SHUT&&!civic)dfront(s,du0+.34,1.2,.16,.06,G+.008,pullC(),[1,1,1],0);
+ if(!SHUT&&!civic)dfront(s,du0+(dw>1.2?.55:-.1),1.42,.2,.12,G+.008,stick(),[1,1,1],.1);
  /* the hours at reading height beside the door, on its longer side; the leaves of the door stand on a rail, with a plate where feet push */
  if(!SHUT){const H_=hours(nm,s.x,s.n),e=du0>.01?-1:1;if(H_)dfront(s,du0+e*(dw/2+.36),1.56,.46,.46/H_[4],G+.0065,H_,[1,1,1],.12);
   for(const q of dw>1.2?[-1,1]:[0]){const w=dw>1.2?dw/2:dw,u=du0+q*w/2;bx(s,u-w/2+.05,u+w/2-.05,.035,.15,G+.03,.318,fr);bx(s,u-w/2+.09,u+w/2-.09,.17,.30,G+.078,.292,PLATE)}}
  // extract grille over food shops, shutter housing on the older parades
- if(food&&Hg>3&&W>5&&!s.top){const a=du0>0?g0+.1:g1-1.5;bx(s,a,a+1.4,dt+.14,Hg-.1,G,.25,K('#0c0d0e'));for(let h=dt+.2;h<Hg-.14;h+=.075)slope(s,a,a+1.4,h+.05,.25,h,.31,K('#6a6e70'))}
- if((grocer||st.t===5)&&Hg>2.2&&Hg<3.1)bx(s,g0,g1,Hg-.28,Hg-.05,.2,.4,K('#8a8d8e'));
+ if(!bread&&food&&Hg>3&&W>5&&!s.top){const a=du0>0?g0+.1:g1-1.5;bx(s,a,a+1.4,dt+.14,Hg-.1,G,.25,K('#0c0d0e'));for(let h=dt+.2;h<Hg-.14;h+=.075)slope(s,a,a+1.4,h+.05,.25,h,.31,K('#6a6e70'))}
+ if(!civic&&(grocer||st.t===5)&&Hg>2.2&&Hg<3.1)bx(s,g0,g1,Hg-.28,Hg-.05,.2,.4,K('#8a8d8e'));
  // name: built-up letters, a few layers deep so the edge catches the light
- if(!b.none){let hh=(b.s||1)*hf*.70*(W>11&&A.w[4]<8?1.18:1);const mx=W*.86;if(hh*A.w[4]>mx)hh=mx/A.w[4];hh=Math.min(hh,hf);if(s.lw)hh=s.lw/A.w[4];const off=s.letterX||0,ww=hh*A.w[4],y=s.lw?s.ly-s.y:Hg+hf*.5,L=hh>.3?4:2;{/* the shadow of the letters on their board: on a pale board faint and close, or the name reads twice */const v=clamp(bg.r*.3+bg.g*.6+bg.b*.1,0,1),q=.34+.46*Math.sqrt(v),o=1-.5*v;dfront(s,off+hh*.05*o,y-hh*.10*o,ww,hh,.4455,A.w,[bg.r*q,bg.g*q,bg.b*q],-1)}for(let i=0;i<L;i++){const t=i===L-1?1:.55;dfront(s,off,y,ww,hh,.452+i*.012,A.w,[t,t,t],i===L-1?1:.12)}
+ if(bread){
+  const y=Ht*.743,h=Math.min(1.75,Ht*.318),w=h*A.w[4];
+  for(let i=0;i<4;i++){
+   const t=i===3?1:.135+.1*i;
+   dfront(s,0,y,w,h,.305+i*.017,A.w,[t,t,t],i===3?3.0:0);
+  }
+ }else if(civic){
+  // Three adjacent bays: the cash point, entrance, and Argos collection.
+  for(const u of[-2.70,-1.04,1.04,2.96])bx(s,u-.019,u+.019,Hg,Ht,.427,.457,dk);
+  dfront(s,0,Hg+.59,1.91,.927,.464,A.w,[1,1,1],2.8);
+  const panel=cell(176,76,(g,w,h)=>{
+   box(g,0,0,w,h,'#ed382c');g.save();g.transform(1,0,-.21,1,6,0);
+   txt(g,'Argos','hel',36,w*.5,h*.36,'#fff','center',w*.86);g.restore();
+   g.fillStyle=Wt;g.beginPath();g.moveTo(42,48);g.bezierCurveTo(65,60,104,60,132,48);
+   g.bezierCurveTo(110,66,69,69,42,48);g.fill();
+  });
+  bx(s,1.10,2.88,Hg+.25,Ht-.082,.44,.474,fr);
+  dfront(s,1.99,Hg+.649,1.755,.776,.477,panel,[1,1,1],1.42);
+  // Automatic doors with a high sensor and a white entrance arrow on
+  // the left hand leaf. This store has no vertical pull handles.
+  bx(s,-.112,.112,2.291,2.359,.321,.406,dk);
+  const entry=cell(112,43,(g,w,h)=>{
+   box(g,0,0,w,h,'#edf0ed');txt(g,'ENTER','hel',17,8,h*.51,'#313532','left',58);
+   box(g,82,13,7,23,'#167052');
+   g.fillStyle='#167052';g.beginPath();g.moveTo(70,20);g.lineTo(85.5,4);g.lineTo(101,20);g.fill();
+  });
+  dfront(s,-dw*.25,1.05,.55,.21,G+.009,entry,[1,1,1],.34);
+  const u=-1.87,orange=K('#f99314');
+  bx(s,-2.695,-1.05,-.16,Hg-.01,.19,.40,orange);
+  const bank=cell(138,94,(g,w,h)=>{
+   for(const[i,t]of["Sainsbury’s",'Bank','Free cash withdrawals'].entries())
+    txt(g,t,'hel',i===2?11.5:18,4,[15,34,69][i],Wt,'left',w-8);
+  });
+  dfront(s,u+.12,1.93,1.14,.78,.405,bank,[1,1,1],1.22);
+  // A jamb and sun hood around the recessed display and inclined keypad.
+  const shadow=K('#303337'),metal=K('#868b91');
+  bx(s,u-.295,u+.295,.70,1.477,.39,.462,metal);
+  bx(s,u-.269,u+.269,.80,1.41,.46,.476,shadow);
+  bx(s,u-.27,u+.27,1.39,1.444,.46,.548,dk);
+  bx(s,u-.242,u+.242,1.253,1.365,.47,.482,K('#eda852'),.7);
+  bx(s,u-.137,u+.137,.982,1.203,.459,.484,K('#8ba5b1'),.58);
+  const bezel=cell(112,112,(g,w,h)=>{
+   box(g,0,0,w,h,'#424853');
+   box(g,8,2,96,65,'#657a8f');box(g,10,4,92,61,'#8999a7');
+   for(const x of[1,105])for(let i=0;i<4;i++)box(g,x,10+i*13,6,6,'#cacaca');
+   box(g,19,72,73,21,'#212227');box(g,23,79,65,6,'#0c0e10');
+   box(g,85,65,19,7,'#71b05d');
+  });
+  dfront(s,u,1.063,.35,.353,.487,bezel,[1,1,1],.44);
+  bx(s,u-.218,u+.218,.853,.89,.474,.491,metal);
+  for(const e of[-1,1])bx(s,u+e*.229-.036,u+e*.229+.036,.803,1.348,.461,.525,shadow);
+  slope(s,u-.189,u+.189,.818,.487,.752,.553,metal);
+  for(const side of[-1,1])bx(s,u+side*.241-.031,u+side*.241+.031,.732,.814,.459,.554,metal);
+  const buttons=cell(76,32,(g,w,h)=>{
+   for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+    const x=i*19,y=j*11;
+    rr(g,x,y,16,9,1.5,'#131821');rr(g,x+.5,y+.5,15,7,1.3,i===3?['#cb4345','#ecc165','#369b5f'][j]:'#c5c9cb');
+   }
+  });
+  const key=(x,h,d)=>P3(s,u+x,h,d);
+  dec(key(-.091,.759,.551),key(.091,.759,.551),key(.091,.817,.493),key(-.091,.817,.493),
+   [s.ox*.707,.707,-s.on*.707],buttons);
+  bx(s,u+.39,u+.54,.944,1.208,.40,.407,K('#f4cd8c'));
+ }else if(!b.none){let hh=(b.s||1)*hf*.70*(W>11&&A.w[4]<8?1.18:1);const mx=W*.86;if(hh*A.w[4]>mx)hh=mx/A.w[4];hh=Math.min(hh,hf);if(s.lw)hh=s.lw/A.w[4];const off=s.letterX||0,ww=hh*A.w[4],y=s.lw?s.ly-s.y:Hg+hf*.5,L=hh>.3?4:2;{/* the shadow of the letters on their board: on a pale board faint and close, or the name reads twice */const v=clamp(bg.r*.3+bg.g*.6+bg.b*.1,0,1),q=.34+.46*Math.sqrt(v),o=1-.5*v;dfront(s,off+hh*.05*o,y-hh*.10*o,ww,hh,.4455,A.w,[bg.r*q,bg.g*q,bg.b*q],-1)}for(let i=0;i<L;i++){const t=i===L-1?1:.55;dfront(s,off,y,ww,hh,.452+i*.012,A.w,[t,t,t],i===L-1?1:.12)}
   if(st.t===5||wt<4.4)for(let i=0,k=Math.max(2,W/2.2|0);i<k;i++){const u=lerp(-h2+.7,h2-.7,i/(k-1));bx(s,u-.015,u+.015,Ht+.09,Ht+.14,.1,.72,dk);bx(s,u-.1,u+.1,Ht+.08,Ht+.17,.62,.82,dk,0,1.4)}}
  if(SHUT){const c=typeof s.par?.o.shut==='string'?K(s.par.o.shut):K(b.none?(sd>.5?'#8f908c':'#3c3f42'):'#6f7170'),st_=.105;bx(s,g0,g1,Hg-.34,Hg-.05,.2,.42,fr);for(let h=.02;h<Hg-.34;h+=st_){slope(s,g0+.05,g1-.05,h+st_*.55,.30,h,.335,c);slope(s,g0+.05,g1-.05,h+st_,.335,h+st_*.55,.30,c.clone().multiplyScalar(.72))}bx(s,g0+.03,g1-.03,-.05,.07,.27,.36,dk)}
  if(b.one){const q=1.9;bx(s,-q/2,q/2,Hg-.2,Hg-.2+q,.3,.56,bg);dfront(s,0,Hg-.2+q/2,q*1.0,q*1.0,.566,A.q,[1,1,1],1)}
  // projecting sign
- if(!b.none&&!b.np&&!s.mall&&!(s.par&&W<4)){const u=(s.playPark||ds<=0?1:-1)*(h2-.14),y=clamp(Hg-.42,2.55,3.4),q=.62,D0=.46+q/2+.08;bx(s,u-.05,u+.05,y-q/2,y+q/2,D0-q/2,D0+q/2,fr);bx(s,u-.02,u+.02,y+q/2,y+q/2+.04,.2,D0+q/2,dk);dside(s,u+.054,y,q*.96,q*.96,D0,A.q,1,.8);dside(s,u-.054,y,q*.96,q*.96,D0,A.q,-1,.8)}
+ if(!b.none&&!b.np&&!s.mall&&!(s.par&&W<4)){const u=bread?1.12:(s.playPark||ds<=0?1:-1)*(h2-.14),y=bread?3.14:clamp(Hg-.42,2.55,3.4),q=bread?.78:.62,D0=.46+q/2+.08;bx(s,u-.05,u+.05,y-q/2,y+q/2,D0-q/2,D0+q/2,fr);bx(s,u-.02,u+.02,y+q/2,y+q/2+.04,.2,D0+q/2,dk);dside(s,u+.054,y,q*.96,q*.96,D0,A.q,1,.8);dside(s,u-.054,y,q*.96,q*.96,D0,A.q,-1,.8)}
  // vinyl on the glass
  const lft=du0>0,ba=lft?g0:du0+dw/2,be=lft?du0-dw/2:g1,bk_=Math.max(1,Math.round((be-ba)/1.75)),bw_=(be-ba)/bk_,big=ba+bw_*((bk_>>1)+.5);if(A.t&&W>5.5){const room=bw_*.86,hh=Math.min(.34,room/A.t[4]);dfront(s,big,Math.min(Hg-.45,dt-.28),hh*A.t[4],hh,G+.006,A.t,[1,1,1],.25)}
  {const k=DRK_[ty];if(k&&!SHUT){const D_=DRESS[k](),top=k==='film'?(ty==='doctors'?2.0:1.35):k==='bed'?riser+1.45:Math.min(dt-.15,riser+1.55),seg=(a,e)=>{const w=e-a-.12;if(w<.5)return;const hh=top-riser-.04,n=k==='film'?1:Math.max(1,Math.round(w/(hh*D_[4])));for(let i=0;i<n;i++)dfront(s,a+.06+w*(i+.5)/n,riser+.03+hh/2,w/n-.03,hh,G+.004,D_,k==='film'?[1,1,1]:[.62,.62,.62],k==='film'?.12:.55)};seg(g0,du0-dw/2);seg(du0+dw/2,g1)}}
- if(!shop&&!b.none&&!SHUT&&sd>.35)!b.np&&dfront(s,lft?g0+.55:g1-.55,1.05,.42,.42,G+.006,A.q,[1,1,1],.3);
+ if(!bread&&!shop&&!b.none&&!SHUT&&sd>.35)!b.np&&dfront(s,lft?g0+.55:g1-.55,1.05,.42,.42,G+.006,A.q,[1,1,1],.3);
  if(b.aw&&Hg>2.4){const c=K(b.aw),h1=Math.max(2.25,Hg-.75),a=-h2+.12,e=h2-.12,k=Math.round((e-a)/.42);for(let i=0;i<k;i++)slope(s,lerp(a,e,i/k),lerp(a,e,(i+1)/k),Hg-.02,.44,h1,1.75,i&1&&sd>.4?K('#ece7db'):c);bx(s,a,e,h1-.2,h1,1.72,1.75,c);for(const u of[a,e])bx(s,u-.02,u+.02,h1+.02,h1+.06,.3,1.7,steel_)}
  if(s.fy!==undefined){SOLQ.push([s.x-s.rx*h2,s.n-s.rn*h2,s.x+s.rx*h2,s.n+s.rn*h2,.4,s.y-.5,s.y+Ht]);return}
  if(lv)return;
  // life on the pavement
  const out=(u,d)=>{const x=s.x+s.rx*u+s.ox*d,n=s.n+s.rn*u+s.on*d;return bldTop(x,n)<s.y+1&&lineGap(x,n,true)>.6},gyAt=(u,d)=>onDeck(s.x+s.rx*u+s.ox*d,s.n+s.rn*u+s.on*d)-s.y,solid=(u,d,r)=>PLOB.push([s.x+s.rx*u+s.ox*d,s.n+s.rn*u+s.on*d,r]);
  if(/cafe|rest|bistro/.test(ty2)&&!SHUT&&!b.none)for(const e of[-1,1]){const u=du0+e*(dw/2+.42);if(Math.abs(u)>h2-.1||!out(u,.75))continue;const g=gyAt(u,.75);bx(s,u-.24,u+.24,g-.1,g+.52,.5,.98,sd>.5?K('#34383a'):K('#8b8f8c'));bx(s,u-.21,u+.21,g+.5,g+.53,.53,.95,K('#2c2119'));ball(s,u,g+.80,.74,.31,K('#4a6a2c'));solid(u,.74,.3)}
- if(!s.playPark&&(food||ty==='pub')&&sd>.12&&W>4.5&&!b.none&&!SHUT){const u=lft?-h2+1.1:h2-1.1,d=1.9;if(out(u,d)){const g=gyAt(u,d),bk=K('#17181a'),P=(uu,h,dd)=>P3(s,uu,h,dd);for(const e of[-1,1]){const a=P(u-.3,g,d+e*.28),b_=P(u+.3,g,d+e*.28),c=P(u+.3,g+1.0,d+e*.03),dd=P(u-.3,g+1.0,d+e*.03),nn=[s.ox*e,.24,-s.on*e],z=(uu,t)=>P(uu,g+t,d+e*(.289-.25*t));if(e>0){face(a,b_,c,dd,nn,bk);dec(z(u-.24,.36),z(u+.24,.36),z(u+.24,.84),z(u-.24,.84),nn,A.q)}else{face(b_,a,dd,c,nn,bk);dec(z(u+.24,.36),z(u-.24,.36),z(u-.24,.84),z(u+.24,.84),nn,A.q)}}solid(u,d,.34)}}
+ if(!s.playPark&&(food||ty==='pub')&&sd>.12&&W>4.5&&!b.none&&!SHUT){const u=lft?-h2+1.1:h2-1.1,d=1.9;if(out(u,d)){const g=gyAt(u,d),bk=K('#17181a'),P=(uu,h,dd)=>P3(s,uu,h,dd);
+  if(bread){
+   // Hinge and stays at the sides of the folding forecourt board.
+   bx(s,u-.307,u+.307,g+.98,g+1.018,d-.047,d+.047,fr);
+   for(const e of[-1,1]){
+    const j=u+.277*e;
+    bx(s,j-.015,j+.015,g+.22,g+.238,d-.225,d+.225,steel_);
+    for(const q of[-1,1]){
+     const o=d+q*.27;bx(s,j-.02,j+.02,g-.035,g+.062,o-.026,o+.026,bk);
+    }
+   }
+  }
+  for(const e of[-1,1]){const a=P(u-.3,g,d+e*.28),b_=P(u+.3,g,d+e*.28),c=P(u+.3,g+1.0,d+e*.03),dd=P(u-.3,g+1.0,d+e*.03),nn=[s.ox*e,.24,-s.on*e],z=(uu,t)=>P(uu,g+t,d+e*(.289-.25*t));if(e>0){face(a,b_,c,dd,nn,bk);dec(z(u-.24,.36),z(u+.24,.36),z(u+.24,.84),z(u-.24,.84),nn,A.q)}else{face(b_,a,dd,c,nn,bk);dec(z(u+.24,.36),z(u-.24,.36),z(u-.24,.84),z(u+.24,.84),nn,A.q)}}solid(u,d,.34)}}
  if(grocer&&W<8&&/conv|groc/.test(ty)&&!b.shut){// crates of fruit and veg on a stepped stand
   const u0=lft?-h2+.3:du0+dw/2+.25,u1=lft?du0-dw/2-.25:h2-.3,pc=['#c8451f','#d99a1e','#5d8a2f','#b2282b','#d8c13a','#7c9c3c','#8a4a7a'].map(K);if(u1-u0>1&&out((u0+u1)/2,1.1))for(let u=u0,i=0;u+.56<=u1;u+=.58,i++)for(let r=0;r<2;r++){const h=.72-r*.34,d=.5+r*.42,g=gyAt(u,.9),c=pc[(i*3+r*2+(sd*7|0))%7];bx(s,u,u+.54,g+h-.34,g+h-.18,d,d+.4,K('#2f6b3a'));for(let k=0;k<12;k++){const a=u+.07+(k%4)*.133,q=d+.07+(k/4|0)*.13,z=h-.2+rnd()*.03;fruit(s,a+(rnd()-.5)*.02,g+z+.05,q,.066,c.clone().multiplyScalar(.75+rnd()*.5))}solid(u+.3,.9,.4)}}
  if(ty==='carpet'&&out(0,1.2)){// rolls leaning by the door and lying along the front
@@ -545,13 +651,13 @@ unit(-285,95,()=>{const con=K('#a9a69f'),edge=K('#2a2d30'),pst=K('#8f9496'),GLS=
   strip(0,1,0,1,soffit);
   for(let j=0;j<22;j++){
    const t=(j+.5)/22;
-   strip(t-.0002,t+.0002,0,1,lip,-.008);
+   strip(t-.00028,t+.00028,0,1,lip,-.024);
    for(const e of[.178,.822]){
-    strip(t-.002,t+.002,e-.015,e+.015,edge,-.012);
-    strip(t-.0016,t+.0016,e-.012,e+.012,light,-.016,1.9);
+    strip(t-.0021,t+.0021,e-.016,e+.016,edge,-.034);
+    strip(t-.0016,t+.0016,e-.012,e+.012,light,-.046,2.25);
    }
   }
-  for(const e of[.131,.869])strip(0,1,e-.004,e+.004,lip,-.01);
+  for(const e of[.131,.869])strip(0,1,e-.004,e+.004,lip,-.025);
   const letters=rowCell([T('LONDON DESIGNER OUTLET','jostb','#f8f7f4',{ls:.04})],92,3);
   for(const ends of[east,west]){
    const g=fr_(...ends),hi=ends===east,h=g.L/2-.49,W=g.L*.794,H=W/letters[4];
@@ -564,8 +670,35 @@ unit(-285,95,()=>{const con=K('#a9a69f'),edge=K('#2a2d30'),pst=K('#8f9496'),GLS=
    g.y=hi?17.52:18.68;rail(g,-h,h,.385,0);
    if(hi){
     const promotion=rowCell([T('AFRIKANA      •      TGI FRIDAYS      •      AND MANY MORE','serif','#ffffff',{ls:.04})],49,5);
-    bx(g,-h,h,.10,1.02,.19,.24,K('#175367'));
-    dfront(g,0,.58,W,.31,.25,promotion,[1,1,1],.12);
+    // The photograph at the Boulevard entrance shows a lime Clarks
+    // campaign on the left. The November guide puts its actual entrance
+    // at Unit 90 on the west side. The lettering here is our own.
+    const u=-h-3.35,X=g.x+g.rx*u,N=g.n+g.rn*u;
+    const poster={...g,x:X,n:N,y:hP(X+g.ox*.68,N+g.on*.68)};
+    const notice=cell(304,244,(c,w,h)=>{
+     c.fillStyle='#c4d629';c.fillRect(0,0,w,h);
+     c.lineWidth=5;c.strokeStyle='#d8e74a';
+     for(let i=0;i<6;i++){
+      c.beginPath();c.ellipse(-30,202,74+i*17,155+i*14,-.30,0,7);c.stroke();
+     }
+     c.save();c.translate(176,107);c.rotate(-.097);
+     c.fillStyle='#253576';c.fillRect(-100,-10,206,61);
+     txt(c,'Clarks','brush',60,0,-37,'#163178','center',195);
+     txt(c,'OUTLET','black',38,1,23,'#fbfaf7','center',189);
+     txt(c,'LEVEL 1    UNIT 90','montb',14,0,83,'#20305e');
+     c.restore();
+    });
+    bx(poster,-2.32,2.32,-.25,3.87,.025,.17,edge);
+    dfront(poster,0,1.924,4.53,3.70,.184,notice,[1,1,1],.02);
+    rail(g,h+.965,h+7.04,.448,0);
+    bx(g,-h,h,.18,.82,.19,.24,K('#115262'));
+    const steel=K('#abb1b0');
+    for(let k=0;k<=6;k++){
+     const u=lerp(-h,h,k/6);
+     bx(g,u-.025,u+.025,-.33,1.12,.416,.472,edge);
+     for(const y of [.27,.9])bx(g,u-.060,u+.060,y-.036,y+.036,.466,.492,steel);
+    }
+    dfront(g,0,.494,W,.31,.25,promotion,[1,1,1],.12);
    }
   }
  }
@@ -624,18 +757,32 @@ for(const[f,k]of[[at_(-29.6,480,0),'E'],[at_(-40,461,1),'S'],[at_(-40,528,1),'N'
    // black benches and tables between the hall and the Way
    {const q={...c,y:0};for(const[x,n]of[[-27.3,498.4],[-27.3,500.9],[-27.3,503.4],[-25.0,499.4],[-25.0,501.9]]){if(!free(x,n,.8)||MASTS.some(m=>Math.hypot(m[0]-x,m[1]-n)<1.5)||TREES.some(t=>Math.hypot(t[0]-x,t[1]-n)<1.5))continue;const u=(x-c.x)*c.rx+(n-c.n)*c.rn,d=(x-c.x)*c.ox+(n-c.n)*c.on;picnicSet(q,u,d,hP(x,n),K('#1d1e20'))}}}else if(k==='N'){led(c,0,7.68,foot,top,0);mural(c,7.85,1,m0,HB);mural(c,32,1,m0,HB)}else if(k==='S'){mural(c,L,-1,m0,HB);dfront(c,L-8.3,m0+HB*.5,2.35,2.6,.176,EDP,[1,1,1],.5);mural(c,L-23.4-PW,1,m0,HB)}
   if(G){const W=G[1]-G[0],mid=(G[0]+G[1])/2,g_={...c};g_.x=c.x+c.rx*mid;g_.n=c.n+c.rn*mid;g_.y=hP(g_.x+c.ox,g_.n+c.on);const y1=f.w[5]-g_.y,Hg=y1-3.6;
-   bx(c,G[0],G[1],top-3.6,top+.02,0,.3,bk);const E=k!=='S',O=k==='E',NM=E?once('bxl',()=>cell(760,140,(g,w,h)=>{g.save();g.font=FN.osw.replace('$',100);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#f4f7f2';const m=g.measureText('BOXPARK');g.translate(6,h-6);g.scale((w-12)/m.width,(h-12)/m.actualBoundingBoxAscent);g.fillText('BOXPARK',0,0);g.restore()})):art('BOXPARK').w,SW=E?12.5:2.35*NM[4],SH=E?2.3:2.35,su=O?493.2-c.n:k==='N'?22:G[0]+W*.5;for(let i=0;i<5;i++){const t=(i===4?1:.42)*(k==='N'?.62:1);dfront(c,su,top-1.8,SW,SH,.32+i*.03,NM,[t,t,t],i===4&&k!=='N'?2.6:.1)}
+   bx(c,G[0],G[1],top-3.6,top+.02,0,.3,bk);const E=k!=='S',O=k==='E',NM=E?once('bxl',()=>cell(760,140,(g,w,h)=>{g.save();g.font=FN.osw.replace('$',100);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#f4f7f2';const m=g.measureText('BOXPARK');g.translate(6,h-6);g.scale((w-12)/m.width,(h-12)/m.actualBoundingBoxAscent);g.fillText('BOXPARK',0,0);g.restore()})):art('BOXPARK').w,SW=E?12.5:2.35*NM[4],SH=E?2.3:2.35,su=O?493.2-c.n:k==='N'?22:G[0]+W*.5;for(let i=0;i<5;i++){const t=(i===4?1:.42)*(k==='N'?.62:1);dfront(c,su,top-1.8,SW,SH,.32+i*.03,NM,[t,t,t],i===4&&k!=='N'?(O?9.47:2.6):.1)}
+   if(O){
+    // The lettering sits in front of a bank of small dark panes and
+    // narrow steel glazing bars. See the East End photograph published
+    // at wembleypark.com/attractions/boxpark-wembley.
+    const h=top-3.6;
+    for(let i=0;i<31;i++){
+     const a=G[0]+i*W/31,b=a+W/31-.047;
+     const q=K(i%7===2?'#304154':'#38485d').multiplyScalar(.54+.41*hash('box'+i));
+     const P=(u,v)=>P3(c,u,v,.306);
+     face(P(a,h+.2),P(b,h+.2),P(b,top-.04),P(a,top-.04),[c.ox,0,-c.on],q);
+    }
+    for(const y of[h+.38,h+1.26,h+2.47])bx(c,G[0],G[1],y,y+.056,.30,.314,bk);
+   }
    // glazed food hall front under the name, warm inside, with the traders' names by the doors
    Object.assign(g_,{nm:'BOXPARK hall'+(O?'':k==='S'?' south':' north'),ty:'hall',ty2:'hall',W,b:{bg:'#141414'},du0:0,dw:3,...(k==='N'?{few:0}:{})/* nobody drawn behind the side front: the hall's people stand behind the main one */});glass(g_,-W/2,W/2,.1,Hg,.2);bx(g_,-W/2,W/2,-.8,.12,0,.34,bk);const nm=Math.round(W/2);for(let i=0;i<=nm;i++){const u=-W/2+i*W/nm;bx(g_,u-.05,u+.05,0,Hg,.18,i%3?.32:.42,bk2)}for(const h of[2.45,Hg-.03])bx(g_,-W/2,W/2,h-.05,h+.05,.18,.34,bk2);
    /* every door, poster and picture box in a pane of its own, never behind a post. Opening times beside two of the doors: boxpark.co.uk, 25 December 2026, the usual week */
    const pane=u=>-W/2+(Math.floor((u+W/2)*nm/W)+.5)*W/nm,H_=hours('BOXPARK',0,0);
-   (O?[-7.7,-1.7,4.3]:[-1,3]).map(pane).forEach((u,i)=>{for(const e of[-.13,.13])bx(g_,u+e-.02,u+e+.02,.8,1.6,.4,.44,K('#c9ccce'));if(i!==1||!O)dfront(g_,u+.58,1.5,.62,.62/H_[4],.215,H_,[1,1,1],.35)});
-   for(const u of O?[-9,.3]:k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
+   (O?[-4.9,3,5.0]:[-1,3]).map(pane).forEach((u,i)=>{for(const e of[-.13,.13])bx(g_,u+e-.02,u+e+.02,.8,1.6,.4,.44,K('#c9ccce'));if(i!==1||!O)dfront(g_,u+.58,1.5,.62,.62/H_[4],.215,H_,[1,1,1],.35)});
+   for(const u of O?[-9,9]:k==='S'?[-4]:[])dfront(g_,pane(u),1.35,1.35,1.49,.21,TRD,[1,1,1],.35);
    /* over the doors a black fascia with EAST END, on it the balcony with its thin black rail; beside the doors a lit poster box each side, here with the screen's picture (tagvenue and Wembley Park's own pages, looked at only) */
    if(k==='N'){const bk_=K('#0f1012');dfront(g_,0,2.62,3.0,.42,.45,cell(330,46,(g,w,h)=>txt(g,'NORTH END','osw',44,w/2,h*.54,'#f2f2ef','center',w-6)),[1,1,1],.6);bx(g_,-W/2,W/2,3.02,3.12,.18,.36,bk2);for(const u of[-W/2+.95,W/2-.95]){bx(g_,u-.85,u+.85,.1,2.95,.2,.3,bk_);dfront(g_,u,1.5,1.35,1.49,.305,EDP,[.9,.9,.9],.1)}}
    if(O){bx(g_,-W/2,W/2,2.72,3.3,.18,.5,bk);for(const h of[3.42,4.42])bx(g_,-W/2,W/2,h,h+(h>4?.06:.03),.44,.49,bk2);for(let i=0;i<=130;i++){const u=-W/2+i*W/130;bx(g_,u-.01,u+.01,3.3,4.42,.455,i%10?.475:.5,bk2)}
-    dfront(g_,5.3,3.0,2.2,.42,.51,cell(300,57,(g,w,h)=>txt(g,'EAST END','osw',50,w/2,h*.54,'#fff','center',w-8)),[1,1,1],10);
-    for(const u of[-5,2.6].map(pane)){bx(g_,u-.6,u+.6,.45,2.3,.2,.34,bk);const q=(PIC[2]-PIC[0])*.17;dfront(g_,u,1.375,1.08,1.7,.345,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3)}}
+    bx(g_,-W/2,W/2,Hg-1.34,Hg-1.25,.18,.355,bk2);
+    dfront(g_,su-mid,3.0,2.2,.42,.51,cell(300,57,(g,w,h)=>txt(g,'EAST END','osw',50,w/2,h*.54,'#fff','center',w-8)),[1,1,1],10);
+    for(const u of[-6.9,7.3].map(pane)){bx(g_,u-.6,u+.6,.45,2.3,.2,.34,bk);const q=(PIC[2]-PIC[0])*.17;dfront(g_,u,1.375,1.08,1.7,.345,[PIC[0]+q,PIC[1],PIC[2]-q,PIC[3]],[1,1,1],9.3)}}
    bx(g_,-W/2,W/2,Hg,Hg+.06,.3,1.5,bk);
    for(const u of O?[-9,-4,7]:[0])PLP.push([g_.x+c.rx*u+c.ox*3,g_.n+c.rn*u+c.on*3])}
   // steel doors for staff and deliveries: a joint all round, a bar, a kick plate, a small lamp over them
@@ -666,6 +813,27 @@ unit(-6.7,515.6,()=>{const f={x:-7.92,n:515.6,ox:-1,on:0,rx:0,rn:-1},bk=K('#191a
  /* Bobby Moore Bridge: what its two screens show (10 October 2024 dark, 12 November 2025 BOXPARK and the outlet, words only), with the stair tiles in 14b_n_olympic. The adverts themselves are left out: to Olympic Way a dark picture of our own */
  unit(-23.7,730.4,()=>{for(const[S,C_,e]of[[MOOREB[0],cell(900,105,(g,w,h)=>{g.fillStyle='#07080c';g.fillRect(0,0,w,h);[['#c2303c',300],['#7b5fd0',455],['#b04a86',430],['#2f63c8',610],['#c2303c',690],['#3f8fd0',540],['#5a3fb0',360]].forEach(([k,x],i)=>{const y=h*(.3+.45*(i%3)/2),r=34+i%3*9,G=g.createRadialGradient(x,y,2,x,y,r);G.addColorStop(0,k+'c0');G.addColorStop(.6,k+'50');G.addColorStop(1,k+'00');g.fillStyle=G;g.fillRect(x-r,0,2*r,h)});g.strokeStyle='#cfd8ea';for(const d of[0,5]){g.lineWidth=1.6;g.beginPath();g.ellipse(w/2,h*1.02,250+d,h*.86+d,0,Math.PI,2*Math.PI);g.stroke()}g.lineWidth=.9;g.beginPath();for(let i=0;i<=60;i++){const a=Math.PI*(1+i/60),d=i%2*5;g.lineTo(w/2+Math.cos(a)*(250+d),h*1.02+Math.sin(a)*(h*.86+d))}g.stroke()}),9.5],
    [MOOREB[1],cell(900,90,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);txt(g,'BOXPARK','montb',62,40,h*.53,'#5b6a6a','left');txt(g,'STREET FOOD,','montb',20,520,h*.36,'#5b6a6a','left');txt(g,'BARS & EVENTS','montb',20,520,h*.64,'#5b6a6a','left');['LONDON','DESIGNER','OUTLET'].forEach((t,i)=>txt(g,t,'jostb',17,770,h*(.28+i*.22),'#e8eaea','left'));g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(4,4,w-8,h-8)}),9.75]]){const p=(t,h)=>S.at(t,h,.45),n=6;for(let i=0;i<n;i++){const u=C_[2]-C_[0],a=S.t0+S.L*i/n,b=S.t0+S.L*(i+1)/n;dec(p(a,S.lo+.03),p(b,S.lo+.03),p(b,S.hi-.03),p(a,S.hi-.03),S.N,[C_[0]+u*i/n,C_[1],C_[0]+u*(i+1)/n,C_[3]],[1,1,1],e)}}});
+ // The silver return, downlights and fine strip below the screen.
+ // Geograph 7837500, looking back from the station forecourt.
+ unit(-23.7,730.4,()=>{for(const S of MOOREB){
+  const down=[0,-1,0],edge=K('#4b4d53'),trim=K('#bfc4c7'),diode=K('#e9f0f4');
+  for(let j=0;j<6;j++){
+   const a=S.t0+S.L*j/6,b=S.t0+S.L*(j+1)/6;
+   const y=S.at(a,S.lo,0)[1],dy=(S.at(b,S.lo,0)[1]-y)/(b-a);
+   const P=(u,z,h)=>{const q=S.at(u,0,z);q[1]=y+dy*(u-a)-h;return q};
+   const strip=(l,r,d0,d1,h,c,e=0)=>face(P(l,d0,h),P(r,d0,h),P(r,d1,h),P(l,d1,h),down,c,e);
+   strip(a,b,.07,.425,.008,trim,.11);
+   strip(a,b,.07,.108,.014,edge);
+   strip(a+.012,b-.012,.39,.418,.018,diode,1.45);
+   const m=S.L>24?3:2;
+   for(let i=0;i<m;i++){
+    const t=lerp(a,b,(i+.5)/m),u=lerp(a,b,i/m);
+    strip(u,u+.012,.11,.378,.015,edge);
+    strip(t-.077,t+.077,.159,.313,.018,edge);
+    strip(t-.052,t+.052,.184,.288,.026,diode,7.8);
+   }
+  }
+ }});
  /* the posts in the middle of the Way: "Share with care, Pedestrian Priority", a grown-up and a child over a bicycle, a camera on top. The first stands where the photographs of 15 April and 10 October 2024 both put it; the two others
     follow from the size of their plates in one of 16 June 2023 and one of 6 March 2025, to about eight metres */
  for(const[X_,N_]of[[-21.7,696.5],[owX(558),558],[owX(485)+.3,485]])unit(X_,N_,()=>{

@@ -1,9 +1,14 @@
 /* ---------- only the part of a large shape that is in the picture ----------
    Paving, roofs, walls and fittings are each one large shape, so that one order draws them all; but then the card also works through every corner of them that lies behind you, and for the
    shadow picture through everything outside its box. A shape is written building by building, so neighbours in the list are neighbours in the town: the list is divided into short runs,
-   each with a ball round it, and one order sends only the runs whose ball touches the view. The order of the triangles stays as it was, so the picture is the same to the last point.
+   each with a ball round it, and one order sends only the runs whose ball touches the view. These cuts keep the order of the triangles in the mesh. The large town meshes arrive in street order (01e_district.js).
    CUT.take(mesh) measures a shape while its corners are still in memory (00c_memory.js lets them go afterwards); how it is drawn is decided at each draw, for the camera of that draw. */
-const CUT={L:[],now:null,off:Q.has('nocut'),was:new WeakMap(),PAD:.6,far:1/* over 1: the coarser versions begin nearer */};
+const CUT={screen(eye){
+  const w=CUT.wall;
+  if(!w||!w.parent||!w.visible||!w.material.visible||!w.layers.test(eye.layers))return null;
+  CUT.panels.reset(eye.position);
+  return CUT.panels
+ },L:[],now:null,off:Q.has('nocut'),was:new WeakMap(),PAD:.6,far:1/* over 1: the coarser versions begin nearer */};
 {const gl=renderer.getContext(),X=!Q.has('single')&&renderer.extensions.get('WEBGL_multi_draw'),dA=gl.drawArrays,dE=gl.drawElements,M=new THREE.Matrix4(),F=new Float64Array(24),abs=new Float64Array(24),none=THREE.Object3D.prototype,
  // balls round runs of 32 to 512 triangles; a run ends where the shape jumps to another place
  runs=g=>{const P=g.attributes.position,A=P.array,s=P.itemSize,I=g.index?g.index.array:null,n=I?I.length:P.count,B=96,out=[],box=[];let st=0,a=1e9,b=1e9,c=1e9,d=-1e9,e=-1e9,f=-1e9;
@@ -23,17 +28,17 @@ const CUT={L:[],now:null,off:Q.has('nocut'),was:new WeakMap(),PAD:.6,far:1/* ove
   for(let k=0;k<6;k++){const a=k>>1,g=k&1?-1:1,x=E[3]+g*E[a],y=E[7]+g*E[4+a],z=E[11]+g*E[8+a],w=E[15]+g*E[12+a],l=1/Math.sqrt(x*x+y*y+z*z);F[k*4]=x*l;F[k*4+1]=y*l;F[k*4+2]=z*l;F[k*4+3]=w*l;
    abs[k*4]=Math.abs(x*l);abs[k*4+1]=Math.abs(y*l);abs[k*4+2]=Math.abs(z*l)
   }
-  const sky=hd&&OCC.sky;
+  const sky=hd&&OCC.sky,panels=hd&&CUT.screen(cam_);
   if(R.lv){/* versions by distance (03_textures_ground.js, 01g_coarse.js): the near one, or a coarser list of the same corners */const L=R.lv,V=R.at,K=V.length+1,p=cam.position,X=p.x-o.matrixWorld.elements[12],Y=p.y-o.matrixWorld.elements[13],Z=p.z-o.matrixWorld.elements[14],kd=CUT.far;let n=0;
    for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
     const u=B[i*3]+pad,v=B[i*3+1]+pad,w=B[i*3+2]+pad;
-    if(reject(x,y,z,u,v,w)||sky&&sky.hidden(x+hx,y+hy,z+hz,u,v,w)||hd&&OCC.hid(x+hx,y+hy,z+hz,-r))continue;
+    if(reject(x,y,z,u,v,w)||sky&&sky.hidden(x+hx,y+hy,z+hz,u,v,w)||hd&&OCC.hid(x+hx,y+hy,z+hz,-r)||panels&&panels.hidden(x+hx,y+hy,z+hz,u,v,w))continue;
     const d=(Math.sqrt((x-X)*(x-X)+(y-Y)*(y-Y)+(z-Z)*(z-Z))-s[j+3])*kd;let l=0;while(l<K-1&&d>V[l])l++;const q=(i*K+l)*2,a=L[q],c=L[q+1];if(!c)continue;if(n&&S[n-1]+N[n-1]===a)N[n-1]+=c;else{S[n]=a;N[n++]=c}}
    R.k=n;CUT.now=R;return}
-  let n=0,to=-1e9;for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
+  const gap=R.gap??288;let n=0,to=-1e9;for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
    const u=B[i*3]+pad,v=B[i*3+1]+pad,w=B[i*3+2]+pad;
-    if(reject(x,y,z,u,v,w)||sky&&sky.hidden(x+hx,y+hy,z+hz,u,v,w)||hd&&OCC.hid(x+hx,y+hy,z+hz,-r))continue;
-   const a=R.st[i],b=R.st[i+1];/* a short gap costs less than another order */if(a-to<=288)N[n-1]+=b-to;else{S[n]=a;N[n++]=b-a}to=b}
+    if(reject(x,y,z,u,v,w)||sky&&sky.hidden(x+hx,y+hy,z+hz,u,v,w)||hd&&OCC.hid(x+hx,y+hy,z+hz,-r)||panels&&panels.hidden(x+hx,y+hy,z+hz,u,v,w))continue;
+   const a=R.st[i],b=R.st[i+1];/* a short gap costs less than another order */if(a-to<=gap)N[n-1]+=b-to;else{S[n]=a;N[n++]=b-a}to=b}
   R.k=n;CUT.now=R};
  CUT.take=o=>{if(CUT.off||!o.isMesh||o.userData.cut!==undefined||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh)return;const g=o.geometry,P=g?.attributes.position,m=o.material;if(!P)return;const W=g.userData.lod,n=W?g.drawRange.count:g.index?g.index.count:P.count;
   if(n<9000||Array.isArray(m)||m.transparent||o.userData.live||o.frustumCulled===false||g.isInstancedBufferGeometry||P.isInterleavedBufferAttribute||P.usage!==THREE.StaticDrawUsage||g.morphAttributes.position||g.drawRange.start||g.drawRange.count<n||o.onBeforeRender!==none.onBeforeRender||o.onBeforeShadow!==none.onBeforeShadow)return;

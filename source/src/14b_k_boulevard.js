@@ -7,7 +7,7 @@ if(OUT_PASS){
    angle=Math.atan2(B[1]-A[1],B[0]-A[0]),
    centre=kFrame((A[0]+B[0])/2,(A[1]+B[1])/2,angle,0),
    turf=KM('#437229','soil'),rose=KM('#db3180','paint'),
-   gold=KM('#d2ae62','gloss'),trim=KM('#f2dc98','steel');
+   gold=KM('#e7c86c','steel'),trim=KM('#f2dc98','steel');
  // Cut the two faces separately and return the sides to the inner
  // perimeter as well as the outer. The D and O have open counters.
  for(const [i,type]of['L','D','O'].entries()){
@@ -76,7 +76,7 @@ if(OUT_PASS){
   f.print(0,-1.401,2.171,3.49,.141,valance);
   f.print(0,1.401,2.171,3.49,.141,valance,1);
  },131,26);
- for(const u of[5.08,11.38])at(shade,u,2.96);
+ for(const u of[6.52,12.22])at(shade,u,2.96);
  const table=proto('slimTable',(f,near)=>{
   f.box(0,0,.72,.58,.67,.045,dark);f.rod(0,0,0,0,0,.72,.045,dark,6);
   f.box(0,0,-.04,.33,.33,.09,dark);
@@ -92,7 +92,7 @@ if(OUT_PASS){
    if(near)f.box(v*.56,-.183,.465,.026,.025,.264,seat);
   }
  },90,18);
- for(const u of[3.95,6.20,10.27,12.52]){
+ for(const u of[5.42,7.61,11.12,13.33]){
   at(table,u,2.33);
   for(const s of[-1,1]){
    const x=axis.X(u+s*.571,-2.33),n=axis.N(u+s*.571,-2.33);
@@ -103,7 +103,7 @@ if(OUT_PASS){
  }
  for(const greggs of[0,1]){
   const cloth=PRINT.add(greggs?'greggs-screen':'slim-screen',250,96,(g,w,h)=>{
-   g.fillStyle=greggs?'#12578f':'#252328';g.fillRect(0,0,w,h);
+   g.fillStyle=greggs?'#00599c':'#2e3031';g.fillRect(0,0,w,h);
    g.fillStyle=greggs?'#f8fbff':'#e9dfd2';g.font=greggs?'900 27px Arial':'bold 29px Georgia, serif';
    g.textAlign='center';g.fillText(greggs?'GREGGS':'SLIM CHICKENS',greggs?139:w/2,58,209);
    if(greggs){g.fillStyle='#ffb928';for(let k=0;k<4;k++)g.fillRect(56+k%2*11,38+11*(k>>1),9,9)}
@@ -117,6 +117,6 @@ if(OUT_PASS){
    f.print(0,-.009,.155,1.402,.777,cloth);
    f.print(0,.009,.155,1.402,.777,cloth,1);
   },87,14);
-  for(const u of greggs?[.98]:[4.31,5.82,9.38,10.89,12.40])at(screen,u,3.91);
+  for(const u of greggs?[.86,4.35]:[5.89,7.39,10.22,11.73,13.24])at(screen,u,3.91);
  }
 }

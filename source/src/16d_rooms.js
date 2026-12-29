@@ -19,15 +19,15 @@ if(RO.L.length)(()=>{
  const uRm={value:dT},uA={value:null},uS={value:null},uRo={value:new THREE.Vector4(RO.NEAR,RO.FAR,0,0)};RO.uA=uA;RO.uS=uS;
  const RD=`uniform highp sampler2D uRm;vec4 rm(int i,int k){return texelFetch(uRm,ivec2(k,i),0);}`;
  /* --- the glass --- */
- {const p=[],q=[],e=[];for(const r of RO.L)for(const[u0,u1,h0,h1,d]of r.P)for(const[u,h]of[[u0,h0],[u1,h0],[u1,h1],[u0,h0],[u1,h1],[u0,h1]]){p.push(r.x+r.rx*u+r.ox*d,r.y+h,-(r.n+r.rn*u+r.on*d));q.push(u,h);e.push(r.i)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aP',new THREE.Float32BufferAttribute(q,2));g.setAttribute('aR',new THREE.Float32BufferAttribute(e,1));
+ {const p=[],q=[],e=[];for(const r of RO.L)for(const[u0,u1,h0,h1,d]of r.P)for(const[u,h]of[[u0,h0],[u1,h0],[u1,h1],[u0,h0],[u1,h1],[u0,h1]]){p.push(r.x+r.rx*u+r.ox*d,r.y+h,-(r.n+r.rn*u+r.on*d));q.push(u,h,r.s.mall?1:0);e.push(r.i)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aP',new THREE.Float32BufferAttribute(q,3));g.setAttribute('aR',new THREE.Float32BufferAttribute(e,1));
   // (2) the lid
   const hm=new THREE.ShaderMaterial({uniforms:{uRm,uRo},colorWrite:false,vertexShader:RD+`attribute float aR;uniform vec4 uRo;void main(){int i=int(aR+.5);vec4 o=rm(i,0),a=rm(i,1);bool on=rm(i,2).w>.0&&distance(o.xz,cameraPosition.xz)<uRo.y;gl_Position=on?projectionMatrix*viewMatrix*vec4(position-vec3(a.z,0.,a.w)*(.010+distance(position,cameraPosition)*.0006),1.):vec4(2.,2.,2.,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});
   const lid=new THREE.Mesh(g,hm);lid.renderOrder=-7;lid.userData.x='room0';lid.frustumCulled=false;lid.raycast=()=>{};scene.add(lid);RO.hole=lid;
   // (3) the pane: what it mirrors, plus its own dirt. The room shows through by what is left
   const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});m.userData.u={uRm,uRo};
-  const vd='varying vec2 vP;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
-  patch(m,RD+'attribute vec2 aP;attribute float aR;'+vd,'vP=aP;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG+GREF,{'opaque_fragment':`float gA;{
+  const vd='varying vec2 vP;flat varying float vCovered;varying vec3 vW;flat varying int vI;varying vec3 vNw;';
+  patch(m,RD+'attribute vec3 aP;attribute float aR;'+vd,'vP=aP.xy;vCovered=aP.z;vI=int(aR+.5);vW=transformed;{vec4 a=rm(vI,1);vNw=vec3(a.z,0.,a.w);}',vd+RD+'uniform vec4 uRo;'+LMG+GREF,{'opaque_fragment':`float gA;{
    vec3 N=vNw,rd=vW-cameraPosition;float dist=length(rd);rd/=dist;vec3 Tg=vec3(N.z,0.,-N.x);vec4 a2=rm(vI,2),a3=rm(vI,3);float sd=h21(vec2(float(vI),3.7));
    ${/* sheets of glass are never quite flat, and each hangs at its own slight angle */''}
    float pane=floor((vP.x+20.)/1.75);vec3 Ng=normalize(N+Tg*((vn(vP*.9+sd*31.)-.5)*.010+(h21(vec2(pane,sd*9.))-.5)*.008)+vec3(0.,(vn(vP.yx*.8+sd*17.)-.5)*.010,0.)),R=reflect(rd,Ng);
@@ -36,6 +36,34 @@ if(RO.L.length)(()=>{
    // Tinted transom panes reflect the outside much more strongly than
    // the clear entrance glass. Keep the occupied ground floor readable.
    float transom=smoothstep(2.31,2.87,vP.y)*(1.-uNight);
+   if(vCovered>.5){
+    // Level 1 is covered. A reflected ray first meets the opposite
+    // frontage, the floor, or the soffit. Only the two open ends have
+    // the bright exterior reflection of an ordinary street window.
+    float grade=.031;
+    float floorY=13.28-grade*(vW.x+336.);
+    float fh=4.12;
+    float dy=R.y+grade*R.x;
+    float ty=(dy>0.?floorY+fh-vW.y:vW.y-floorY)/max(abs(dy),.001);
+    float tw=7.94/max(abs(R.z+grade*R.x),.001);
+    vec3 p=vW+R*min(ty,tw);
+    float east=-278.68+.743*(-p.z-33.7);
+    if(p.x> -336.1&&p.x<east){
+     float h=p.y-(13.28-grade*(p.x+336.));
+     float glow=smoothstep(.16,.44,h)*(1.-smoothstep(2.48,2.95,h));
+     float spread=clamp(.003*dist,.015,.26);
+     if(ty<tw){
+      float a=abs(fract((p.x+336.)/2.6)-.5)*2.6,b=abs(abs(-p.z-31.8-grade*(p.x+340.))-2.69);
+      float lamp=1.-smoothstep(.095-spread,.13+spread,max(a,b));
+      rf=dy>0.?vec3(.185,.16,.134)+lamp*vec3(1.5,1.37,1.24):vec3(.055,.051,.046);
+     }else{
+      float strip=abs(fract(p.x/1.61+.5)-.5)*1.61;
+      float panel=h21(vec2(floor(p.x/1.61),sign(p.z+33.)));
+      rf=mix(vec3(.036,.034,.029),vec3(.34,.302,.274)*(.35+panel),glow*smoothstep(.012,.057+spread,strip));
+     }
+     transom*=.32;
+    }else rf*=.53;
+   }
    F=mix(F,.31+.69*F,transom);
    rf*=mix(vec3(1.),vec3(.95,1.06,1.11),transom);
    ${/* breath of dust: heavier along the sill and in the corners, streaks where rain ran, smears from hands by the door */''}
@@ -43,7 +71,7 @@ if(RO.L.length)(()=>{
    dt*=(.5+sd)*(1.-smoothstep(25.,70.,dist)*.6);
    float gvis=texture2D(uVis,gUV(vW.xz+N.xz*1.4)).r;vec3 dirt=(uAmb*.42*gvis+uSunC*.30*max(dot(N,uSunD),0.)*a2.z+lampAt(vW.xz+N.xz)*uNight*.25);
    ${/* rain: beads and slow runs on the outside */''}
-   if(uWet>.5&&dist<14.){vec2 c=vP*vec2(38.,26.);vec2 ci=floor(c);float hh=h21(ci+sd*50.);vec2 f=fract(c)-.5-(vec2(h21(ci+3.),h21(ci+5.))-.5)*.5;float b=smoothstep(.20*hh+.04,.0,length(f*vec2(1.,.8)))*step(.55,hh)*smoothstep(14.,6.,dist);rf=mix(rf,skyCol(normalize(vec3(rd.x+f.x*2.,f.y*2.5+.2,rd.z)))*.8,b);F=mix(F,.40,b);}
+   if(uWet>.5&&dist<14.&&vCovered<.5){vec2 c=vP*vec2(38.,26.);vec2 ci=floor(c);float hh=h21(ci+sd*50.);vec2 f=fract(c)-.5-(vec2(h21(ci+3.),h21(ci+5.))-.5)*.5;float b=smoothstep(.20*hh+.04,.0,length(f*vec2(1.,.8)))*step(.55,hh)*smoothstep(14.,6.,dist);rf=mix(rf,skyCol(normalize(vec3(rd.x+f.x*2.,f.y*2.5+.2,rd.z)))*.8,b);F=mix(F,.40,b);}
    gA=1.-(1.-F)*(1.-dt)*.94;outgoingLight=rf*F+dirt*dt;
    ${/* out of reach (or not furnished yet): the room as one tone, the average of what it would show */''}
    float far=max(smoothstep(uRo.y-45.,uRo.y-8.,distance(rm(vI,0).xz,cameraPosition.xz)),1.-a2.w);

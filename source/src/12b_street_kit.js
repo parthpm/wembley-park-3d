@@ -35,7 +35,7 @@ const STREETKIT=(()=>{const S=2048,[c,g]=canv(S,S);let x=16,y=8,rh=0;g.fillStyle
  return{art,pack,Kit,at,mat,tex:t}})();
 /* the bronze on the terrace: stone H high, half as wide as b0 below and b1 above, the slab, the figure's scale; tone: how worn (0 to 1), and which way the weather went there */
 const STATUE={H:2.22,b0:1.06,b1:.86,sl:.73,k:2.01,M:[.55,.22,0,0],/* the same five colours stand in pipeline/statue/picture.py */tone:(()=>{const D=K('#1c1916'),B=K('#4a4a42'),G=K('#838f8c'),W=K('#ccd5d2'),T=K('#6a8f89');return(v,n)=>{const c=new THREE.Color().copy(D).lerp(B,clamp(v/.36,0,1)).lerp(G,sst(.30,.56,v)).lerp(W,sst(.60,1.02,v)*.85);return c.lerp(n>0?T:B,clamp(Math.abs(n)*.30,0,.34))}})()};
-const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS=[];/* no benches on Olympic Way in the map data or the photographs */
+const FAMEROW=i=>[-158.9+i*.235,212.5+i*1.55,Math.PI/2-.15],DRYJETS=[],WAY_SEATS=[];/* seats on the timber tree beds and in the grove: 14b_c_walks */
 {const{art,Kit,at}=STREETKIT,INX=K('#a4a6a6'),ALU=K('#c9cdcf'),CON=K('#aaa69c'),BLK=K('#17181a'),TIM=K('#8d6d4c'),TIM2=K('#6f5237'),TEAL=K('#0f8f8a'),A={};
  /* ---- artwork ---- */
  A.leaf=art(256,256,(g,w,h)=>{const cs=['#2f4a22','#3f6129','#557a33','#274020','#6c8b3e'];for(let i=0;i<120;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*w*.42;g.save();g.translate(w/2+Math.cos(a)*r,h*.54+Math.sin(a)*r*.86);g.rotate(rnd()*6.28);g.fillStyle=cs[i%5];g.beginPath();g.ellipse(0,0,15+rnd()*9,5.5+rnd()*4,0,0,7);g.fill();g.strokeStyle='rgba(190,210,140,.35)';g.lineWidth=1;g.beginPath();g.moveTo(-14,0);g.lineTo(14,0);g.stroke();g.restore()}});

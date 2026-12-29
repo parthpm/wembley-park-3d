@@ -100,9 +100,10 @@ function setSky(force){// real solar position for 51.556 N on Saturday 16 May 20
  // light thrown back: sunlit fronts into the shade opposite, sunlit paving up from below
  {const k=lerp(lerp(.075,.050,hi),.09,low);GL.bnc.set([sc.r*k*1.05,sc.g*k*.98,sc.b*k*.86,1-N]);const g=envGround.value;g.copy(am).multiplyScalar(.30);const q=Math.max(dir.y,.05)*lerp(.060,.036,hi)/* half of a town's ground lies in shade: undersides of roofs stay dark */;g.r+=sc.r*q*1.06;g.g+=sc.g*q;g.b+=sc.b*q*.88}
  const L=U.uAmb.value.g*.9+I*lerp(.20,.155,hi)+N*.10;expo=clamp(1.02/Math.pow(L,.80)*(1+.15*gold),.32,5.2);renderer.toneMappingExposure=expo*look.ev;_wb.set(1+.085*gold,1+.01*gold,1-.115*gold);if(gradeOn)grade.uniforms.wb.value.copy(_wb);
- archMat.emissiveIntensity=N*.42;const on=Math.min(N*2.2,1);lampMat.emissiveIntensity=on*(17+14*(1-N));pitchMat.emissiveIntensity=N*.30*(match?1:.1);bannerMats.forEach(m=>m.emissiveIntensity=on*.62);glowSigns.forEach(m=>m.emissiveIntensity=.12+N*.55);trainGlow.forEach(m=>m.emissiveIntensity=.12+N*.8);railMesh.visible=N>.2;railMat.color.setRGB(1,.9,.7).multiplyScalar(N*1.2);
+ archMat.emissiveIntensity=N*.42;const on=Math.min(N*2.2,1);lampMat.emissiveIntensity=on*(17+14*(1-N));pitchMat.emissiveIntensity=N*.30*(match?1:.1);bannerMats.forEach(m=>m.emissiveIntensity=on*.62);glowSigns.forEach(m=>m.emissiveIntensity=.12+N*.55);trainGlow.forEach(m=>m.emissiveIntensity=.12+N*.8);railMesh.visible=N>.2;railMat.color.setRGB(1,.59,.24).multiplyScalar(N*.62);
  const led=lerp(1.35,.62,N)*(ov?.8:1);ledFac.material.color.setScalar(led*.55);ledExtra.forEach(m=>m.material.color.setScalar(led*(m.night?lerp(.42,.84,N):.42)));RIBBON(N);tunnelLED.forEach(m=>m.material.color.setScalar(led*.6));ledRib.forEach(m=>m.material.color.setScalar(match?led*.6:.04));screens.forEach(m=>m.material.color.setScalar(match?led*.7:.04));if(bloom)bloom.strength=lerp(.022,.085,N);
  STEPBAGS.visible=match;rain.visible=wx==='rain';
+ LONDON.breeze(U.uBreeze.value,LONDON.active(),rain.visible);
  if(rain.visible){
   const w=LONDON.active(),n=rain.geometry.getAttribute('position').count;
   rain.geometry.setDrawRange(0,w?Math.floor(n*w.amount*.5)*2:n);

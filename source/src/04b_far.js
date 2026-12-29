@@ -1,5 +1,23 @@
 /* ---------- wider city, house by house: OS footprints split into roofs, laser heights and laser tree canopy out to 3 km, real hills beyond ---------- */
 const blob=(r,x,y,z)=>{const g=new THREE.IcosahedronGeometry(r,0);g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map((v,i)=>v/r),3));return g.scale(1,.95,1).translate(x,y,z)};
+// Distant crowns use world coordinates and local position, never UVs.
+// The stock polyhedra split every corner for their panorama seam. Share
+// equal positions and normals so thousands of copies transform six
+// vertices per octahedron and twelve per icosahedron.
+function indexCrown(g){
+ const {position:P,normal:N}=g.attributes,rows=new Map(),X=[],Y=[],I=[];
+ for(let i=0;i<P.array.length;i+=3){
+  const x=P.array[i],y=P.array[i+1],z=P.array[i+2],u=N.array[i],v=N.array[i+1],w=N.array[i+2];
+  const id=[x,y,z,u,v,w].join(',');
+  let k=rows.get(id);
+  if(k===undefined){k=rows.size;rows.set(id,k);X.push(x,y,z);Y.push(u,v,w)}
+  I.push(k)
+ }
+ const q=new THREE.BufferGeometry();
+ q.setAttribute('position',new THREE.Float32BufferAttribute(X,3));
+ q.setAttribute('normal',new THREE.Float32BufferAttribute(Y,3));
+ q.setIndex(I);return q
+}
 await SLO.file('data/far.js');await tick('Drawing London to the horizon…');
 /* Heavy loops stand in plain functions, called round by round from the top of the file. The top of the file is one long paused function that the browser
    never compiles fully: a number stored there is an object on the heap, so a million-round loop there made hundreds of megabytes of litter. */
@@ -97,4 +115,4 @@ const farList=(get,head,size)=>{const sum=a=>{let v=0;for(let i=0;i<a.length;i++
  const GT_=nums(Float64Array,1<<18),gt=(x,n,h,y)=>{const d=GT_.room(4),i=GT_.n;d[i]=x;d[i+1]=n;d[i+2]=h;d[i+3]=y;GT_.n=i+4};(()=>{for(let i=0;i<T.length;i+=3)gt(T[i]/5,T[i+1]/5,T[i+2]/10,NaN)})();// no height of its own: stands on the ground
  FARU.forEach((u,i)=>{const h=hash(i*3+1);if(!u[13]&&h<.55&&u[5]>6){const d=u[4]+u[5]*(.40+h*.9);gt(u[0]-Math.cos(u[2])*d,u[1]-Math.sin(u[2])*d,3.4+(h*17%1)*7,u[7])}});for(let i=0;i<W.clump.length;i+=4)gt(W.clump[i],W.clump[i+1],W.clump[i+2],W.clump[i+3]);
  const n=GT_.n/4,tp=patch(M(0xffffff,.95),'varying vec3 vW,vL;','vW=(instanceMatrix*vec4(transformed,1.)).xyz;vL=transformed;','varying vec3 vW,vL;'+LMG,{'color_fragment':'#include <color_fragment>\nfloat tn=fbm(vW.xz*1.1+vW.y*.8);diffuseColor.rgb*=(.42+1.05*tn)*(.62+.5*smoothstep(-1.,.9,vL.y));float td=length(cameraPosition-vW);if(td<420.){float rim=abs(dot(normalize(vNormal),normalize(vViewPosition)));vec3 tq=floor(vW*(td<45.?13.:td<110.?7.:2.6));float th=h21(tq.xz+tq.y*7.3);if(th>rim*2.6+.12)discard;diffuseColor.rgb*=.62+.76*th;}'}),o=new THREE.Object3D(),cc=new C();
- for(const[g,x]of[[mergeGeometries([blob(1,0,0,0),blob(.74,.48,.42,.2),blob(.70,-.45,.32,-.35)]),'far'],[(()=>{const g=new THREE.OctahedronGeometry(1.22,0);g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map(v=>v/1.22),3));return g})(),'farL']]){const m=new THREE.InstancedMesh(g,tp,n);let r_=7,k_=0;const R1=()=>(r_=(r_*16807)%2147483647)/2147483647;const GT=GT_.a,crown=i=>{if(x==='farL'&&i>T.length/3&&GT[i*4+2]<8&&i%3)return;const x_=GT[i*4],z=GT[i*4+1],h=GT[i*4+2],y=GT[i*4+3],q=h*(.30+R1()*.12);o.position.set(x_,(y===y?y:fT(x_,z))+h*.56,-z);o.rotation.set(0,i,0);o.scale.set(q,h*.40,q*(.85+R1()*.3));o.updateMatrix();m.setMatrixAt(k_,o.matrix);const r=R1();m.setColorAt(k_++,r>.985?cc.setHSL(.99+R1()*.05,.28,.10):cc.setHSL(.19+R1()*.08,.26+R1()*.20,.085+R1()*.065))},some=(i,e)=>{for(;i<e;i++)crown(i)};for(let i=0;i<n;i+=1500)some(i,Math.min(n,i+1500));m.count=k_;m.userData.x=x;if(Q.has('notile'))scene.add(m);else if(x==='far')pool(m,200,900);else pool(m,260,0,900)}GT_.a=null;W.clump=null;window.WEMBLEY_FAR=null}
+ for(const[g,x]of[[mergeGeometries([blob(1,0,0,0),blob(.74,.48,.42,.2),blob(.70,-.45,.32,-.35)]),'far'],[(()=>{const g=new THREE.OctahedronGeometry(1.22,0);g.setAttribute('normal',new THREE.BufferAttribute(g.attributes.position.array.map(v=>v/1.22),3));return g})(),'farL']]){const m=new THREE.InstancedMesh(indexCrown(g),tp,n);let r_=7,k_=0;const R1=()=>(r_=(r_*16807)%2147483647)/2147483647;const GT=GT_.a,crown=i=>{if(x==='farL'&&i>T.length/3&&GT[i*4+2]<8&&i%3)return;const x_=GT[i*4],z=GT[i*4+1],h=GT[i*4+2],y=GT[i*4+3],q=h*(.30+R1()*.12);o.position.set(x_,(y===y?y:fT(x_,z))+h*.56,-z);o.rotation.set(0,i,0);o.scale.set(q,h*.40,q*(.85+R1()*.3));o.updateMatrix();m.setMatrixAt(k_,o.matrix);const r=R1();m.setColorAt(k_++,r>.985?cc.setHSL(.99+R1()*.05,.28,.10):cc.setHSL(.19+R1()*.08,.26+R1()*.20,.085+R1()*.065))},some=(i,e)=>{for(;i<e;i++)crown(i)};for(let i=0;i<n;i+=1500)some(i,Math.min(n,i+1500));m.count=k_;m.userData.x=x;if(Q.has('notile'))scene.add(m);else if(x==='far')pool(m,200,900);else pool(m,260,0,900)}GT_.a=null;W.clump=null;window.WEMBLEY_FAR=null}

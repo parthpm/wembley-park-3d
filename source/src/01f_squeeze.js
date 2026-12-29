@@ -60,7 +60,18 @@ const squeezer=gl=>{const bc=gl.getExtension('EXT_texture_compression_bptc'),as=
    gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,pb);gl.bindTexture(T,dst);const Y=y*4,HH=Math.min(H-Y,h*4);if(arr)gl.compressedTexSubImage3D(T,L,0,Y,Z,W,HH,1,FMT(srgb,astc),n,0);else gl.compressedTexSubImage2D(T,L,0,Y,W,HH,FMT(srgb,astc),n,0);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null)},
   done(){if(tg)gl.deleteTexture(tg);if(pb)gl.deleteBuffer(pb);if(fb)gl.deleteFramebuffer(fb);tg=pb=fb=null;tw=th=ps=0;for(const k in P){gl.deleteProgram(P[k].p);delete P[k]}}}};
 /* === in the town === */
-const SQUEEZE=(()=>{if(Q.has('nosq')||SLO.full&&!Q.has('sq'))return null;const gl=renderer.getContext(),Z=squeezer(gl);if(!Z)return null;const I={q:[],on:null,mb:0,saved:0,n:0,back:0,left:0,log:[]},bind=gl.bindTexture,del=gl.deleteTexture,T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY;
+// On a software rasteriser the encoder competes with the drawing pass
+// for the same CPU. Skipping it saved time but added 939 MiB to a
+// desktop ride. Use that trade only on desktops with room for it.
+// Keep compression on mobile, hardware GPUs and unknown budgets.
+function skipCompression(){
+ if(Q.has('nosq'))return true;
+ if(Q.has('sq'))return false;
+ if(SLO.full)return true;
+ if(!SOFTWARE||mobile)return false;
+ try{return navigator.deviceMemory>=8}catch{return false}
+}
+const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContext(),Z=squeezer(gl);if(!Z)return null;const I={q:[],on:null,mb:0,saved:0,n:0,back:0,left:0,log:[]},bind=gl.bindTexture,del=gl.deleteTexture,T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY;
  /* the page holds the old handle, the card is given the new picture */
  gl.bindTexture=(k,t)=>bind.call(gl,k,t&&t._sq||t);gl.deleteTexture=t=>{ALL.delete(t);const w=t&&W.get(t);if(w)w.gone=true;if(t&&t._sq){del.call(gl,t._sq);t._sq=null;return}del.call(gl,t)};
  const EN=[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.STENCIL_TEST,gl.SCISSOR_TEST,gl.POLYGON_OFFSET_FILL,gl.SAMPLE_ALPHA_TO_COVERAGE];

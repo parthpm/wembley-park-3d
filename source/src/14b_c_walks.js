@@ -133,7 +133,25 @@ setDown('totem',-27.45,671.6,0,{p:-9,r:-9,f:.2});// the pale map board by the co
   f.rod(L/2+.75,.14,.75,L/2+.75,.14,.12,.026,GALV,7);f.rod(L/2+.75,.10,.10,L/2+.75,.18,.10,.10,RUBB,12);f.box(L/2+1.22,0,.42,.26,.09,.09,GALV);},240,34);
  /* they stand just outside the college's hoarding now */setDown(kiosk,-3.25,461,-91,{p:-9,r:-9,f:.2,t:1.2});setDown(truck,-2.75,449.9,-89,{p:-9,r:-9,f:.2,t:1.2});for(const e of[-2,0,2])PLOB.push([-3.25,461+e,1.35],[-2.75,449.9+e*.75,1.2]);/* tables where nobody walks: between the trees north of the kiosk */for(const[k,x,n,d]of[['picnic',-4.7,471.4,92],['picnic',-4.8,477.8,86],['bin',-5.2,466.3,0],['gascage',-1.9,453.3,-90]])setDown(k,x,n,d,{p:-9,r:-9})}
 /* the banner masts close up: a flange bolted to the paving, a door for the cables, clamps for the arms, a cap */
-{const mf=proto('mastfit',(f,hi)=>{const c=KM('#c6cacc','paint');f.lathe(0,0,[[.39,.0],[.39,.028],[.28,.034],[.258,.075],[.245,.08]],GALV,hi?28:12);if(hi){for(let i=0;i<8;i++){const a=i*.7854+.39,u=Math.cos(a)*.335,w=Math.sin(a)*.335;f.lathe(u,w,[[.026,.028],[.026,.034],[.018,.036],[.018,.052],[0,.054]],INOX,6)}f.box(0,-.238,.58,.115,.02,.44,c);f.box(0,-.246,.60,.095,.012,.40,KM('#b4b9bb','paint'));for(const h of[.63,.97])f.rod(0,-.250,h,0,-.258,h,.009,BLK,6)}for(const h of[5.2,12.27])f.lathe(0,0,[[.243,h],[.264,h+.01],[.264,h+.13],[.243,h+.14]],c,hi?20:10);for(const h of[12.66])f.lathe(0,0,[[.243,h],[.28,h+.01],[.28,h+.17],[.243,h+.18]],c,hi?20:10);f.lathe(0,0,[[.243,13.41],[.258,13.42],[.258,13.52],[.18,13.57],[0,13.59]],c,hi?20:10)},260,34);for(const[x,n,y,s]of MASTS)stand(mf,x,n,s>0?-Math.PI/2:Math.PI/2,y)}
+{const mf=proto('mastfit',(f,hi)=>{
+ const R=MAST_R,c=KM('#c6cacc','paint');
+ f.lathe(0,0,[[R+.133,0],[R+.133,.028],[R+.04,.034],[R+.018,.075],[R-.003,.08]],GALV,hi?28:12);
+ if(hi){
+  for(let i=0;i<8;i++){
+   const a=i*.7854+.39,u=Math.cos(a)*(R+.085),w=Math.sin(a)*(R+.085);
+   f.lathe(u,w,[[.026,.028],[.026,.034],[.018,.036],[.018,.052],[0,.054]],INOX,6);
+  }
+  f.box(0,.002-R,.58,.115,.02,.44,c);
+  f.box(0,-R-.006,.60,.095,.012,.40,KM('#b4b9bb','paint'));
+  for(const h of[.63,.97])f.rod(0,-R-.010,h,0,-R-.018,h,.009,BLK,6);
+ }
+ for(const h of[5.2,12.27,12.66]){
+  const top=h===12.66,r=R+(top?.04:.024),t=top?.18:.14;
+  f.lathe(0,0,[[R-.003,h],[r,h+.01],[r,h+t-.01],[R-.003,h+t]],c,hi?20:10);
+ }
+ f.lathe(0,0,[[R-.003,13.41],[R+.018,13.42],[R+.018,13.52],[R-.05,13.57],[0,13.59]],c,hi?20:10);
+},260,34);
+for(const[x,n,y,s]of MASTS)stand(mf,x,n,s>0?-Math.PI/2:Math.PI/2,y)}
 /* the low wing of Wembley Park Gate along the Way is pierced brickwork: panels where every other brick is left out (seen from Engineers Way in 2026). How many panels there are is ours */
 {const wg=D.B.find(b=>b.n==='Wembley Park Gate'&&b.t<8),st=wg&&styleOf(wg);if(st){const pc=KM('#'+new C(st.c).lerp(new C('#ffffff'),.06).getHexString(),'brick'),dk=KM('#1d1a17','rubber'),pr=proto('pierce',(f,hi)=>{const W=2.2,H=1.75,bw=hi?.232:.464,bh=hi?.0755:.227,nx=Math.round(W/bw),ny=Math.round(H/bh);f.quad([-W/2,-.012,0],[W/2,-.012,0],[W/2,-.012,H],[-W/2,-.012,H],dk);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if((i+j)&1)f.box(-W/2+(i+.5)*W/nx,-.045,j*H/ny+.003,W/nx+.03,.075,H/ny-.008,pc);for(const e of[-1,1])f.box(e*(W/2+.05),-.045,-.08,.10,.085,H+.16,pc);for(const h of[-.08,H])f.box(0,-.045,h,W,.085,.08,pc)},230,36);
  for(const[ax,an,bx_,bn]of WALLS.filter(w=>Math.abs(w[5]-wg.t)<.05&&Math.max(w[0],w[2])<16&&Math.min(w[0],w[2])>12&&Math.min(w[1],w[3])>299&&Math.max(w[1],w[3])<364)){const L=Math.hypot(bx_-ax,bn-an),m=Math.floor((L-1)/2.9),tx=(bx_-ax)/L,tn=(bn-an)/L;for(let i=0;i<m;i++){const u=(i+.5)*L/m,x=ax+tx*u,n=an+tn*u,y=hP(x+tn*.6,n-tx*.6);stand(pr,x+tn*.01,n-tx*.01,Math.atan2(tn,tx),y+.95)}}}}
@@ -142,6 +160,79 @@ for(const[k,x,n,a]of[['hire',-33.6,447.6,1.57],['hire',-31.5,604,1.57],['hire',6
 for(const[x,n,a]of[[-29.9,562.4,1.55],[-29.7,575.4,1.6],[-29.9,587.2,1.57],[-88.9,518,1.57],[-60.5,560.5,.05]])KXP.push([x,n,a]);
 // the lawn beside the college site, east of the trees: knee rail, seats, young planting (aerial x 8 to 24, n 455 to 530)
 runOf('kneerail',[[7.6,532],[7.9,449]],2.7,{p:-9,r:.2,skip:.12});for(const[k,x,n,d]of[['cbench',10.4,524,90],['cbench',10.2,508,90],['logseat',14.6,515,30],['boulder',17,520,0],['logseat',13.5,488,70],['bin',9.6,498,0],['cbench',11.0,478,90],['boulder',14.8,466,40],['noticeb',9.8,532.6,90]])setDown(k,x,n,d,{p:-9});
+/* The Wembley Park FA Cup guide shows orange seats under blossom, low
+   timber rims outside Bread Ahead and a planted edge alongside the painted
+   blocks. Individual offsets are estimates from the mapped tree positions.
+   The central route through Wembley Splay stays open. */
+{
+ const amber=KM('#e77624','paint'),rust=KM('#c4501c','paint'),shadow=KM('#45312a','wood');
+ const groups=[];
+ const block=proto('groveSeat',(f,hi)=>{
+  f.box(0,0,-.116,2.51,.477,.167,shadow);
+  (hi?f.bev:f.box)(0,0,.031,2.74,.592,.419,amber,0,.012);
+  if(hi){
+   // Folded edges and the small dark information panels at the ends.
+   for(const s of[-1,1]){
+    f.box(s*1.228,0,.041,.008,.596,.392,rust);
+    f.box(s*1.369,0,.102,.006,.383,.242,KM('#253452','paint'));
+    for(let i=0;i<3;i++)f.box(s*1.373,(i-1)*.009,.188+i*.028,.004,[.16,.21,.184][i],.009,OAK_);
+   }
+  }
+ },116,24);
+ // Local u runs the length of each seat. Leave room between the trees
+ // and the sitters, including the foot space on the open side.
+ const place=(k,x,n,a,us,seat,half,r)=>{
+  const f=kFrame(x,n,a,0),places=us.map(u=>[f.X(u,seat),f.N(u,seat),a+Math.PI/2]);
+  const levels=places.map(([u,w])=>hP(u,w)),y=(Math.min(...levels)+Math.max(...levels))*.5;
+  groups.push(places);
+  stand(k,x,n,a,y);
+  // Also feed the same occupied strip to the groups of people at rest.
+  const m=Math.ceil(2*(half-r)/(r+.49));
+  for(let i=0;i<=m;i++){
+   const u=lerp(-half+r,half-r,i/m);
+   PLOB.push([f.X(u,0),f.N(u,0),r,.45,0,y]);
+  }
+  return kFrame(x,n,a,y);
+ };
+ for(const[x,n,a]of[[-57.45,308.12,-.043],[-57.26,313.85,.067],[-57.55,326.18,-.115]])
+  place(block,x,n,a,[-.44,.46],0,1.37,.28);
+ const bed=(name,L)=>{
+  const l=L/2;
+  return proto(name,(f,hi)=>{
+   f.box(0,0,-.275,L-.04,1.67,.619,SOIL);
+   for(const s of[-1,1]){
+    const w=s*.814;
+    f.box(0,w,.016,L,.1,.39,shadow);
+    f.box(s*(l-.049),0,.016,.098,1.56,.398,SOFT);
+    if(hi){
+     const m=Math.ceil(L/2.74);
+     for(let i=0;i<3;i++)for(let j=0;j<m;j++){
+      const u=-l+(j+.5)*L/m,c=[SOFT,GREYW,OAK_][(i+j)%3];
+      f.box(u,w,.024+i*.123,L/m-.007,.12,.116,c);
+     }
+    }else f.box(0,w,.012,L,.114,.38,SOFT);
+    (hi?f.bev:f.box)(0,s*.659,.382,L+.016,.448,.068,OAK_,0,.007);
+   }
+  },128,29);
+ };
+ const bedA=bed('splayBed',8.16),bedB=bed('bakeryBed',4.18);
+ for(const[k,x,n,a,L,us]of[
+  [bedA,-56.08,301.05,0,8.16,[-1.66,-.81,.06,.91]],
+  [bedB,-22.9,393.5,-1.54,4.18,[-1.47,-.63,1.04]],
+  [bedB,-23.7,405.5,-1.54,4.18,[-1.13,.54,1.44]]
+ ]){
+  const f=place(k,x,n,a,us,.669,L*.5,.818),m=Math.round(L*3.4);
+  for(let i=0;i<m;i++){
+   const u=((i+.16+.65*hash(x+'u'+i))/m-.5)*(L-.48),w=hash(n+'w'+i)*.58-.32;
+   const X=f.X(u,w),N=f.N(u,w);
+   if(treeG(X,N,.28,t=>hyp2(t[0]-X,t[1]-N)<.28))continue;
+   TUFT.push([X,N,[4,9,3,0][i%4],.47+hash(i+'s'+n)*.32,f.y+.332]);
+  }
+ }
+ // Take one place from each group in turn, leaving the crowd in control
+ // of how many people stop here.
+ for(let i=0;i<4;i++)for(const group of groups)if(group[i])WAY_SEATS.push(group[i]);
+}
 /* --- 3. Market Square, Exhibition Way, Weaver Walk, Wembley Park Boulevard --- */
 for(const[k,x,n,d]of[['roundpot',-88.6,376,0],['roundpot',-84.2,376.2,0],['cbench',-86.4,378.8,0],['seatblock',-76,352.6,10],['seatblock',-74.4,353.8,40],['seatblock',-77.4,354.6,20],['wayfin',-79.6,346.4,20],['bin',-72.2,362.4,0],['cbench',-92.6,360,90],['roundpot',-93.8,353.4,0],['roundpot',-93.6,344.8,0],['cbench',-93.4,349,90],['roundpot',-93.4,331,0],['cbench',-93.2,326,90],['roundpot',-93,318,0],['aframe',-92.4,338.6,80],['bin',-91.8,311.6,0],['seatlong',-68.6,303.6,64],['seatlong',-72.4,303.2,60],['seatlong',-76.4,303.4,66],['seatlong',-80.6,303.6,61],['bollard',-90,300.2,0],['bollard',-87.8,300.2,0],['bollard',-85.6,300.3,0]])k==='roundpot'?bedDown(k,x,n,d,{p:-9}):setDown(k,x,n,d,{p:-9});
 for(let i=0;i<13;i++){const n=468+i*4.9;(i%3===1?setDown('cbench',-92.4,n,90,{p:-9}):bedDown(i%3?'corten':'roundpot',-92.5,n,90,{p:-9}))}

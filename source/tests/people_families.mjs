@@ -8,7 +8,7 @@ const WF=w.WPPL.face,AV=w.WPPL.av.map(a=>({...a,sc:rest.readFloatLE(a.h[0]+4)/w.
 
 // Generate both crowds on a simple path. Only the outfit ids and scales are used.
 for(const mobile of [true,false]){
- const {pop,warm,spread,prepare}=Function('AV','WF','mobile',`
+ const {pop,warm,spread,prepare,claim,PPL_SIG}=Function('AV','WF','mobile',`
  let _s=999;const people=[],rnd=()=> (_s=_s*16807%2147483647)/2147483647,lerp=(a,b,t)=>a+t*(b-a),K=h=>({r:0,g:0,b:0}),C=class{constructor(h){this.v=parseInt(h.slice(1),16)}getHex(){return this.v}},THREE={},buriedLine=()=>false,D={lines:[{c:'footway',p:[0,101,0,200],w:4}]};
  ${crowd.slice(0,crowd.indexOf(' const still='))}}
  ${crowd.slice(crowd.indexOf('function warm('),crowd.indexOf('// Walkers arrive'))}
@@ -21,7 +21,8 @@ for(const mobile of [true,false]){
   const ${crowd.slice(crowd.indexOf('segLen=l=>'),crowd.indexOf('/* Another day'))}
   ${crowd.slice(crowd.indexOf('let RMW='),crowd.indexOf('function walkPath('))}
  };
- return {pop:people,warm,spread,prepare};`)(AV,WF,mobile);
+ ${crowd.slice(crowd.indexOf('const PPL_SIG='),crowd.indexOf('const PZ='))}
+ return {pop:people,warm,spread,prepare,claim,PPL_SIG};`)(AV,WF,mobile);
  const kids=pop.filter(p=>p.kd===1);
  assert(kids.length>0);
  for(const p of kids){
@@ -35,6 +36,7 @@ for(const mobile of [true,false]){
  const before=pop.filter(p=>p.nom).length,where=pop.map(p=>p.n);
  spread();
  let returns=0,coats=0,wave=0;
+ const cuts={m:new Map(),f:new Map()};
  for(const [i,p] of pop.entries()){
   if(!Object.is(where[i],p.n))assert(p.th===3&&!p.keep);
   if(p.th===3){
@@ -54,6 +56,10 @@ for(const mobile of [true,false]){
   warm(p,2);
   if(day!==p.wm){
    coats++;assert.equal(AV[p.am].g,AV[body].g);
+   if(body!==p.am){
+    const map=cuts[AV[body].g];
+    map.set(p.am,(map.get(p.am)||0)+1)
+   }
    for(const j of [5,6,7,14])assert.equal(day[j],p.wm[j]);
    assert.equal(p.wm[13],0)
   }
@@ -61,6 +67,12 @@ for(const mobile of [true,false]){
   assert.equal(p.am,body);assert.equal(p.wm,day);assert.equal(p.axm,hat)
  }
  assert(returns>before*.36&&returns<before*.92&&wave>returns*.60&&coats>0);
+ // A cyclic search of a mixed list of coats used to funnel most new
+ // outfits onto one or two mesh silhouettes in cold weather.
+ for(const [group,map] of Object.entries(cuts)){
+  const n=[...map.values()].reduce((x,y)=>x+y,0);
+  assert(n>50&&Math.max(...map.values())/n<(group==='m'?.26:.45),JSON.stringify([...map]));
+ }
  console.log(returns,'additional walkers,',coats,'cold-weather outfits tested');
  // A household must stay on Olympic Way in both wardrobes. On the ramp a
  // parent's distance along their path can legitimately be NaN (offRamp).
@@ -83,8 +95,15 @@ for(const mobile of [true,false]){
  for(const p of train){
   assert(!p.l&&!p.keep&&!p.nom&&p.th===2);
   assert(Number.isFinite(p.st+p.va+p.n+p.o)&&AV[p.am].cl[p.cm]);
-  if(p.ld)assert(Math.abs(p.n-p.ld.n-p.go)<1e-6)
+  if(p.ld){
+   assert(Math.abs(p.n-p.ld.n-p.go)<1e-6);
+   assert.equal(p.counter,p.ld.counter)
+  }
+  if(p.counter)assert(p.hm&&p.ho&&!p.rp)
  }
+ const north=train.filter(p=>p.counter);
+ assert(north.length>train.length*.035&&north.length<train.length*.21);
+ console.log(north.length,'arrivals walking against the main flow');
  // A child still in view prevents a switch for the entire family.
  const change=Function('AV','people','mobile',`
   let match=false,T=0;
@@ -107,6 +126,31 @@ for(const mobile of [true,false]){
  for(let i=0;i<100;i++)change(true);
  for(const p of allKids){assert.equal(p.mf,true);assert.equal(p.ld.mf,true)}
  for(const p of dayKids)assert.notEqual(p.kd,1);
+ // Check close pairs before people start to move, then in winter coats.
+ // Leave the family and the party intact while trying another portrait.
+ for(const weather of [0,2]){
+  let close=0,copies=0,hair=0;
+  for(const p of train){
+   warm(p,weather);
+   Object.assign(p,{a:p.am,mf:true,gx:p.om+.6*Math.sin(p.wi),gn:p.n});
+   claim(p,1)
+  }
+  for(let i=0;i<train.length;i++){
+   const p=train[i];
+   for(let j=0;j<i;j++){
+    const q=train[j];
+    if((p.gx-q.gx)**2+(p.gn-q.gn)**2>6.25)continue;
+    close++;
+    if(p.a!==q.a)continue;
+    if(p.wm[6]===q.wm[6])hair++;
+    if((p.wm[14]>>4)===(q.wm[14]>>4))copies++
+   }
+   claim(p,0)
+  }
+  assert.equal(PPL_SIG.size,0);
+  assert(close>100&&copies/close<.005&&hair/close<.035);
+  console.log({weather,close,copies,hair})
+ }
  console.log(dayKids.length,'day children,',train.length,'match arrivals, age switches together');
  console.log(mobile?'phone':'desktop',kids.length,'children',Math.min(...kids.map(p=>p.st)),Math.max(...kids.map(p=>p.st)));
 }
@@ -169,4 +213,37 @@ for(const hz of [30,60,120]){
  assert(Math.abs(parent.hy)<.02&&child.hy>.25);
  assert(parent.chat===0&&child.chat===0);
  console.log(hz,'fps, reciprocal gaze on both sides and rider priority ok');
+}
+// When the clock jumps past full time, the walking direction reverses for
+// whole groups. Motion filters must agree with the route on the first step.
+// Keep an on-camera family together until all members are out of sight.
+{
+ const fan=(x,more={})=>({gx:x,gn:551,gy:1,d0:100,ls:1.1,mf:true,
+  vis:1,ho:false,hm:false,yaw:-Math.PI/2,pa:-Math.PI/2,va:1.3,
+  vn:-1.3,mvn:-1.3,vx:0,mvx:0,...more});
+ const parent=fan(-11),child=fan(-12,{ld:parent,va:.92,vn:-.92,mvn:-.92});
+ const other=fan(-13),counter=fan(-14,{hm:true,ho:true,counter:1,yaw:Math.PI/2,vn:1.3,mvn:1.3});
+ const change=Function('people',`
+  const NP=people.length,SHOT_=false,match=true,mode='orbit',PPL_GR={t:0},
+   LFD={cut:false},camSees=x=>x===seen,noQueue=()=>{};
+  let tod=17,seen;
+  ${crowd.slice(crowd.indexOf('const OVER={'),crowd.indexOf('function crowdHead('))}
+  return (hour,cut,x)=>{tod=hour;LFD.cut=cut;seen=x;PPL_GR.t+=16;homeward()}
+ `)([parent,child,other,counter]);
+ const directed=(p,north)=>{
+  assert.equal(p.hm,north);
+  assert.equal(p.ho,north);
+  assert.equal(p.vn,north?p.va:-p.va);
+  assert.equal(p.mvn,p.vn);
+  assert(Math.sin(p.yaw)*p.vn>.8&&p.vx===0&&p.mvx===0)
+ };
+ change(21.15,false,child.gx);
+ directed(parent,false);directed(child,false);directed(other,true);directed(counter,true);
+ change(21.15,false);
+ directed(parent,true);directed(child,true);
+ change(14.2,true,parent.gx);
+ directed(parent,false);directed(child,false);directed(other,false);directed(counter,true);
+ change(21.15,true,parent.gx);
+ directed(parent,true);directed(child,true);directed(other,true);directed(counter,true);
+ console.log('Final whistle, whole parties turn out of view or at a cut');
 }

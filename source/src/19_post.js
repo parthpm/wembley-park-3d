@@ -64,7 +64,26 @@ vec2 r2=was(u,q);float q2=dz(r2);return goes(r2,q2)?r:like(q2,q)||q2>q?r2:r;}
 `}vec3 crisp(vec3 c){/* a camera's edge contrast, limited by what is already there so nothing rings */vec2 p=1./vec2(textureSize(tS,0));vec3 a=texture2D(tS,W+vec2(p.x,0.)).rgb,b=texture2D(tS,W-vec2(p.x,0.)).rgb,d=texture2D(tS,W+vec2(0.,p.y)).rgb,e=texture2D(tS,W-vec2(0.,p.y)).rgb;vec3 lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e)));if(!(dot(hi,hi)<1e6))return c;vec3 w=sqrt(clamp(min(lo,2.*c-lo)/max(hi,vec3(1e-4)),0.,1.));float k=-.105*dot(w,LW);return clamp((c+(a+b+d+e)*k)/(1.+4.*k),lo,hi);}
 ${EDGE_AA?`float el(vec3 c){float l=dot(c,LW);return l/(l+.35);}
 /* phones: the steps along an edge are smoothed here, once for the whole picture (after T. Lottes, FXAA): find which way the edge runs from the four corners, and mix along it */
-vec3 smoothE(){vec2 p=1./res;vec3 m=texture2D(tS,W).rgb;float a=el(texture2D(tS,W+p*vec2(-.5,-.5)).rgb),b=el(texture2D(tS,W+p*vec2(.5,-.5)).rgb),c=el(texture2D(tS,W+p*vec2(-.5,.5)).rgb),d=el(texture2D(tS,W+p*vec2(.5,.5)).rgb),o=el(m),lo=min(o,min(min(a,b),min(c,d))),hi=max(o,max(max(a,b),max(c,d)));if(!(hi-lo>max(.03,hi*.11)))return m;vec2 v=vec2((c+d)-(a+b),(a+c)-(b+d));v=clamp(v/(min(abs(v.x),abs(v.y))+max((a+b+c+d)*.03,.008)),-6.,6.)*p;vec3 q=min(texture2D(tS,W+v*-.1667).rgb,vec3(12.))+min(texture2D(tS,W+v*.1667).rgb,vec3(12.)),r=q*.25+(min(texture2D(tS,W-v*.5).rgb,vec3(12.))+min(texture2D(tS,W+v*.5).rgb,vec3(12.)))*.25;float l=el(r);return l<lo||l>hi?q*.5:r;}`:''}
+vec3 smoothE(){
+ vec2 p=1./res;
+ vec3 m=texture2D(tS,W).rgb;
+ float a=el(texture2D(tS,W+p*vec2(-.5,-.5)).rgb),b=el(texture2D(tS,W+p*vec2(.5,-.5)).rgb);
+ float c=el(texture2D(tS,W+p*vec2(-.5,.5)).rgb),d=el(texture2D(tS,W+p*vec2(.5,.5)).rgb);
+ float o=el(m),lo=min(o,min(min(a,b),min(c,d))),hi=max(o,max(max(a,b),max(c,d)));
+ float span=hi-lo,l=(a+b+c+d)*.25;
+ // The four existing bilinear samples enclose the centre. Restore
+ // small variations of luminance lost to filtering, fading the gain
+ // at black, around lamps and at high-contrast edges.
+ float detail=(o-l)*(.52-.48*smoothstep(.05,.21,span))*smoothstep(.001,.010,span);
+ float gain=1.+clamp(detail/(.068+o*(1.-o)),-.076,.082);
+ if(!(span>max(.03,hi*.11)))return m*gain;
+ vec2 v=vec2((c+d)-(a+b),(a+c)-(b+d));
+ v=clamp(v/(min(abs(v.x),abs(v.y))+max(l*.12,.008)),-6.,6.)*p;
+ vec3 q=.5*(min(texture2D(tS,W-v*.1667).rgb,vec3(12.))+min(texture2D(tS,W+v*.1667).rgb,vec3(12.)));
+ vec3 r=q*.5+(min(texture2D(tS,W-v*.5).rgb,vec3(12.))+min(texture2D(tS,W+v*.5).rgb,vec3(12.)))*.25;
+ float t=el(r);vec3 edge=t<lo||t>hi?q:r;
+ return mix(edge,m,.29-.25*smoothstep(.07,.22,span))*gain;
+}`:''}
 vec3 seen(){vec3 c=${EDGE_AA?'smoothE();if(true)return c;c=':''}crisp(${TOWNR.on?'cr(W)':'texture2D(tS,W).rgb'});if(mb<=0.)return c;float z0=texture2D(tZ,W).r,zl=.12/(1.-z0+1e-7),k=smoothstep(1.5,2.6,zl);if(k<=0.||sj.w>0.&&own(W,z0))return c;vec4 w=iVP*vec4(W*2.-1.,z0*2.-1.,1.);w/=w.w;vec4 q=pVP*w;if(q.w<=.1)return c;vec2 v=(W-(q.xy/q.w*.5+.5))*mb*k;float L=length(v*res);if(L<.7)return c;v*=min(1.,res.y*.022/L);float j=h(gl_FragCoord.xy+fract(t)*37.)-.5,s=1.;vec3 a=min(c,vec3(12.));for(int i=0;i<8;i++){vec2 u=W+v*((float(i)+.5+j)/8.-.5);float zu=texture2D(tZ,u).r,o=smoothstep(1.4,2.2,.12/(1.-zu+1e-7));if(sj.w>0.&&own(u,zu))o=0.;vec3 e=texture2D(tS,u).rgb;e=dot(e,e)<1e9?min(e,vec3(12.)):vec3(0.);a+=e*o;s+=o;}return a/s;}
 void main(){vec2 d=vUv-.5;W=vUv;${PHONE||!Q.has('between')?'':'G=vec2(0.);if(wp>0.)W=warp(vUv);'}if(abs(d.y)>.5-bar){gl_FragColor=vec4(0.,0.,0.,1.);return;}float r2=dot(d,d);vec3 c=seen();${PHONE||!Q.has('between')?'':'if(wp>0.&&dot(G,G)>0.)c=plain(vUv);'}if(!(dot(c,c)<1e9))c=vec3(0.);c=min(c,vec3(80.));float l0=dot(c,LW);
  vec2 gu=vG.xy/max(vG.z,1e-4)*.5+.5;vec3 b=texture2D(tB,gu).rgb,hl=texture2D(tH,gu).rgb;float z=.12/(1.-texture2D(tZ,W).r+1e-7),nz=1.-smoothstep(120.,600.,z);float e=ex*texture2D(tE,vec2(.5)).r;if(kA>0.){float a=mix(1.,texture2D(tA,W).r,kA*nz),su=smoothstep(.20,.75,l0*e);c*=mix(a,mix(a,1.,.6),su);} // corners darken in shade, much less where the sun reaches

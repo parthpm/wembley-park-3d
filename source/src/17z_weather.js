@@ -36,5 +36,13 @@ const LONDON=(()=>{
   const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
   return mode==='cine'?0:ease((elevation-30)/12)*(live?ease((50-live.cover)/40):+!match)
  }
- return {read,sun,blue,now:null,active:()=>LONDON.now&&mode!=='cine'?LONDON.now:null}
+ // Wind at the street uses the same sheltered speed as falling rain.
+ // Wind direction is where it comes from. In scene coordinates east
+ // is +x and south is +z. The gust amplitude is limited at high speeds.
+ function breeze(out,w,rain){
+  if(!w)return rain?out.set(-1,0,1.06):out.set(1,0,1);
+  const speed=Math.hypot(w.dx,w.dz);
+  return speed<.001?out.set(1,0,0):out.set(w.dx/speed,w.dz/speed,Math.min(1.7,speed*.46))
+ }
+ return {read,sun,blue,breeze,now:null,active:()=>LONDON.now&&mode!=='cine'?LONDON.now:null}
 })();

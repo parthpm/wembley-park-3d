@@ -23,13 +23,71 @@ flushTint('#1c1e20');
 { // Bobby Moore Bridge: deck edges read off the 1 m laser grid, a wide screen on either parapet, coloured light panels in the way under it
  /* the light panels' picture: 280 x 26 dots, drifting colour */const tDots=(()=>{const[c,g]=canv(1120,104);g.fillStyle='#5a4ab0';g.fillRect(0,0,1120,104);['#e2364e','#2b56e0','#f0ece6','#7d3fc8','#f08a34','#2f7de8','#d63a86','#f4e6d0','#3a3fd0','#e8582e','#8a55d8','#e9f0ff'].forEach((k,i)=>{for(const o of[-1120,0,1120]){const x=i*93+o+20,y=i%3*46,G=g.createRadialGradient(x,y,0,x,y,95);G.addColorStop(0,k);G.addColorStop(1,k+'00');g.fillStyle=G;g.fillRect(x-95,0,190,104)}});g.fillStyle='rgba(8,8,14,.62)';for(let i=0;i<1120;i+=4)g.fillRect(i,0,1,104);for(let i=0;i<104;i+=4)g.fillRect(0,i,1120,1);const t=tex(c);t.wrapS=THREE.RepeatWrapping;return t})();
  const y=bridgeY,tq=K('#8f8b83'),cc=K('#c4beb2'),fas=new Soup();
- // underpass: a smooth ceiling of pale metal panels with thin lines of light at a slant (At London 2025 821)
- {const c0=[-28,745],ax=.79,an=.61;for(let k=-7;k<=7;k++){const ox=c0[0]+ax*k*1.7,on=c0[1]+an*k*1.7,q=[];for(let t=-19;t<=19;t+=1){const x=ox-an*t,n=on+ax*t;if(inPoly(BQ,x,n)&&inPoly(BQ,x-an*.6,n+ax*.6)&&inPoly(BQ,x+an*.6,n-ax*.6))q.push([x,n])}if(q.length<4)continue;const a=q[0],b=q.at(-1),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),S_=(o,y0,y1,w,C_,S)=>{const f=(e,s,h)=>[e[0]+ax*(o+s*w),y(e[0],e[1])+h,-(e[1]+an*(o+s*w))];S.quad(f(a,-1,y1),f(b,-1,y1),f(b,-1,y0),f(a,-1,y0),C_);S.quad(f(a,1,y0),f(b,1,y0),f(b,1,y1),f(a,1,y1),C_);S.quad(f(a,-1,y0),f(b,-1,y0),f(b,1,y0),f(a,1,y0),C_)};S_(0,-1.5,-1.4,.851,K('#8d8c8a'),RINT);if(k%3===0){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];for(const e of[-1,1]){const f=(t,s)=>{const o=t*2.3,l=e*4.4+t*2+s*.035,x=m[0]+ax*o-an*l,n=m[1]+an*o+ax*l;return[x,y(x,n)-1.505,-n]};if([[-1,0],[1,0]].every(q=>{const p=f(...q);return inPoly(BQ,p[0],-p[2])}))RAIL_LIT.quad(f(-1,-1),f(1,-1),f(1,1),f(-1,1),K('#fff4e0'))}}}}decks.push({o:BQ,y:BRDG.top});
+ // Underpass, pale metal panels with diagonal lines of light (At London
+ // 2025 821). Both panels at a joint share the surveyed lip and grade.
+ // Stepping their lengths to whole metres left the edge of one exposed
+ // through the ceiling of its neighbour at the station mouth.
+ {
+  const ax=.79,an=.61,m=ax*ax+an*an;
+  const coords=chain=>chain.map(([x,n])=>[((x+28)*ax+(n-745)*an)/m,(-(x+28)*an+(n-745)*ax)/m]);
+  const east=coords(BRDG.E),west=coords(BRDG.W);
+  const end=(chain,u)=>{
+   for(let j=1;j<chain.length;j++){
+    const [a,l]=chain[j-1],[b,r]=chain[j];
+    if(u>=a&&u<=b)return lerp(l,r,(u-a)/(b-a));
+   }
+  };
+  const point=(u,t,h=0)=>{
+   const x=-28+ax*u-an*t,n=745+an*u+ax*t;
+   return[x,y(x,n)-1.50-h,-n];
+  };
+  const edge=u=>[point(u,end(east,u)),point(u,end(west,u))];
+  const dark=K('#666769'),paint=K('#8d8c8a'),warm=K('#fff4e0');
+  let a=edge(-12.75);
+  for(let k=-7;k<=7;k++){
+   const u=k*1.7,stop=u+.85;
+   // The actual edge bends in two places on each side.
+   const cuts=[...east,...west].map(p=>p[0]).filter(v=>v>u-.84&&v<stop-.01).sort((a,b)=>a-b);
+   cuts.push(k===7?stop:stop-.009);
+   for(const v of cuts){
+    const b=edge(v);
+    RINT.quad(a[0],a[1],b[1],b[0],paint);
+    a=b;
+   }
+   if(k!==7){
+    const b=edge(stop+.009);
+    RINT.quad(a[0],a[1],b[1],b[0],dark);
+    a=b;
+   }
+   if(k%3===0)for(const s of[-1,1]){
+    const t=.5*(end(east,u)+end(west,u))+s*4.4;
+    const lamp=(i,j)=>point(u+2.30*i,t+2*i+.035*j,.023);
+    RAIL_LIT.quad(lamp(-1,-1),lamp(1,-1),lamp(1,1),lamp(-1,1),warm);
+   }
+  }
+ }
+ decks.push({o:BQ,y:BRDG.top});
  /* railing on a concrete edge: the east side as far as the brick parapet, the west side as far as the steps' wall (both in 09i_b) */for(const[P,i]of[...BRDG.E.slice(0,BRDG.RE).map((p,i)=>[[p,BRDG.E[i+1]],i]),...BRDG.W.slice(0,5).map((p,i)=>[[BRDG.W[i+1],p],i+20])]){const[a,b]=(i===5?[NER.xy(NER.ue(NER.FW),NER.FW),P[1]]:P).map(p=>new THREE.Vector2(...p)),pa=y(a.x,a.y),pb=y(b.x,b.y),open=i===2||i===3||i>21&&i<25,f=(p,yy)=>[p.x,yy,-p.y],ga=hT(a.x,a.y)-1,gb=hT(b.x,b.y)-1;if(i===4||!open&&pa-ga<1.8&&pb-gb<1.8)continue;
   if(open)fas.quad(f(a,pa-1.45),f(b,pb-1.45),f(b,pb-.7),f(a,pa-.7),tq);else rWall(fas,a.x,a.y,b.x,b.y,(x,n)=>y(x,n)-.7,(x,n)=>hT(x,n)-1,K('#a39d91'),K('#8d877c'),.95);{const nx=(b.y-a.y)/Math.hypot(b.x-a.x,b.y-a.y),nn=-(b.x-a.x)/Math.hypot(b.x-a.x,b.y-a.y),o=(p,yy,q)=>[p.x+nx*q,yy,-p.y-nn*q];fas.quad(o(a,pa-.7,.1),o(b,pb-.7,.1),o(b,pb+.42,.1),o(a,pa+.42,.1),cc);fas.quad(o(a,pa+.42,.18),o(b,pb+.42,.18),o(b,pb+.52,.18),o(a,pa+.52,.18),K('#d6d1c5'));fas.quad(o(a,pa+.52,.18),o(b,pb+.52,.18),o(b,pb+.52,-.35),o(a,pa+.52,-.35),K('#d6d1c5'));fas.quad(o(a,pa+.42,.1),o(b,pb+.42,.1),o(b,pb+.42,.18),o(a,pa+.42,.18),K('#6e6a62'));fas.quad(o(b,pb,-.35),o(a,pa,-.35),o(a,pa+.52,-.35),o(b,pb+.52,-.35),cc)}
   tube(v(a.x,pa+1.45,a.y),v(b.x,pb+1.45,b.y),.05);const L=Math.hypot(b.x-a.x,b.y-a.y);tube(v(a.x,pa+.62,a.y),v(b.x,pb+.62,b.y),.03);for(let k=0,j=0;k<L;k+=.19,j++){const t=k/L,x=lerp(a.x,b.x,t),n=lerp(a.y,b.y,t),h=lerp(pa,pb,t),P=j%10===0;tube(v(x,h+.45,n),v(x,h+(P?1.55:1.45),n),P?.045:.011)}rSolid(a.x,a.y,b.x,b.y,.45,(pa+pb)/2);if(!open)rSolid(a.x,a.y,b.x,b.y,.3)}
  /* the screens (Brent Council, appendix 3 on the Bobby Moore Bridge screens): 20.912 x 2.443 m to Olympic Way, 26.313 x 2.607 m to the station. Here their dark boxes; the pictures are in 16c */
- for(const S of MOOREB){const P=(t,h,d)=>S.at(t,h,d),c=K('#0d0e10'),q=(...k)=>fas.quad(...k.map(z=>P(...z)),c),[u,w,l,h]=[S.t0,S.t0+S.L,S.lo,S.hi];q([u,l,.44],[w,l,.44],[w,h,.44],[u,h,.44]);q([u,l,.1],[w,l,.1],[w,l,.44],[u,l,.44]);q([u,h,.44],[w,h,.44],[w,h,.1],[u,h,.1]);q([u,l,.1],[u,l,.44],[u,h,.44],[u,h,.1]);q([w,l,.44],[w,l,.1],[w,h,.1],[w,h,.44])}
+ for(const S of MOOREB){
+  const P=(t,h,d)=>S.at(t,h,d),c=K('#0d0e10');
+  const q=(...k)=>fas.quad(...k.map(z=>P(...z)),c);
+  const [u,w,l,h]=[S.t0,S.t0+S.L,S.lo,S.hi];
+  q([u,l,.44],[w,l,.44],[w,h,.44],[u,h,.44]);
+  q([u,h,.44],[w,h,.44],[w,h,.1],[u,h,.1]);
+  q([u,l,.1],[u,l,.44],[u,h,.44],[u,h,.1]);
+  q([w,l,.44],[w,l,.1],[w,h,.1],[w,h,.44]);
+  // Silver lower return and rear closure. Six sections keep the screen
+  // tight to the lamps in 16c as the deck climbs.
+  const silver=K('#a8a7a3'),back=K('#83878a');
+  for(let i=0;i<6;i++){
+   const a=lerp(u,w,i/6),b=lerp(u,w,(i+1)/6);
+   fas.quad(P(a,l,.05),P(b,l,.05),P(b,l,.44),P(a,l,.44),silver);
+   fas.quad(P(b,l+.014,.05),P(a,l+.014,.05),P(a,l+.50,.05),P(b,l+.50,.05),back);
+  }
+ }
  /* the stair from Olympic Way up to Bridge Road (mapped, 12 m long, 3 m wide): three flights of nine with yellow nosings, a concrete wall on the uphill side, on the other a stepped wall whose tiles are in 16c */
  {const X=MSTAIR.x,sx=MSTAIR.st,c=K('#3f3d39'),t_=K('#8b867d');sx.forEach(([n0,n1,h],i)=>{fas.box(X,(n0+n1)/2,.2,3,n1-n0,h-.2,0,i%9===8?t_:c);fas.box(X,n0+.02,h-.03,2.9,.05,.035,0,i%9%8?K('#b8943a'):K('#cbc7bb')/* the first and last edge of a flight are pale */)});
   const W=MSTAIR.wall;for(let i=1;i<W.length;i++){const[a,p]=W[i-1],[b,r]=W[i],f=(x,h,n)=>[x,h,-n],x0=X+1.5,x1=x0+.3,cw=K('#6f7a84'),tp=K('#9d988c');fas.quad(f(x1,.2,a),f(x1,.2,b),f(x1,r,b),f(x1,p,a),cw);fas.quad(f(x0,.2,b),f(x0,.2,a),f(x0,p,a),f(x0,r,b),c);fas.quad(f(x0-.03,p,a),f(x1+.04,p,a),f(x1+.04,r,b),f(x0-.03,r,b),tp)}

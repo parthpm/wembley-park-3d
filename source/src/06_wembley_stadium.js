@@ -190,6 +190,14 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  vec3 td=vec3(dot(-Vv,Tn),-Vv.y,max(dot(Vv,N0),.08));vec2 q=vec2(vU.x,vU.y)+td.xy/td.z*3.2,fw2=fwidth(q)+1e-4;float fl=(q.y-20.8)/6.9,sl=smoothstep(.055+fw2.y/6.9,.045,abs(fract(fl)-.5)),co=smoothstep(.055+fw2.x/9.6,.045,abs(fract(q.x/9.6)-.5)),ln=smoothstep(.03+fw2.y/6.9,.0,abs(fract(fl+.07)-.5))*step(.35,fract(q.x/2.4+.2*floor(fl)));
  float upk=mix(.55,1.,smoothstep(0.,1.,fract(fl+.5)));vec3 inn=vec3(.012,.018,.022)*upk*(.7+.6*h21(vec2(floor(q.x/9.6),floor(fl))));inn=mix(inn,vec3(.085,.092,.092),sl*.8);inn=mix(inn,vec3(.11,.115,.11),co*.6*(1.-sl));vec3 bg=inn*(uAmb*1.5+uSunC*.04);bg+=vec3(1.,.93,.78)*ln*.03*dy;if(uNight>.01){float yf=fract(fl+.5)*6.9,rm=h21(vec2(floor(q.x/9.6)+.5,floor(fl+.5)+7.)),pw=q.x/1.15,pr=h21(vec2(floor(pw),floor(fl+.5)));vec2 l1=vec2((fract(q.x/1.6)-.5)*1.6,yf-6.35),l2=vec2((fract(q.x/1.25+.4)-.5)*1.25,yf-5.75);float lw=max(fw2.x,fw2.y),lk=min(1.,.03/(lw*lw+.03));
  vec3 nb=vec3(1.,.84,.56)*(.05+.21*rm*rm+.06*vn(vec2(q.x*.4,yf*.5)))*(.45+.55*yf/6.9);nb=mix(nb,vec3(.23,.20,.15),sl*.8);nb=mix(nb,vec3(.34,.30,.22)*(.5+.5*rm),co*.75*(1.-sl));float pg=vn(vec2(floor(pw)*.31,floor(fl+.5)*9.+3.)),p2=fract(pr*17.3),p3=fract(pr*41.7);vec2 fp=vec2((fract(pw)-.5)*1.15+(p2-.5)*.75,yf-.38);fp.x+=(p2-.5)*.8*max(fp.y-.95,0.)*step(.45,p3);nb*=1.-mix(.45,.9,p2)*step(mix(.95,.22,smoothstep(.45,.66,pg)),pr)*step(28.7,vU.y)*step(0.,fp.y)*sil_(fp,1.50+.36*p3,lw*.5);
+ // From Olympic Way most of the outside gallery reads as dark glass.
+ // Keep the point lights, a few active bays and the screens behind it.
+ // The sales desks and the inner lobby are a different depth of room.
+ if(k0){
+  float litBay=smoothstep(.72,.99,rm);
+  float lobby=mix(.151,.33,uMatch)+.23*litBay;
+  nb*=vec3(.72,.94,1.16)*lobby*(.78+.32*ph);
+ }
  bg+=uNight*(nb+vec3(1.,.94,.80)*(smoothstep(.13+lw,.05,length(l1))*1.5+smoothstep(.10+lw,.04,length(l2))*.7)*lk*(.4+.6*rm));}if(!k3)bg=bg*mix(1.,.25+.5*ph,dy)+uAmb*.07*dy*step(.86,h21(pi+17.));
  if(k2){
   // The lit ceiling is inside the top storey. Its rows recede into
@@ -371,8 +379,8 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
      // high cloud. Counter the loss of contrast when blending partial
      // coverage into the HDR sky before the eye response is applied.
      float grey=uSK.w*(1.-uNight);
-     light*=1.-.835*grey;
-     coverage/=1.-.56*grey*(1.-coverage);
+     light*=1.-.906*grey;
+     coverage/=1.-.58*grey*(1.-coverage);
      float wash=max(0.,dot(N,normalize(vIn+1e-4)));
      light+=vec3(.915,.97,1.)*uArch*(1.-stay)*(.15+1.65*wash)*(.61+1.71*vWidth.z*vWidth.z);
     }

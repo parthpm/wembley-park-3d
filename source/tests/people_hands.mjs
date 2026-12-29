@@ -31,8 +31,13 @@ function fixture(LITE){
   'AV.forEach((a,i)=>a.hg=PD.av[i].hg);',
   part(crowd,' for(const a of AV){a.hb=','\n'),
   part(crowd,'const PR_=','\n'),
+  part(crowd,'const FLATX=','function kit('),
+  part(crowd,'function handUp(','// weight on one leg'),
+  part(crowd,'function handIn(','/* how much further back'),
+  'const KIT={um:[0]},T=0;let out;function kit(set,k,c,sx,sy){out={p:_kp.clone(),s:new V3(0,1,0).applyQuaternion(_kq),sy}}',
+  'const rain=(A,p,h)=>{umbrellaArm(1,h);carry(A,PZ.a,-1,0,0,0,-Math.PI/2,p.sc,[0,0,0,0,0,0,0,h],p);return out};',
   part(crowd,'const JOIN=','const SUNNY=').replace('return{attach,begin,flush,arm}','return{attach,begin,flush,arm,texels}'),
-  'return {PB,JOIN,tB,PR_}}'
+  'return {PB,JOIN,tB,PR_,rain}}'
  ].join('\n');
  const globals={LITE,PD,PZ_,BO,BONEK,THREE,V3,AV,PST,PZ,PPL_GR,MV,people,clamp,lerp,sst};
  const api=Function(...Object.keys(globals),code)(...Object.values(globals));
@@ -40,7 +45,7 @@ function fixture(LITE){
 }
 
 for(const lite of [true,false]){
- const {PD,PB,AV,JOIN,tB,PPL_GR:G,MV,PST,PZ,PR_}=fixture(lite);
+ const ready=fixture(lite),{PD,PB,AV,JOIN,tB,PPL_GR:G,MV,PST,PZ,PR_,rain}=ready;
  const {top,W,TB}=PB.links,hf=THREE.DataUtils.fromHalfFloat;
  assert.equal(tB.image.height,top+BONEK.links);
  assert.equal(tB.image.data.length,tB.image.height*W*4);
@@ -135,4 +140,88 @@ for(const lite of [true,false]){
   palmMm:[.5,.9,.95,.99,1].map(q=>mm(gaps[Math.floor((gaps.length-1)*q)]))});
  assert.ok(worstBone<.002&&worstTurn<.002);
  assert.ok(gaps.length>10000&&gaps.at(-1)<.002)
+ // Looking down Olympic Way, the shaft should pass beside the head.
+ // A fixed tilt put the shaft across a short person's eyes. A rear
+ // view then hid the entire shaft and the canopy appeared unattached.
+ const lateral=[];
+ for(const a of adults)for(const k of ['wd','dr'])for(let i=0;i<31;i++){
+  const A=AV[a],c=A.cl[k],ph=i/31*c.n,sc=.95+(a*2.67%1)*.1;
+  PZ.a=c.f0+Math.floor(ph);PZ.b=c.f0+(Math.floor(ph)+1)%c.n;PZ.f=ph%1;
+  Object.assign(PST,{l:0,S:A.hg.S,h:0,I:0,tw:0,sz:0,g:0,A:0,L:0,R:0,W:0,N:0});
+  const {p,s,sy}=rain(A,{sc,v:1,ph},i*.761%1);
+  const tip=p.clone().addScaledVector(s,sy*.856),head=A.hg.top*sc;
+  const eye=p.clone().addScaledVector(s,(head-.11-p.y)/s.y);
+  assert(tip.y-head>.13&&tip.y-head<.31&&Math.hypot(tip.x,tip.z)<.25);
+  assert(eye.z>.13&&eye.x<-.08);
+  lateral.push(-eye.x)
+ }
+ lateral.sort((a,b)=>a-b);
+ console.log(lite?'phone':'desktop',lateral.length,'umbrella poses, median offset',mm(lateral[lateral.length>>1]),'mm')
+ if(!lite)await checkScene(ready)
+}
+
+// Exercise shared pose slots with live clips. A distant actor can repeat a
+// sample when its row is untouched. The palms still have to follow its root.
+// c2w=1 exercises the full walk cycle. c2w=.6 exercises both sampled clips.
+async function checkScene(globals){
+ const {AV,PD,PPL_GR:G,tB}=globals,w={};
+ Function('window',read('data/life.js'))(w);
+ const units=part(read('source/src/00a_town.js'),'const NUMS=',' // steps along').trimEnd().replace(/,$/,';');
+ const NUMS=Function(units+'return NUMS')();
+ const source=read('source/src/17f_l1_pose.js');
+ // Use the same actor constructor that bakes fixed poses, in a mock renderer.
+ const setup=source.slice(source.indexOf('const LPOSE='))
+  .replace('return{CL,solve,bake','return{make,CL,solve,bake')
+  .replace(' function bake(',[
+   'function make(ai,o){const hd=[newHand(),newHand()];',
+   part(source,'  const a={a:ai,sc:1,x:0,n:0','  if(!solve(a,'),'return a}',
+   ' function bake('
+  ].join('\n'));
+ AV[0].M.push({material:{onBeforeCompile(s){s.uniforms.tB={value:tB}}}});
+ const env={SCN:{dbg:false},...globals,LDATA:w.WLIFE,NUMS,WPPL:PD.av,SLO:{on:false},
+  bytes:s=>Uint8Array.from(Buffer.from(s,'base64')),renderer:{initTexture(){},getContext(){return{}}},GY:()=>0};
+ const code=['return (async()=>{let T=0;',part(crowd,'function crowdDue(','\n'),setup,
+  'return {...LPOSE,tick:t=>T=t}})()'].join('\n');
+ const {make,CL,solve,begin,tick}=await Function(...Object.keys(env),code)(...Object.values(env));
+ function actor(i,weight){
+  const a=make(i,{c:'i1',p:.1}),c=CL[AV[i].g];
+  Object.assign(a,{c2:c.w1,c2w:weight,free:false,flat:false,hy:0,eye:null,ls:0,spd:weight*c.w1.st/c.w1.dur});
+  if(weight===.6)Object.assign(a,{u:c.tx,uw:.73,um:2});
+  return a
+ }
+ function pose(a,t,dt,period){
+  Object.assign(a,{x:t*a.spd,cp:t/a.c.dur,c2p:t/a.c2.dur,nod:.23*Math.sin(t*3),tw:.16*Math.cos(t*4.3),up:t*.40});
+  assert.ok(solve(a,dt,period));
+  const A=AV[a.a],v=A.bp.subarray(a.fa*49,a.fa*49+49);
+  assert.ok(v.every(Number.isFinite)&&v[19]>1.1);
+  for(const h of a.hd)assert.ok(Number.isFinite(h.kx+h.ky+h.kn));
+  return v[19]
+ }
+ let repeats=0,samples=0;
+ for(const hz of [30,60,120])for(const period of [0,2,3,4,6]){
+  const actors=[actor(0,0),actor(16,.6),actor(5,1)],dt=1/hz;
+  for(let i=0;i<hz*2;i++){
+   const t=i*dt;begin();G.t++;tick(t);
+   for(const a of actors){
+    const oldPalm=a.hd[0].kx-a.x,h=pose(a,t,dt,period);
+    if(i&&a.h===h&&period){
+     repeats++;
+     assert.ok(Math.abs(a.hd[0].kx-a.x-oldPalm)<1e-5,'a held frame left its prop behind')
+    }
+    samples++;a.h=h
+   }
+  }
+ }
+ assert.ok(repeats>samples*.24&&repeats<samples*.75);
+ // Reuse the same column, then bring back a previous owner. No avatar
+ // may inherit the old pose, including after a skipped visibility frame.
+ const a=actor(0,1),b=actor(8,1),seen=new Map();
+ assert.equal(AV[a.a].lv.col,AV[b.a].lv.col);
+ for(const [i,q] of [a,b,a,null,a].entries()){
+  begin();G.t++;tick(i/60);
+  if(!q)continue;
+  const h=pose(q,i/60,1/60,6);
+  assert.notEqual(seen.get(q),h);seen.set(q,h)
+ }
+ console.log({samples,repeats})
 }

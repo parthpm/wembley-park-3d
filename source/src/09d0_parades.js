@@ -132,6 +132,32 @@
   g.box(jx+.43,ex-.43,.06,.53,15.23,17.46,metal,1);
   g.box(jx+.43,ex-.43,.03,.56,15.34,15.48,K('#9a9b95'),1);
   g.box(jx+.43,ex-.43,.07,.52,17.37,17.54,FR,1);
+  // Over the gate, the gallery is open behind the glass. The white
+  // panel and its deep projecting sill sit above that second opening.
+  const l=jx+.423,r=ex-.423,d=-2.16,shadow=K('#232629');
+  g.slope(l,r,.54,17.56,d,17.56,LV);
+  g.side(l,.10,l,d,17.53,20.91,9,metal);
+  g.side(r,d,r,.10,17.53,20.91,9,metal);
+  g.face(l,r,d,17.53,20.92,9,shadow);
+  g.slope(l,r,d,20.90,.22,20.90,K('#b7b4ad'));
+  g.box(l-.05,r+.05,.0,.215,20.90,26.24,K('#32373b'),1);
+  g.box(l+.74,r-.74,.19,.925,21.25,21.53,FR,1);
+  const w0=(r-l-1.51)/10;
+  for(let k=0;k<10;k++){
+   const m=l+.75+w0*k;
+   g.face(m+.012,m+w0,.23,21.53,25.70,9,K(k%3?'#d0d3d2':'#caccce'));
+  }
+  for(const s of[l+.97,l+3.31,r-3.31,r-.97])g.box(s-.065,s+.065,-.72,-.59,20.88,20.91,K('#ede5d6'),1);
+  const a=ex+.465,b=a+6.16;
+  for(let k=0;k<4;k++){
+   const v=lerp(a,b,k/4);
+   for(const [y0,y1] of [[15.62,17.17],[17.51,19.87],[19.96,20.85]]){
+    g.face(v,v+1.49,.292,y0,y1,2,FR,GLS,{ww:.98,wh:.978,H:99,seed:.61+k*.05});
+   }
+   g.box(v-.03,v+.02,.274,.35,15.62,20.91,FR);
+  }
+  for(const h of [15.56,17.39,19.92,20.90])g.box(a,b,.22,.363,h-.042,h+.045,FR);
+  g.box(a,b,.21,.49,17.18,17.51,metal,1);
  }
  const n=Math.round(L/6.3),w=L/n;for(let i=OUT_PASS?1:0;i<n;i++){const u0=i*w,u1=u0+w,mx=A[0]+ux*(u0+w/2),mn=A[1]+un*(u0+w/2),gy=hT(mx+nx*.8,mn+nn*.8),f_=BNEAR(mx,mn),f={part:(P,N,ty,a,b,w,h,o={})=>f_.part(P,N,ty,a,b,w,h,ty===2?o:{...o,v0:(o.v0||0)+Math.max(0,P[0][1]-gy)})},g=BAT(f,A[0]+nx*.13,A[1]+nn*.13,ux,un,0),hit=(a,b,y0,y)=>busy.some(q=>b>q[0]&&a<q[1]&&y>q[2]&&y0<q[3]),corner=u0>L-13;
   // the wall behind everything

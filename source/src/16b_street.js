@@ -84,9 +84,10 @@ const decalMat=()=>{const m=M(0xffffff,.6,0,{transparent:true,depthWrite:false,p
   bend=(p,q)=>{let m=0;for(const o of[0,.5,1])for(const a of[.25,.5,.75]){const y=(e,k)=>hG(e.x+e.nx*k,e.n+e.nn*k),k0=lerp(.15,p.wd,o),k1=lerp(.15,q.wd,o);m=Math.max(m,Math.abs(hG(lerp(p.x+p.nx*k0,q.x+q.nx*k1,a),lerp(p.n+p.nn*k0,q.n+q.nn*k1,a))-lerp(y(p,k0),y(q,k1),a)))}return m},
   mid=(p,q,a)=>{const e={cr:lerp(p.cr,q.cr,a),ck:p.ck};for(const k of['x','n','nx','nn','s','wd','sk','h'])e[k]=lerp(p[k],q[k],a);return e};
  const kerb=c0=>{
-  // even out the grid steps, then space points by curvature
-  let P=c0.map(p=>[p[0],p[1]]);for(let r=0;r<2;r++)P=P.map((p,i)=>{const a=P[i-1]||(c0.loop?P[P.length-2]:null),b=P[i+1]||(c0.loop?P[1]:null);return a&&b?[p[0]*.5+(a[0]+b[0])*.25,p[1]*.5+(a[1]+b[1])*.25]:p});
-  const Q=[P[0]];let acc=0,la=null;for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dn=P[i][1]-P[i-1][1];acc+=Math.hypot(dx,dn);if(acc<=.42&&i<P.length-1)continue;const a=Math.atan2(dn,dx);if(acc>2.4||i===P.length-1||la!==null&&Math.abs(Math.atan2(Math.sin(a-la),Math.cos(a-la)))>.065){Q.push(P[i]);acc=0;la=a}}if(Q.length<4)return;
+  // Smoothed and spaced along the kerb by roadField. Keep full
+  // precision even at distant road junctions.
+  const Q=[],A=c0.p;if(A.length<8)return;
+  for(let i=0;i<A.length;i+=2)Q.push([A[i],A[i+1]]);
   // outward side, from the field itself
   const m=Q.length>>1,mx=Q[m],my=Q[m-1],dl=Math.hypot(mx[0]-my[0],mx[1]-my[1])||1,tx=(mx[0]-my[0])/dl,tn=(mx[1]-my[1])/dl,sg=roadD(mx[0]-tn*.8,mx[1]+tx*.8)>roadD(mx[0]+tn*.8,mx[1]-tx*.8)?1:-1;
   let S=0;const E=Q.map((p,i)=>{const a=Q[i-1]||(c0.loop?Q[Q.length-2]:p),b=Q[i+1]||(c0.loop?Q[1]:p);let u=b[0]-a[0],w=b[1]-a[1];const l=Math.hypot(u,w)||1;u/=l;w/=l;if(i)S+=Math.hypot(p[0]-Q[i-1][0],p[1]-Q[i-1][1]);const nx=-w*sg,nn=u*sg,[x,n]=p,md=mainD(x,n);

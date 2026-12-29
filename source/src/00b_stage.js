@@ -14,7 +14,11 @@ const SLO={/* files of the second part, and how many of them are built */sum:1,m
  file(f,part,required=true){if(this.skip(f))return Promise.resolve(false);/* somebody asked the browser to save data: what stands in for these stays */f=KEEP.pick(f,part);return this.need[f]||(this.need[f]=(async()=>{const until=performance.now()+30000;let ok=await KEEP.run(f);for(let i=0;!ok&&required&&!window.PLAY&&i<7&&performance.now()<until;i++){await SLO.retry(4000);ok=await KEEP.run(f)}if(!ok)delete this.need[f];return ok})())},
  /* a file somebody cannot do without */async must(f,part){if(!await this.file(f,part))throw Error(f+' is not to be had now')},
  // called at the end of every frame: carry on building until this frame's share is used up
- pump(ms){const g=this.go;if(!g.length)return;this.go=[];this.t0=performance.now();this.end=this.t0+ms;for(const f of g)f()}};
+ pump(ms){const g=this.go;if(!g.length||SLO.stopped())return;this.go=[];this.t0=performance.now();this.end=this.t0+ms;for(const f of g)f()}};
+/* Timers can wake the queue after the browser has restored an empty
+   context, even though the animation loop is already stopped. HAND
+   exists by the first frame. An earlier loss sets STOPPED in page.html. */
+SLO.stopped=()=>window.STOPPED||(window.PLAY||window.RIDE)&&HAND.lost;
 /* how long a frame may build on: what is left of it once the page has done its own work, and little when the last one came late. A place you are about to reach may ask for more */
 SLO.share=(used,frame,late)=>{if(SLO.rush)return 26;
  // The emergency handover can precede a completed build. Do not pin
@@ -25,7 +29,7 @@ SLO.share=(used,frame,late)=>{if(SLO.rush)return 26;
 const breathe=async at=>{const s=_s,d=performance.now()-SLO.t0;if(d>45)SLO.slow.push([at,Math.round(d)]);await new Promise(r=>SLO.go.push(r));_s=s;SLO.at=at};
 /* After play starts the next visible frame resumes the queue. A phone put away
    mid-build need not keep making shapes or polling the card on a timer. */
-addEventListener('visibilitychange',()=>{const f=()=>{if(document.hidden&&SLO.on&&!(PHONE&&window.PLAY)){SLO.beat();SLO.pump(120);setTimeout(f,0)}};f()});
+addEventListener('visibilitychange',()=>{const f=()=>{if(document.hidden&&SLO.on&&!SLO.stopped()&&!(PHONE&&window.PLAY)){SLO.beat();SLO.pump(120);setTimeout(f,0)}};f()});
 // a surface already on show that later work repaints: change a twin, and swap it in once it is compiled
 const lateMat=o=>{const m=o.material;if(!SLO.on)return m;let c=SLO.swap.get(m);if(!c){const u=m.userData;m.userData={};c=m.clone();m.userData=c.userData=u;if(Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;}SLO.swap.set(m,c)}return c};
 /* shared by both parts: empty until the second part fills them */
@@ -74,13 +78,21 @@ SLO.moved=0;SLO.rested=(ms=1500)=>performance.now()-SLO.moved>ms;
 /* may a new program have its first draw now? The picture waits for it, 50 to 130 ms. Behind the film or a transition, and while the bike stands: yes. While riding one at a time, a second apart, not while turning
    or braking, unless it has waited long */
 SLO.may=()=>{if(!window.PLAY||HOLD.on||SLO.win||SLO.rush||document.hidden||SLO.rested())return true;const t=performance.now()-(SLO.wt||0);return t>1000&&(mode!=='ride'||t>5000||!rin.brake&&Math.abs(rin.s)<.15&&Math.abs(bk.lean)<.06)};
-SLO.show=()=>{if(!SLO.on)return;let L=SLO.q.splice(0).filter(q=>q.parent);if(LITE&&!window.READY){/* inside also: the grass and the screens, which stand in the scene by themselves; first, for a drone looks down on them. And rain, on a dry day: a program for what nobody sees */const w=o=>{if(o===rain)return wx!=='rain';for(;o;o=o.parent)if(o===BOWL||o.userData.inside)return true;return false};SLO.inner.push(...L.filter(w).sort((a,b)=>(b.userData.inside|0)-(a.userData.inside|0)));L=L.filter(q=>!w(q))}const W=new Map(SLO.swap);SLO.swap.clear();/* the shop signs and the balconies by themselves and first: three small programs. Among the others they came when the last of all was ready, just before the ride or half a second into it, and the fronts beside you stood there without a name */const F=L.filter(q=>q.userData.soon===2);if(F.length)L=L.filter(q=>q.userData.soon!==2);/* the match somebody waits for (TEAM_.first) does not queue: what is being shown stands still meanwhile */if(SLO.ahead)return SLO.show_([...F,...L],W).catch(e=>{console.error('show',e);[...F,...L].forEach(q=>q.userData.show?.())});return SLO.last=(SLO.last||Promise.resolve()).then(()=>F.length?SLO.show_(F,new Map()):0).then(()=>SLO.show_(L,W)).catch(e=>{console.error('show',e);L.forEach(q=>q.userData.show?.())})};
+SLO.show=()=>{if(!SLO.on)return;let L=SLO.q.splice(0).filter(q=>q.parent);if(LITE&&!window.READY){/* inside also: the grass and the screens, which stand in the scene by themselves; first, for a drone looks down on them. And rain, on a dry day: a program for what nobody sees */const w=o=>{if(o===rain)return wx!=='rain';for(;o;o=o.parent)if(o===BOWL||o.userData.inside)return true;return false};SLO.inner.push(...L.filter(w).sort((a,b)=>(b.userData.inside|0)-(a.userData.inside|0)));L=L.filter(q=>!w(q))}const W=new Map(SLO.swap);SLO.swap.clear();/* the shop signs and the balconies by themselves and first: three small programs. Among the others they came when the last of all was ready, just before the ride or half a second into it, and the fronts beside you stood there without a name */const F=L.filter(q=>q.userData.soon===2);if(F.length)L=L.filter(q=>q.userData.soon!==2);
+ // Release both the priority shopfronts and the rest if preparation
+ // failed. Objects already on show no longer have a show callback.
+ const recover=e=>{console.error('show',e);for(const q of [...F,...L])q.userData.show?.()};
+ /* the match somebody waits for (TEAM_.first) does not queue: what is being shown stands still meanwhile */
+ if(SLO.ahead)return SLO.show_([...F,...L],W).catch(recover);
+ return SLO.last=(SLO.last||Promise.resolve()).then(()=>F.length?SLO.show_(F,new Map()):0)
+  .then(()=>SLO.show_(L,W)).catch(recover)
+};
 const rest=()=>new Promise(r=>SLO.go.unshift(r));
 // frames(n): when n more pictures have been drawn. fill: the card is busy with a program and no picture can come, but the page is free: build on until the card is done
 SLO.bt=[];SLO.beat=()=>{if(window.PLAY&&(HOLD.on||!window.RIDE||!SLO.calm()||mode==='ride'&&(rin.f||rin.s)))SLO.moved=performance.now();const L=SLO.bt;if(!L.length)return;SLO.bt=[];for(const f of L)f()};const frames=async n=>{while(n-->0)await new Promise(r=>SLO.bt.push(r))};
-SLO.fill=()=>{const t0=performance.now(),gl=renderer.getContext();let go=true;SLO.bt.push(()=>{go=false});const f=()=>{if(!go||!PRE.fence||performance.now()-t0>600||PHONE&&document.hidden&&window.PLAY)return;SLO.pump(7);setTimeout(f,0)};setTimeout(f,0)};
+SLO.fill=()=>{const t0=performance.now(),gl=renderer.getContext();let go=true;SLO.bt.push(()=>{go=false});const f=()=>{if(!go||!PRE.fence||SLO.stopped()||performance.now()-t0>600||PHONE&&document.hidden&&window.PLAY)return;SLO.pump(7);setTimeout(f,0)};setTimeout(f,0)};
 const slog=Q.has('log')?(k,q)=>{(SLO.log||(SLO.log=[])).push([Math.round(performance.now()),k,q?.userData?.x||q?.type||q?.name||'',q?.geometry?.attributes.position?.count||q?.image?.width||0,q?.count||0])}:()=>{};
-SLO.show_=async(L,W)=>{const pri=SLO.ahead,P=async()=>{while(SLO.ahead&&!pri)await frames(1);if(SLO.end<performance.now())await rest()};
+SLO.show_=async(L,W)=>{const pri=SLO.ahead,P=async()=>{while(SLO.ahead&&!pri)await frames(1);if(SLO.stopped()||SLO.end<performance.now())await rest()};
  const at=q=>{const g=q.geometry;if(!g||q.isInstancedMesh||q.isBatchedMesh)return q.position;if(!g.boundingSphere)g.computeBoundingSphere();return g.boundingSphere.center},far=new Map();for(const q of L){far.set(q,at(q).distanceTo(cam.position));await P()}L.sort((a,b)=>(b.userData.soon|0)-(a.userData.soon|0)||far.get(a)-far.get(b));
  /* Only a few programs are ordered at a time: seventy at once took every core for two seconds, and the browser, which has programs of its own to build for the page round the picture, stood still as long.
 turn(): the first draw of what is ready (PRE.draw, one empty triangle each: the card makes a program final then, and the picture waits for it, 50 to 130 ms). Only when nothing is being
@@ -106,12 +118,53 @@ turn(): the first draw of what is ready (PRE.draw, one empty triangle each: the 
  for(const q of L)if(q.parent&&q.parent!==scene){await SLO.warm(q);await P()}};
 /* A large picture goes to the card in strips, one a frame: unpacked beside the page (createImageBitmap), so that sending a strip is only a copy. In one piece it stopped the page for up to 50 ms.
    The library makes the room for it (dataReady false) and keeps its books; phones have smaller pictures and their own way (PIC) */
-SLO.send=async t=>{const i=t.image,w=i?.width,h=i?.height,o=()=>renderer.initTexture(t);if(!SLO.on||LITE||!t.isTexture||t.isDataTexture||t.isCubeTexture||t.isData3DTexture||t.isDataArrayTexture||t.isCompressedTexture||t.mipmaps?.length||!(w*h>5e5)||t.format!==THREE.RGBAFormat||t.type!==THREE.UnsignedByteType||w>renderer.capabilities.maxTextureSize||h>renderer.capabilities.maxTextureSize||i.data||typeof createImageBitmap==='undefined')return o();
- const p=renderer.properties.get(t);if(p.__webglInit)return o();const bit=typeof ImageBitmap!=='undefined'&&i instanceof ImageBitmap,img=i instanceof HTMLImageElement,up=t.onUpdate,gl=renderer.getContext(),S=Math.ceil(h/Math.ceil(w*h/6e5)),opt={premultiplyAlpha:t.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none',...(t.flipY&&!bit?{imageOrientation:'flipY'}:{})};let all=i,first,turned=bit;
- try{if(img){/* unpacked once, beside the page */all=await createImageBitmap(await(await fetch(i.src)).blob(),opt);turned=true}first=await createImageBitmap(all,0,0,w,Math.min(S,h),turned?{premultiplyAlpha:opt.premultiplyAlpha,colorSpaceConversion:'none'}:opt)}catch{return o()}
- t.onUpdate=null;t.source.dataReady=false;try{o()}finally{t.source.dataReady=true}
- for(let y=0;y<h;y+=S){const k=Math.min(S,h-y),b=y?await createImageBitmap(all,0,y,w,k,turned?{premultiplyAlpha:opt.premultiplyAlpha,colorSpaceConversion:'none'}:opt):first;renderer.state.bindTexture(gl.TEXTURE_2D,p.__webglTexture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texSubImage2D(gl.TEXTURE_2D,0,0,t.flipY&&!turned?h-y-k:y,gl.RGBA,gl.UNSIGNED_BYTE,b);b.close();if(y+S<h)await frames(1)}if(all!==i)all.close();
- if(t.generateMipmaps){renderer.state.bindTexture(gl.TEXTURE_2D,p.__webglTexture);gl.generateMipmap(gl.TEXTURE_2D)}renderer.state.unbindTexture();t.onUpdate=up;up?.(t)};
+SLO.send=async t=>{
+ const i=t.image,w=i?.width,h=i?.height,lost=SLO.stopped,
+  direct=()=>{if(!lost())renderer.initTexture(t)};
+ if(lost())return;
+ if(!SLO.on||LITE||!t.isTexture||t.isDataTexture||t.isCubeTexture||t.isData3DTexture||t.isDataArrayTexture||t.isCompressedTexture||t.mipmaps?.length||!(w*h>5e5)||t.format!==THREE.RGBAFormat||t.type!==THREE.UnsignedByteType||w>renderer.capabilities.maxTextureSize||h>renderer.capabilities.maxTextureSize||i.data||typeof createImageBitmap==='undefined')return direct();
+ const p=renderer.properties.get(t);if(p.__webglInit)return direct();
+ const bit=typeof ImageBitmap!=='undefined'&&i instanceof ImageBitmap,img=i instanceof HTMLImageElement,
+  up=t.onUpdate,gl=renderer.getContext(),S=Math.ceil(h/Math.ceil(w*h/6e5)),
+  plain={premultiplyAlpha:t.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'},
+  opt=t.flipY&&!bit?{...plain,imageOrientation:'flipY'}:plain,turned=bit||img;
+ let all=i,allocated=false,retry=false;
+ if(img)try{all=await createImageBitmap(await(await fetch(i.src)).blob(),opt)}catch{return direct()}
+ try{
+  for(let y=0;y<h;y+=S){
+   if(lost())return;
+   const k=Math.min(S,h-y);let b;
+   try{b=await createImageBitmap(all,0,y,w,k,turned?plain:opt)}
+   catch{retry=true;break}
+   try{
+    if(lost())return;
+    if(!y){
+     t.onUpdate=null;t.source.dataReady=false;
+     try{renderer.initTexture(t);allocated=true}finally{t.source.dataReady=true}
+    }
+    renderer.state.bindTexture(gl.TEXTURE_2D,p.__webglTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,t.flipY&&!turned?h-y-k:y,gl.RGBA,gl.UNSIGNED_BYTE,b)
+   }finally{b.close()}
+   if(y+S<h)await frames(1)
+  }
+  if(!retry&&!lost()&&t.generateMipmaps){
+   renderer.state.bindTexture(gl.TEXTURE_2D,p.__webglTexture);gl.generateMipmap(gl.TEXTURE_2D)
+  }
+ }finally{
+  t.onUpdate=up;
+  if(all!==i)all.close();
+  if(allocated&&!lost())renderer.state.unbindTexture()
+ }
+ if(lost())return;
+ /* A browser under memory pressure can decode the first strip and
+    reject the next. The library has already marked the texture current.
+    Force a complete upload from the original before it goes on show. */
+ if(retry){if(allocated)t.needsUpdate=true;return direct()}
+ up?.(t)
+};
+
 /* ---------- where a wait is allowed ----------
    SLO.window(ms,need): something with a meaning moves on the screen for about ms (a jump, bike to drone, another hour or weather, into the stadium), and heavy work is welcome meanwhile.
    need, all of it optional: {x,n} the place you will arrive at (metres east and north, as everywhere), r how far round it must be complete (150). Programs still in the making are always waited for.
@@ -122,9 +175,25 @@ SLO.calm=()=>!!SLO.win||(mode==='ride'?Math.abs(bk.v)<.2:mode==='drone'?vel.leng
 SLO.eye=()=>SLO.win?.at||cam.position;
 SLO.window=async(ms=900,need={})=>{const t0=performance.now(),w={at:need.x===undefined?null:new V3(need.x,cam.position.y,-need.n),r:need.r||150},open=()=>performance.now()-t0<2500;if(SLO.full)return{ready:true,ms:0};SLO.win=w;
  const place=()=>!w.at||!ZONE.lack(w.at,w.r)&&!PARK.lack(w.at,w.r),rest_=()=>new Promise(r=>{const t=setTimeout(r,120);SLO.bt.push(()=>{clearTimeout(t);r()})});let ready=false;await rest_();
- while(open()){if(SLO.win===w){if(w.at&&!SLO.on&&!ZONE.busy&&ZONE.lack(w.at,w.r))ZONE.go();if(w.at)PARK.look();if(SLO.inner.length&&w.at&&!SLO.on&&!ZONE.busy&&Math.hypot(w.at.x,w.at.z)<330)SLO.indoor()}if(place()&&!SLO.inn&&!ZONE.busy&&!PRE.todo.length&&SLO.ready()){ready=true;break}await rest_()}
+ while(open()){if(SLO.stopped())await rest();if(SLO.win===w){if(w.at&&!SLO.on&&!ZONE.busy&&ZONE.lack(w.at,w.r))ZONE.go();if(w.at)PARK.look();if(SLO.inner.length&&w.at&&!SLO.on&&!ZONE.busy&&Math.hypot(w.at.x,w.at.z)<330)SLO.indoor()}if(place()&&!SLO.inn&&!ZONE.busy&&!PRE.todo.length&&SLO.ready()){ready=true;break}await rest_()}
  const took=performance.now()-t0;/* until ms is over the rest of the town may use it too */setTimeout(()=>{if(SLO.win===w)SLO.win=null},Math.max(0,ms-took));return{ready,ms:Math.round(took)}};
-SLO.warm=async q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.DirectionalLight(),c=new THREE.PerspectiveCamera(),t=new THREE.WebGLRenderTarget(4,4);l.castShadow=true;l.shadow.mapSize.set(4,4);s.add(l,l.target,new THREE.SpotLight(0xffffff,0),...(LITE?[]:[new THREE.PointLight(0xffffff,0)]));/* the lamps of the town, and no other: on a phone it has no point lamp (01b_early.js), and one here made a program of its own that no picture ever drew */s.fog=scene.fog;return{s,c,t,m:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})}})());const L=[];q.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position){const m=new THREE.Mesh(o.geometry,w.m);m.frustumCulled=false;m.castShadow=o.castShadow&&!o.customDepthMaterial;L.push(m)}});/* a megabyte or two in one go, not the whole group */while(L.length){const S_=[];for(let b=0;L.length&&b<(window.READY?5e5:1.5e6);){const m=L.pop(),g=m.geometry;S_.push(m);for(const a of[...Object.values(g.attributes),g.index])b+=a?.array?.byteLength||0}w.s.add(...S_);const o=renderer.getRenderTarget();renderer.setRenderTarget(w.t);renderer.render(w.s,w.c);renderer.setRenderTarget(o);w.s.remove(...S_);if(L.length)await frames(1)}};
+SLO.warm=async q=>{const w=SLO.w||(SLO.w=(()=>{const s=new THREE.Scene(),l=new THREE.DirectionalLight(),c=new THREE.PerspectiveCamera(),t=new THREE.WebGLRenderTarget(4,4);l.castShadow=true;l.shadow.mapSize.set(4,4);s.add(l,l.target,new THREE.SpotLight(0xffffff,0),...(LITE?[]:[new THREE.PointLight(0xffffff,0)]));/* the lamps of the town, and no other: on a phone it has no point lamp (01b_early.js), and one here made a program of its own that no picture ever drew */s.fog=scene.fog;return{s,c,t,m:new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})}})());const L=[];q.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position){const m=new THREE.Mesh(o.geometry,w.m);m.frustumCulled=false;m.castShadow=o.castShadow&&!o.customDepthMaterial;L.push(m)}});/* a megabyte or two in one go, not the whole group */while(L.length){const S_=[];for(let b=0;L.length&&b<(window.READY?5e5:1.5e6);){const m=L.pop(),g=m.geometry;S_.push(m);for(const a of[...Object.values(g.attributes),g.index])b+=a?.array?.byteLength||0}w.s.add(...S_);const o=renderer.getRenderTarget();/* r170 uploads vertex and index buffers before issuing the draw.
+    These temporary meshes need the buffers only. Avoid processing
+    every triangle twice (shadow and colour) for an invisible picture.
+    A geometry can be shared, so save its range only once. */
+ const ranges=new Map();
+ try{
+  for(const m of S_){
+   const r=m.geometry.drawRange;
+   if(!ranges.has(r)){ranges.set(r,[r.start,r.count]);r.start=r.count=0}
+  }
+  renderer.setRenderTarget(w.t);renderer.render(w.s,w.c)
+ }finally{
+  for(const [r,[start,count]] of ranges){r.start=start;r.count=count}
+  w.s.remove(...S_);renderer.setRenderTarget(o)
+ }
+ if(L.length)await frames(1)
+}};
 for(const k of['keydown','pointermove','pointerdown','wheel'])addEventListener(k,()=>{SLO.wake=performance.now()+1200},{passive:true,capture:true});
 /* while the opening film flies over the full stadium one hears the crowd: one recording, straight to the ear, for the street with all its places is not put together yet. It gives way as the ride begins (handover in 21_loop.js) */
 SLO.hall=async()=>{const q=window.WSND?.roar,a=window.EAR||SLO.device();if(!q||!a||window.PLAY&&!HOLD.on)return;try{const t=atob(q.b),u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);const b=await a.decodeAudioData(u.buffer);if(window.RIDE||window.PLAY&&!HOLD.on)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=b.duration-.3;f.type='lowpass';f.frequency.value=5200;g.gain.value=0;s.connect(f).connect(g).connect(a.destination);s.start(0,.3+Math.random()*(b.duration-1));
@@ -133,7 +202,20 @@ SLO.device=()=>{if(!SLO.full)try{return SLO.sound=window.EAR||(window.EAR=new(wi
 // needed before the ride: keep them coming while the ground and the walls are made
 /* The first cars are prefetched, but only those actually in sight need
    running (CARS0). A slow one must not delay the film or its sound. */
-Promise.all(KEEP.first.map(f=>f.startsWith('car-')?null:SLO.file('data/'+f+'.js'))).then(()=>{window.ENT?.start('files are here');if(!SLO.full)SLO.file('data/sound.js').then(()=>window.DOOR&&!LITE||SLO.hall())/* last in the row, so it holds nothing up */});/* on a slow line the opening film waits for them */
+Promise.all(KEEP.first.map(f=>f.startsWith('car-')?null:SLO.file('data/'+f+'.js'))).then(async()=>{
+ window.ENT?.start('files are here');/* on a slow line the opening film waits for these */
+ if(!SLO.full){
+  await SLO.file('data/sound.js');
+  if(!window.DOOR||LITE)SLO.hall()
+ }
+ /* Four desktop files used to travel one after another, each after the
+    preceding job had finished. Use the time spent making the streets
+    once the sound for the flight is here.
+    KEEP holds the bytes until each job runs, including its usual retries
+    and time limit. Leave the phone and data-saving paths alone. */
+ if(KEEP.on&&!mobile&&!KEEP.lean&&!window.STOPPED)
+  for(const f of ['data/life.js','data/relief.js','data/tex2.js','data/far.js'])KEEP.ahead(f)
+});
 /* opening the sound device blocks the page for 0.1 s, unless the browser's sound service is awake already: asking for the list of devices wakes it without waiting */
 if(!SLO.full)try{navigator.mediaDevices.enumerateDevices().then(()=>window.DOOR&&!LITE/* no film, no hall: the page has better things to do now. It is opened while the card makes the last programs (audioPrep) */||SLO.sound||SLO.device(),()=>{})}catch{}
 /* ---------- a list of numbers that grows without litter ----------

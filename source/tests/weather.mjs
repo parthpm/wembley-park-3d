@@ -47,6 +47,17 @@ assert.throws(()=>L.read(day(winter,0,{cloud_cover:null}),winter));
 assert.equal(L.read(day(winter,0,{weather_code:2,cloud_cover:38}),winter).wx,'clear');
 const shower=L.read(day(winter,0,{precipitation:.05,wind_direction_10m:270}),winter);
 assert.equal(shower.wx,'rain');assert.ok(shower.dx>2);assert.ok(Math.abs(shower.dz)<.001);
+const out={set:(x,z,a)=>[x,z,a]};
+for(const [direction,x,z] of [[270,1,0],[90,-1,0],[0,0,1],[180,0,-1]]){
+ const wind=L.read(day(winter,0,{wind_direction_10m:direction}),winter);
+ const [a,b,strength]=L.breeze(out,wind,false);
+ assert(Math.abs(a-x)<1e-6&&Math.abs(b-z)<1e-6);
+ assert(strength>0&&strength<1.7)
+}
+assert.deepEqual(L.breeze(out,{dx:0,dz:0},true),[1,0,0]);
+assert.equal(L.breeze(out,{dx:-50,dz:-50},false)[2],1.7);
+assert.deepEqual(L.breeze(out,null,false),[1,0,1]);
+assert(L.breeze(out,null,true)[0]<0);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const press=async()=>{title.onclick();await tick()};
 response=day(winter);await press();assert.equal(requests,1);

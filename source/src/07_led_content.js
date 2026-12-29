@@ -49,7 +49,8 @@ function ledMat(map,cols,rows,px,py,per,plain=0,portrait=0){
    c*=1.-.35*(1.-uLt.y)*max(smoothstep(.485-fwidth(px.x)*.06,.5,me.x),smoothstep(.485-fwidth(px.y)*.06,.5,me.y))*close;
    // The tall, uncovered displays at the crossing remain bright in the
    // afternoon. They dim at night, independent of the wall under glass.
-   float gain=1.+uLt.z*mix(.34-.09*uSK.w,.15,uNight);
+   float white=smoothstep(.34,.92,min(c.r,min(c.g,c.b)));
+   float gain=1.+uLt.z*mix(.34+(.64*white-.07)*uSK.w,.15,uNight);
    diffuseColor.rgb*=(c+.012)*gain;
   }`);
  };

@@ -13,10 +13,11 @@ if(RO.L.length)(()=>{
   if(/cosmetics|jewelry|optician|gift|houseware|kitchen|home|bed/.test(t))return'gift';if(/pharmacy|nutrition/.test(t))return'pharm';if(/hair/.test(t))return'hair';if(/beauty|massage/.test(t))return'beauty';if(/phone|electronics/.test(t))return'tech';if(t==='bookmaker')return'bet';if(t==='fitness')return'gym';if(t==='laundry')return'wash';if(t==='carpet')return'carpet';if(t==='hotel')return'hotel';if(t==='bicycle')return'bike';return'office'};
  /* the houses everybody knows, in the colours of their own fronts: [wall, feature wall, floor, floor tint, ceiling: w white g grid d dark open, lamp, chair, wood tint] */
  const S_={'Bonbon Pottery':['#d9b99c','#b5654a','tile','#cfcac2','d','globe','din','#c79a6a'],'Novotel restaurant':['#ddd5c8','#6b4a34','lam','#b08a64','w','cone','arm','#7a5236'],'Novotel bar':['#4a4038','#7a3a26','dark','#94765a','w','globe','din','#5b3a26'],'Wagamama':['#e8e2d6','#b3261e','herr','#ffffff','d','cone','st1','#d9a566'],'Starbucks':['#e9e2d3','#1e4a38','dark','#b79c80','d','cone','din','#8a5a36'],'Costa':['#efe7da','#6d1a35','lam','#c9a27c','w','globe','din','#7a4a2c'],'Pret A Manger':['#e9e4dc','#7d1f2a','tile','#cfc8bc','w','bulb','sch','#b98a58'],'Black Sheep Coffee':['#26272a','#1b1c1e','dark','#8d8580','d','bulb','st1','#6b4a32'],"McDonald's":['#e6e1d6','#26452f','tile','#b7b4ac','g','panel','sch','#a97c50'],
+  'BOXPARK hall':['#34363b','#34363b','lam','#b69373','d','track','sch','#ae805b'],
   'BOXPARK kitchen 0':['#e2b95c','#c79a2e','tile','#b9a98c','d','bulb','sch','#a97c50'],'BOXPARK kitchen 1':['#d2452f','#f1c53a','tile','#b9a98c','d','bulb','sch','#a97c50'],
   'Five Guys':['#f3f1ec','#c4161c','chk','#ffffff','g','tube','wht','#c08a55'],'TGI Fridays':['#3a2a22','#a81f24','dark','#8a6a52','d','ind','din','#6a4128'],'Masalchi by Atul Kochhar':['#d9c9a8','#17605e','herr','#c59a68','w','paper','arm','#8a5a34'],'Estadio Lounge':['#3a4a44','#8c4a2a','dark','#a07d5c','d','bulb','lng','#6b452c'],'Meat & Social':['#2a2523','#7a2a20','dark','#7d6450','d','ind','st3','#5b3a26'],'Haute Dolci':['#1f1d20','#c9a45c','tile','#d9d3c8','d','globe','arm','#3a2a22'],
   'Greggs':['#eceae4','#1f3f8a','tile','#c5c6c6','g','panel','sch','#c39a68'],'Nike':['#ececea','#1a1b1d','ter','#b9babb','d','track','st1','#c9a57c'],'Adidas':['#e9e9e8','#17181a','ter','#a9abad','d','track','st1','#b08a62'],'JD Sports':['#202124','#f3c71c','ter','#6f7173','d','track','st1','#55565a'],'Lidl':['#eef0f1','#1a4f9c','ter','#c9cac8','g','tube','sch','#b0a58f'],'Tesco Express':['#eef1f3','#1a4f9c','ter','#c3c5c6','g','tube','sch','#b0a58f'],"Sainsbury's Local":['#efece6','#e2701a','ter','#c0bfba','g','tube','sch','#b0a58f'],'Co-op Food':['#eef0f1','#1296b0','ter','#bfc2c2','g','tube','sch','#b0a58f'],
-  'Bread Ahead':['#efe9df','#c8452e','tile','#d9d2c4','w','cone','wht','#c69a62'],'Amorino':['#f1e8d8','#4a2a1c','tile','#cdbfa8','w','globe','din','#5a3524'],'Papa Johns':['#eceae4','#1f5b3c','tile','#a8a59c','g','panel','sch','#a97c50'],'Subway':['#e8e6d8','#1c6b3f','tile','#b5ad9c','g','panel','sch','#c6a064'],'Taco Bell':['#e6dfe6','#4a2478','tile','#8f8c92','d','cone','st3','#c39a68']};
+  'Bread Ahead':['#e2dfd4','#52635c','tile','#d9d2c4','w','cone','wht','#c69a62'],'Amorino':['#f1e8d8','#4a2a1c','tile','#cdbfa8','w','globe','din','#5a3524'],'Papa Johns':['#eceae4','#1f5b3c','tile','#a8a59c','g','panel','sch','#a97c50'],'Subway':['#e8e6d8','#1c6b3f','tile','#b5ad9c','g','panel','sch','#c6a064'],'Taco Bell':['#e6dfe6','#4a2478','tile','#8f8c92','d','cone','st3','#c39a68']};
  // everyone else draws one of these, in turn along the street
  const V_={cafe:[['#efe9de','#3f5a4c','lam','#c7a17a','w','cone','wht','#b98a58'],['#e6ddd0','#8a4a32','herr','#b98a60','d','bulb','sch','#8a5a36'],['#dfe3df','#2f4858','tile','#cfcabf','w','globe','din','#c69a62'],['#f1ede4','#c98a3a','dark','#9a7a5c','d','ind','st3','#7a4a2c'],['#e9e1e0','#7d4a56','lam','#a98058','w','paper','wht','#d0a673']],
   rest:[['#e9dfcd','#7a2a22','herr','#a9774c','w','paper','din','#7a4a2c'],['#2c3a3a','#b5803a','dark','#8a6a50','d','globe','arm','#5b3a26'],['#efe8da','#2f5b4a','tile','#c9b89c','w','cone','wht','#b98a58'],['#4a2430','#c9a25c','dark','#7a5c48','w','globe','din','#4a2f20'],['#dfe0d8','#31506e','lam','#b08660','d','ind','sch','#9a6a40'],['#f0e4d0','#b5542a','chk','#d8cfc2','w','bulb','din','#8a5a36']],
@@ -37,7 +38,7 @@ if(RO.L.length)(()=>{
   // average tone, thrown about the room and shown when it is far away
   const cw=K(wall),cf=K(ft),ca=K(ac),m=k==='groc'||k==='pharm'?.42:k==='clothes'||k==='shoes'?.40:.34;RO.tx(r.i,5,(cw.r*.5+cf.r*.25+ca.r*.25)*m+.06,(cw.g*.5+cf.g*.25+ca.g*.25)*m+.055,(cw.b*.5+cf.b*.25+ca.b*.25)*m+.05,s.b?.aw?1.3:0)};
  /* rooms with dark walls and ceilings swallow what the lamps give: there the lamps are stronger, as they are in such a shop */
- const DIM={'The Chicken Shop':1.5,'Novotel restaurant':1.5,'Novotel bar':1.6,'Black Sheep Coffee':2.6,'Meat & Social':1.7,'Starbucks':1.35,'The White Horse':1.4,'TGI Fridays':1.5,'Haute Dolci':1.5,'Afrikana':1.5};
+ const DIM={'BOXPARK hall':2.35,'The Chicken Shop':1.5,'Novotel restaurant':1.5,'Novotel bar':1.6,'Black Sheep Coffee':2.6,'Meat & Social':1.7,'Starbucks':1.35,'The White Horse':1.4,'TGI Fridays':1.5,'Haute Dolci':1.5,'Afrikana':1.5};
  const GAIN={groc:1.75,pharm:1.6,tech:1.6,clothes:1.4,shoes:1.4,gift:1.35,hair:1.35,fast:1.35,bet:1.25,office:1.25,gym:1.4,wash:1.5,carpet:1.5,beauty:1.2,cafe:1.15,rest:1.25,pub:1.2,hotel:1.2,hall:.2};
  const lampCol={cone:[1,.80,.55],globe:[1,.79,.54],bulb:[1,.72,.44],ind:[1,.83,.6],paper:[1,.76,.48],panel:[.96,1,1.0],tube:[.94,1,1.02],track:[1,.93,.82]};
  /* ---- the shell ---- */
@@ -93,9 +94,87 @@ if(RO.L.length)(()=>{
   // host's desk by the door and the walls' pictures
   P.box3(clamp(r.dx+pl.flip*(r.dw/2+.75),-w+.4,w-.4),.95,.55,.42,1.12,pl.wd,22,.4);for(let i=0;i<4;i++)P.base(()=>B.at(e*(w-.02),1.2+i*1.15,-e*PI/2,()=>1.6+i*1.15<bz-.4&&P.frame('pic',r.v*5+i,0,1.8,0,.62,pl.h>.5?'#7a5a34':'#1a1a1b')));P.palm(-e*(w-.38),.62,2.1,'#3a3a3b');P.palm(e*(w-.38),D>5?1.0:.62,1.8,pl.ac);who(r,{x:clamp(r.dx+pl.flip*(r.dw/2+.75),-w+.4,w-.4),z:1.45,fx:0,fz:-1,role:'staff',c:'i1'})};
  // one long room of shared tables and several kitchens: BOXPARK
- F.hall=(r,pl,g)=>{const W=r.W,D=r.D,w=W/2-.05,H=r.H,n=Math.round(W/5.2),cz=D-2.1;r.back=cz;r.dw=3;r.dx=0;const AC=['#b3261e','#1f6b6a','#d9851f','#2a3f7a','#7a2a5a'];for(let i=0;i<n;i++){const x=(i-(n-1)/2)*W/n,k=W/n*.86,c=AC[i%5];P.counter(x,cz,0,k,.7,1.05,{lay:i&1?W_:255,c:i&1?'#ffffff':c,top:255,tc:'#b9bec0',led:1});P.base(()=>{B.m(255,'#16171a',.4);B.box(x-k/2-.1,x+k/2+.1,2.45,3.05,cz-.05,cz+.1,'flrtu');B.m(255,c,.2,.35);B.box(x-k/2,x+k/2,2.52,2.60,cz-.06,cz-.05,'f');for(let j=0;j<2;j++)P.pic(i%2?'menu':'screen',i+j,x+(j-.5)*k*.48,2.82,cz-.055,k*.42*.6,.7);P.pic('kitchen',0,x,1.6,D-.05,k,.32,'#ffffff',.5,1.5)});P.till(x+k*.25,1.05,cz+.3,0);P.lamp(x,2.35,cz+.4,1);who(r,{x:x+k*.1,z:cz+1.05,fx:0,fz:-1,role:'staff',c:i&1?'i1':'i2',to:i&1?null:[x-k*.3,cz+1.05]});if(i%2===0)who(r,{x:x+k*.22,z:cz-.65,fx:0,fz:1,c:'i1'})}
-  for(let j=0;j<2;j++)for(let i=0;i<Math.floor(W/3.1);i++){const x=(i-(Math.floor(W/3.1)-1)/2)*3.1,z=1.5+j*2.1;if(z>cz-1.3)continue;P.table(x,z,2.2,.72,.75,{lay:21,c:'#c39a68',set:'fast',legs:1,lc:'#1b1b1c'});for(const u of[-.7,0,.7])for(const s of[-1,1]){P.chair('sch',x+u,z+s*.62,s>0?PI:0,undefined)/* chairs, not bar stools: the tables are 75 cm high and people sit at the height of a chair */;const t=(i*.37+j*.51+u*.7+s*.23+9)%1;if(t<.30)who(r,{x:x+u,z:z+s*.60,fx:0,fz:-s,sit:1,up:0,c:['sr','sb','sd','s2'][(t*40|0)%4]})}}
-  for(let i=0;i<4;i++)P.pend('cone',(i-1.5)*W/4,2.5,3.0,H,'#1b1c1e',1.6);P.duct(-w,2.2,w,2.2,H-.5,H,.24)};
+ F.hall=(r,pl,g)=>{const W=r.W,D=r.D,w=W/2-.05,H=r.H,n=Math.round(W/5.2),cz=D-2.1;r.back=cz;r.dw=3;r.dx=0;const AC=['#b3261e','#1f6b6a','#d9851f','#2a3f7a','#7a2a5a'];for(let i=0;i<n;i++){const x=(i-(n-1)/2)*W/n,k=W/n*.86,c=AC[i%5];P.counter(x,cz,0,k,.7,1.05,{lay:i&1?W_:255,c:i&1?'#ffffff':c,top:255,tc:'#b9bec0',led:1});P.base(()=>{B.m(255,'#16171a',.4);B.box(x-k/2-.1,x+k/2+.1,2.45,3.05,cz-.05,cz+.1,'flrtu');B.m(255,c,.2,.35);B.box(x-k/2,x+k/2,2.52,2.60,cz-.06,cz-.05,'f');for(let j=0;j<2;j++)P.pic(i%2?'menu':'screen',i+j,x+(j-.5)*k*.48,2.82,cz-.055,k*.42*.6,.7);P.pic('kitchen',0,x+(i%2?.24:-.24),1.6,D-.05,k*.79,.12,i%2?'#c6b3a6':'#bec6d3',.5,1.5);
+   const e=i%2?-1:1;
+   B.m(255,'#242329',.43);B.box(x-k*.55,x-k*.5,0,3.3,cz-.1,D,'flr');
+   B.m(255,i%2?'#fff2c6':'#e0f3ff',.15,.91);B.box(x-.42,x+.42,2.36,2.41,cz-.11,cz+.13,'fu');
+   P.pic('menu',i,x+e*k*.37,1.84,cz+.125,k*.21,.45,'#ffffff',.45,1.04)});P.till(x+k*.25,1.05,cz+.3,0);P.lamp(x,2.35,cz+.4,1);who(r,{x:x+k*.1,z:cz+1.05,fx:0,fz:-1,role:'staff',c:i&1?'i1':'i2',to:i&1?null:[x-k*.3,cz+1.05]});if(i%2===0)who(r,{x:x+k*.22,z:cz-.65,fx:0,fz:1,c:'i1'})}
+  for(let j=0;j<2;j++)for(let i=0;i<Math.floor(W/3.1);i++){const x=(i-(Math.floor(W/3.1)-1)/2)*3.1,z=1.5+j*2.1;if(z>cz-1.3)continue;P.table(x,z,2.2,.72,.75,{lay:21,c:'#c39a68',set:'fast',legs:1,lc:'#1b1b1c'});// Shared black steel benches have no backs. Keep the 44 cm seat height
+   // and the same six places around each 75 cm table as the room rig.
+   for(const e of[-1,1]){
+    const v=z+e*.62;
+    P.foot(x,v,.99,.145,.44);
+    P.base(()=>{
+     B.m(21,'#86583d',.43);
+     B.box(x-1.09,x+1.09,.398,.44,v-.155,v+.155,'flrt');
+     B.m(255,'#17191c',.51);
+     B.box(x-.97,x+.97,.357,.396,v-.121,v+.121,'flr');
+     for(const u of[x-.84,x+.84])for(const d of[-.10,.10])
+      B.box(u-.021,u+.021,0,.397,v+d-.020,v+d+.020,'flr');
+    });
+   }
+   for(const u of[-.7,0,.7])for(const s of[-1,1]){const t=(i*.37+j*.51+u*.7+s*.23+9)%1;if(t<.30)who(r,{x:x+u,z:z+s*.60,fx:0,fz:-s,sit:1,up:0,c:['sr','sb','sd','s2'][(t*40|0)%4]})}}
+  for(let i=0;i<4;i++)P.pend('cone',(i-1.5)*W/4,2.5,3.0,H,'#1b1c1e',1.6);P.duct(-w,2.2,w,2.2,H-.5,H,.24);
+  if(r.s.nm==='BOXPARK hall'&&H>5.8&&D>4)P.base(()=>{
+   // East End. Behind the balcony rail the bright upper hall still
+   // shows through, blue at the sides, warm light above the kitchens.
+   // The roof grid sits nearer the window than the clerestory so the two
+   // move across one another as a rider goes past (Wembley Park photo).
+   const bars='#23272d',z=D-.16,d=D*.58;
+   const colours=['#4989aa','#59a5c5','#ae89a2','#bf807b','#c0b3bd','#c8c9da','#cc968c','#afb6ca','#a2899e','#5584b0','#65a3b7','#4886a8'];
+   // The high lights are on the roof between steel ribs. Their width
+   // and foreshortening change from one end of the view to the other.
+   for(let j=0;j<4;j++){
+    const Z=.16+j*D*.23;
+    B.m(255,bars,.46);
+    B.box(-w,w,H-.39,H-.15,Z,Z+.17,'fu');
+    for(let i=0;i<9;i++){
+     const a=(i/4.5-1)*w,b=a+w/4.5;
+     B.m(255,(j+i)%5?'#c5c8c7':'#98a5b8',.3,.53+.17*hash(i+'bay'+j));
+     B.box(a+.066,b-.066,H-.18,H-.15,Z+.18,Z+D*.204,'u');
+    }
+   }
+   // Daylight above the opposite gallery, broken by mullions, the
+   // return of the roof and overlapping diagonal truss members.
+   for(let i=0;i<12;i++){
+    const a=(i/6-1)*w,b=a+w/6,u=a+.12;
+    B.m(255,colours[i],.49,.45+.29*hash('bp'+i));
+    B.box(a,b-.056,4.18,H-.46,z,z+.05,'f');
+    B.m(255,'#736772',.56,.12);B.box(a,b-.056,3.21,4.16,z,z+.05,'f');
+    B.m(255,bars,.46);B.box(a-.058,a,3.21,H-.25,z-.17,z+.06,'flr');
+    const y0=i%2===0?4.65:6.04,y1=10.69-y0;
+    B.quad([[a,y0,z-.54],[b,y1,z-.54],[b,y1+.081,z-.54],[a,y0+.081,z-.54]],0,0,-1);
+    if(i%3!==2){
+     // Little points of light across the inside of the rail.
+     B.m(255,i%2?'#ffd79b':'#ffc895',.35,.91);
+     B.box(u,u+.095,4.01,4.112,d-.039,d,'f');
+    }
+   }
+   for(const y of[4.18,5.05,H-.88]){
+    B.m(255,bars,.43);B.box(-w,w,y,y+.09,z-.33,z+.06,'fu');
+   }
+   // Recessed gallery, rail and uprights, lights and the line of ducts.
+   B.m(255,bars,.43);B.box(-w,w,3.06,3.27,d,D,'fu');
+   B.box(-w,w,3.42,3.485,d-.04,d+.045,'fu');
+   B.box(-w,w,4.15,4.21,d-.04,d+.045,'fu');
+   for(let i=0;i<=50;i++){
+    const a=(i/25-1)*w;B.box(a-.016,a+.016,3.26,4.17,d,d+.04,'f');
+   }
+   for(const y of[3.18,4.37,H-1.21]){
+    B.m(255,bars,.5);B.box(-w,w,y,y+.12,d-.04,d+.27,'fu');
+    B.m(255,y===3.18?'#ffce82':'#bec3ca',.49,y===3.18?.98:.58);
+    B.box(-w,w,y+.081,y+.114,d-.056,d-.04,'f');
+   }
+   for(let i=0;i<5;i++){
+    const u=(i-2)*w*.44;
+    B.m(255,bars,.38);B.box(u-.064,u+.064,3.12,H,d-.18,d,'flr');
+    B.box(u-.06,u+.06,H-.98,H-.79,.2,d,'flru');
+    B.m(255,'#ffe4c5',.28,.97);
+    B.box(u+.13,u+1.14,H-1.18,H-1.1,d-.23,d,'fu');
+    P.lamp(u,H-1.28,d,.58);
+   }
+  });
+ };
  // a kitchen in a container with an open hatch: the pass along the front, the cooking line behind, one cook
  F.stall=(r,pl,g)=>{const W=r.W,D=r.D,w=W/2-.05,H=r.H;r.back=D-1.1;P.base(()=>{B.m(255,'#b4babc',.85);B.box(-w+.1,w-.1,0,.92,D-.75,D-.02,'ft');B.box(-w+.1,w-.1,1.9,2.3,D-.9,D-.02,'flu');P.pic('kitchen',0,-w*.48,1.4,D-.03,w*.95,.25,'#ffffff',.7,.95);P.pic('kitchen',0,w*.48,1.4,D-.031,w*.95,.25,'#ffffff',.7,.95);for(let i=0;i<3;i++)P.pic('menu',r.v+i,(i-1)*W*.31,1.72,D-.04,W*.29,1.0);B.m(255,'#c9cccd',.8);B.box(-w,w,.90,.95,.05,.55,'ft')});
   P.till(w*.55,.95,.36,PI);who(r,{x:-w*.2,z:.95,fx:0,fz:-1,role:'staff',c:'i1'});P.lamp(-W*.25,2.1,.9,1.5);P.lamp(W*.25,2.1,.9,1.5)};
@@ -169,7 +248,7 @@ if(RO.L.length)(()=>{
  RO.furnish=(r,k)=>{const pl=r.plan;P.begin(r,!!k);P.lamps=[];r.folk=[];const g=P.dice();if(!k)shell(r,pl);else shell(r,pl);(F[pl.k]||F.office)(r,pl,g);
   if(!k){// lamps into the table: the strongest ten, together as bright as the floor needs
    let L=P.lamps.map(q=>q.slice());while(L.length>10){let a=0,b=1,m=1e9;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=Math.hypot(L[i][0]-L[j][0],L[i][1]-L[j][1],L[i][2]-L[j][2]);if(d<m){m=d;a=i;b=j}}const p=L[a],q=L[b],s=p[3]+q[3];L[a]=[0,1,2].map(i=>(p[i]*p[3]+q[i]*q[3])/s).concat(s);L.splice(b,1)}
-   let S=0;for(const q of L)S+=q[3];const T_=(1.5+r.W*r.D*.30)*(r.H>3.4?1.35:1);for(let i=0;i<10;i++){const q=L[i];q?RO.tx(r.i,6+i,q[0],q[1],q[2],q[3]/S*T_):RO.tx(r.i,6+i,0,0,0,0)}const c=lampCol[pl.la]||lampCol.track;RO.tx(r.i,4,...c,(.92+pl.h*.24)*(GAIN[pl.k]||1)*(DIM[r.s.nm]||1));RO.touch()}
+   let S=0;for(const q of L)S+=q[3];const T_=(1.5+r.W*r.D*.30)*(r.H>3.4?1.35:1);for(let i=0;i<10;i++){const q=L[i];q?RO.tx(r.i,6+i,q[0],q[1],q[2],q[3]/S*T_):RO.tx(r.i,6+i,0,0,0,0)}const c=lampCol[pl.la]||lampCol.track;RO.tx(r.i,4,...c,(.92+pl.h*.24)*(GAIN[pl.k]||1)*(DIM[r.s.nm]||(r.s.nm==="Sainsbury's Local"&&r.s.b?.np ? .64 : 1)));RO.touch()}
   else{// the near floor: a finer sheet that darkens under everything that stands on it
    const w=r.W/2-.05,z0=-r.dg+.03,D=Math.min(r.D,8.5),s=r.W*D>70?.42:.28,nx=Math.ceil(r.W/s),nz=Math.ceil((D-z0)/s),F_=P.feet,A=new Float32Array((nx+1)*(nz+1));for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=lerp(-w,w,i/nx),z=lerp(z0,D,j/nz);let a=1;for(const f of F_){const dx=Math.max(0,Math.abs(x-f[0])-f[2]),dz=Math.max(0,Math.abs(z-f[1])-f[3]),d=dx*dx+dz*dz;if(d<.36)a*=1-f[4]*.75*Math.exp(-d*22)}A[j*(nx+1)+i]=Math.max(.2,a)}
    if(B.fits((nx+1)*(nz+1),nx*nz*6)){B.fl=1;B.m(pl.fl,pl.ft,pl.fl===20?.05:pl.fl===24||pl.fl===19?.72:.50);const i0=B.nv,f=1/B.rep;for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=lerp(-w,w,i/nx),z=lerp(z0,D,j/nz);B.v(x,.004,z,0,1,0,x*f,z*f,A[j*(nx+1)+i])}for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=i0+j*(nx+1)+i;B.tri(a,a+nx+2,a+1);B.tri(a,a+nx+1,a+nx+2)}}}};

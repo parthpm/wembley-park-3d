@@ -35,7 +35,11 @@ PRE.go=(f='end')=>{PRE.f=f;if(!PRE.lamps){PRE.lamps=1;/* the shadow pass counts 
    (Doing it while the town is being made was no gain as long as 125 programs were made before the ride: the card's compiler was busy all along. Now it is done after every file (PRE.go) on computers, three at a time and only when the card is through with the last ones: with 48 programs the wait at the end went from a second to a fifth of one. Not for who comes back: the browser knows the programs, and the draws held up its word that they are ready.)
    Sending the shapes ahead in this wait, and dropping their copies at once, was tried too: neither the time nor the peak of memory changed. */
 PRE.todo=[];PRE.drawn=0;PRE.had=new Set();
-PRE.want=(o,m,p,dep)=>{if(PRE.warm&&!SLO.on||!p)return;const g=o.geometry.attributes,e=[p.id,dep?1:0,m.blending,m.transparent,m.premultipliedAlpha,m.blendSrc,m.blendDst,m.alphaToCoverage,m.colorWrite,o.isPoints?2:o.isLine?1:0];for(const k in g)e.push(k,g[k].array?.constructor.name||'i',g[k].itemSize,g[k].normalized);const k=e.join();if(PRE.had.has(k))return;PRE.had.add(k);PRE.todo.push({o,m,p,dep})};
+/* On a software rasteriser the empty triangle uses a different
+   pipeline from the textured picture. Both get built. Let the real
+   pictures behind the film do that work once. Keep program compilation,
+   all uploads, and the checks before handing over the controls. */
+PRE.want=(o,m,p,dep)=>{if(!p||PRE.warm&&!SLO.on||SOFTWARE&&!window.READY)return;const g=o.geometry.attributes,e=[p.id,dep?1:0,m.blending,m.transparent,m.premultipliedAlpha,m.blendSrc,m.blendDst,m.alphaToCoverage,m.colorWrite,o.isPoints?2:o.isLine?1:0];for(const k in g)e.push(k,g[k].array?.constructor.name||'i',g[k].itemSize,g[k].normalized);const k=e.join();if(PRE.had.has(k))return;PRE.had.add(k);PRE.todo.push({o,m,p,dep})};
 PRE.shadow=new THREE.WebGLRenderTarget(4,4);
 /* has the card done the last draws? */
 PRE.passed=()=>{if(!PRE.fence)return true;const gl=renderer.getContext(),y=gl.getSyncParameter(PRE.fence,gl.SYNC_STATUS)===gl.SIGNALED;if(!DUMB.ask(DUMB.draws,y))return false;if(!y){PRE.nofence=true;/* no other mark is set: the draws are made all the same, only without a pause between them */DUMB.say('first draws')}gl.deleteSync(PRE.fence);PRE.fence=null;return true};
@@ -51,15 +55,42 @@ PRE.draw=(most=6)=>{const gl=renderer.getContext();if(!PRE.passed())return false
   for(const k in a){const e=packed(g,k)/* as it will lie on the card: phones shorten some */||(k==='instanceMatrix'?o.instanceMatrix:k==='instanceColor'?o.instanceColor:null),{location:l,locationSize:n,type:t}=a[k];if(!e)continue;const q=e.isInterleavedBufferAttribute?e.data:e,A=q.array,B=A.BYTES_PER_ELEMENT,
     T=e.isFloat16BufferAttribute?gl.HALF_FLOAT:{Float32Array:gl.FLOAT,Uint8Array:gl.UNSIGNED_BYTE,Uint8ClampedArray:gl.UNSIGNED_BYTE,Int8Array:gl.BYTE,Uint16Array:gl.UNSIGNED_SHORT,Int16Array:gl.SHORT,Uint32Array:gl.UNSIGNED_INT,Int32Array:gl.INT}[A.constructor.name],st=(q.stride||e.itemSize)*B,c=e.itemSize/n;
     for(let i=0;i<n;i++){gl.enableVertexAttribArray(l+i);if(e.isInstancedBufferAttribute||q.isInstancedInterleavedBuffer)gl.vertexAttribDivisor(l+i,q.meshPerAttribute||e.meshPerAttribute||1);if(t===gl.INT||t===gl.UNSIGNED_INT||e.gpuType===THREE.IntType)gl.vertexAttribIPointer(l+i,c,T,st,i*c*B);else gl.vertexAttribPointer(l+i,c,T,!!e.normalized,st,(e.offset||0)*B+i*c*B)}}
-  // pictures of different kinds may not share a place, even when there are none yet
-  for(const e of u.seq){const w={[gl.SAMPLER_2D]:0,[gl.SAMPLER_2D_ARRAY]:1,[gl.SAMPLER_3D]:2,[gl.SAMPLER_CUBE]:3,[gl.SAMPLER_2D_SHADOW]:4,[gl.UNSIGNED_INT_SAMPLER_2D]:5,[gl.INT_SAMPLER_2D]:6}[e.type];if(w!==undefined&&e.addr){e.size?gl.uniform1iv(e.addr,new Int32Array(e.size).fill(8+w)):gl.uniform1i(e.addr,8+w);/* three.js remembers what it sent last: a program already in use would go on looking at these empty places (the bicycle's display turned white) */if(e.cache)e.cache.length=0}}
+  // A previous draw may have left any texture in these slots.
+  // In particular the integer ID sheet of a BatchedMesh is not
+  // interchangeable with a regular colour map, even when this
+  // triangle covers no pixels. Clear once per type in this batch.
+  const target=[gl.TEXTURE_2D,gl.TEXTURE_2D_ARRAY,gl.TEXTURE_3D,gl.TEXTURE_CUBE_MAP];
+  let bound=0;
+  for(const e of u.seq){
+   const w=({[gl.SAMPLER_2D]:0,[gl.SAMPLER_2D_ARRAY]:1,[gl.SAMPLER_3D]:2,[gl.SAMPLER_CUBE]:3,[gl.SAMPLER_2D_SHADOW]:4,[gl.UNSIGNED_INT_SAMPLER_2D]:5,[gl.INT_SAMPLER_2D]:6})[e.type];
+   if(w===undefined||!e.addr)continue;
+   const unit=8+w;
+   if(!(bound&(1<<w))){
+    renderer.state.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(target[w]||gl.TEXTURE_2D,null);
+    bound|=1<<w
+   }
+   if(e.size)gl.uniform1iv(e.addr,new Int32Array(e.size).fill(unit));
+   else gl.uniform1i(e.addr,unit);
+   // Invalidate the uniform cache. The next real draw sets its units.
+   if(e.cache)e.cache.length=0
+  }
   gl.drawArraysInstanced(o.isPoints?gl.POINTS:o.isLine||o.isLineSegments?gl.LINES:gl.TRIANGLES,0,3,1);gl.bindVertexArray(null);gl.deleteVertexArray(v);PRE.drawn++}
  if(PRE.err)console.log('warm',gl.getError());renderer.resetState();renderer.setRenderTarget(old);if(!PRE.nofence)PRE.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();return false};
 /* The card is at work for four or five seconds here and the page has nothing to do. So the second part of the town (SLO) is begun now, a few milliseconds at a time between two looks at
    the card, instead of taking its time from the pictures of the ride */
-PRE.idle=ms=>{if(!SLO.go.length)return new Promise(r=>setTimeout(r,ms));SLO.pump(9);return new Promise(r=>setTimeout(r,0))};
-PRE.end=()=>{PRE.go();delete scene.add;if(scene.add!==PRE.add)scene.add=PRE.add;PRE.ended=true;if(PRE.asked)PRE.forget()};
-/* the notes of what was ordered and what is kept back stay until PRE.wait has read them: gone before that, everything kept back would be ordered too */PRE.forget=()=>{PRE.job.clear();PRE.out=[]};
+PRE.idle=ms=>{if(window.STOPPED)return new Promise(()=>{});if(!SLO.go.length)return new Promise(r=>setTimeout(r,ms));SLO.pump(9);return new Promise(r=>setTimeout(r,0))};
+PRE.end=()=>{
+ PRE.go();
+ /* Direct views skip PRE.wait. Seed the real scene's light count here
+    too. With no previous frame the first shadow pass otherwise creates
+    a second set of depth programs for a scene with no lights. */
+ if(SLO.full)renderer.compile(new THREE.Object3D(),cam,scene);
+ delete scene.add;if(scene.add!==PRE.add)scene.add=PRE.add;PRE.ended=true;if(PRE.asked||SLO.full)PRE.forget()
+};
+/* Keep the first view until PRE.wait has read it. Then let go of
+   objects replaced by later, more detailed versions. */
+PRE.forget=()=>{PRE.only?.clear();PRE.job.clear();PRE.out=[]};
 // the last ones, shadows and picture effects too; then wait until the card has them all
 PRE.wait=async()=>{if(!PRE.only)PRE.take();PRE.last=true;PRE.q.push(...scene.children);/* also what was put into a group later */PRE.go();PRE.asked=true;PRE.mark('asked');renderer.setRenderTarget(PRE.rt);/* the shadow pass counts the lamps of the frame before: let there have been one */renderer.compile(new THREE.Object3D(),cam,scene);
  if(PRE.kept){const L=[];scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine)/* dust and drops too: left out here, theirs was made in the middle of a frame at full speed */||!o.material||o.children.length)return;let l=9;for(const m of[].concat(o.material)){const j=PRE.job.get(m.uuid+PRE.kind(o));l=Math.min(l,typeof j==='number'?j:0)}if(l){if(l===1)o.userData.soon=/^(shops|bal\d)$/.test(o.userData.x)?2:1;L.push(o)}});L.forEach(SLO.hide);PRE.hid=L.length;PRE.late=L.filter(o=>o.userData.soon===2)}

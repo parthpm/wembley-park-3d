@@ -42,7 +42,7 @@ const OUT_PASS=(()=>{
  const north=[cut(sw,nw,band),cut(se,ne,band)],south=[cut(sw,nw,-band),cut(se,ne,-band)];
  const high=[north[0],north[1],south[1],south[0]];
  const flank={...main,p:[...south[0],...south[1],...se,...sw]};
- const head={...main,p:high.flat(),b:17.42,f0:17.42,hid:(a,b)=>Math.abs(a.x-b.x)>30};
+ const head={...main,p:high.flat(),b:17.42,f0:17.42,hid:(a,b)=>Math.abs(a.x-b.x)>30||Math.min(a.x,b.x)>-283 /* the open balcony is in 09d0 */};
  main.p=[...nw,...ne,...north[1],...north[0]];
  for(const b of [main,flank,head]){delete b._q;b._s={...main._s,nd:1}}
  D.B.push(flank,head);

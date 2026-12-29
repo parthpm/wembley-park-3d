@@ -5,6 +5,14 @@ clsD=clsRead();
 for(const k of['f','dm'])RFD[k]=thin(RFD[k],RFW,RFH);// a pause between batches
 PAVE_H.thin();
 if(mobile){/* plain open country out to the haze instead of the mapped city */const g=new THREE.RingGeometry(520,7000,48,1).rotateX(-Math.PI/2).translate(-65,-6,-360),q=new THREE.Mesh(g,M(0x66705a,1));q.receiveShadow=false;scene.add(q)}
+// Full mobile builds have already filled the stands in SLO.game.
+// In manual screenshot mode there is no animation loop to resume
+// the deferred players. Include them before READY in this mode.
+// Ordinary phone visits continue to fetch them at the gates.
+if(SLO.full&&LITE===1){
+ if(Q.has('shot')){await SLO.teams();TEAM_.out()}
+ else TEAM_.st=9
+}
 findLeaves();setMatch(SLO.full?!Q.has('shot'):match);
 SLO.tail=true;await SLO.show();SLO.tail=false;await TEAM_.run;SLO.movers();
 if(LITE)while(HOLD.on&&RO.tick(true))await frames(1);/* the shops round the start: otherwise they are furnished one after another in the first seconds of the ride */

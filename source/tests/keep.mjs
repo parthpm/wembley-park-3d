@@ -1,4 +1,4 @@
-// node source/tests/keep.mjs   (PW=folder with playwright): is every file of the published page loaded once only, and is nothing broken ever kept? Runs src/keep.js alone in a small page with small files; a minute.  KEEP=<file> tries another keep.js
+// node source/tests/keep.mjs   (PW=folder with playwright): is every file of the published page loaded once only, and is nothing broken ever kept? Runs src/keep.js alone in a small page with small files; allow a few minutes.  KEEP=<file> tries another keep.js
 import {createRequire} from 'module';import http from 'http';import fs from 'fs';import crypto from 'crypto';
 const PWR=createRequire(process.env.PW||import.meta.url)('playwright'),src=fs.readFileSync(process.env.KEEP||new URL('../src/keep.js',import.meta.url),'utf8');
 let bad=0;const say=(ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'BAD ',...a)},W=ms=>new Promise(r=>setTimeout(r,ms));
@@ -20,8 +20,14 @@ const world=async()=>{const w={ver:1,asked:[],mode:{}};
   if(m==='once'){w.mode[n]=0;r.writeHead(503);return r.end()}
   /* the one with the faults must not come out of the browser's ordinary cache */r.writeHead(200,{...J,'cache-control':n==='data/far.js'?'no-store':'max-age=600'});r.end(b)});
  await new Promise(r=>S.listen(0,'127.0.0.1',r));w.U=`http://127.0.0.1:${S.address().port}/`;return w};
-setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},140000);
-const one=async name=>{let b;try{b=await PWR[name].launch()}catch{console.log('    ',name,'is not here, left out');return}const w=await world(),x=await b.newContext(),STORE=/NAME='[^']*'\+new URL/.test(src)?'wembley-park-1 /':'wembley-park-1';
+setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},+(process.env.TIMEOUT||400000));
+const one=async name=>{let b;try{b=await PWR[name].launch()}catch{console.log('    ',name,'is not here, left out');return}
+ // Playwright's WebKit private store can disappear on navigation, even
+ // in the same tab. Use a real temporary profile for the checks that
+ // require persistence. Closing it deletes the profile. Exercise a private
+ // visit separately below, with no assumption about the browser's policy.
+ const profile=()=>name==='webkit'?PWR[name].launchPersistentContext(''):b.newContext();
+ const w=await world(),x=await profile(),STORE=/NAME='[^']*'\+new URL/.test(src)?'wembley-park-1 /':'wembley-park-1';
  const go=async(q='',cx=x)=>{w.asked=[];const p=await cx.newPage();p.er=[];p.on('pageerror',e=>p.er.push(e.message));await p.goto(w.U+q);await p.waitForFunction(()=>window.DONE,null,{timeout:9000}).catch(()=>{});return p};
  const all=p=>p.evaluate(()=>Promise.all(KEEP.first.map(f=>KEEP.run('data/'+f+'.js')))),R=p=>p.evaluate(()=>window.R),kept=p=>p.evaluate(async s=>(await(await caches.open(s)).keys()).map(q=>q.url.replace(/.*?\/(?=app|data)/,'')),STORE),settle=async p=>{await p.evaluate(()=>KEEP.sweep());await W(400)};
  /* writing to the store takes its time on a busy machine */const has=async(p,k)=>{for(let i=0;i<40;i++){if((await kept(p)).some(q=>q.includes(k)))return true;await W(150)}return false};
@@ -37,17 +43,28 @@ const one=async name=>{let b;try{b=await PWR[name].launch()}catch{console.log(' 
  /* a page that is busy for seconds on end while the store answers: still nothing over the line */{w.asked=[];const p=await x.newPage();await p.addInitScript(()=>{const t0=performance.now();let k=0;const f=()=>{const e=performance.now()+1800;while(performance.now()<e);if(++k<3)setTimeout(f,0)};setTimeout(f,0)});await p.goto(w.U);await p.waitForFunction(()=>window.DONE,null,{timeout:20000}).catch(()=>{});await all(p);say(!w.asked.some(a=>/app|data\/data/.test(a)),'  a busy page waits for its store',w.asked.join(' '));await p.close()}
  await Promise.all(['nostore','full','hang','openthrows','none','matchthrows','matchno','putthrows'].map(async q=>{const c=await b.newContext(),p=await go('?'+q,c);await all(p);say(!p.er.length&&await p.evaluate(()=>window.RAN)===2,`  store ${q}: as before`,p.er.join());await c.close()}));
  for(const f of['data/street.js','app.js']){w.mode={[f]:'down'};const c=await b.newContext();p=await go('',c);await W(1500);say(p.er.some(e=>/did not arrive/.test(e)),`  without ${f} it says so`);await c.close()}
- /* a mistyped name */{const c=await b.newContext();w.mode={};p=await go('',c);await p.evaluate(()=>Promise.race([KEEP.run('data/typo.js'),new Promise(r=>setTimeout(r,500))]));await W(300);say(p.er.some(e=>/data\/typo/.test(e)),'  a name no file has is an error',p.er.join());await c.close()}
+ // Private sessions must work even if the cache is discarded between visits.
+ {const c=await b.newContext();w.mode={};
+  for(let visit=1;visit<=2;visit++){
+   const page=await go('',c);await all(page);
+   say(!page.er.length&&await page.evaluate(()=>window.RAN===2&&R['data/data.js']===2&&R['data/renderer.js']===1),name,'private visit',visit,'loaded the current release',page.er.join());
+   await page.close()
+  }
+  await c.close()
+ }
+ /* a mistyped name */{const c=await b.newContext();w.mode={};p=await go('',c);
+ const error=p.waitForEvent('pageerror',{predicate:e=>/data\/typo/.test(e.message),timeout:5000}).catch(()=>null);
+ await p.evaluate(()=>Promise.race([KEEP.run('data/typo.js'),new Promise(r=>setTimeout(r,500))]));await error;say(p.er.some(e=>/data\/typo/.test(e)),'  a name no file has is an error',p.er.join());await c.close()}
  await Promise.all([
   /* a rule of the site that forbids scripts out of the page's memory */(async()=>{const c=await b.newContext(),p=await go('?rule',c);say(await p.evaluate(()=>window.RAN)===2,'  where scripts from memory are refused they run from their address',p.er.join());await c.close()})(),
   /* a browser whose digest gives no answer */(async()=>{const c=await b.newContext(),t=Date.now(),p=await go('?mute',c);say(await p.evaluate(()=>window.RAN)===2,'  a digest that never answers does not hold up the start',Date.now()-t+' ms');await c.close()})(),
   /* one file whose writing never ends */(async()=>{const c=await b.newContext(),p=await go('?slowput',c);await all(p);let k=[];for(let i=0;i<60&&k.length<15;i++){await W(500);k=await kept(p)}say(k.length>14&&!k.some(q=>/styles/.test(q)),'  a writing that never ends does not hold up the others',k.length);await c.close()})(),
-  /* old and new pages beside each other */(async()=>{const w=await world(),c=await b.newContext(),go=async()=>{w.asked=[];const p=await c.newPage();await p.goto(w.U);await p.waitForFunction(()=>window.DONE,null,{timeout:9000}).catch(()=>{});await p.evaluate(()=>Promise.all(KEEP.first.map(f=>KEEP.run('data/'+f+'.js'))));await W(1500);return p},H1=w.H,F1=w.F;
+  /* old and new pages beside each other */(async()=>{const w=await world(),c=await profile(),go=async()=>{w.asked=[];const p=await c.newPage();await p.goto(w.U);await p.waitForFunction(()=>window.DONE,null,{timeout:9000}).catch(()=>{});await p.evaluate(()=>Promise.all(KEEP.first.map(f=>KEEP.run('data/'+f+'.js'))));await W(1500);return p},H1=w.H,F1=w.F;
    let p=await go();await p.evaluate(()=>KEEP.sweep());await p.close();w.ver=2;w.release();w.F={...F1,...w.F};p=await go();await p.evaluate(()=>KEEP.sweep());await p.close();
    w.stale=H1;p=await go();await p.evaluate(()=>KEEP.sweep());await W(300);await p.close();w.stale=null;p=await go();const line=await p.evaluate(()=>KEEP.log.filter(l=>l[1]==='line').map(l=>l[0]));say(!line.length,'  an older page out of a cache throws nothing of the newer one away',line.join(' '));await c.close()})(),
   /* the files of an older page are gone */(async()=>{const w=await world(),c=await b.newContext(),H1=w.H;w.ver=2;w.release();w.stale=H1;let p=await c.newPage();await p.goto(w.U);await p.waitForFunction(()=>window.DONE,null,{timeout:12000}).catch(()=>{});await W(300);const n=w.asked.filter(a=>a==='page').length;
    say(await p.evaluate(()=>window.R?.['app.js'])===2,'  an old page whose files are gone loads the new one, also past a cache on the way',n);say(!p.url().includes('v='),'    and its address is as before',p.url().replace(/.*\//,'/'));await p.close();
    /* the ride begins while the server is asked */{const c=await b.newContext();p=await c.newPage();await p.addInitScript(()=>{const f=window.fetch;window.fetch=(u,o)=>{if(/[?&]v=\d/.test(String(u))||String(u)===location.href)window.RIDE=1;return f(u,o)}});let loads=0;p.on('load',()=>loads++);await p.goto(w.U);await W(5000);say(loads===1,'  nor whoever began to ride while the server was asked',loads);await c.close()}
    /* the server has the same page, only the file is missing; and somebody who rides */for(const ride of[false,true]){const c=await b.newContext();w.stale=ride?H1:null;w.asked=[];p=await c.newPage();if(ride)await p.addInitScript(()=>{window.RIDE=1});if(!ride)for(const f in w.F)if(/street/.test(f))delete w.F[f];await p.goto(w.U);await W(6500);const n=w.asked.filter(a=>a==='page').length;say(n===(ride?1:2),ride?'  nobody is taken off the ride for it':'  a file that is missing in the new one, too, does not make it go round in circles',n);await c.close()}await c.close()})()]);
- await b.close()};
-await Promise.all([one('chromium'),one('webkit')]);console.log(bad?bad+' BAD':'all ok');process.exit(bad?1:0);
+ await x.close();await b.close()};
+for(const name of (process.env.ENGINES||'chromium,webkit').split(','))await one(name);console.log(bad?bad+' BAD':'all ok');process.exit(bad?1:0);

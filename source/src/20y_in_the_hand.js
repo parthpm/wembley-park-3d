@@ -8,7 +8,7 @@ const HAND={map:$('#map'),
  lost:0};
 /* Turning the phone, or the address bar coming and going, tells of several sizes one after another, some of them wrong. Every one used to throw away and make anew all the pictures the town is drawn into.
    Now the view takes the new shape at once (the old picture is stretched to the new screen, and the lens allows for that, so nothing looks squashed), and the pictures follow once, when it is over. */
-if(PHONE){let t=0,w0=innerWidth,h0=innerHeight;const settle=()=>{const w=innerWidth,h=innerHeight;if(!w||!h)return;if(w===w0&&h===h0){cam.aspect=w/h;cam.updateProjectionMatrix();return}w0=w;h0=h;if(HAND.covered())drawMap();const r=renderer.getPixelRatio();if(TUNE.fixed)setPx(PX*1.0001);else setPx(pxMax());if(renderer.getPixelRatio()===r)size()},
+if(PHONE){let t=0,w0=innerWidth,h0=innerHeight;const settle=()=>{const w=innerWidth,h=innerHeight;if(HAND.lost||!w||!h)return;if(w===w0&&h===h0){cam.aspect=w/h;cam.updateProjectionMatrix();return}w0=w;h0=h;if(HAND.covered())drawMap();const r=renderer.getPixelRatio();if(TUNE.fixed)setPx(PX*1.0001);else setPx(pxMax());if(renderer.getPixelRatio()===r)size()},
  turn=()=>{if(innerWidth&&innerHeight){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}clearTimeout(t);t=setTimeout(settle,200)};addEventListener('resize',turn);addEventListener('orientationchange',turn)}
 /* Put away: no picture is asked for then, but the sound went on, because audio() only speaks once a picture. Off at once; it fades in again with the first picture after coming back. */
 /* A call can interrupt the device before the page hears it has gone away.
@@ -20,12 +20,42 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseCon
 /* Until the reload, keep three.js in its lost state. A restored context is empty
    and the old page has already given back the arrays it would try to upload. */
 addEventListener('webglcontextrestored',e=>{if(HAND.lost&&e.target===el)e.stopPropagation()},true);
-addEventListener('webglcontextlost',e=>{if(!window.PLAY||HAND.lost||e.target!==el)return;HAND.lost=1;try{AC?.suspend().catch(()=>{})}catch{}try{keepPlace();sessionStorage.removeItem('wp-pic')}catch{}
+addEventListener('webglcontextlost',e=>{
+ /* The direct view (?shot) skips ride1, so it has RIDE without PLAY.
+    Letting the renderer rebuild its caches there left it trying to
+    upload shapes and pictures that existed only on the old card. */
+ if(e.target!==el||HAND.lost||!window.PLAY&&!window.RIDE)return;
+ HAND.lost=1;
+ /* During the flight, cover hides all controls except the loading
+    screen. Leave it before adding the recovery button. */
+ document.body.classList.remove('cover');
+ /* The retry button must be reachable even when the user was steering
+    with a captured pointer. */
+ releaseControls();clearTimeout(grabT);
+ try{if(document.pointerLockElement===el)document.exitPointerLock?.()}catch{}
+ try{AC?.suspend().catch(()=>{})}catch{}
+ let saved=false;
+ try{saved=keepPlace()&&!/[?&](shot|full)\b/.test(location.search);sessionStorage.removeItem('wp-pic')}catch{}
  let n=1;try{const a=JSON.parse(sessionStorage.getItem('wpu-lost')||'null');if(a&&Date.now()-a.t<18e4)n=a.n+1;sessionStorage.setItem('wpu-lost',JSON.stringify({n,t:Date.now()}));if(n===2){localStorage.setItem('wpu-try',JSON.stringify({n:1,t:Date.now()}));keepLite=true}else if(n===1)lived()}catch{n=3}
  const c=document.createElement('div');c.id='lost';c.setAttribute('role','status');c.style.cssText='position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;font-size:17px;line-height:1.45;color:#fff;background:#10161c url('+KEEP.url('data/intro-'+(innerWidth/innerHeight<.7?'tall':'wide')+'.jpg')+') center/cover;text-shadow:0 1px 10px rgba(6,12,20,.8)';
- const p=document.createElement('div');p.style.cssText='background:rgba(13,19,26,.82);border-radius:14px;padding:14px 20px;max-width:320px';p.textContent=n<3?'Returning to where you were\u2026':'This phone is short of graphics memory. Close other tabs or apps, then carry on where you were.';c.append(p);document.body.append(c);
- const go=()=>{try{sessionStorage.setItem('wpu-lost',JSON.stringify({n:n>2?0:n,t:Date.now()}))}catch{}/* the page that follows asks for no tap: page.html */location.reload()};if(n>2){const b=document.createElement('button');b.textContent='Carry on';b.className='hot';b.style.minHeight='46px';b.onclick=go;c.append(b);return}
- const when=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',when);setTimeout(go,350)};document.addEventListener('visibilitychange',when);when()},true);
+ const p=document.createElement('div');p.style.cssText='background:rgba(13,19,26,.82);border-radius:14px;padding:14px 20px;max-width:320px';
+ p.textContent=n<3?(saved?'Returning to where you were…':'Restarting Wembley Park…'):
+  'Graphics stopped again. Close other tabs or apps, then '+(saved?'carry on where you were.':'try again.');
+ c.append(p);document.body.append(c);
+ const go=()=>{try{sessionStorage.setItem('wpu-lost',JSON.stringify({n:n>2?0:n,t:Date.now()}))}catch{}/* the page that follows asks for no tap: page.html */location.reload()};if(n>2){const b=document.createElement('button');b.textContent=saved?'Carry on':'Try again';b.className='hot again';b.style.minHeight='46px';b.onclick=go;c.append(b);b.focus();return}
+ /* A phone may go to sleep just as the card is lost. Leave the old page
+    quiet until it has been visible for the whole delay. */
+ let pending;
+ const when=()=>{
+  clearTimeout(pending);
+  if(document.hidden)return;
+  pending=setTimeout(()=>{
+   if(document.hidden)return;
+   document.removeEventListener('visibilitychange',when);go()
+  },350)
+ };
+ document.addEventListener('visibilitychange',when);when()
+},true);
 /* The browser's own gestures lie where the thumbs are.
    edge    a finger that comes in from the side turns the page back in Safari, and the left thumb steers just there. Said no to at the first touch, it stays with the game (buttons at the edge still work)
    two     two fingers, or two quick taps, enlarge the page; here they mean nothing, or belong to the view from above, which looks after itself */

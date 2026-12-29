@@ -5,4 +5,4 @@
 {const i=D.ribs.findIndex(r=>r.nm==='Forty Avenue');if(i>=0){const r=D.ribs.splice(i,1)[0];delete r.r;D.lines.push(r)}}
 /* the streets stay as they are from here on: the road field (02c_road_field.js) can be made beside the page (00i_beside.js) while it goes on. So they come this early: the helper has its answer before the page asks for it */
 const RDM=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']),RFW=GW+1,RFH=GH+1,KRAD=4;
-const RFA=[D.lines.filter(l=>RDM.has(l.c)||l.c==='service').map(l=>({m:RDM.has(l.c),w:l.w,p:l.p})),RFW,RFH,TR.x0,TR.n0,KRAD],RFJ=beside(roadField,RFA,r=>[r.f.buffer,r.dm.buffer],2);RFJ.catch(()=>{});
+const RFA=[D.lines.filter(l=>RDM.has(l.c)||l.c==='service').map(l=>({m:RDM.has(l.c),w:l.w,p:l.p})),RFW,RFH,TR.x0,TR.n0,KRAD],RFJ=beside(roadField,RFA,r=>[r.f.buffer,r.dm.buffer,...r.kerb.map(c=>c.p.buffer)],2);RFJ.catch(()=>{});

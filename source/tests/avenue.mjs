@@ -26,6 +26,12 @@ for(let i=0;i<48;i+=2){
  }
 }
 const src=load('../src/14_trees.js');
+const market=Function(src.slice(src.indexOf('const inMarketSquare='),src.indexOf('const items=TREES.map('))+'return inMarketSquare')();
+let cherries=0;
+for(let i=0;i<T.length;i+=3)if(market(T[i],T[i+1]))cherries++;
+assert.equal(cherries,19);
+assert(src.includes('k=inMarketSquare(x,n)?4:'));
+assert(src.includes("{n:'cherry',"));
 const start=src.indexOf('const NS='),
   code=src.slice(start,src.indexOf('const LEAFN=',start))+'const '+src.slice(src.indexOf('VTW=1024'),src.indexOf('VTV=`'))+'end=0;\n'
   +src.slice(src.indexOf('const SPEC='),src.indexOf('const CI='))
@@ -52,6 +58,14 @@ for(const phone of [true,false]){
  }
  assert.deepEqual(full.t.image.data,split.t.image.data);
  const high=kinds.map(([s,id])=>grown(s,id,0));
+ // The leaves stay anchored when the trunk is redrawn with fewer
+ // triangles. A different random stream for the medium version used
+ // to send every bough after the first in a different direction.
+ for(const [spec,id] of kinds){
+  const a=high[id].tw,b=grown(spec,id,1).tw;
+  const positions=tw=>tw.flatMap(([line])=>line.flatMap(v=>[v.x,v.y,v.z]));
+  assert.deepEqual(positions(a),positions(b),spec.n+' medium twig positions')
+ }
  // Stem triangles share one set of indices across variants.
  const max=high.reduce((a,b)=>a.WI.length>b.WI.length?a:b);
  for(const t of high)assert.deepEqual(t.WI,max.WI.slice(0,t.WI.length));

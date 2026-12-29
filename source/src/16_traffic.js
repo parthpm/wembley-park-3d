@@ -138,9 +138,9 @@ function carDraw(c,dt){const dC=hyp3(c.x-cam.position.x,c.z-cam.position.z,c.y-c
   const fy=CR_.fy,ry=CR_.ry,cs=Math.cos(c.a),sn=Math.sin(c.a);for(let k=0;k<4;k++){const f=k<2,o=c.mod.nw===2?0:k&1?-1:1;if(c.mod.nw===2&&k&1)continue;const lx=(f?c.ff:c.ff-c.wb),lz=o*c.tr,x=c.x+cs*lx+sn*lz,n=-c.z+sn*lx-cs*lz,flip=o!==0&&o!==c.mod.side;_eu.set(0,c.a+(f?c.st:0)+(flip?Math.PI:0),flip?c.roll:-c.roll,'YXZ');_wq.setFromEuler(_eu);_wm.compose(_ps.set(x,(f?fy:ry)+c.wr,-n),_wq,_sc.set(1,1,1));{const m=c.mod.mw,i=m.count++;m.setMatrixAt(i,_wm);if(m.shA&&shSees(x,fy,-n,1))shFirst(m,i)}}}
 /* those who drove out in view are made up for by others who come in unseen: as many inside as on the first day */
 const KEEP_={n:0};function carsIn(){let n=0,z=null,k=0;for(const c of VT){if(c.out<=REACH)n++;else if(!c.init&&!carSeen(c.x,c.y,c.z,40)&&Math.random()*++k<1)z=c}if(!KEEP_.n)KEEP_.n=n;else if(n<KEEP_.n&&z)comeIn(z)}
-function moveCars(dt){fleetStart();carLists();if(CR_.m%90===89)carsIn();const n=CR_.n,m=++CR_.m,X=CR_.X,Z=CR_.Z,every=dt<.02?4:dt<.04?2:1,cx=cam.position.x,cz=cam.position.z;
+function moveCars(dt,defer){fleetStart();carLists();if(CR_.m%90===89)carsIn();const n=CR_.n,m=++CR_.m,X=CR_.X,Z=CR_.Z,every=dt<.02?4:dt<.04?2:1,cx=cam.position.x,cz=cam.position.z;
  for(let i=0;i<n;i++){const c=VT[i];if(carAsleep(c,i)){c.owe=0;continue}const dx=c.x-cx,dz=c.z-cz;c.owe+=dt;if(every>1&&dx*dx+dz*dz>CARFAR*CARFAR&&(m+i)%every&&!c.init)carRoll(c,dt);else{carDrive(c,i,dt,c.owe);c.owe=0}
   X[i]=c.x;Z[i]=c.z;c.roll+=c.v/c.wr*dt;carDraw(c,dt)}
- fleetEnd()}
+ if(defer)carsToDraw=true;else fleetEnd()}
 function pick(c){const e=c.e,ux=(e.b.x-e.a.x)/e.L,un=(e.b.n-e.a.n)/e.L;let o=e.b.out.filter(q=>q.b!==e.a&&!q.dead&&c.ro.has(q.c)&&!closed(q));if(!o.length)o=e.rev?[e.rev]:e.b.out.length?e.b.out:[edges.find(q=>c.ro.has(q.c)&&!q.shut&&Math.random()<.01)||edges[0]];let w=o.map(q=>Math.exp(1.6*((q.b.x-q.a.x)*ux+(q.b.n-q.a.n)*un)/q.L)),r=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<o.length;i++)if((r-=w[i])<=0)return o[i];return o[0]}
 

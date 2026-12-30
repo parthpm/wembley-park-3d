@@ -332,15 +332,69 @@ function unjam(b,dt,key){const f=rin.f;/* which way the rider wants to go: as la
 /* places to find, in the order of a fine ride: down Olympic Way to the stadium, round by the arena and under Royal Route, over the station bridge, and home by Bobby Moore Bridge.
    Name, a good spot near by (x, n; the map and the way there), how near to that spot counts.
    see: the thing itself (x, n, height; without one a little over the ground). The mark hangs on it, and it counts when it is in the picture; d: so near to the thing that it fills the view, instead of the spot. any: a place all round one, whichever way one looks.
-   up: only the drone gets there, at that height. south: only on the way out of the station. lo, hi: on the bridge, or under it. gate: only on a match day, from a seat (goSeat) */
+   up: only the drone gets there, at that height. lo, hi: on the bridge, or under it. gate: on a match day from a seat (goSeat) or through the roof */
 /* the captain stands up on the terrace, sixteen metres behind its edge: seen from the plaza near the head of the steps, or from beside him */
-const FIND=[['BOXPARK',-24,493,18,{see:[-29.6,493,6.5],d:32,any:1}]/* whoever rides past it has been there, wherever they look */,['The Olympic Steps',-8,268,13,{see:[-8,252,9],d:30}],['Bobby Moore',-4,223,15,{see:[...MOORE,POD+4.4],d:54}],['The pitch',0,10,0,{gate:1,see:[0,10,30]}],/* the path by the pond, with the meadow and whoever has a picnic there */['Union Park',140,250,24,{see:[166,266,3],any:1}],['Spanish Steps',-147.1,200,13,{see:[-117,177.9,12.2]}],['Square of Fame',-156.5,221,10,{see:[-158,218.7],d:12}],['OVO Arena Wembley',-127,234,16,{see:[-168,238,14]}],['Shadow Wall',-281,-1,11,{hi:13,see:[-272,-1.8,12.9],d:14}],['White Horse Bridge',-404,-205,30,{lo:11}],['The top of the arch',-5.5,99,45,{up:152.6}],['Bobby Moore Bridge',-29,742,16,{see:[-17.2,754],d:24}]].filter(f=>!mobile||!f[4]?.gate/* phones have no match to sit down to */),found=new Set();
+const FIND=[['BOXPARK',-24,493,18,{see:[-29.6,493,6.5],d:32,any:1}]/* whoever rides past it has been there, wherever they look */,['The Olympic Steps',-8,268,13,{see:[-8,252,9],d:30}],['Bobby Moore',-4,223,15,{see:[...MOORE,POD+4.4],d:54,terrace:1}],['The pitch',0,10,0,{gate:1,see:[0,10,30]}],/* the path by the pond, with the meadow and whoever has a picnic there */['Union Park',140,250,24,{see:[166,266,3],any:1}],['Spanish Steps',-147.1,200,13,{see:[-117,177.9,12.2]}],['Square of Fame',-156.5,221,10,{see:[-158,218.7],d:12}],['OVO Arena Wembley',-127,234,16,{see:[-168,238,14]}],['Shadow Wall',-281,-1,11,{hi:13.2,see:[-272,-1.8,12.9],d:14}],['White Horse Bridge',-404,-205,30,{lo:11}],['The top of the arch',-5.5,99,45,{up:152.6}],['Bobby Moore Bridge',-29,742,16,{see:[-17.2,754],d:24}]].filter(f=>!mobile||!f[4]?.gate/* the phone route has eleven stops */),found=new Set();
 /* one true sentence each, never more than fourteen words, each found in two places: wembleypark.com (art trail, attractions, Olympic Steps news), Brent Council's Olympic Way Story and tile mural papers, Wikipedia (Boxpark,
    Statue of Bobby Moore, Wembley Arena, White Horse Bridge, 1923 final), wembleystadium.com and Guinness World Records (arch, seats), New Zealand Herald 2006 (Madonna), Jason Bruges Studio */
 const STORY={'The Olympic Steps':'Forty-eight steps, forty metres wide, where a 1970s ramp once stood.','Bobby Moore':'Twice life size, arms folded, one boot resting on the ball.','The pitch':'Ninety thousand seats, and not one behind a pillar.','Union Park':'Seven acres of grass and water, with room for dogs and picnics.','Spanish Steps':'Fifty-eight steps, often painted with one picture. It lines up from here.','Square of Fame':'Look down. Performers have left their handprints here in bronze.','OVO Arena Wembley':'Built as a swimming pool in 1934. Olympic swimmers raced here in 1948.','Shadow Wall':'It senses you passing and draws your shadow in light.','White Horse Bridge':'Named after Billie, hero of the 1923 final. He was really a grey.','The top of the arch':'133 metres up. A Channel Tunnel train would fit inside the tube.','Bobby Moore Bridge':'These tiles date from 1993 and spent years hidden behind adverts.'};let stT=0;
-function finds(){for(const f of FIND){if(found.has(f[0]))continue;const o=f[4];if((o?.d?hyp2(bk.x-o.see[0],bk.n-o.see[1])<o.d:hyp2(bk.x-f[1],bk.n-f[2])<f[3])&&MOM.sees(o))foundOne(f[0])}}
+// The statue is outside the bowl, on the terrace above the street. Check the
+// sightline against the stadium radius and the deck at the point it crosses it.
+function terraceBlocked(target){
+ const p=cam.position,dx=target[0]-p.x,dn=target[1]+p.z;
+ const t=clamp(((p.z+10)*dn-p.x*dx)/(dx*dx+dn*dn||1),0,1);
+ if((p.x+t*dx)**2+(t*dn-p.z-10)**2<STR*STR)return true;
+ if(p.y>=POD)return false;
+ const k=(POD-p.y)/(target[2]-p.y),x=p.x+k*dx,n=k*dn-p.z;
+ return inPoly(TER,x,n)||inPoly(podO,x,n)
+}
+let droneVisit=null;
+function rememberHover(){
+ const v=droneVisit??={};
+ v.x=cam.position.x;v.n=-cam.position.z;v.y=cam.position.y;v.ty=ty;v.uPit=uPit
+}
+const stillHovering=()=>droneVisit&&cam.position.x===droneVisit.x&&-cam.position.z===droneVisit.n&&
+ cam.position.y===droneVisit.y&&ty===droneVisit.ty&&uPit===droneVisit.uPit;
+// Check the explorer after movement, independently of the map refresh and HUD.
+// A single view can contain two landmarks. Include already visited places when
+// picking the closest, so standing still cannot collect the rest on later frames.
+function finds(){
+ const air=mode==='drone',foot=mode==='walk';
+ if(found.size===FIND.length||(!air&&!foot&&mode!=='ride')||document.hidden||HAND.covered()||SLO.film||WAYIN.on||VIEW.on||REST.on)return;
+ const p=foot?me:bk,x=air?cam.position.x:p.x,n=air?-cam.position.z:p.n,y=air?cam.position.y:p.y;
+ if(!Number.isFinite(x+n+y))return;
+ // Camera sway and a resize change the projection while hovering. Wait for a
+ // change in flight or aim before crediting another place from the same view.
+ if(air&&stillHovering())return;
+ let best=null,nearest=Infinity;
+ for(const f of FIND){
+  const o=f[4],dx=(o.d?o.see[0]:f[1])-x,dn=(o.d?o.see[1]:o.gate?0:f[2])-n,d2=dx*dx+dn*dn;
+  if(d2>=nearest||o.hi&&y>o.hi||o.lo&&y<o.lo)continue;
+  if(o.gate){if(!air||!match||y>=62||d2>=62*62)continue}
+  else if(o.up){if(!air||Math.abs(y-o.up)>=20||d2>=f[3]*f[3])continue}
+  else if(air){
+   const r=o.d?o.d*2+14:f[3]+10;
+   if(y>=60||d2>=r*r||o.see&&!MOM.inPic(f))continue
+  }else{
+   const r=o.d||f[3];
+   if(d2>=r*r)continue;
+   if(o.see&&!o.any&&!MOM.inPic(f)){
+    // On a narrow screen, also accept a close pass facing the landmark.
+    if(!o.d||d2>o.d*o.d*.64)continue;
+    const a=foot?yaw+Math.PI/2:bk.a;
+    if(dx*Math.cos(a)+dn*Math.sin(a)<=Math.cos(1)*Math.sqrt(d2))continue
+   }
+  }
+  if(o.terrace&&terraceBlocked(o.see))continue;
+  best=f;nearest=d2
+ }
+ // A drone can coast to a stop after the award. Remember the final view
+ // even when the same landmark still wins at the end of the glide.
+ if(air&&best)rememberHover();else droneVisit=null;
+ if(best&&!found.has(best[0]))foundOne(best[0])
+}
 // the mouse points your gaze and the bike follows it; A and D turn bike and gaze together. Hold C to glance round without steering
-function ride(dt){rideInput();const b=bk,go_=rin.f>0,ks=rin.s,key=Math.abs(rin.s)>.1,ms=!key&&!keys.KeyC&&Math.abs(b.v)>.6&&Math.abs(b.look)>.012;if(ms)rin.s=clamp(-b.look*(b.v<0?-1.9:1.9),-1,1);if(Math.abs(rin.s)>.1)b.hk=T;b.push=go_;/* pedalling, whether or not it moves: people see that */if(b.pn>T-.12&&go_&&Math.abs(b.v)<1.1){b.pw=(b.pw||0)+dt;b.pp=T}else if(T-(b.pp||-9)>.6)b.pw=0;edgeTrack(b);edgeBack(b,dt);b.brakeAid=0;if(!unjam(b,dt,ks))rideSense(b,dt);const a0=b.a;const s=Math.max(1,Math.round(dt*120));for(let i=0;i<s;i++)rideStep(dt/s);/* and whatever pushed it: no further than this */if(b.eo>AREA.EDGE){const q=AREA.pull(b.x,b.n,AREA.EDGE+6);b.x=q[0];b.n=q[1]}{let da=b.a-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(ms&&!b.as_&&!b.esc)b.look-=da;else if(key||b.as_&&!keys.KeyC)b.look*=Math.exp(-dt*2.6);if(T-dLook>2.5&&b.v>1)b.lookP*=Math.exp(-dt*.9)}placeBike(dt);rideCam(dt);if(!(mmT%20))finds()}
+function ride(dt){rideInput();const b=bk,go_=rin.f>0,ks=rin.s,key=Math.abs(rin.s)>.1,ms=!key&&!keys.KeyC&&Math.abs(b.v)>.6&&Math.abs(b.look)>.012;if(ms)rin.s=clamp(-b.look*(b.v<0?-1.9:1.9),-1,1);if(Math.abs(rin.s)>.1)b.hk=T;b.push=go_;/* pedalling, whether or not it moves: people see that */if(b.pn>T-.12&&go_&&Math.abs(b.v)<1.1){b.pw=(b.pw||0)+dt;b.pp=T}else if(T-(b.pp||-9)>.6)b.pw=0;edgeTrack(b);edgeBack(b,dt);b.brakeAid=0;if(!unjam(b,dt,ks))rideSense(b,dt);const a0=b.a;const s=Math.max(1,Math.round(dt*120));for(let i=0;i<s;i++)rideStep(dt/s);/* and whatever pushed it: no further than this */if(b.eo>AREA.EDGE){const q=AREA.pull(b.x,b.n,AREA.EDGE+6);b.x=q[0];b.n=q[1]}{let da=b.a-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(ms&&!b.as_&&!b.esc)b.look-=da;else if(key||b.as_&&!keys.KeyC)b.look*=Math.exp(-dt*2.6);if(T-dLook>2.5&&b.v>1)b.lookP*=Math.exp(-dt*.9)}placeBike(dt);rideCam(dt)}
 /* swoop from the sky to the saddle */
 let intro=null;const SPOT=[-13.2,596,-Math.PI/2+.02];
 function startRide(){audioOn();el.focus();mount(...SPOT);bk.view=0;placeBike(0);if(matchMedia('(prefers-reduced-motion:reduce)').matches){getOn(...SPOT);capture();return}setMode('intro');capture();intro={t:0,d:2.4}}

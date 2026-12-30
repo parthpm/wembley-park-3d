@@ -35,7 +35,9 @@ const placeName=(x,n)=>{if(Math.hypot(x-owX(n),0)<26&&n>300&&n<700)return'Olympi
 let mode='orbit',third=false,yaw=0,pit=0,ty=0,tp_=0,flySpeed=16,roll=0,bob=0,bobA=0,stepT=0,fovK=0;const keys={},me={x:-13,n:560,y:0,vy:0,vx:0,vn:0,crouch:0,air:false};let padV=[0,0];
 const HINT={walk:'<b>W A S D</b> walk &nbsp; <b>Shift</b> jog &nbsp; <b>V</b> view &nbsp; <b>P</b> back to bike'};
 function spawn(x,n){let r=0;while(blocked(x,n)&&r<60){r+=1.5;const a=r*2.4;if(!blocked(x+Math.cos(a)*r,n+Math.sin(a)*r)){x+=Math.cos(a)*r;n+=Math.sin(a)*r;break}}me.x=x;me.n=n;me.vx=me.vn=me.vy=0;me.y=groundAt(x,n,me.y+1)}
-let hintT=0;function setMode(m){if(document.pointerLockElement&&!['walk','drone','ride','intro','seat'].includes(m))document.exitPointerLock();const was=mode;mode=m;document.querySelectorAll('#mode button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));document.body.dataset.mode=m;if(m!=='ride'&&m!=='intro'){bk.offT=0;bk.on=false;if(was==='ride')placeBike(0)}rider.o.visible=m==='ride'||m==='cine'||m==='intro';if(m!=='ride')hands(false);if(m!=='cine')stopCine();
+let hintT=0;function setMode(m){
+ if(m!==mode&&m!=='seat'){WAYIN.cancel();if(mode==='seat')SEAT.pose=null}
+ if(document.pointerLockElement&&!['walk','drone','ride','intro','seat'].includes(m))document.exitPointerLock();const was=mode;mode=m;document.querySelectorAll('#mode button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));document.body.dataset.mode=m;if(m!=='ride'&&m!=='intro'){bk.offT=0;bk.on=false;if(was==='ride')placeBike(0)}rider.o.visible=m==='ride'||m==='cine'||m==='intro';if(m!=='ride')hands(false);if(m!=='cine')stopCine();
  const h=$('#hint');h.innerHTML=HINT[m]||'';h.style.opacity=HINT[m]&&!touch?1:0;clearTimeout(hintT);hintT=setTimeout(()=>h.style.opacity=0,5000);$('#pad').style.display=$('#padz').style.display=(m==='walk'||m==='drone'||m==='ride')&&touch?'block':'none';$('#ring').hidden=!(touch&&m==='ride');$('#lift').hidden=!(touch&&m==='drone');if($('#lift').hidden)liftOff();avatar.on=false;keyUI(true);pointerUI();DRONE.visible=false;
  if(m==='drone'){vel.set(0,3,0);dTurn=0;roll=0;uPit=0;if(was==='ride'||was==='walk'||was==='intro'){const a=was==='ride'?bk.a:null;droneUp=1.5;if(a!==null){cam.position.set(bk.x-Math.cos(a)*5,bk.y+4,-(bk.n-Math.sin(a)*5));cam.quaternion.setFromEuler(_e.set(-.15,a-Math.PI/2,0,'YXZ'))}}}
  if(m==='ride'&&!bk.on&&was==='drone'){/* land near by where the way is open, thirteen metres and more, and turned to where it goes on: towards the mark, or without one the way you were flying. Never with the nose to a wall */const X=cam.position.x,N=-cam.position.z,h=WAY.f&&hyp2(WAY.f[1]-X,WAY.f[2]-N)>25?Math.atan2(WAY.f[2]-N,WAY.f[1]-X):yaw+Math.PI/2,lvl=(x,n)=>cam.position.y>POD&&inPoly(TER,x,n)?POD:hP(x,n)/* over the terrace of the stadium one lands on it, not under it */,free=(x,n)=>{const y=lvl(x,n),o=openWay(x,n,h,y);let L=o[1],g=y;if(L<4.5)return[o[0],L];const c=Math.cos(o[0]),s=Math.sin(o[0]);for(;L<14;L+=.7){const a=x+c*L,b=n+s*L,q=groundAt(a,b,g+.3);if(Math.abs(q-g)>.45||hit(a,b)||inWater(a,b,.4)||solidPush(a,b,.45,q+.3)||wallPush(a,b,.45,q)||vehPush(a,b,.6,q))break;g=q}return[o[0],L]},ok=(x,n)=>{const y=lvl(x,n);return AREA.far(x,n)<AREA.EDGE-15&&!indoors(x,n,y)&&!hit(x,n)&&!inWater(x,n,.8)&&!solidPush(x,n,.75,y+.3)&&!vehPush(x,n,1.2,y)&&!wallPush(x,n,.7,y)&&Math.hypot(x,n-10)>150&&Math.abs(lvl(x+1,n)-y)<.6&&Math.abs(lvl(x,n+1)-y)<.6&&!personNear(x,n,.9)};let r=null,far=0;for(let q=0;q<90&&far<13;q++){const d=q*.55,a=q*2.4,x=X+Math.cos(a)*d,n=N+Math.sin(a)*d;if(!ok(x,n))continue;const o=free(x,n);/* a little nearer is worth a little less room */if(!r||o[1]-d*.12>r[4]){r=[x,n,o[0],lvl(x,n),o[1]-d*.12];far=o[1]}}if(!r){r=toRoad(X,N)||SPOT;if(Math.cos(r[2]-h)<0)r[2]+=Math.PI}mount(r[0],r[1],r[2],r[3]);toast('Landed at '+placeName(r[0],r[1]))}
@@ -269,10 +271,29 @@ function minimap(){
 /* the name of a place is said once, when you have really come to it, and again only much later */
 const HERE={n:'',t:0,busy:0,said:new Map(),h:0};
 function sayPlace(n,about='',sec=2.6,line=''){if(!window.RIDE)return;clearTimeout(HERE.l);$('#head').classList.remove('find','line');HERE.said.set(n,T);HERE.busy=T+sec;$('#where').textContent=n;$('#about').textContent=about;$('#found').textContent=line;$('#head').classList.add('show');clearTimeout(HERE.h);HERE.h=setTimeout(()=>$('#head').classList.remove('show'),sec*1e3)}
+// A delayed welcome must never replace a new discovery or describe a parked bike.
+function firstPlace(){
+ if(!window.RIDE||HAND.covered()||HERE.said.size)return;
+ const resumed=window.BACK&&found.size>0;
+ if(mode!=='ride'&&!(resumed&&(mode==='walk'||mode==='drone')))return;
+ HERE.n=HERE.last=mode==='ride'?placeName(bk.x,bk.n):mode==='walk'?placeName(me.x,me.n):placeName(cam.position.x,-cam.position.z);
+ sayPlace(HERE.n,'',2.6,resumed?'Resumed · '+visitCount():'')
+}
 function hereIs(n){if(!window.RIDE||mode==='seat')return;if(n!==HERE.n){HERE.n=n;HERE.t=T}else if(T-HERE.t>.9&&T>HERE.busy&&T-(HERE.said.get(n)??-99)>75&&n!==HERE.last){HERE.last=n;sayPlace(n)}}
 /* gone there by the map: the panel says so, and nothing else does */const arrive=n=>{HERE.n=HERE.last=n;HERE.t=T;sayPlace(n)};
 /* somewhere new, ticked off */
-function foundOne(n){found.add(n);HERE.last=HERE.n;/* no card over the view just won: the name, large, for two seconds, then one line about this very place, then nothing */sayPlace(n,STORY[n]||'',STORY[n]?6.2:2.6,found.size<FIND.length?found.size+' of '+FIND.length+' places':'All '+FIND.length+' places visited');$('#head').classList.add('find');if(STORY[n])HERE.l=setTimeout(()=>$('#head').classList.add('line'),2100);MOM.found(n)}
+const visitCount=()=>found.size+' of '+FIND.length+' places visited';
+function foundOne(n){
+ if(!window.RIDE||found.has(n)||!FIND.some(f=>f[0]===n))return;
+ found.add(n);keepPlace();HERE.last=HERE.n;
+ const complete=found.size===FIND.length;
+ sayPlace(n,STORY[n]||'',STORY[n]?6.2:2.6,complete?'All '+FIND.length+' places visited':visitCount());
+ $('#head').classList.add('find');
+ if(STORY[n])HERE.l=setTimeout(()=>$('#head').classList.add('line'),2100);
+ MOM.found(n);
+ // Entry to a seat can finish after the map has been reopened.
+ if(!$('#map').hidden){$('#mapt i').textContent=visitCount();drawMap()}
+}
 /* The sheet is made in small portions while nobody is looking (mapWork); opened before that, the rest is made at once */
 /* the painted sheet with all its houses is needed only when the picture from the air does not come (and on phones, 00c_memory.js). Nobody waits for it: made at the first look at the little map, it cost the beginning of every ride a long picture */let _mi=null;const MAPS={job:null,ms:[]};function mapImg(){while(!_mi)mapWork(1e9);return _mi}function mapWork(ms){const t=performance.now();if(_mi)return true;MAPS.job||(MAPS.job=mapMake());do{const a=performance.now(),r=MAPS.job.next();MAPS.ms.push(Math.round(performance.now()-a));if(r.done){_mi=r.value;MAPS.job=null;return true}}while(performance.now()-t<ms);return false}
 function*mapMake(){const[c,g]=canv(cBig.width,cBig.height);g.drawImage(cBig,0,0);yield;g.fillStyle='#d8d2c6';g.strokeStyle='#8d877b';g.lineWidth=.6*mapS;const X=x=>(x-TR.x0)*mapS,Y=n=>(TR.n0-n)*mapS;
@@ -283,33 +304,91 @@ function*mapMake(){const[c,g]=canv(cBig.width,cBig.height);g.drawImage(cBig,0,0)
 {const i=setInterval(()=>{if(_mi||AIR.s){clearInterval(i);return}if(AIR.no&&!document.hidden&&!SLO.win&&cBig.width)mapWork(1.5)},90)}
 let jump=f=>f();/* gone there by the map: see 20k_passage.js */
 /* where one gets off for a place on the map: x, n, what one looks at (x, n), and a height to come down from where there are two levels. What is not named here is found by its entry in FIND: from that spot towards the thing itself */
-const GETOFF={'The Olympic Steps':[-6.9,285,-6.9,250],'The pitch':[-6.9,285,-6.9,250],'BOXPARK':[-9,476,-31,494],'The top of the arch':[-13,425,-5.5,99],'Bobby Moore Bridge':[-15,722,-19,754],'Olympic Way':[-28,717,-14,600],'Square of Fame':[-152.5,227.5,-158,218.7],
- 'Wembley Park station':[-27,762,-36,792],'White Horse Bridge':[-372,-150,-404,-205],'Union Park':[140,250,180,300]/* on the path; the meadow stood up to the handlebars before */,'Arena Square':[-96,232,-125,205],'Stadium concourse':[-12.8,352,-5,150],'Brent Civic Centre':[-128,268,-150,340]};
+const GETOFF={'The Olympic Steps':[-6.9,278,-6.9,250],'BOXPARK':[-9,476,-31,494],'The top of the arch':[-13,425,-5.5,99],'Bobby Moore Bridge':[-15,734,-19,754],'Olympic Way':[-28,717,-14,600],'Square of Fame':[-158,228,-158,218.7],
+ 'Wembley Park station':[-27,762,-36,792],'White Horse Bridge':[-397,-194,-416,-205,14],'Union Park':[140,250,180,300]/* on the path; the meadow stood up to the handlebars before */,'Arena Square':[-96,232,-125,205],'Stadium concourse':[-12.8,352,-5,150],'Brent Civic Centre':[-128,268,-150,340]};
 function landing(k){let L=GETOFF[k];if(!L){const f=FIND.find(f=>f[0]===k),p=PL.find(p=>p[0]===k);if(k==='Bobby Moore'){/* so far back that the edge of the terrace no longer hides him, and a little to the side: a mast stands on the straight way. Wherever he stands */const s=f[4].see;L=[s[0]+4,s[1]+14.5,s[0],s[1],POD]}else if(f&&f[4]?.see)L=[f[1],f[2],f[4].see[0],f[4].see[1],f[4].lo?f[4].lo+4:undefined];else{const[,x,n]=f||p,r=toRoad(x,n);if(!r)return null;L=hyp2(r[0]-x,r[1]-n)>8&&!(p&&p[3]>100/* a whole quarter: along its street */)?[r[0],r[1],x,n,r[3]]:[r[0],r[1],r[0]+Math.cos(r[2])*20,r[1]+Math.sin(r[2])*20,r[3]]}}
  const o={x:L[0],n:L[1]},y=groundAt(L[0],L[1],L[4]===undefined?hT(L[0],L[1])+1.2:L[4]+.6);pushOut(o,.45,y+.3);return{x:o.x,n:o.n,y,a:Math.atan2(L[3]-o.n,L[2]-o.x),tx:L[2],tn:L[3]}}
 /* three metres in front of one are free after a jump by the map, as after the match (17a_crowd.js) */
 function roomAhead(){const r=mode==='ride',w=mode==='walk';if(!r&&!w)return;const a=r?bk.a:Math.atan2(Math.cos(yaw),-Math.sin(yaw)),x=r?bk.x:me.x,n=r?bk.n:me.n;PPL_GR.room=[x+Math.cos(a)*2.6,n+Math.sin(a)*2.6,9.6,(r?bk.y:me.y)||.01]}
-function landAt(L,k){const yw=a=>Math.atan2(-Math.cos(a),Math.sin(a));if(k==='The top of the arch'){/* one flies there: over the crown, with the stadium below and London behind it */if(mode!=='drone')setMode('drone');cam.position.set(-5.5,161,-141);vel.set(0,0,0);droneUp=0;ty=yaw=yw(-Math.PI/2);uPit=pit=tp_=-.30;arrive(k);return}if(mode==='ride')mount(L.x,L.n,L.a,L.y);else if(mode==='drone'){const x=L.x-Math.cos(L.a)*22,n=L.n-Math.sin(L.a)*22;cam.position.set(x,Math.max(L.y+22,hAt_(x,n)+12),-n);ty=yaw=yw(L.a);pit=tp_=-.28}else{if(mode!=='walk'){cam.position.set(L.x,L.y+2,-L.n);setMode('walk')}me.y=L.y+1;spawn(L.x,L.n);ty=yaw=yw(L.a)}arrive(k==='Stadium concourse'?'Wembley Stadium':k)}
-function toggleMap(){const m=$('#map');m.hidden=!m.hidden;if(m.hidden){capture();return}clearTimeout(grabT);if(document.pointerLockElement)document.exitPointerLock();$('#mapt i').textContent=found.size?found.size+' of '+FIND.length+' places visited':'';drawMap()}
+function landAt(L,k){
+ const yw=a=>Math.atan2(-Math.cos(a),Math.sin(a)),arch=k==='The top of the arch';
+ if(arch&&mode!=='drone')setMode('drone');
+ if(mode==='ride')mount(L.x,L.n,L.a,L.y);
+ else if(mode==='drone'){
+  // A named jump has its own framing. A previous dive, turn or take-off
+  // must not carry the camera past it, or point at a different landmark.
+  // The Shadow Wall is below the road, with 2.1 m of headroom.
+  const under=k==='Shadow Wall',back=under?0:22;
+  const x=arch?-5.5:L.x-Math.cos(L.a)*back,n=arch?141:L.n-Math.sin(L.a)*back;
+  const y=arch?161:under?L.y+1.5:Math.max(L.y+22,hAt_(x,n)+12);
+  cam.position.set(x,y,-n);vel.set(0,0,0);droneUp=dTurn=roll=0;
+  ty=yaw=yw(arch?-Math.PI/2:L.a);
+  aPit=-clamp(.10+(y-groundAt(x,n,y))*.0021,.10,.46);
+  pit=tp_=arch?-.30:under?0:-.28;uPit=pit-aPit
+ }else{
+  if(mode!=='walk'){cam.position.set(L.x,L.y+2,-L.n);setMode('walk')}
+  me.y=L.y+1;spawn(L.x,L.n);ty=yaw=yw(L.a);pit=tp_=0
+ }
+ arrive(k==='Stadium concourse'?'Wembley Stadium':k)
+}
+function toggleMap(){const m=$('#map');m.hidden=!m.hidden;if(m.hidden){capture();return}clearTimeout(grabT);if(document.pointerLockElement)document.exitPointerLock();$('#mapt i').textContent=visitCount();drawMap()}
 function drawMap(){const c=$('#mapc'),r=c.getBoundingClientRect(),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio);c.width=r.width*dpr;c.height=r.height*dpr;const cx=-45,cn=clamp(307,TR.n0-GH+c.height/c.width*560,1e9)/* the whole of the map, its golden line with some room round it, and never beyond the end of the ground */,z=Math.min(c.width/1110,c.height/1350),X=x=>c.width/2+(x-cx)*z,Y=n=>c.height/2-(n-cn)*z;g.fillStyle='#6d7063';g.fillRect(0,0,c.width,c.height);if(!AIR.s&&_mi)g.drawImage(_mi,X(TR.x0),Y(TR.n0),GW*z,GH*z);/* paler than the ground itself, like paper: the names are what is read here */if(AIR.i)AIR.lay(g,X,Y,z,c.width,c.height);else{if(AIR.s){g.imageSmoothingQuality='high';g.drawImage(AIR.s,X(AIR.x),Y(AIR.n),AIR.m*z,AIR.m*z)}else{g.fillStyle='rgba(247,243,234,.46)';g.fillRect(0,0,c.width,c.height)}AIR.ask()}g.lineJoin='round';if(mode==='walk')for(const q of STANDS){/* only who is on foot looks for a bike */g.fillStyle='#0d7f78';g.beginPath();g.arc(X(q.x),Y(q.n),2.3*dpr,0,7);g.fill()}
- const used=[],fs=(c.width/dpr<560?13.5:16)*dpr;g.textAlign='center';g.textBaseline='middle';/* a place for the name beside its dot where it covers nothing; false if there is none */const spot=(k,x,n,dot,id,used)=>{g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width,s=w/2+11*dpr;for(const[dx,dy]of dot?[[s,0],[-s,0],[s,-.85],[s,.85],[-s,-.85],[-s,.85],[-s,-1.6],[s,-1.6],[s,1.6],[-s,1.6],[0,-1.2],[0,1.25]]:[[0,0],[0,-1.2],[0,1.2]]){const X0=X(x)+dx,y=Y(n)+dy*fs;if(X0-w/2<8*dpr||X0+w/2>c.width-8*dpr||y<fs||y>c.height-fs||used.some(u=>Math.abs(X0-u[0])<(w+u[2])/2+4*dpr&&Math.abs(y-u[1])<fs*1.22))continue;used.push([X0,y,w,id]);return[k,X0,y,dot]}return null},
+ // Keep the match button clear of Shadow Wall even on a short landscape phone.
+ const compact=c.height/dpr<310;
+ const used=[],fs=(c.width/dpr<560?clamp(Math.min(c.width,c.height)/dpr*.042,12,13.5):16)*dpr;g.textAlign='center';g.textBaseline='middle';/* a place for the name beside its dot where it covers nothing; false if there is none */const spot=(k,x,n,dot,id,used)=>{g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width,s=w/2+11*dpr;for(const[dx,dy]of dot?[[s,0],[-s,0],[s,-.85],[s,.85],[-s,-.85],[-s,.85],[-s,-1.6],[s,-1.6],[s,1.6],[-s,1.6],[0,-1.2],[0,1.25],[-s,-2.4],[s,-2.4],[-s,2.4],[s,2.4],[0,-2.45],[0,2.45],[-s,-3.2],[s,-3.2],[-s,3.2],[s,3.2]]:[[0,0],[0,-1.2],[0,1.2]]){const X0=X(x)+dx,y=Y(n)+dy*fs;if(X0-w/2<8*dpr||X0+w/2>c.width-8*dpr||y<fs||y>c.height-fs||used.some(u=>Math.abs(X0-u[0])<(w+u[2])/2+4*dpr&&Math.abs(y-u[1])<fs*1.22))continue;used.push([X0,y,w,id]);return[k,X0,y,dot]}
+  // The parked bike can leave just enough room for the short venue name.
+  return k==='OVO Arena Wembley'?spot('OVO Arena',x,n,dot,id,used):null
+ },
   write=q=>{const[k,x,y,dot]=q;g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;g.lineWidth=(AIR.s?4.5:4)*dpr;g.strokeStyle=AIR.s?'rgba(12,16,20,.72)':'rgba(247,243,234,.88)';g.fillStyle=AIR.s?dot?'#fff':'rgba(255,255,255,.80)':dot?'#12181e':'#4d555a';g.strokeText(k,x,y);g.fillText(k,x,y)};
- /* on a match day the pitch is where the final is played: one click and one walks in */const fin=match&&SEAT.can(),NM=k=>k==='The pitch'&&fin?'Watch the final':k;for(const[k,x,n]of FIND){const on=!found.has(k)||fin&&k==='The pitch';g.beginPath();g.arc(X(x),Y(n),(on?5.5:4.5)*dpr,0,7);g.fillStyle=on?'#ffb81f':'#fff';g.strokeStyle='#12181e';g.lineWidth=3*dpr;g.stroke();g.fill();used.push([X(x),Y(n),9*dpr,k])}
- if(mode==='walk'&&!REST.on&&hyp2(bk.x-me.x,bk.n-me.n)*z>26*dpr){
-   const px=X(bk.x),py=Y(bk.n);
-   // Don't cover a destination or turn a tap on a landmark into a trip back.
-   if(!used.some(u=>hyp2(px-u[0],py-u[1])<20*dpr)){
-    bikePin(g,px,py,dpr);used.push([px,py,21*dpr,'Your bike']);
-    const name=spot('Your bike',bk.x,bk.n,1,'Your bike',used);
-    if(name)write(name)
-   }
+ /* on a match day the pitch is where the final is played: one click and one walks in */const fin=match&&SEAT.can(),NM=k=>k==='The pitch'&&fin?'Watch the final':compact&&k==='OVO Arena Wembley'?'OVO Arena':k;for(const[k,x,n]of FIND){const on=!found.has(k)||fin&&k==='The pitch';g.beginPath();g.arc(X(x),Y(n),(on?5.5:4.5)*dpr,0,7);g.fillStyle=on?'#ffb81f':'#fff';g.strokeStyle='#12181e';g.lineWidth=3*dpr;g.stroke();g.fill();used.push([X(x),Y(n),9*dpr,k])}
+ // Reserve the entire match button before placing the parked bike, including
+ // on phones where the pitch has no discovery dot.
+ let onMatch=null;
+ if(fin){
+  const k=NM('The pitch');
+  g.font=`600 ${fs}px "Cabin","Avenir Next",system-ui`;
+  const w=g.measureText(k).width+(compact?10:22)*dpr,h=fs*.95;
+  // Allow for the actual font, including the fallback while Cabin loads.
+  // On the smallest maps keep the pitch inside the button and both
+  // neighbouring dots outside its edges.
+  let x=X(0),y=Y(10);
+  for(const [px,py,,id] of used){
+   if(id==='Shadow Wall')x=Math.max(x,px+w/2+8*dpr);
+   if(id==='The top of the arch')y=Math.max(y,py+h+6*dpr)
   }
- /* where many stand together not every order leaves room for all: the first one that does */if(fin){const k=NM('The pitch'),x=X(0),y=Y(10);g.font=`600 ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width+22*dpr,h=fs*.95;g.fillStyle='#12181e';g.beginPath();g.roundRect(x-w/2,y-h,w,h*2,h);g.fill();g.fillStyle='#ffc64d';g.fillText(k,x,y+fs*.04);used.push([x,y,w,'The pitch'])}
- {let best=null;for(let i=0;i<FIND.length*2;i++){const L=[...FIND.slice(i%FIND.length),...FIND.slice(0,i%FIND.length)];if(i>=FIND.length)L.reverse();if(fin)L.splice(L.findIndex(f=>f[0]==='The pitch'),1);const u=used.slice(),o=L.map(f=>spot(NM(f[0]),f[1],f[2],1,f[0],u)).filter(Boolean);if(!best||o.length>best[0].length)best=[o,u];if(o.length===L.length)break}used.splice(0,used.length,...best[1]);best[0].forEach(write)}for(const[k,x,n]of PL)if(!FIND.some(f=>f[0]===k)){const q=spot(k==='Stadium concourse'?'Wembley Stadium':k,x,n,0,k,used);if(q)write(q)}
+  g.fillStyle='#12181e';g.beginPath();g.roundRect(x-w/2,y-h,w,h*2,h);g.fill();
+  g.fillStyle='#ffc64d';g.fillText(k,x,y+fs*.04);used.push([x,y,w,'The pitch']);
+  onMatch=(px,py)=>Math.hypot(Math.max(0,Math.abs(px-x)-w/2+h),py-y)<=h
+ }
+ let bike=false;
+ if(mode==='walk'&&!REST.on&&hyp2(bk.x-me.x,bk.n-me.n)*z>26*dpr){
+  const px=X(bk.x),py=Y(bk.n);
+  // Keep the pin clear of destination dots and the edges of the match button.
+  if(!used.some(([x,y,w])=>w>10*dpr?
+    Math.abs(px-x)<w/2+12*dpr&&Math.abs(py-y)<fs+12*dpr:
+    hyp2(px-x,py-y)<20*dpr)){
+   bikePin(g,px,py,dpr);used.push([px,py,21*dpr,'Your bike']);bike=true
+  }
+ }
+ // Try label orders until every destination fits, then add secondary labels.
+ {let best=null;for(let i=0;i<FIND.length*2;i++){const L=[...FIND.slice(i%FIND.length),...FIND.slice(0,i%FIND.length)];if(i>=FIND.length)L.reverse();if(fin){const pitch=L.findIndex(f=>f[0]==='The pitch');if(pitch>=0)L.splice(pitch,1)}const u=used.slice(),o=L.map(f=>spot(NM(f[0]),f[1],f[2],1,f[0],u)).filter(Boolean);if(!best||o.length>best[0].length)best=[o,u];if(o.length===L.length)break}used.splice(0,used.length,...best[1]);best[0].forEach(write)}
+ if(bike){
+  const name=spot('Your bike',bk.x,bk.n,1,'Your bike',used);
+  if(name)write(name)
+ }
+ for(const[k,x,n]of PL)if(!FIND.some(f=>f[0]===k)){const q=spot(k==='Stadium concourse'?'Wembley Stadium':k,x,n,0,k,used);if(q)write(q)}
  {const px=cam.position.x,pn=-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),k=dpr*.95;g.save();g.translate(X(px),Y(pn));g.rotate(Math.atan2(d.x,-d.z));g.fillStyle='#12181e';g.strokeStyle='#fff';g.lineWidth=4.5*dpr;g.beginPath();g.moveTo(0,-13*k);g.lineTo(9.5*k,10*k);g.lineTo(0,5*k);g.lineTo(-9.5*k,10*k);g.closePath();g.stroke();g.fill();g.restore()}
  c.onclick=e=>{/* During a turn the canvas may already have its new shape while the map still has its old one. */
   const q=c.getBoundingClientRect();if(!q.width||!q.height||!z)return;
-  const px=(e.clientX-q.left)*c.width/q.width,py=(e.clientY-q.top)*c.height/q.height,[x,n]=AREA.pull(cx+(px-c.width/2)/z,cn-(py-c.height/2)/z,AREA.EDGE-25)/* a click outside takes one to the nearest place inside */;$('#map').hidden=true;setTimeout(capture,0);if(REST.on)REST.up();/* a name or its dot: to where one sees that very thing */{const m=(touch?9:4)*dpr;let b=null,bd=1e9;for(const u of used){const d=Math.max(Math.abs(px-u[0])-u[2]/2,Math.abs(py-u[1])-(u[2]>10*dpr?fs*.55:u[2]/2));if(d<m&&d<bd){bd=d;b=u[3]}}if(b==='Your bike'&&mode==='walk'){jump(changeTravel);return}if(b==='The pitch'&&fin){SEAT.enter();audioOn();return}const L=b&&landing(b);if(L){jump(()=>{landAt(L,b);roomAhead()});return}}jump(()=>{if(mode==='ride'){const r=toRoad(x,n);if(r){mount(...r);roomAhead();arrive(placeName(r[0],r[1]))}return}if(mode==='drone'){cam.position.set(x,Math.max(30,hAt_(x,n)+12),-n);/* towards the arch, not at whatever wall is near */if(Math.hypot(x,n-99)>60){ty=yaw=Math.atan2(x,99-n);uPit=-.1}}else{if(mode!=='walk'){cam.position.set(x,groundAt(x,n,3)+2,-n);setMode('walk')}me.y=hT(x,n)+1;spawn(x,n);roomAhead()}arrive(placeName(x,n))})}}
+  const px=(e.clientX-q.left)*c.width/q.width,py=(e.clientY-q.top)*c.height/q.height,[x,n]=AREA.pull(cx+(px-c.width/2)/z,cn-(py-c.height/2)/z,AREA.EDGE-25)/* a click outside takes one to the nearest place inside */;$('#map').hidden=true;setTimeout(capture,0);if(REST.on)REST.up();/* a name or its dot: to where one sees that very thing */{const m=(touch?9:4)*dpr;let b=null,bd=1e9;for(const u of used){const d=Math.max(Math.abs(px-u[0])-u[2]/2,Math.abs(py-u[1])-(u[2]>10*dpr?fs*.55:u[2]/2));if(d<m&&d<bd){bd=d;b=u[3]}}
+  if(onMatch?.(px,py))b='The pitch';
+  if(b==='Your bike'&&mode==='walk'){jump(changeTravel);return}
+  if(b==='The pitch'){
+   if(match&&SEAT.can()){SEAT.enter();audioOn()}
+   else sayPlace(b,match?'Fly through the open roof to visit the pitch.':'Choose Match day to visit the pitch.',3.6);
+   return
+  }
+  const L=b&&landing(b);if(L){jump(()=>{landAt(L,b);roomAhead()});return}}jump(()=>{if(mode==='ride'){const r=toRoad(x,n);if(r){mount(...r);roomAhead();arrive(placeName(r[0],r[1]))}return}if(mode==='drone'){cam.position.set(x,Math.max(30,hAt_(x,n)+12),-n);/* towards the arch, not at whatever wall is near */if(Math.hypot(x,n-99)>60){ty=yaw=Math.atan2(x,99-n);uPit=-.1}}else{if(mode!=='walk'){cam.position.set(x,groundAt(x,n,3)+2,-n);setMode('walk')}me.y=hT(x,n)+1;spawn(x,n);roomAhead()}arrive(placeName(x,n))})}}
 $('#mini').onclick=toggleMap;$('#mapx').onclick=()=>{$('#map').hidden=true;capture()};
 function setMuted(m,say){muted=m;const b=$('#mute');b.classList.toggle('no',m);b.setAttribute('aria-label',m?'Sound is off. Turn it on':'Sound is on. Turn it off');if(!m)audioOn();if(say)toast(m?'Sound off':'Sound on')}
 $('#mute').onclick=()=>{setMuted(!muted);el.focus()};

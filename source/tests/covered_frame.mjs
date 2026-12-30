@@ -66,7 +66,7 @@ for(const start of ['ride','walk','drone','intro','skip','recording','intermedia
    // frame. The camera still points at the rooftops when snap runs.
    let intro={skip:true,t0:8.2,d:11.2,s:performance.now(),at(){}},introStep,camInit;
    const LIGHT={},placeBike=()=>{},document={body:{classList:{remove(){}}}},
-    setMode=m=>mode=m,window={},HERE={},placeName=()=>'',bk={},setTimeout=()=>{};
+    setMode=m=>mode=m,window={},firstPlace=()=>{},setTimeout=()=>{};
    ${cut}
    introStep(.05);
    LIGHT.snap();

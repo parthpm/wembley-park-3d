@@ -63,8 +63,8 @@ if(touch){const no=e=>{if(e.cancelable)e.preventDefault()},P={passive:false,capt
  addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if((x<30||x>innerWidth-30)&&!e.target.closest?.('button,a,input,select,label,#mini,#mapc'))no(e)},P);
  for(const k of['gesturestart','gesturechange','gestureend','dblclick'])addEventListener(k,no,P);addEventListener('touchmove',e=>{if(e.touches.length>1)no(e)},P);
  /* and if it gets through after all, or somebody means it: the first time back leads to the very same place (nothing is loaded, the ride goes on), a second time within four seconds leaves */
- let t=0;const guard=()=>{try{if(!history.state?.ride)history.pushState({ride:1},'')}catch{}};addEventListener('pointerup',()=>{if(window.RIDE&&performance.now()-t>4000)guard()},{passive:true});
- addEventListener('popstate',()=>{if(!window.RIDE||history.state?.ride)return;t=performance.now();releaseControls();toast('Press back again to leave');setTimeout(()=>{if(!document.hidden)guard()},4100)})}
+ let t=0;const guard=()=>{try{if(!history.state?.ride)history.pushState({...history.state,ride:1},'')}catch{}};addEventListener('pointerup',()=>{if(window.RIDE&&performance.now()-t>4000)guard()},{passive:true});
+ addEventListener('popstate',()=>{if(!window.RIDE||/^#at=/.test(location.hash))return;keepPlace();if(history.state?.ride)return;t=performance.now();releaseControls();toast('Press back again to leave');setTimeout(()=>{if(!document.hidden)guard()},4100)})}
 /* While there is something to watch and nothing to touch, the phone would dim and lock: a match from the seat, a film, the evening from the steps, the day going by. Kept awake then, but not for ever:
    five minutes after the last touch (a match: a quarter of an hour) it may sleep, and it is let go as soon as the page is out of sight. Refused (Low Power Mode): asked again only at the next touch */
 if(navigator.wakeLock){let L=null,ask=false,no=false,t=performance.now();const want=()=>!HAND.lost&&!document.hidden&&(mode==='seat'||mode==='cine'&&cs.play||REST.on||EVE.on)&&performance.now()-t<(mode==='seat'?9e5:3e5),

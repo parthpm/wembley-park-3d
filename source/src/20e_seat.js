@@ -18,7 +18,14 @@ const SEAT={i:0,L:[0,2,3,4,5]/* in the order of the keys. The dugout (1) saw mos
   e.preventDefault();e.stopImmediatePropagation();cancel()
  },true)
 }
-/* how one comes in from outside: 17d_a_way_in.js. HOME: the place one is led to */const WAYIN={on:false,t:-1,k:0,HOME:3,D:5.4};SEAT.enter=()=>goSeat(mobile?TVP:WAYIN.HOME);
+/* how one comes in from outside: 17d_a_way_in.js. HOME: the place one is led to */const WAYIN={on:false,t:-1,k:0,HOME:3,D:5.4,
+ // The player can choose another destination before a seat is ready or
+ // partway down the tunnel. No delayed handoff may take them back inside.
+ cancel(){
+  if(SEAT.wait!=null){SEAT.wait=null;SLO.rush=false}
+  this.interrupt?.()
+ }
+};SEAT.enter=()=>goSeat(mobile?TVP:WAYIN.HOME);
 /* the goal once more. While the one goal of the day is near, the bodies of the twenty-five on the grass, the ball and the net are kept as they were drawn, thirty times a second for the last eleven seconds; the television place shows them again, and slowly where it counts */
 const REC={N:330,M:25,F:null,W:0,n:0,k:0,last:0,goal:0,play:0,t:0,X:null,S:{ball:{x:0,y:0,z:0,vx:0,vz:0},own:null,phase:'play',dir:[1,-1],cele:null,hd:null},
  want:S=>!REC.play&&mode==='seat'&&S.half===2&&(S.phase==='play'&&!S.score[1]&&S.clk>4236||S.cele&&S.cele.t===1&&S.T-S.cele.at<3.2),

@@ -29,8 +29,9 @@ try{
  await p.goto('http://localhost/');
  await p.evaluate(()=>document.querySelector('#mapt i').textContent='15 of 22 places visited');
  assert.equal(count,0);assert.deepEqual(errors,[]);
- const sizes=[[280,540],[320,480],[340,600],[344,530],[360,640],[375,667],[390,844],[399,850],
-              [420,820],[600,330],[635,320],[844,390],[1240,700],[2300,1240]];
+ const sizes=[[250,667],[280,540],[320,480],[340,600],[344,530],[360,640],[375,667],[390,844],[399,850],
+              [420,820],[495,262],[496,262],[568,320],[600,330],[635,320],[740,290],[844,274],
+              [844,334],[844,335],[844,390],[1240,700],[2300,1240]];
  for(const [width,height] of sizes){
   await p.setViewportSize({width,height});
   for(const on of [false,true]){
@@ -38,8 +39,13 @@ try{
     const {left,right,bottom,top}=document.getElementById(id).getBoundingClientRect();
     return [left,right,top,bottom]
    }));
-   const [[a,b,,f],[c,d,,g],[x,y,,j],[,,u]]=q;
-   assert.ok(c>=b&&x>=d&&u>=Math.max(f,g,j)&&y<=width&&a>=0,width+' overlap '+JSON.stringify(q));
+   // The controls can sit above or beside the map. Every pair of boxes
+   // must be disjoint and each one must still fit inside the viewport.
+   for(const [i,[l,r,t,b]] of q.entries()){
+    assert.ok(l>=0&&l<r&&r<=width&&t>=0&&t<b&&b<=height,width+' outside '+JSON.stringify(q));
+    for(const [x,y,u,v] of q.slice(i+1))
+     assert.ok(r<=x||y<=l||b<=u||v<=t,width+' overlap '+JSON.stringify(q))
+   }
    await p.click('#liveSky');
    await p.waitForSelector('#liveSky[aria-pressed='+(!on)+']')
   }

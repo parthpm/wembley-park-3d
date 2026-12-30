@@ -180,7 +180,7 @@ function handover({film,why}){if(HAND.lost)return;PACE.now();HOLD.on=false;SLO.c
  if(why==='land'&&oneCoveredPaint()&&!doorPic.had)doorPic.landing=true;
  if(SOFTWARE&&!SLO.full&&window.READY&&why!=='land'&&mode==='ride'&&!Q.has('queueparked')&&
     !stickOn&&!Object.values(keys).some(Boolean))entering=launchFrame(renderer.getContext());
- setTimeout(()=>{HERE.n=HERE.last=placeName(bk.x,bk.n);sayPlace(HERE.n)},1500)}
+ setTimeout(firstPlace,window.BACK?500:1500)}
 /* the first picture of the ride, kept for the next visit: it stands in front there while the town is made (DOOR in page.html). Taken anew when the page, the window or what is ready at the start has changed */
 // The cover for the next visit is a cache, so it can wait for the
 // graphics queue. A synchronous canvas copy here made the first steering

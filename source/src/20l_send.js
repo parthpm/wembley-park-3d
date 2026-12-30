@@ -10,5 +10,11 @@
   }catch{try{await navigator.clipboard.writeText(url);toast('Link to this view copied')}catch{toast('The link could not be copied')}}busy=false};
  /* the address is used once: from here on the tab remembers where one is by itself */
  if(window.SENT)try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
- /* a second link opened in the same tab */addEventListener('hashchange',()=>{if(/^#at=/.test(location.hash))location.reload()});
+ // A second link in the same tab needs a separate document. A fragment-only
+ // reload can make Back switch the saved state while leaving the new game live.
+ // keep.js removes the temporary version query as the new page opens.
+ addEventListener('hashchange',()=>{
+  if(!/^#at=/.test(location.hash))return;
+  const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u)
+ });
 }

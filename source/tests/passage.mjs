@@ -9,7 +9,8 @@ const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const src=k=>read('../src/'+k+'.js');
 const THREE=Function(read('../../data/renderer.js')+';return WPRenderer')();
 const V3=THREE.Vector3,cam=new THREE.PerspectiveCamera(),noop=()=>{};
-const ride=src('20c_ride'),loop=src('21_loop');
+const ride=src('20c_ride'),loop=src('21_loop'),seat=src('20e_seat');
+const entrance=seat.slice(seat.indexOf('const WAYIN='),seat.indexOf(';SEAT.enter='))+';';
 const parking=ride.slice(ride.indexOf('let parkView='),ride.indexOf('function nearestBike'));
 const safety=loop.slice(loop.indexOf('window.NANS=0;const NET='),loop.indexOf('{const f=navigate;'));
 const active=new Set(),loads=[];
@@ -49,7 +50,7 @@ const env={document,window:{RIDE:true,APP:{fr:0}},performance:{now:()=>time},
  navigate:()=>{const p=env.mode==='ride'?bk:env.me;cam.position.set(p.x,p.y+1.5,-p.n)}
 };
 env.navigate();
-const {V,NET}=runInNewContext(parking+src('20k_passage')+safety+';({V:VIEW,NET})',env);
+const {V,NET}=runInNewContext(entrance+parking+src('20k_passage')+safety+';({V:VIEW,NET})',env);
 const cloud=document.body.children[0],jump=n=>env.jump(()=>{bk.n=n});
 const tick=(ms=50,draw=true,dispatch=true)=>{
  advance(ms,dispatch);env.step(Math.min(ms/1000,.05));
@@ -62,7 +63,9 @@ function clear(){
 
 // Reproduce the Olympic Steps jump followed by P, walking, P again
 // and requesting a seat while the teams are still loading.
-jump(285);tick(600);tick(600);assert(V.shut&&V.far&&V.st===0);
+env.SEAT.wait=3;env.SLO.rush=true;
+jump(285);assert.equal(env.SEAT.wait,null);assert.equal(env.SLO.rush,false);
+tick(600);tick(600);assert(V.shut&&V.far&&V.st===0);
 env.changeTravel();assert.equal(env.mode,'walk');
 tick(900);const covered=cloud.last.to===1&&V.st===1;
 env.me.n-=.2;tick(900);env.changeTravel();assert.equal(env.mode,'ride');

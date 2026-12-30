@@ -7,7 +7,9 @@
  const dark=document.createElement('div');dark.id='dark';dark.setAttribute('aria-hidden','true');dark.style.cssText='position:fixed;inset:0;z-index:1;pointer-events:none;background:#08090b;opacity:0';document.body.append(dark);
  const fade=(to,ms)=>{const from=getComputedStyle(dark).opacity;a?.cancel();dark.style.opacity=to;a=dark.animate([{opacity:from},{opacity:to}],{duration:ms,easing:'ease-in-out'})},end=()=>{W.on=false;W.k=1;document.body.classList.remove('dark');fade(0,200)};W.fade=fade;
  /* The street stays for as long as there is anything to wait for: the teams, programs still being made. The dark covers the change alone, a few pictures. It used to come first, and a phone stood black for a second and a half */
- let due=false;const words=()=>{$('#head').classList.remove('show');$('#toast').classList.remove('show')};W.pend=0;
+ let due=false,request=0;
+ W.interrupt=()=>{request++;due=false;if(W.on){W.fast=false;end()}};
+ const words=()=>{$('#head').classList.remove('show');$('#toast').classList.remove('show')};W.pend=0;
  // The walk through the tunnel is a camera move. A slow display may
  // draw only one frame a second, turning 5.4 seconds into two minutes.
  // Keep the existing camera path and hurry control. After two slow
@@ -28,10 +30,40 @@
   }
  };
  document.addEventListener('visibilitychange',()=>arrival.reset());
- SEAT.enter=async()=>{if(W.on||due||mode==='seat')return;if(SLO.full||calm()||document.hidden){goSeat(mobile?TVP:W.HOME);return}if(!SEAT.ok){$('#head').classList.remove('show');goSeat(mobile?TVP:W.HOME);return}
-  if(ZONE.busy||PRE.todo.length||SLO.inn||!SLO.ready()){const m=mode,x=bk.x,n=bk.n;due=true;toast('The teams are coming out…');await Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]);due=false;if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return}
-  words();document.body.classList.add('dark');W.on=true;W.t=-1;W.f=W.k=0;W.fast=false;rate=1;said=false;fade(1,170);setTimeout(()=>{if(!W.on)return;VIEW.stop();SEAT.walk=true;try{goSeat(W.HOME)}finally{SEAT.walk=false}if(mode!=='seat')return end();
-   /* until the way has been drawn once (seatStep), and never longer than a second */const t0=performance.now(),light=()=>{if(!W.on)return;if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);arrival.reset();W.t=0;document.body.classList.remove('dark');fade(0,800)};light()},180)};
+ // Register the request during the input event. stage.cjs inserts pauses
+ // into async functions here. A pause before registration would let a later
+ // map jump cancel nothing, only for this request to start after the jump.
+ SEAT.enter=()=>{
+  if(W.on||due||mode==='seat')return;
+  if(SLO.full||calm()||document.hidden){goSeat(mobile?TVP:W.HOME);return}
+  if(!SEAT.ok){$('#head').classList.remove('show');goSeat(mobile?TVP:W.HOME);return}
+  const id=++request;
+  const start=()=>{
+   words();document.body.classList.add('dark');W.on=true;W.t=-1;W.f=W.k=0;W.fast=false;rate=1;said=false;fade(1,170);
+   setTimeout(()=>{
+    if(!W.on||id!==request)return;
+    VIEW.stop();SEAT.walk=true;
+    try{goSeat(W.HOME)}finally{SEAT.walk=false}
+    if(mode!=='seat')return end();
+    // Show the tunnel once it has been drawn, waiting at most one second.
+    const t0=performance.now(),light=()=>{
+     if(!W.on||id!==request)return;
+     if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);
+     arrival.reset();W.t=0;document.body.classList.remove('dark');fade(0,800)
+    };
+    light()
+   },180)
+  };
+  if(!ZONE.busy&&!PRE.todo.length&&!SLO.inn&&SLO.ready())return start();
+  const m=mode,x=bk.x,n=bk.n;
+  due=true;toast('The teams are coming out…');
+  return Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{
+   if(id!==request)return;
+   due=false;
+   if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return;
+   start()
+  })
+ };
  const yw=(x,n)=>Math.atan2(-x,n),yIn=yw(ux,un),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
  {const f=seatStep;seatStep=dt=>{if(!W.on)return f(dt);if(SEAT.i!==W.HOME){end();return f(dt)}
   if(W.t>=0){
@@ -69,7 +101,7 @@ function toEvening(){tod=19.2;wx='clear';setSky(true);const x=stepMid(-5);mount(
  const eve=()=>{if(!till)return;till=0;o3.classList.remove('show');W.fade(1,300);setTimeout(()=>{if(mode==='drone')setMode('ride');toEvening();setTimeout(()=>W.fade(0,900),90)},320)};
  {const f=MOM.found;MOM.found=n=>{f(n);if(found.size===FIND.length)till=performance.now()+38e3}}
  b3.onclick=()=>{eve();el.focus()};addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&o3.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();eve()}},true);
- setInterval(()=>{const t=performance.now();if(till&&t>till)till=0;o3.classList.toggle('show',till>0&&t>till-31e3&&(mode==='ride'||mode==='drone')&&!REST.on&&$('#map').hidden&&!document.body.classList.contains('clean'))},250);
+ setInterval(()=>{const t=performance.now();if(till&&t>till)till=0;o3.classList.toggle('show',till>0&&t>till-31e3&&(mode==='ride'||mode==='drone'||mode==='walk')&&!REST.on&&$('#map').hidden&&!document.body.classList.contains('clean'))},250);
  b.onclick=()=>{jump_();el.focus();if(!mobile)capture()};
  addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();jump_()}},true);
  setInterval(()=>{const g=window.MSIM?.S.score[1]|0;if(g>goals&&mode==='seat')rest=performance.now()+11e3/* a goal is enjoyed first */;goals=g;const f=window.MSIM?.S.phase;if(f!==ph){if(f==='ft'&&ph&&mode==='seat')rest=performance.now()+1e4;ph=f}const on=mode==='seat'&&!W.on&&!gone&&!!window.MSIM&&MATCH.ready&&match&&$('#map').hidden&&performance.now()>rest&&!document.body.classList.contains('clean'),i=on?what():-1;if(i>=0&&i!==shown){b.textContent='';if(!touch){const k=document.createElement('kbd');k.textContent='Space';b.append(k)}b.append(L[i].n);b.classList.toggle('hot',!!L[i].hot)}shown=i;o.classList.toggle('show',i>=0)},200)}

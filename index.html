@@ -96,11 +96,40 @@ try{const f=s=>{const t=new FontFace('Cabin',s,{weight:'400 700',display:'swap'}
 <script>/* the same tab loaded again: carry on where you were (saved by 20d_guide.js), with the last picture in front instead of the opening film. A new visit gets the grand entrance */
 /* opened from the home screen: no film in front, straight into the ride; and where you were, if that is less than an hour ago */
 window.SENT=null;{/* a view somebody has sent (20l_send.js): #at= and seventeen numbers. Whoever opens it stands there, without the film */const m=/^#at=([rdw])((?:_-?\d{1,6}(?:\.\d{1,4})?){17})$/.exec(location.hash);if(m){const n=m[2].slice(1).split('_').map(Number);SENT={m:{r:'ride',d:'drone',w:'walk'}[m[1]],b:n.slice(0,5),c:n.slice(5,8),l:n.slice(8,11),w:n.slice(11,14),tod:Math.min(24,Math.max(0,n[14])),wx:['clear','rain','cloud'][n[15]]||'clear',match:!!n[16],f:[]}}}
-window.HOME_APP=navigator.standalone===true||/[?&]app\b/.test(location.search);window.BACK=null;try{const a=HOME_APP&&!sessionStorage.getItem('wp-back')&&JSON.parse(localStorage.getItem('wp-app')||'null');if(a&&a.b&&Date.now()-a.t<36e5)BACK=JSON.parse(a.b)}catch{}try{const s=sessionStorage.getItem('wp-back'),n=performance.getEntriesByType('navigation')[0];if(s&&n&&/reload|back_forward/.test(n.type)&&!/[?&](shot|full)\b/.test(location.search)){BACK=JSON.parse(s);const i=sessionStorage.getItem('wp-pic');if(i){KEEP.shown=1;document.documentElement.style.setProperty('--pic',`url(${i})`)}}}catch{}
+window.HOME_APP=navigator.standalone===true||/[?&]app\b/.test(location.search);window.BACK=null;
+// Back and Forward can rebuild an earlier outing after a second one ran in
+// this tab. Keep its small snapshot with its own browser history entry.
+window.saveBack=view=>{
+ const s=JSON.stringify(view);
+ sessionStorage.setItem('wp-back',s);
+ try{if(history.state?.wpBack!==s)history.replaceState({...history.state,wpBack:s},'')}catch{}
+};
+if(!/[?&](shot|full)\b/.test(location.search))try{
+ const last=sessionStorage.getItem('wp-back'),type=performance.getEntriesByType('navigation')[0]?.type;
+ const entry=window.history?.state?.wpBack;
+ const s=type==='back_forward'?entry:type==='reload'?entry??last:null;
+ if(s){
+  BACK=JSON.parse(s);
+  if(BACK&&s===last){
+   const i=sessionStorage.getItem('wp-pic');
+   if(i){KEEP.shown=1;document.documentElement.style.setProperty('--pic',`url(${i})`)}
+  }else if(s!==last){sessionStorage.removeItem('wp-pic');saveBack(BACK)}
+ }else if(HOME_APP&&!last&&type!=='back_forward'){
+  const a=JSON.parse(localStorage.getItem('wp-app')||'null');
+  if(a&&a.b&&Date.now()-a.t<36e5){BACK=JSON.parse(a.b);saveBack(BACK)}
+ }
+}catch{}
 /* been here before: the picture in front is the very first one of the ride, taken when the last visit began (doorPic in 21_loop.js). One stands where one will ride, and as soon as the town is there it moves */
 /* three helpers beside the page (00i_beside.js), woken now, while the first files are on their way and the page is idle: to start one takes several answers from the page, and once it builds each of them waits a third of a second */
 window.HANDS=[];if(!KEEP.phone)try{const u=URL.createObjectURL(new Blob(["onmessage=e=>{const[i,f,g,a]=e.data;try{const r=(0,eval)('('+f+')')(...a);postMessage([i,r],(0,eval)('('+g+')')(r))}catch{postMessage([i])}}"],{type:'text/javascript'}));for(let i=0;i<3;i++)HANDS.push(new Worker(u))}catch{}
-if(SENT){BACK=SENT;KEEP.shown=0;document.documentElement.style.removeProperty('--pic')}window.DOOR=0;if(!BACK)try{const d=localStorage.getItem('wp-flown')&&!/[?&](shot|full)\b/.test(location.search)&&(localStorage.getItem('wp-door')||'').split('|');if(d&&d[2]&&Math.abs(d[1]/(innerWidth/innerHeight)-1)<.03){DOOR=KEEP.shown=1;document.documentElement.style.setProperty('--pic',`url(${d[2]})`)}}catch{}</script>
+if(SENT){BACK=SENT;KEEP.shown=0;document.documentElement.style.removeProperty('--pic')}
+// A reload during loading must resume this opening, even before the first save.
+// A deliberate null also keeps a previous home-screen session out of a new trip.
+if((!BACK||SENT)&&!/[?&](shot|full)\b/.test(location.search))try{
+ sessionStorage.removeItem('wp-pic');
+ saveBack(SENT)
+}catch{}
+window.DOOR=0;if(!BACK)try{const d=localStorage.getItem('wp-flown')&&!/[?&](shot|full)\b/.test(location.search)&&(localStorage.getItem('wp-door')||'').split('|');if(d&&d[2]&&Math.abs(d[1]/(innerWidth/innerHeight)-1)<.03){DOOR=KEEP.shown=1;document.documentElement.style.setProperty('--pic',`url(${d[2]})`)}}catch{}</script>
 <style>
 :root{--ink:#fff;--dim:rgba(255,255,255,.74);--glass:rgba(13,18,24,.74);--line:rgba(255,255,255,.10);--soft:rgba(255,255,255,.12);--hot:#ffce5c;--dark:#12181e;--ui:"Cabin","Avenir Next","Gill Sans","Segoe UI",system-ui,sans-serif;--read:0 0 1px rgba(8,12,18,.55),0 1px 3px rgba(8,12,18,.45),0 2px 22px rgba(8,12,18,.55);--e:cubic-bezier(.2,.7,.2,1);
  --l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--t:max(18px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom))}
@@ -135,6 +164,14 @@ kbd{font:600 13px/1 var(--ui);display:inline-block;min-width:24px;padding:5px 7p
 /* one thing at a time in the middle of the picture */
 body:has(#head.find.show) :is(#tip,#way,#toast),body:has(#toast.show) #tip{opacity:0!important}
 @media(max-width:720px) and (orientation:portrait){#head.find{top:max(19.5vh,150px)}}/* clear of the small map */
+/* On a landscape phone the story can wrap beneath the travel buttons.
+   Keep the count immediately under the name, before the story appears. */
+@media(orientation:landscape) and (max-height:420px){
+ #head.find{top:calc(var(--t) + 54px)}
+ #head.find #where{font-size:min(5.5vw,10.5dvh,42px)}
+ #head.find #found{margin-top:4px;opacity:.95}
+ #head.find #about{order:4;max-width:min(44ch,65vw);font-size:clamp(14px,5dvh,18px);line-height:1.22;margin-top:6px}
+}
 #where{font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}#about{font-size:16px;margin-top:6px;text-wrap:balance}#found{font-size:14px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}#about:empty,#found:empty{display:none}
 /* map in the corner, and the whole map */
 #mini{position:fixed;left:var(--l);bottom:var(--b);width:148px;height:148px;border-radius:50%;box-shadow:0 0 0 2.5px #fff,0 4px 20px rgba(6,10,16,.30);cursor:pointer;outline:none;transition:opacity .6s}body[data-mode=cine] #mini{display:none}
@@ -147,6 +184,16 @@ body:has(#map:not([hidden])) #toast{z-index:13}
 @media(max-width:446px){#liveSky{font-size:14px;right:calc(var(--r) + 75px);padding:0 10px}#map #mapx{padding:0 10px}#liveSky svg{display:none}#map #mapt i{font-size:11px}}
 @media(max-width:341px){#map #mapt{font-size:16px}#map #mapt i{max-width:94px;white-space:normal;line-height:13px}}
 @media(max-width:318px){#map #mapt{padding:0;font-size:15px}#map #mapt i{max-width:84px}#liveSky{font-size:12.5px;right:calc(var(--r) + 64px);padding:0 8px}#map #mapx{font-size:14px;padding:0 8px}}
+@media(max-width:279px){#map #mapt{font-size:13px}#map #mapt i{max-width:68px;font-size:10px}#liveSky{font-size:12px;right:calc(var(--r) + 52px);padding:0 5px}#map #mapx{font-size:13px;padding:0 5px}}
+/* In a short landscape window, use the room beside the map for the controls. */
+@media(min-width:496px) and (max-height:334px){
+ #map{padding:var(--t) calc(var(--r) + 104px) var(--b) calc(var(--l) + 104px);grid-template-columns:minmax(0,1fr)}
+ #mapc{width:min(100%,max(290px,calc((100dvh - 36px)*1.11)))}
+ #map #mapt{font-size:19px;line-height:24px}
+ #map #mapt i{display:block;margin:0;max-width:90px;white-space:normal;text-wrap:balance;font-size:13px;line-height:18px}
+ #liveSky{right:var(--r);top:calc(var(--t) + 52px);font-size:13px;padding:0 7px}
+ #liveSky svg{display:none}
+}
 #mapt i{font-style:normal;font-weight:500;font-size:16px;letter-spacing:0;margin-left:14px;opacity:.72}#mapt{left:var(--l);top:var(--t);padding:0 4px;line-height:42px;font-size:26px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;pointer-events:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}#mapx{right:var(--r);top:var(--t);min-height:42px;padding:0 18px}
 /* somewhere to go */
 #way{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:15px;line-height:1;will-change:transform;padding-bottom:17px;transition:opacity .5s}#way span{display:flex;gap:7px;align-items:baseline;padding:7px 12px 8px;border-radius:99px;background:rgba(13,18,24,.70)}#way b{font-weight:600}#way i{font-style:normal;font-weight:500;color:var(--hot);font-variant-numeric:tabular-nums}
@@ -21442,7 +21489,9 @@ const placeName=(x,n)=>{if(Math.hypot(x-owX(n),0)<26&&n>300&&n<700)return'Olympi
 let mode='orbit',third=false,yaw=0,pit=0,ty=0,tp_=0,flySpeed=16,roll=0,bob=0,bobA=0,stepT=0,fovK=0;const keys={},me={x:-13,n:560,y:0,vy:0,vx:0,vn:0,crouch:0,air:false};let padV=[0,0];
 const HINT={walk:'<b>W A S D</b> walk &nbsp; <b>Shift</b> jog &nbsp; <b>V</b> view &nbsp; <b>P</b> back to bike'};
 function spawn(x,n){let r=0;while(blocked(x,n)&&r<60){r+=1.5;const a=r*2.4;if(!blocked(x+Math.cos(a)*r,n+Math.sin(a)*r)){x+=Math.cos(a)*r;n+=Math.sin(a)*r;break}}me.x=x;me.n=n;me.vx=me.vn=me.vy=0;me.y=groundAt(x,n,me.y+1)}
-let hintT=0;function setMode(m){if(document.pointerLockElement&&!['walk','drone','ride','intro','seat'].includes(m))document.exitPointerLock();const was=mode;mode=m;document.querySelectorAll('#mode button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));document.body.dataset.mode=m;if(m!=='ride'&&m!=='intro'){bk.offT=0;bk.on=false;if(was==='ride')placeBike(0)}rider.o.visible=m==='ride'||m==='cine'||m==='intro';if(m!=='ride')hands(false);if(m!=='cine')stopCine();
+let hintT=0;function setMode(m){
+ if(m!==mode&&m!=='seat'){WAYIN.cancel();if(mode==='seat')SEAT.pose=null}
+ if(document.pointerLockElement&&!['walk','drone','ride','intro','seat'].includes(m))document.exitPointerLock();const was=mode;mode=m;document.querySelectorAll('#mode button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));document.body.dataset.mode=m;if(m!=='ride'&&m!=='intro'){bk.offT=0;bk.on=false;if(was==='ride')placeBike(0)}rider.o.visible=m==='ride'||m==='cine'||m==='intro';if(m!=='ride')hands(false);if(m!=='cine')stopCine();
  const h=$('#hint');h.innerHTML=HINT[m]||'';h.style.opacity=HINT[m]&&!touch?1:0;clearTimeout(hintT);hintT=setTimeout(()=>h.style.opacity=0,5000);$('#pad').style.display=$('#padz').style.display=(m==='walk'||m==='drone'||m==='ride')&&touch?'block':'none';$('#ring').hidden=!(touch&&m==='ride');$('#lift').hidden=!(touch&&m==='drone');if($('#lift').hidden)liftOff();avatar.on=false;keyUI(true);pointerUI();DRONE.visible=false;
  if(m==='drone'){vel.set(0,3,0);dTurn=0;roll=0;uPit=0;if(was==='ride'||was==='walk'||was==='intro'){const a=was==='ride'?bk.a:null;droneUp=1.5;if(a!==null){cam.position.set(bk.x-Math.cos(a)*5,bk.y+4,-(bk.n-Math.sin(a)*5));cam.quaternion.setFromEuler(_e.set(-.15,a-Math.PI/2,0,'YXZ'))}}}
  if(m==='ride'&&!bk.on&&was==='drone'){/* land near by where the way is open, thirteen metres and more, and turned to where it goes on: towards the mark, or without one the way you were flying. Never with the nose to a wall */const X=cam.position.x,N=-cam.position.z,h=WAY.f&&hyp2(WAY.f[1]-X,WAY.f[2]-N)>25?Math.atan2(WAY.f[2]-N,WAY.f[1]-X):yaw+Math.PI/2,lvl=(x,n)=>cam.position.y>POD&&inPoly(TER,x,n)?POD:hP(x,n)/* over the terrace of the stadium one lands on it, not under it */,free=(x,n)=>{const y=lvl(x,n),o=openWay(x,n,h,y);let L=o[1],g=y;if(L<4.5)return[o[0],L];const c=Math.cos(o[0]),s=Math.sin(o[0]);for(;L<14;L+=.7){const a=x+c*L,b=n+s*L,q=groundAt(a,b,g+.3);if(Math.abs(q-g)>.45||hit(a,b)||inWater(a,b,.4)||solidPush(a,b,.45,q+.3)||wallPush(a,b,.45,q)||vehPush(a,b,.6,q))break;g=q}return[o[0],L]},ok=(x,n)=>{const y=lvl(x,n);return AREA.far(x,n)<AREA.EDGE-15&&!indoors(x,n,y)&&!hit(x,n)&&!inWater(x,n,.8)&&!solidPush(x,n,.75,y+.3)&&!vehPush(x,n,1.2,y)&&!wallPush(x,n,.7,y)&&Math.hypot(x,n-10)>150&&Math.abs(lvl(x+1,n)-y)<.6&&Math.abs(lvl(x,n+1)-y)<.6&&!personNear(x,n,.9)};let r=null,far=0;for(let q=0;q<90&&far<13;q++){const d=q*.55,a=q*2.4,x=X+Math.cos(a)*d,n=N+Math.sin(a)*d;if(!ok(x,n))continue;const o=free(x,n);/* a little nearer is worth a little less room */if(!r||o[1]-d*.12>r[4]){r=[x,n,o[0],lvl(x,n),o[1]-d*.12];far=o[1]}}if(!r){r=toRoad(X,N)||SPOT;if(Math.cos(r[2]-h)<0)r[2]+=Math.PI}mount(r[0],r[1],r[2],r[3]);toast('Landed at '+placeName(r[0],r[1]))}
@@ -21676,10 +21725,29 @@ function minimap(){
 /* the name of a place is said once, when you have really come to it, and again only much later */
 const HERE={n:'',t:0,busy:0,said:new Map(),h:0};
 function sayPlace(n,about='',sec=2.6,line=''){if(!window.RIDE)return;clearTimeout(HERE.l);$('#head').classList.remove('find','line');HERE.said.set(n,T);HERE.busy=T+sec;$('#where').textContent=n;$('#about').textContent=about;$('#found').textContent=line;$('#head').classList.add('show');clearTimeout(HERE.h);HERE.h=setTimeout(()=>$('#head').classList.remove('show'),sec*1e3)}
+// A delayed welcome must never replace a new discovery or describe a parked bike.
+function firstPlace(){
+ if(!window.RIDE||HAND.covered()||HERE.said.size)return;
+ const resumed=window.BACK&&found.size>0;
+ if(mode!=='ride'&&!(resumed&&(mode==='walk'||mode==='drone')))return;
+ HERE.n=HERE.last=mode==='ride'?placeName(bk.x,bk.n):mode==='walk'?placeName(me.x,me.n):placeName(cam.position.x,-cam.position.z);
+ sayPlace(HERE.n,'',2.6,resumed?'Resumed · '+visitCount():'')
+}
 function hereIs(n){if(!window.RIDE||mode==='seat')return;if(n!==HERE.n){HERE.n=n;HERE.t=T}else if(T-HERE.t>.9&&T>HERE.busy&&T-(HERE.said.get(n)??-99)>75&&n!==HERE.last){HERE.last=n;sayPlace(n)}}
 /* gone there by the map: the panel says so, and nothing else does */const arrive=n=>{HERE.n=HERE.last=n;HERE.t=T;sayPlace(n)};
 /* somewhere new, ticked off */
-function foundOne(n){found.add(n);HERE.last=HERE.n;/* no card over the view just won: the name, large, for two seconds, then one line about this very place, then nothing */sayPlace(n,STORY[n]||'',STORY[n]?6.2:2.6,found.size<FIND.length?found.size+' of '+FIND.length+' places':'All '+FIND.length+' places visited');$('#head').classList.add('find');if(STORY[n])HERE.l=setTimeout(()=>$('#head').classList.add('line'),2100);MOM.found(n)}
+const visitCount=()=>found.size+' of '+FIND.length+' places visited';
+function foundOne(n){
+ if(!window.RIDE||found.has(n)||!FIND.some(f=>f[0]===n))return;
+ found.add(n);keepPlace();HERE.last=HERE.n;
+ const complete=found.size===FIND.length;
+ sayPlace(n,STORY[n]||'',STORY[n]?6.2:2.6,complete?'All '+FIND.length+' places visited':visitCount());
+ $('#head').classList.add('find');
+ if(STORY[n])HERE.l=setTimeout(()=>$('#head').classList.add('line'),2100);
+ MOM.found(n);
+ // Entry to a seat can finish after the map has been reopened.
+ if(!$('#map').hidden){$('#mapt i').textContent=visitCount();drawMap()}
+}
 /* The sheet is made in small portions while nobody is looking (mapWork); opened before that, the rest is made at once */
 /* the painted sheet with all its houses is needed only when the picture from the air does not come (and on phones, 00c_memory.js). Nobody waits for it: made at the first look at the little map, it cost the beginning of every ride a long picture */let _mi=null;const MAPS={job:null,ms:[]};function mapImg(){while(!_mi)mapWork(1e9);return _mi}function mapWork(ms){const t=performance.now();if(_mi)return true;MAPS.job||(MAPS.job=mapMake());do{const a=performance.now(),r=MAPS.job.next();MAPS.ms.push(Math.round(performance.now()-a));if(r.done){_mi=r.value;MAPS.job=null;return true}}while(performance.now()-t<ms);return false}
 function*mapMake(){const[c,g]=canv(cBig.width,cBig.height);g.drawImage(cBig,0,0);yield;g.fillStyle='#d8d2c6';g.strokeStyle='#8d877b';g.lineWidth=.6*mapS;const X=x=>(x-TR.x0)*mapS,Y=n=>(TR.n0-n)*mapS;
@@ -21690,33 +21758,91 @@ function*mapMake(){const[c,g]=canv(cBig.width,cBig.height);g.drawImage(cBig,0,0)
 ;(()=>{{const i=setInterval(()=>{if(_mi||AIR.s){clearInterval(i);return}if(AIR.no&&!document.hidden&&!SLO.win&&cBig.width)mapWork(1.5)},90)}})();
 let jump=f=>f();/* gone there by the map: see 20k_passage.js */
 /* where one gets off for a place on the map: x, n, what one looks at (x, n), and a height to come down from where there are two levels. What is not named here is found by its entry in FIND: from that spot towards the thing itself */
-const GETOFF={'The Olympic Steps':[-6.9,285,-6.9,250],'The pitch':[-6.9,285,-6.9,250],'BOXPARK':[-9,476,-31,494],'The top of the arch':[-13,425,-5.5,99],'Bobby Moore Bridge':[-15,722,-19,754],'Olympic Way':[-28,717,-14,600],'Square of Fame':[-152.5,227.5,-158,218.7],
- 'Wembley Park station':[-27,762,-36,792],'White Horse Bridge':[-372,-150,-404,-205],'Union Park':[140,250,180,300]/* on the path; the meadow stood up to the handlebars before */,'Arena Square':[-96,232,-125,205],'Stadium concourse':[-12.8,352,-5,150],'Brent Civic Centre':[-128,268,-150,340]};
+const GETOFF={'The Olympic Steps':[-6.9,278,-6.9,250],'BOXPARK':[-9,476,-31,494],'The top of the arch':[-13,425,-5.5,99],'Bobby Moore Bridge':[-15,734,-19,754],'Olympic Way':[-28,717,-14,600],'Square of Fame':[-158,228,-158,218.7],
+ 'Wembley Park station':[-27,762,-36,792],'White Horse Bridge':[-397,-194,-416,-205,14],'Union Park':[140,250,180,300]/* on the path; the meadow stood up to the handlebars before */,'Arena Square':[-96,232,-125,205],'Stadium concourse':[-12.8,352,-5,150],'Brent Civic Centre':[-128,268,-150,340]};
 function landing(k){let L=GETOFF[k];if(!L){const f=FIND.find(f=>f[0]===k),p=PL.find(p=>p[0]===k);if(k==='Bobby Moore'){/* so far back that the edge of the terrace no longer hides him, and a little to the side: a mast stands on the straight way. Wherever he stands */const s=f[4].see;L=[s[0]+4,s[1]+14.5,s[0],s[1],POD]}else if(f&&f[4]?.see)L=[f[1],f[2],f[4].see[0],f[4].see[1],f[4].lo?f[4].lo+4:undefined];else{const[,x,n]=f||p,r=toRoad(x,n);if(!r)return null;L=hyp2(r[0]-x,r[1]-n)>8&&!(p&&p[3]>100/* a whole quarter: along its street */)?[r[0],r[1],x,n,r[3]]:[r[0],r[1],r[0]+Math.cos(r[2])*20,r[1]+Math.sin(r[2])*20,r[3]]}}
  const o={x:L[0],n:L[1]},y=groundAt(L[0],L[1],L[4]===undefined?hT(L[0],L[1])+1.2:L[4]+.6);pushOut(o,.45,y+.3);return{x:o.x,n:o.n,y,a:Math.atan2(L[3]-o.n,L[2]-o.x),tx:L[2],tn:L[3]}}
 /* three metres in front of one are free after a jump by the map, as after the match (17a_crowd.js) */
 function roomAhead(){const r=mode==='ride',w=mode==='walk';if(!r&&!w)return;const a=r?bk.a:Math.atan2(Math.cos(yaw),-Math.sin(yaw)),x=r?bk.x:me.x,n=r?bk.n:me.n;PPL_GR.room=[x+Math.cos(a)*2.6,n+Math.sin(a)*2.6,9.6,(r?bk.y:me.y)||.01]}
-function landAt(L,k){const yw=a=>Math.atan2(-Math.cos(a),Math.sin(a));if(k==='The top of the arch'){/* one flies there: over the crown, with the stadium below and London behind it */if(mode!=='drone')setMode('drone');cam.position.set(-5.5,161,-141);vel.set(0,0,0);droneUp=0;ty=yaw=yw(-Math.PI/2);uPit=pit=tp_=-.30;arrive(k);return}if(mode==='ride')mount(L.x,L.n,L.a,L.y);else if(mode==='drone'){const x=L.x-Math.cos(L.a)*22,n=L.n-Math.sin(L.a)*22;cam.position.set(x,Math.max(L.y+22,hAt_(x,n)+12),-n);ty=yaw=yw(L.a);pit=tp_=-.28}else{if(mode!=='walk'){cam.position.set(L.x,L.y+2,-L.n);setMode('walk')}me.y=L.y+1;spawn(L.x,L.n);ty=yaw=yw(L.a)}arrive(k==='Stadium concourse'?'Wembley Stadium':k)}
-function toggleMap(){const m=$('#map');m.hidden=!m.hidden;if(m.hidden){capture();return}clearTimeout(grabT);if(document.pointerLockElement)document.exitPointerLock();$('#mapt i').textContent=found.size?found.size+' of '+FIND.length+' places visited':'';drawMap()}
+function landAt(L,k){
+ const yw=a=>Math.atan2(-Math.cos(a),Math.sin(a)),arch=k==='The top of the arch';
+ if(arch&&mode!=='drone')setMode('drone');
+ if(mode==='ride')mount(L.x,L.n,L.a,L.y);
+ else if(mode==='drone'){
+  // A named jump has its own framing. A previous dive, turn or take-off
+  // must not carry the camera past it, or point at a different landmark.
+  // The Shadow Wall is below the road, with 2.1 m of headroom.
+  const under=k==='Shadow Wall',back=under?0:22;
+  const x=arch?-5.5:L.x-Math.cos(L.a)*back,n=arch?141:L.n-Math.sin(L.a)*back;
+  const y=arch?161:under?L.y+1.5:Math.max(L.y+22,hAt_(x,n)+12);
+  cam.position.set(x,y,-n);vel.set(0,0,0);droneUp=dTurn=roll=0;
+  ty=yaw=yw(arch?-Math.PI/2:L.a);
+  aPit=-clamp(.10+(y-groundAt(x,n,y))*.0021,.10,.46);
+  pit=tp_=arch?-.30:under?0:-.28;uPit=pit-aPit
+ }else{
+  if(mode!=='walk'){cam.position.set(L.x,L.y+2,-L.n);setMode('walk')}
+  me.y=L.y+1;spawn(L.x,L.n);ty=yaw=yw(L.a);pit=tp_=0
+ }
+ arrive(k==='Stadium concourse'?'Wembley Stadium':k)
+}
+function toggleMap(){const m=$('#map');m.hidden=!m.hidden;if(m.hidden){capture();return}clearTimeout(grabT);if(document.pointerLockElement)document.exitPointerLock();$('#mapt i').textContent=visitCount();drawMap()}
 function drawMap(){const c=$('#mapc'),r=c.getBoundingClientRect(),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio);c.width=r.width*dpr;c.height=r.height*dpr;const cx=-45,cn=clamp(307,TR.n0-GH+c.height/c.width*560,1e9)/* the whole of the map, its golden line with some room round it, and never beyond the end of the ground */,z=Math.min(c.width/1110,c.height/1350),X=x=>c.width/2+(x-cx)*z,Y=n=>c.height/2-(n-cn)*z;g.fillStyle='#6d7063';g.fillRect(0,0,c.width,c.height);if(!AIR.s&&_mi)g.drawImage(_mi,X(TR.x0),Y(TR.n0),GW*z,GH*z);/* paler than the ground itself, like paper: the names are what is read here */if(AIR.i)AIR.lay(g,X,Y,z,c.width,c.height);else{if(AIR.s){g.imageSmoothingQuality='high';g.drawImage(AIR.s,X(AIR.x),Y(AIR.n),AIR.m*z,AIR.m*z)}else{g.fillStyle='rgba(247,243,234,.46)';g.fillRect(0,0,c.width,c.height)}AIR.ask()}g.lineJoin='round';if(mode==='walk')for(const q of STANDS){/* only who is on foot looks for a bike */g.fillStyle='#0d7f78';g.beginPath();g.arc(X(q.x),Y(q.n),2.3*dpr,0,7);g.fill()}
- const used=[],fs=(c.width/dpr<560?13.5:16)*dpr;g.textAlign='center';g.textBaseline='middle';/* a place for the name beside its dot where it covers nothing; false if there is none */const spot=(k,x,n,dot,id,used)=>{g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width,s=w/2+11*dpr;for(const[dx,dy]of dot?[[s,0],[-s,0],[s,-.85],[s,.85],[-s,-.85],[-s,.85],[-s,-1.6],[s,-1.6],[s,1.6],[-s,1.6],[0,-1.2],[0,1.25]]:[[0,0],[0,-1.2],[0,1.2]]){const X0=X(x)+dx,y=Y(n)+dy*fs;if(X0-w/2<8*dpr||X0+w/2>c.width-8*dpr||y<fs||y>c.height-fs||used.some(u=>Math.abs(X0-u[0])<(w+u[2])/2+4*dpr&&Math.abs(y-u[1])<fs*1.22))continue;used.push([X0,y,w,id]);return[k,X0,y,dot]}return null},
+ // Keep the match button clear of Shadow Wall even on a short landscape phone.
+ const compact=c.height/dpr<310;
+ const used=[],fs=(c.width/dpr<560?clamp(Math.min(c.width,c.height)/dpr*.042,12,13.5):16)*dpr;g.textAlign='center';g.textBaseline='middle';/* a place for the name beside its dot where it covers nothing; false if there is none */const spot=(k,x,n,dot,id,used)=>{g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width,s=w/2+11*dpr;for(const[dx,dy]of dot?[[s,0],[-s,0],[s,-.85],[s,.85],[-s,-.85],[-s,.85],[-s,-1.6],[s,-1.6],[s,1.6],[-s,1.6],[0,-1.2],[0,1.25],[-s,-2.4],[s,-2.4],[-s,2.4],[s,2.4],[0,-2.45],[0,2.45],[-s,-3.2],[s,-3.2],[-s,3.2],[s,3.2]]:[[0,0],[0,-1.2],[0,1.2]]){const X0=X(x)+dx,y=Y(n)+dy*fs;if(X0-w/2<8*dpr||X0+w/2>c.width-8*dpr||y<fs||y>c.height-fs||used.some(u=>Math.abs(X0-u[0])<(w+u[2])/2+4*dpr&&Math.abs(y-u[1])<fs*1.22))continue;used.push([X0,y,w,id]);return[k,X0,y,dot]}
+  // The parked bike can leave just enough room for the short venue name.
+  return k==='OVO Arena Wembley'?spot('OVO Arena',x,n,dot,id,used):null
+ },
   write=q=>{const[k,x,y,dot]=q;g.font=`${dot?600:500} ${fs}px "Cabin","Avenir Next",system-ui`;g.lineWidth=(AIR.s?4.5:4)*dpr;g.strokeStyle=AIR.s?'rgba(12,16,20,.72)':'rgba(247,243,234,.88)';g.fillStyle=AIR.s?dot?'#fff':'rgba(255,255,255,.80)':dot?'#12181e':'#4d555a';g.strokeText(k,x,y);g.fillText(k,x,y)};
- /* on a match day the pitch is where the final is played: one click and one walks in */const fin=match&&SEAT.can(),NM=k=>k==='The pitch'&&fin?'Watch the final':k;for(const[k,x,n]of FIND){const on=!found.has(k)||fin&&k==='The pitch';g.beginPath();g.arc(X(x),Y(n),(on?5.5:4.5)*dpr,0,7);g.fillStyle=on?'#ffb81f':'#fff';g.strokeStyle='#12181e';g.lineWidth=3*dpr;g.stroke();g.fill();used.push([X(x),Y(n),9*dpr,k])}
- if(mode==='walk'&&!REST.on&&hyp2(bk.x-me.x,bk.n-me.n)*z>26*dpr){
-   const px=X(bk.x),py=Y(bk.n);
-   // Don't cover a destination or turn a tap on a landmark into a trip back.
-   if(!used.some(u=>hyp2(px-u[0],py-u[1])<20*dpr)){
-    bikePin(g,px,py,dpr);used.push([px,py,21*dpr,'Your bike']);
-    const name=spot('Your bike',bk.x,bk.n,1,'Your bike',used);
-    if(name)write(name)
-   }
+ /* on a match day the pitch is where the final is played: one click and one walks in */const fin=match&&SEAT.can(),NM=k=>k==='The pitch'&&fin?'Watch the final':compact&&k==='OVO Arena Wembley'?'OVO Arena':k;for(const[k,x,n]of FIND){const on=!found.has(k)||fin&&k==='The pitch';g.beginPath();g.arc(X(x),Y(n),(on?5.5:4.5)*dpr,0,7);g.fillStyle=on?'#ffb81f':'#fff';g.strokeStyle='#12181e';g.lineWidth=3*dpr;g.stroke();g.fill();used.push([X(x),Y(n),9*dpr,k])}
+ // Reserve the entire match button before placing the parked bike, including
+ // on phones where the pitch has no discovery dot.
+ let onMatch=null;
+ if(fin){
+  const k=NM('The pitch');
+  g.font=`600 ${fs}px "Cabin","Avenir Next",system-ui`;
+  const w=g.measureText(k).width+(compact?10:22)*dpr,h=fs*.95;
+  // Allow for the actual font, including the fallback while Cabin loads.
+  // On the smallest maps keep the pitch inside the button and both
+  // neighbouring dots outside its edges.
+  let x=X(0),y=Y(10);
+  for(const [px,py,,id] of used){
+   if(id==='Shadow Wall')x=Math.max(x,px+w/2+8*dpr);
+   if(id==='The top of the arch')y=Math.max(y,py+h+6*dpr)
   }
- /* where many stand together not every order leaves room for all: the first one that does */if(fin){const k=NM('The pitch'),x=X(0),y=Y(10);g.font=`600 ${fs}px "Cabin","Avenir Next",system-ui`;const w=g.measureText(k).width+22*dpr,h=fs*.95;g.fillStyle='#12181e';g.beginPath();g.roundRect(x-w/2,y-h,w,h*2,h);g.fill();g.fillStyle='#ffc64d';g.fillText(k,x,y+fs*.04);used.push([x,y,w,'The pitch'])}
- {let best=null;for(let i=0;i<FIND.length*2;i++){const L=[...FIND.slice(i%FIND.length),...FIND.slice(0,i%FIND.length)];if(i>=FIND.length)L.reverse();if(fin)L.splice(L.findIndex(f=>f[0]==='The pitch'),1);const u=used.slice(),o=L.map(f=>spot(NM(f[0]),f[1],f[2],1,f[0],u)).filter(Boolean);if(!best||o.length>best[0].length)best=[o,u];if(o.length===L.length)break}used.splice(0,used.length,...best[1]);best[0].forEach(write)}for(const[k,x,n]of PL)if(!FIND.some(f=>f[0]===k)){const q=spot(k==='Stadium concourse'?'Wembley Stadium':k,x,n,0,k,used);if(q)write(q)}
+  g.fillStyle='#12181e';g.beginPath();g.roundRect(x-w/2,y-h,w,h*2,h);g.fill();
+  g.fillStyle='#ffc64d';g.fillText(k,x,y+fs*.04);used.push([x,y,w,'The pitch']);
+  onMatch=(px,py)=>Math.hypot(Math.max(0,Math.abs(px-x)-w/2+h),py-y)<=h
+ }
+ let bike=false;
+ if(mode==='walk'&&!REST.on&&hyp2(bk.x-me.x,bk.n-me.n)*z>26*dpr){
+  const px=X(bk.x),py=Y(bk.n);
+  // Keep the pin clear of destination dots and the edges of the match button.
+  if(!used.some(([x,y,w])=>w>10*dpr?
+    Math.abs(px-x)<w/2+12*dpr&&Math.abs(py-y)<fs+12*dpr:
+    hyp2(px-x,py-y)<20*dpr)){
+   bikePin(g,px,py,dpr);used.push([px,py,21*dpr,'Your bike']);bike=true
+  }
+ }
+ // Try label orders until every destination fits, then add secondary labels.
+ {let best=null;for(let i=0;i<FIND.length*2;i++){const L=[...FIND.slice(i%FIND.length),...FIND.slice(0,i%FIND.length)];if(i>=FIND.length)L.reverse();if(fin){const pitch=L.findIndex(f=>f[0]==='The pitch');if(pitch>=0)L.splice(pitch,1)}const u=used.slice(),o=L.map(f=>spot(NM(f[0]),f[1],f[2],1,f[0],u)).filter(Boolean);if(!best||o.length>best[0].length)best=[o,u];if(o.length===L.length)break}used.splice(0,used.length,...best[1]);best[0].forEach(write)}
+ if(bike){
+  const name=spot('Your bike',bk.x,bk.n,1,'Your bike',used);
+  if(name)write(name)
+ }
+ for(const[k,x,n]of PL)if(!FIND.some(f=>f[0]===k)){const q=spot(k==='Stadium concourse'?'Wembley Stadium':k,x,n,0,k,used);if(q)write(q)}
  {const px=cam.position.x,pn=-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),k=dpr*.95;g.save();g.translate(X(px),Y(pn));g.rotate(Math.atan2(d.x,-d.z));g.fillStyle='#12181e';g.strokeStyle='#fff';g.lineWidth=4.5*dpr;g.beginPath();g.moveTo(0,-13*k);g.lineTo(9.5*k,10*k);g.lineTo(0,5*k);g.lineTo(-9.5*k,10*k);g.closePath();g.stroke();g.fill();g.restore()}
  c.onclick=e=>{/* During a turn the canvas may already have its new shape while the map still has its old one. */
   const q=c.getBoundingClientRect();if(!q.width||!q.height||!z)return;
-  const px=(e.clientX-q.left)*c.width/q.width,py=(e.clientY-q.top)*c.height/q.height,[x,n]=AREA.pull(cx+(px-c.width/2)/z,cn-(py-c.height/2)/z,AREA.EDGE-25)/* a click outside takes one to the nearest place inside */;$('#map').hidden=true;setTimeout(capture,0);if(REST.on)REST.up();/* a name or its dot: to where one sees that very thing */{const m=(touch?9:4)*dpr;let b=null,bd=1e9;for(const u of used){const d=Math.max(Math.abs(px-u[0])-u[2]/2,Math.abs(py-u[1])-(u[2]>10*dpr?fs*.55:u[2]/2));if(d<m&&d<bd){bd=d;b=u[3]}}if(b==='Your bike'&&mode==='walk'){jump(changeTravel);return}if(b==='The pitch'&&fin){SEAT.enter();audioOn();return}const L=b&&landing(b);if(L){jump(()=>{landAt(L,b);roomAhead()});return}}jump(()=>{if(mode==='ride'){const r=toRoad(x,n);if(r){mount(...r);roomAhead();arrive(placeName(r[0],r[1]))}return}if(mode==='drone'){cam.position.set(x,Math.max(30,hAt_(x,n)+12),-n);/* towards the arch, not at whatever wall is near */if(Math.hypot(x,n-99)>60){ty=yaw=Math.atan2(x,99-n);uPit=-.1}}else{if(mode!=='walk'){cam.position.set(x,groundAt(x,n,3)+2,-n);setMode('walk')}me.y=hT(x,n)+1;spawn(x,n);roomAhead()}arrive(placeName(x,n))})}}
+  const px=(e.clientX-q.left)*c.width/q.width,py=(e.clientY-q.top)*c.height/q.height,[x,n]=AREA.pull(cx+(px-c.width/2)/z,cn-(py-c.height/2)/z,AREA.EDGE-25)/* a click outside takes one to the nearest place inside */;$('#map').hidden=true;setTimeout(capture,0);if(REST.on)REST.up();/* a name or its dot: to where one sees that very thing */{const m=(touch?9:4)*dpr;let b=null,bd=1e9;for(const u of used){const d=Math.max(Math.abs(px-u[0])-u[2]/2,Math.abs(py-u[1])-(u[2]>10*dpr?fs*.55:u[2]/2));if(d<m&&d<bd){bd=d;b=u[3]}}
+  if(onMatch?.(px,py))b='The pitch';
+  if(b==='Your bike'&&mode==='walk'){jump(changeTravel);return}
+  if(b==='The pitch'){
+   if(match&&SEAT.can()){SEAT.enter();audioOn()}
+   else sayPlace(b,match?'Fly through the open roof to visit the pitch.':'Choose Match day to visit the pitch.',3.6);
+   return
+  }
+  const L=b&&landing(b);if(L){jump(()=>{landAt(L,b);roomAhead()});return}}jump(()=>{if(mode==='ride'){const r=toRoad(x,n);if(r){mount(...r);roomAhead();arrive(placeName(r[0],r[1]))}return}if(mode==='drone'){cam.position.set(x,Math.max(30,hAt_(x,n)+12),-n);/* towards the arch, not at whatever wall is near */if(Math.hypot(x,n-99)>60){ty=yaw=Math.atan2(x,99-n);uPit=-.1}}else{if(mode!=='walk'){cam.position.set(x,groundAt(x,n,3)+2,-n);setMode('walk')}me.y=hT(x,n)+1;spawn(x,n);roomAhead()}arrive(placeName(x,n))})}}
 $('#mini').onclick=toggleMap;$('#mapx').onclick=()=>{$('#map').hidden=true;capture()};
 function setMuted(m,say){muted=m;const b=$('#mute');b.classList.toggle('no',m);b.setAttribute('aria-label',m?'Sound is off. Turn it on':'Sound is on. Turn it off');if(!m)audioOn();if(say)toast(m?'Sound off':'Sound on')}
 $('#mute').onclick=()=>{setMuted(!muted);el.focus()};
@@ -22725,15 +22851,69 @@ function unjam(b,dt,key){const f=rin.f;/* which way the rider wants to go: as la
 /* places to find, in the order of a fine ride: down Olympic Way to the stadium, round by the arena and under Royal Route, over the station bridge, and home by Bobby Moore Bridge.
    Name, a good spot near by (x, n; the map and the way there), how near to that spot counts.
    see: the thing itself (x, n, height; without one a little over the ground). The mark hangs on it, and it counts when it is in the picture; d: so near to the thing that it fills the view, instead of the spot. any: a place all round one, whichever way one looks.
-   up: only the drone gets there, at that height. south: only on the way out of the station. lo, hi: on the bridge, or under it. gate: only on a match day, from a seat (goSeat) */
+   up: only the drone gets there, at that height. lo, hi: on the bridge, or under it. gate: on a match day from a seat (goSeat) or through the roof */
 /* the captain stands up on the terrace, sixteen metres behind its edge: seen from the plaza near the head of the steps, or from beside him */
-const FIND=[['BOXPARK',-24,493,18,{see:[-29.6,493,6.5],d:32,any:1}]/* whoever rides past it has been there, wherever they look */,['The Olympic Steps',-8,268,13,{see:[-8,252,9],d:30}],['Bobby Moore',-4,223,15,{see:[...MOORE,POD+4.4],d:54}],['The pitch',0,10,0,{gate:1,see:[0,10,30]}],/* the path by the pond, with the meadow and whoever has a picnic there */['Union Park',140,250,24,{see:[166,266,3],any:1}],['Spanish Steps',-147.1,200,13,{see:[-117,177.9,12.2]}],['Square of Fame',-156.5,221,10,{see:[-158,218.7],d:12}],['OVO Arena Wembley',-127,234,16,{see:[-168,238,14]}],['Shadow Wall',-281,-1,11,{hi:13,see:[-272,-1.8,12.9],d:14}],['White Horse Bridge',-404,-205,30,{lo:11}],['The top of the arch',-5.5,99,45,{up:152.6}],['Bobby Moore Bridge',-29,742,16,{see:[-17.2,754],d:24}]].filter(f=>!mobile||!f[4]?.gate/* phones have no match to sit down to */),found=new Set();
+const FIND=[['BOXPARK',-24,493,18,{see:[-29.6,493,6.5],d:32,any:1}]/* whoever rides past it has been there, wherever they look */,['The Olympic Steps',-8,268,13,{see:[-8,252,9],d:30}],['Bobby Moore',-4,223,15,{see:[...MOORE,POD+4.4],d:54,terrace:1}],['The pitch',0,10,0,{gate:1,see:[0,10,30]}],/* the path by the pond, with the meadow and whoever has a picnic there */['Union Park',140,250,24,{see:[166,266,3],any:1}],['Spanish Steps',-147.1,200,13,{see:[-117,177.9,12.2]}],['Square of Fame',-156.5,221,10,{see:[-158,218.7],d:12}],['OVO Arena Wembley',-127,234,16,{see:[-168,238,14]}],['Shadow Wall',-281,-1,11,{hi:13.2,see:[-272,-1.8,12.9],d:14}],['White Horse Bridge',-404,-205,30,{lo:11}],['The top of the arch',-5.5,99,45,{up:152.6}],['Bobby Moore Bridge',-29,742,16,{see:[-17.2,754],d:24}]].filter(f=>!mobile||!f[4]?.gate/* the phone route has eleven stops */),found=new Set();
 /* one true sentence each, never more than fourteen words, each found in two places: wembleypark.com (art trail, attractions, Olympic Steps news), Brent Council's Olympic Way Story and tile mural papers, Wikipedia (Boxpark,
    Statue of Bobby Moore, Wembley Arena, White Horse Bridge, 1923 final), wembleystadium.com and Guinness World Records (arch, seats), New Zealand Herald 2006 (Madonna), Jason Bruges Studio */
 const STORY={'The Olympic Steps':'Forty-eight steps, forty metres wide, where a 1970s ramp once stood.','Bobby Moore':'Twice life size, arms folded, one boot resting on the ball.','The pitch':'Ninety thousand seats, and not one behind a pillar.','Union Park':'Seven acres of grass and water, with room for dogs and picnics.','Spanish Steps':'Fifty-eight steps, often painted with one picture. It lines up from here.','Square of Fame':'Look down. Performers have left their handprints here in bronze.','OVO Arena Wembley':'Built as a swimming pool in 1934. Olympic swimmers raced here in 1948.','Shadow Wall':'It senses you passing and draws your shadow in light.','White Horse Bridge':'Named after Billie, hero of the 1923 final. He was really a grey.','The top of the arch':'133 metres up. A Channel Tunnel train would fit inside the tube.','Bobby Moore Bridge':'These tiles date from 1993 and spent years hidden behind adverts.'};let stT=0;
-function finds(){for(const f of FIND){if(found.has(f[0]))continue;const o=f[4];if((o?.d?hyp2(bk.x-o.see[0],bk.n-o.see[1])<o.d:hyp2(bk.x-f[1],bk.n-f[2])<f[3])&&MOM.sees(o))foundOne(f[0])}}
+// The statue is outside the bowl, on the terrace above the street. Check the
+// sightline against the stadium radius and the deck at the point it crosses it.
+function terraceBlocked(target){
+ const p=cam.position,dx=target[0]-p.x,dn=target[1]+p.z;
+ const t=clamp(((p.z+10)*dn-p.x*dx)/(dx*dx+dn*dn||1),0,1);
+ if((p.x+t*dx)**2+(t*dn-p.z-10)**2<STR*STR)return true;
+ if(p.y>=POD)return false;
+ const k=(POD-p.y)/(target[2]-p.y),x=p.x+k*dx,n=k*dn-p.z;
+ return inPoly(TER,x,n)||inPoly(podO,x,n)
+}
+let droneVisit=null;
+function rememberHover(){
+ const v=droneVisit??={};
+ v.x=cam.position.x;v.n=-cam.position.z;v.y=cam.position.y;v.ty=ty;v.uPit=uPit
+}
+const stillHovering=()=>droneVisit&&cam.position.x===droneVisit.x&&-cam.position.z===droneVisit.n&&
+ cam.position.y===droneVisit.y&&ty===droneVisit.ty&&uPit===droneVisit.uPit;
+// Check the explorer after movement, independently of the map refresh and HUD.
+// A single view can contain two landmarks. Include already visited places when
+// picking the closest, so standing still cannot collect the rest on later frames.
+function finds(){
+ const air=mode==='drone',foot=mode==='walk';
+ if(found.size===FIND.length||(!air&&!foot&&mode!=='ride')||document.hidden||HAND.covered()||SLO.film||WAYIN.on||VIEW.on||REST.on)return;
+ const p=foot?me:bk,x=air?cam.position.x:p.x,n=air?-cam.position.z:p.n,y=air?cam.position.y:p.y;
+ if(!Number.isFinite(x+n+y))return;
+ // Camera sway and a resize change the projection while hovering. Wait for a
+ // change in flight or aim before crediting another place from the same view.
+ if(air&&stillHovering())return;
+ let best=null,nearest=Infinity;
+ for(const f of FIND){
+  const o=f[4],dx=(o.d?o.see[0]:f[1])-x,dn=(o.d?o.see[1]:o.gate?0:f[2])-n,d2=dx*dx+dn*dn;
+  if(d2>=nearest||o.hi&&y>o.hi||o.lo&&y<o.lo)continue;
+  if(o.gate){if(!air||!match||y>=62||d2>=62*62)continue}
+  else if(o.up){if(!air||Math.abs(y-o.up)>=20||d2>=f[3]*f[3])continue}
+  else if(air){
+   const r=o.d?o.d*2+14:f[3]+10;
+   if(y>=60||d2>=r*r||o.see&&!MOM.inPic(f))continue
+  }else{
+   const r=o.d||f[3];
+   if(d2>=r*r)continue;
+   if(o.see&&!o.any&&!MOM.inPic(f)){
+    // On a narrow screen, also accept a close pass facing the landmark.
+    if(!o.d||d2>o.d*o.d*.64)continue;
+    const a=foot?yaw+Math.PI/2:bk.a;
+    if(dx*Math.cos(a)+dn*Math.sin(a)<=Math.cos(1)*Math.sqrt(d2))continue
+   }
+  }
+  if(o.terrace&&terraceBlocked(o.see))continue;
+  best=f;nearest=d2
+ }
+ // A drone can coast to a stop after the award. Remember the final view
+ // even when the same landmark still wins at the end of the glide.
+ if(air&&best)rememberHover();else droneVisit=null;
+ if(best&&!found.has(best[0]))foundOne(best[0])
+}
 // the mouse points your gaze and the bike follows it; A and D turn bike and gaze together. Hold C to glance round without steering
-function ride(dt){rideInput();const b=bk,go_=rin.f>0,ks=rin.s,key=Math.abs(rin.s)>.1,ms=!key&&!keys.KeyC&&Math.abs(b.v)>.6&&Math.abs(b.look)>.012;if(ms)rin.s=clamp(-b.look*(b.v<0?-1.9:1.9),-1,1);if(Math.abs(rin.s)>.1)b.hk=T;b.push=go_;/* pedalling, whether or not it moves: people see that */if(b.pn>T-.12&&go_&&Math.abs(b.v)<1.1){b.pw=(b.pw||0)+dt;b.pp=T}else if(T-(b.pp||-9)>.6)b.pw=0;edgeTrack(b);edgeBack(b,dt);b.brakeAid=0;if(!unjam(b,dt,ks))rideSense(b,dt);const a0=b.a;const s=Math.max(1,Math.round(dt*120));for(let i=0;i<s;i++)rideStep(dt/s);/* and whatever pushed it: no further than this */if(b.eo>AREA.EDGE){const q=AREA.pull(b.x,b.n,AREA.EDGE+6);b.x=q[0];b.n=q[1]}{let da=b.a-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(ms&&!b.as_&&!b.esc)b.look-=da;else if(key||b.as_&&!keys.KeyC)b.look*=Math.exp(-dt*2.6);if(T-dLook>2.5&&b.v>1)b.lookP*=Math.exp(-dt*.9)}placeBike(dt);rideCam(dt);if(!(mmT%20))finds()}
+function ride(dt){rideInput();const b=bk,go_=rin.f>0,ks=rin.s,key=Math.abs(rin.s)>.1,ms=!key&&!keys.KeyC&&Math.abs(b.v)>.6&&Math.abs(b.look)>.012;if(ms)rin.s=clamp(-b.look*(b.v<0?-1.9:1.9),-1,1);if(Math.abs(rin.s)>.1)b.hk=T;b.push=go_;/* pedalling, whether or not it moves: people see that */if(b.pn>T-.12&&go_&&Math.abs(b.v)<1.1){b.pw=(b.pw||0)+dt;b.pp=T}else if(T-(b.pp||-9)>.6)b.pw=0;edgeTrack(b);edgeBack(b,dt);b.brakeAid=0;if(!unjam(b,dt,ks))rideSense(b,dt);const a0=b.a;const s=Math.max(1,Math.round(dt*120));for(let i=0;i<s;i++)rideStep(dt/s);/* and whatever pushed it: no further than this */if(b.eo>AREA.EDGE){const q=AREA.pull(b.x,b.n,AREA.EDGE+6);b.x=q[0];b.n=q[1]}{let da=b.a-a0;da=Math.atan2(Math.sin(da),Math.cos(da));if(ms&&!b.as_&&!b.esc)b.look-=da;else if(key||b.as_&&!keys.KeyC)b.look*=Math.exp(-dt*2.6);if(T-dLook>2.5&&b.v>1)b.lookP*=Math.exp(-dt*.9)}placeBike(dt);rideCam(dt)}
 /* swoop from the sky to the saddle */
 let intro=null;const SPOT=[-13.2,596,-Math.PI/2+.02];
 function startRide(){audioOn();el.focus();mount(...SPOT);bk.view=0;placeBike(0);if(matchMedia('(prefers-reduced-motion:reduce)').matches){getOn(...SPOT);capture();return}setMode('intro');capture();intro={t:0,d:2.4}}
@@ -22774,7 +22954,7 @@ function tip(id,k,t){const o=$('#tip');if(GUIDE.cur!==id){GUIDE.cur=id;/* going 
 $('#sw').onclick=()=>{setMode(mode==='drone'?'ride':'drone');el.focus();audioOn();capture()};
 function rescue(dt){const G=GUIDE;if(mode!=='ride'||!bk.push||bk.air>0||T-(bk.pn||-9)<1.5||G.x===undefined||Math.hypot(bk.x-G.x,bk.n-G.n)>3){if(mode!=='ride'||G.x===undefined||Math.hypot(bk.x-G.x,bk.n-G.n)>3){G.x=bk.x;G.n=bk.n;G.stuck=0}else G.stuck=Math.max(0,G.stuck-dt*(bk.push?1:3));return}
  G.stuck+=dt;if(G.stuck>9){G.stuck=0;/* leaning on a wall with the way back open is no trap: only who is shut in on all sides is lifted out */if(T-(bk.st??-9)>6&&openWay(bk.x,bk.n,bk.a,bk.y)[1])return;const r=clearSpot(bk.x,bk.n,bk.a,bk.y)||setBack(bk,bk.x,bk.n);if(r){mount(...r);bk.esc=null;G.x=undefined;toast('Back on the road')}}}
-function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'touch':'':mode,L=LESSON[id];place(dt);swChip();rescue(dt);if(drag&&T-dLook<.2)G.look+=dt;if(!L||WAYIN.on||$('#eve.show')/* one offer at a time */||document.body.classList.contains('clean')||!$('#map').hidden||!$('#keys').hidden/* all keys are on show already */){if(G.cur)tip('',[],'');return}
+function guide(dt){if(!window.RIDE)return;finds();const G=GUIDE,id=touch?mode==='ride'?'touch':'':mode,L=LESSON[id];place(dt);swChip();rescue(dt);if(drag&&T-dLook<.2)G.look+=dt;if(!L||WAYIN.on||$('#eve.show')/* one offer at a time */||document.body.classList.contains('clean')||!$('#map').hidden||!$('#keys').hidden/* all keys are on show already */){if(G.cur)tip('',[],'');return}
  /* phones have room for one thing at a time: a place's story first */if(touch&&$('#about').textContent&&$('#head').classList.contains('show')){if(G.cur)tip('',[],'');return}
  const input=Object.keys(keys).some(k=>keys[k])||T-dLook<.3||mb.go||mb.back||stickOn;G.idle=input?0:G.idle+dt;
  // wedged against something with the pedals turning: offer a way out; rescue() takes it in the end
@@ -22789,7 +22969,7 @@ function guide(dt){if(!window.RIDE)return;const G=GUIDE,id=touch?mode==='ride'?'
 /* no menu: the page opens in the saddle. The first key or click also wakes the sound and takes the mouse */
 /* the first ride begins with the town and nothing else: the lights, the buttons and the map come at the first stop, or after half a minute */
 function quiet(){if(GUIDE.i.ride||GUIDE.i.touch||Q.has('shot'))return;const c=document.body.classList;c.add('newhere');let rode=0,t0=performance.now(),q=null;/* and at once for whoever taps the picture and looks for something */el.addEventListener('pointerdown',e=>{q=e.pointerType==='touch'?[e.clientX,e.clientY]:null});el.addEventListener('pointerup',e=>{if(q&&Math.hypot(e.clientX-q[0],e.clientY-q[1])<12)t0=-1e6});const i=setInterval(()=>{if(Math.abs(bk.v)>2)rode=performance.now();if(rode&&Math.abs(bk.v)<.3&&performance.now()-rode>700||performance.now()-t0>32e3||mode!=='ride'||!$('#map').hidden||keys.Escape||keys.KeyM){clearInterval(i);c.remove('newhere')}},200)}
-function begin(){quiet();document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');if(window.SENT)foundBefore();if(window.BACK)comeBack(BACK);else foundBefore();const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'?e.code!=='KeyM':e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
+function begin(){quiet();document.body.classList.toggle('fresh',!touch);bk.view=0;camInit=true;setMode('ride');if(window.BACK)comeBack(BACK);const wake=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.code==='Escape'))return;removeEventListener('keydown',wake,true);removeEventListener('pointerdown',wake,true);audioOn();el.focus();if(e.type==='keydown'?e.code!=='KeyM':e.target===el)capture()};addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
  /* phones let sound begin only when the finger is lifted again: ask at every touch while it does not run, also later, when a call or another app has stopped it */const ear=()=>{if(!muted&&AC?.state!=='running')audioOn()};for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,ear,true)}
 /* a small, constant reminder of the other way to get around */
 let swMode='';function swChip(){const o=$('#chips'),on=!touch&&(mode==='ride'||mode==='drone'||mode==='walk'&&!REST.on)&&!document.body.classList.contains('clean');if(o.hidden===on)o.hidden=!on;if(on&&swMode!==mode){swMode=mode;$('#sw span').textContent=mode==='drone'?'Bike':'Drone'}}
@@ -22797,9 +22977,9 @@ let swMode='';function swChip(){const o=$('#chips'),on=!touch&&(mode==='ride'||m
 const WAY={f:null,x:0,y:0,t:0,w:0,h:0};
 /* what lies on the screen now, looked up four times a second: the marker steps clear of it */
 const BOXES=[];let boxT=0;function boxes(dt){if((boxT-=dt)>0)return BOXES;boxT=.25;BOXES.length=0;for(const s of['#scenes','#tip','#toast','#head','#mini','#keys','#pad','#lift','#ring','#dhud','#bar','#chips']){const o=$(s);if(o.hidden)continue;const c=getComputedStyle(o);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.3&&!o.classList.contains('show'))continue;const r=o.getBoundingClientRect();if(r.width)BOXES.push([r.left-8,r.top-6,r.right+8,r.bottom+6,r.top+r.bottom<innerHeight])}return BOXES}
-function place(dt){const o=$('#way');const go=(mode==='ride'||mode==='drone')&&!document.body.classList.contains('clean')&&$('#map').hidden;if(!go){o.hidden=true;return}const px=mode==='ride'?bk.x:cam.position.x,pn=mode==='ride'?bk.n:-cam.position.z;
+function place(dt){const o=$('#way');if(found.size===FIND.length){WAY.f=null;o.hidden=true;return}const go=(mode==='ride'||mode==='drone'||mode==='walk'&&!REST.on)&&!document.body.classList.contains('clean')&&$('#map').hidden;if(!go){o.hidden=true;return}const px=mode==='ride'?bk.x:mode==='walk'?me.x:cam.position.x,pn=mode==='ride'?bk.n:mode==='walk'?me.n:-cam.position.z;
  if((WAY.t-=dt)<0||!WAY.f||found.has(WAY.f[0])){WAY.t=2.5;WAY.f=MOM.next(px,pn)}
- if(mode==='drone')MOM.drone(px,pn);if(!WAY.f||WAY.f[4]?.gate&&nearGate()/* here the offer of a seat stands for it: one thing, one name */){o.hidden=true;return}const f=WAY.f,d=f[4]?.see?hyp2(f[4].see[0]-px,f[4].see[1]-pn):hyp2(f[1]-px,f[2]-pn);
+ if(!WAY.f||WAY.f[4]?.gate&&nearGate()/* here the offer of a seat stands for it: one thing, one name */){o.hidden=true;return}const f=WAY.f,d=f[4]?.see?hyp2(f[4].see[0]-px,f[4].see[1]-pn):hyp2(f[1]-px,f[2]-pn);
  _a.copy(MOM.point(f));if(d>140&&!f[4]?.up)_a.y+=f[4]?.see?6:12;_a.applyMatrix4(cam.matrixWorldInverse);const back=_a.z>0;_a.applyMatrix4(cam.projectionMatrix);let x=_a.x,y=_a.y;if(back){x=-x;y=-.2;if(Math.abs(x)<.9)x=Math.sign(x||1)*.9}const off=back||Math.abs(x)>.88;x=clamp(x,-.88,.88);y=clamp(y,-.3,$('#tip').classList.contains('show')?.40:.62);{const w=WAY.w,h=WAY.h,X=off?x>0?innerWidth-16-w:16:(x+1)/2*innerWidth-w/2;let b=(1-y)/2*innerHeight;for(const B of boxes(dt))if(X<B[2]&&X+w>B[0]&&b>B[1]&&b-h<B[3])b=B[4]?B[3]+h:B[1];y=1-2*b/innerHeight}const k=WAY.on?1-Math.exp(-dt*(off!==WAY.off?6:18)):1;WAY.x+=(x-WAY.x)*k;WAY.y+=(y-WAY.y)*k;WAY.on=1;WAY.off=off;o.hidden=false;const sd=off?Math.sign(x):0;o.style.transform=`translate(${sd?sd>0?-100:0:-50}%,-100%) translate(${(sd?sd>0?innerWidth-16:16:(WAY.x+1)/2*innerWidth).toFixed(1)}px,${((1-WAY.y)/2*innerHeight).toFixed(1)}px)`;const s=f[0]+'|'+(d<100?Math.round(d/5)*5:Math.round(d/10)*10)+'|'+(off?(x<0?-1:1):0);if(WAY.s!==s){WAY.s=s;const[n,m,e]=s.split('|');o.querySelector('b').textContent=n;o.querySelector('i').textContent=m+' m';o.dataset.side=e;WAY.w=o.offsetWidth;WAY.h=o.offsetHeight}}
 /* ---------- landing without the film ----------
    Where the opening film does not play (saving power, a slow line), the live camera flies its last three seconds: the same way through the air as source/pipeline/intro/shots.mjs, down over
@@ -22808,21 +22988,33 @@ window.LAND=(sec=3)=>{if(mode!=='ride'||bk.view||sec<.8)return false;/* sec: so 
  const S=[1,2,3,4,5].map(c=>{/* place and speed and acceleration run on through every key */const y=K.map(k=>k[c]),b=Array(n).fill(1),a=Array(n).fill(0),r=Array(n).fill(0),v=Array(n).fill(0);r[0]=(y[1]-y[0])/(T_[1]-T_[0]);for(let i=1;i<n-1;i++){const h=T_[i]-T_[i-1],g=T_[i+1]-T_[i];a[i]=g;b[i]=2*(h+g);r[i]=3*(g*(y[i]-y[i-1])/h+h*(y[i+1]-y[i])/g);v[i]=h}for(let i=1;i<n;i++){const m=a[i]/b[i-1];b[i]-=m*v[i-1];r[i]-=m*r[i-1]}const s=[];s[n-1]=r[n-1]/b[n-1];for(let i=n-2;i>=0;i--)s[i]=(r[i]-v[i]*s[i+1])/b[i];
   return t=>{let i=0;while(i<n-2&&t>T_[i+1])i++;const h=T_[i+1]-T_[i],u=clamp((t-T_[i])/h,0,1);return y[i]*(1+2*u)*(1-u)**2+h*s[i]*u*(1-u)**2+y[i+1]*u*u*(3-2*u)+h*s[i+1]*u*u*(u-1)}});
  const fov=cam.fov;setMode('intro');bHands.visible=true;intro={t:11.2-Math.min(3,sec),t0:11.2-Math.min(3,sec),s:performance.now(),d:11.2,at(t){cam.position.set(S[0](t),S[1](t),S[2](t));cam.rotation.set(S[4](t),S[3](t),0,'YXZ');if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}};return true};
-introStep=function(dt){const I=intro,down=()=>{if(I.cut)step.cut=true;intro=null;setMode('ride');camInit=true;document.body.classList.remove('cover');window.RIDE=performance.now();HERE.n=HERE.last=placeName(bk.x,bk.n);setTimeout(()=>sayPlace(HERE.n),900)};
+introStep=function(dt){const I=intro,down=()=>{if(I.cut)step.cut=true;intro=null;setMode('ride');camInit=true;document.body.classList.remove('cover');window.RIDE=performance.now();setTimeout(firstPlace,900)};
  if(I.skip&&!I.cut){/* the picture of now melts away over the ride (LIGHT.snap, see 20f_scenes.js) */I.cut=1;document.body.classList.remove('cover');LIGHT.snap=down}I.t=I.t0+(performance.now()-I.s)/1e3;/* by the real clock, whatever a picture costs */if(!I.cut&&I.t>=I.d){down();ride(dt);return}I.at(I.t);placeBike(dt)};
 /* ---------- the same tab loaded again: where you were, on what, and in what light ---------- */
-/* the places found stay found on another day too; once all are, the next visit begins anew. The hour does not: a new visit opens in the light its film ends in */
+/* A view can be shared. The places visited belong only to this outing. */
 function viewNow(){const L=saved||{tod:LIGHT.on?LIGHT.b:tod,wx,match};return{m:/^(ride|drone|walk)$/.test(mode)&&!REST.on?mode:'ride',b:[bk.x,bk.n,bk.a,bk.y,bk.view],c:cam.position.toArray(),l:[ty,uPit,tp_],w:[me.x,me.n,me.y],tod:L.tod,wx:L.wx,match:L.match}}
-let foundN=0;function foundBefore(){if(Q.has('shot'))return;try{const f=JSON.parse(localStorage.getItem('wp-found')||'[]').filter(k=>FIND.some(q=>q[0]===k));if(f.length<FIND.length)for(const k of f)found.add(k);foundN=found.size}catch{}}
-function keepPlace(){if(!window.READY||!window.RIDE||mode==='intro')return false;if(found.size!==foundN&&!Q.has('shot'))try{localStorage.setItem('wp-found',JSON.stringify([...found]));foundN=found.size}catch{}try{sessionStorage.setItem('wp-back',JSON.stringify({...viewNow(),f:[...found]}));return true}catch{return false}}
+// Old snapshots mixed discoveries from previous days (wp-found) into f.
+// Keep their position, but resume progress only for this exact set of places.
+const visitRoute=FIND.map(f=>f[0]).join('|');
+function resumeVisits(B){
+ if(window.SENT||Q.has('shot')||B.route!==visitRoute||!Array.isArray(B.f)||B.f.length>FIND.length)return;
+ if(new Set(B.f).size!==B.f.length||!B.f.every(n=>FIND.some(f=>f[0]===n)))return;
+ for(const n of B.f)found.add(n);
+ if(B.hover&&B.m==='drone'&&found.size)rememberHover()
+}
+function keepPlace(){
+ if(!window.READY||!window.RIDE||mode==='intro'||Q.has('shot'))return false;
+ try{window.saveBack({...viewNow(),route:visitRoute,f:[...found],hover:mode==='drone'&&!!stillHovering()});return true}catch{return false}
+}
 addEventListener('pagehide',()=>{if(!keepPlace())return;try{
  /* A loss can happen during the last draw, before its event arrives. A restored canvas is empty too until the page starts again. */
  const gl=renderer.getContext();if(!HAND.lost&&!gl.isContextLost()){comp.render();if(!gl.isContextLost()){
   const c=document.createElement('canvas'),k=Math.min(1,960/Math.max(el.width,el.height));c.width=el.width*k;c.height=el.height*k;c.getContext('2d').drawImage(el,0,0,c.width,c.height);sessionStorage.setItem('wp-pic',c.toDataURL('image/jpeg',.72));return}}
  }catch{}try{sessionStorage.removeItem('wp-pic')}catch{}});
 setInterval(()=>{if(!document.hidden)keepPlace()},4000);/* a phone that runs out of memory loads the page again without saying goodbye */
-function comeBack(B){try{for(const f of B.f)if(FIND.some(q=>q[0]===f))found.add(f);tod=+B.tod;wx=B.wx;setMatch(!!B.match);setSky(true);let[x,n,a,y,vw]=B.b;if(AREA.far(x,n)>AREA.EDGE)[x,n,a,y]=SPOT;mount(x,n,a,y);bk.view=vw|0;const L=()=>{ty=yaw=B.l[0];uPit=B.l[1];tp_=pit=B.l[2]};
- if(B.m==='drone'){setMode('drone');cam.position.fromArray(B.c);{const p=cam.position,[X,N]=AREA.pull(p.x,-p.z,AREA.EDGE);p.set(X,Math.min(p.y,AREA.TOP),-N)}L();vel.set(0,0,0);droneUp=0;aPit=-clamp(.10+(B.c[1]-hT(B.c[0],-B.c[2]))*.0021,.10,.46);pit=tp_=clamp(aPit+uPit,-1.45,1.3)}else if(B.m==='walk'){cam.position.fromArray(B.c);setMode('walk');[me.x,me.n,me.y]=B.w;me.vx=me.vn=0;L()}}catch(e){console.warn('back',e.message);mount(...SPOT);setMode('ride')}}
+function comeBack(B){try{tod=+B.tod;wx=B.wx;setMatch(!!B.match);setSky(true);let[x,n,a,y,vw]=B.b;if(AREA.far(x,n)>AREA.EDGE)[x,n,a,y]=SPOT;mount(x,n,a,y);bk.view=vw|0;const L=()=>{ty=yaw=B.l[0];uPit=B.l[1];tp_=pit=B.l[2]};
+ if(B.m==='drone'){setMode('drone');cam.position.fromArray(B.c);{const p=cam.position,[X,N]=AREA.pull(p.x,-p.z,AREA.EDGE);p.set(X,Math.min(p.y,AREA.TOP),-N)}L();vel.set(0,0,0);droneUp=0;aPit=-clamp(.10+(B.c[1]-hT(B.c[0],-B.c[2]))*.0021,.10,.46);pit=tp_=clamp(aPit+uPit,-1.45,1.3)}else if(B.m==='walk'){cam.position.fromArray(B.c);setMode('walk');[me.x,me.n,me.y]=B.w;me.vx=me.vn=0;L()}
+ resumeVisits(B)}catch(e){console.warn('back',e.message);mount(...SPOT);setMode('ride')}}
 
 if(performance.now()-tick.t>tick.gap)await tick.air();
 PRE.go('20d_guide');
@@ -22881,7 +23073,14 @@ const SEAT={i:0,L:[0,2,3,4,5]/* in the order of the keys. The dugout (1) saw mos
   e.preventDefault();e.stopImmediatePropagation();cancel()
  },true)
 }})();
-/* how one comes in from outside: 17d_a_way_in.js. HOME: the place one is led to */const WAYIN={on:false,t:-1,k:0,HOME:3,D:5.4};SEAT.enter=()=>goSeat(mobile?TVP:WAYIN.HOME);
+/* how one comes in from outside: 17d_a_way_in.js. HOME: the place one is led to */const WAYIN={on:false,t:-1,k:0,HOME:3,D:5.4,
+ // The player can choose another destination before a seat is ready or
+ // partway down the tunnel. No delayed handoff may take them back inside.
+ cancel(){
+  if(SEAT.wait!=null){SEAT.wait=null;SLO.rush=false}
+  this.interrupt?.()
+ }
+};SEAT.enter=()=>goSeat(mobile?TVP:WAYIN.HOME);
 /* the goal once more. While the one goal of the day is near, the bodies of the twenty-five on the grass, the ball and the net are kept as they were drawn, thirty times a second for the last eleven seconds; the television place shows them again, and slowly where it counts */
 const REC={N:330,M:25,F:null,W:0,n:0,k:0,last:0,goal:0,play:0,t:0,X:null,S:{ball:{x:0,y:0,z:0,vx:0,vz:0},own:null,phase:'play',dir:[1,-1],cele:null,hd:null},
  want:S=>!REC.play&&mode==='seat'&&S.half===2&&(S.phase==='play'&&!S.score[1]&&S.clk>4236||S.cele&&S.cele.t===1&&S.T-S.cele.at<3.2),
@@ -23174,12 +23373,10 @@ const MOM=(()=>{const M={},B={},hz=m=>440*2**((m-69)/12),ok=()=>SN.ac&&!muted&&S
  M.next=(x,n)=>{const last=[...found].at(-1),at=Math.max(-1,FIND.findIndex(f=>f[0]===last)),N=FIND.length;let b=null,bs=1e9;for(let i=0;i<N;i++){const f=FIND[i],o=f[4]||0;if(found.has(f[0])||o.gate&&!match)continue;const k=(i-at-1+N)%N,d=Math.hypot(f[1]-x,f[2]-n);let s=k*140+d*.35-(f===WAY.f?60:0);if(d<70)s-=600;if(o.up){if(mode!=='drone')s+=3000;else if(d<320)s-=500}if(s<bs){bs=s;b=f}}return b};
  /* the thing itself, as a point in the world, and whether it is in the picture now */
  const pt=new V3();M.point=f=>{const s=f[4]?.see;return s?pt.set(s[0],s[2]??groundAt(s[0],s[1],hT(s[0],s[1])+2)+1.3,-s[1]):pt.set(f[1],f[4]?.up??groundAt(f[1],f[2],20)+4,-f[2])};
- const inPic=o=>{cam.updateMatrixWorld();const p=M.point([0,0,0,0,o]).applyMatrix4(cam.matrixWorldInverse);if(p.z>0)return false;p.applyMatrix4(cam.projectionMatrix);return Math.abs(p.x)<.86&&Math.abs(p.y)<.96};
- M.sees=o=>{if(!o||o.any)return true;if(o.gate||o.up)return false;if(o.south)return Math.sin(bk.a)<-.6;if(o.hi&&bk.y>o.hi||o.lo&&bk.y<o.lo)return false;if(!o.see||inPic(o))return true;/* what one rides past stands beside the picture, on a narrow phone above all: close by it counts too, and the head turns to it */const dx=o.see[0]-bk.x,dn=o.see[1]-bk.n;if(!o.d||hyp2(dx,dn)>o.d*.8)return false;let a=Math.atan2(dn,dx)-bk.a;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<1};
+ M.inPic=f=>{cam.updateMatrixWorld();const p=M.point(f).applyMatrix4(cam.matrixWorldInverse);if(p.z>0)return false;p.applyMatrix4(cam.projectionMatrix);return Math.abs(p.x)<.86&&Math.abs(p.y)<.96};
  /* what one feels at that moment: the head turns to the thing a little and back (gaze, 20k_passage.js). Nothing is drawn over it. Whoever looks about by hand is left alone */
  M.show=n=>{const f=FIND.find(q=>q[0]===n);if(!f||document.body.classList.contains('clean'))return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,w=M.point(f).clone();cam.updateMatrixWorld();const p=w.clone().project(cam),on=p.z<1&&Math.abs(p.x)<1&&Math.abs(p.y)<1;if(!calm&&mode==='ride')Object.assign(M.gaze,{t:0,k:1,p:w,m:on?.24:.52});try{navigator.vibrate?.(18)}catch{}};
  M.gaze={t:9,k:0,p:null};
- M.drone=(x,n)=>{for(const f of FIND){if(found.has(f[0]))continue;const o=f[4]||0,d=o.d?hyp2(o.see[0]-x,o.see[1]-n):Math.hypot(f[1]-x,f[2]-n),y=cam.position.y;if(o.gate){if(match&&Math.hypot(x,n)<62&&y<62)foundOne(f[0])}else if(o.up?d<f[3]&&Math.abs(y-o.up)<20:o.d?d<o.d*2+14&&y<60&&inPic(o):d<f[3]+10&&y<60&&(!o.see||inPic(o)))foundOne(f[0])}};
  return M})();
 
 if(performance.now()-tick.t>tick.gap)await tick.air();
@@ -23413,7 +23610,8 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
   step=dt=>{SEAT.checkWait();g(dt)}
  }
  {const f=leaveSeat;leaveSeat=q=>go_(()=>f(q))}
- jump=f=>go_(f);
+ // A map jump can leave the mode unchanged while abandoning a seat request.
+ jump=f=>{WAYIN.cancel();return go_(f)};
  parkView=(fn,near)=>go_(fn,near?{small:1,d:.4}:{});
  /* a key or a finger that comes after the start wants to be there: the rest of the way goes quickly */
  for(const k of['keydown','pointerdown'])addEventListener(k,e=>{if(V.on&&!e.repeat&&performance.now()-V.at>150)V.hurry=4},{passive:true,capture:true});
@@ -23434,7 +23632,13 @@ PRE.go('20k_passage');
   }catch{try{await navigator.clipboard.writeText(url);toast('Link to this view copied')}catch{toast('The link could not be copied')}}busy=false};
  /* the address is used once: from here on the tab remembers where one is by itself */
  if(window.SENT)try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
- /* a second link opened in the same tab */addEventListener('hashchange',()=>{if(/^#at=/.test(location.hash))location.reload()});
+ // A second link in the same tab needs a separate document. A fragment-only
+ // reload can make Back switch the saved state while leaving the new game live.
+ // keep.js removes the temporary version query as the new page opens.
+ addEventListener('hashchange',()=>{
+  if(!/^#at=/.test(location.hash))return;
+  const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u)
+ });
 }})();
 
 if(performance.now()-tick.t>tick.gap)await tick.air();
@@ -23606,8 +23810,8 @@ addEventListener('webglcontextlost',e=>{
  addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if((x<30||x>innerWidth-30)&&!e.target.closest?.('button,a,input,select,label,#mini,#mapc'))no(e)},P);
  for(const k of['gesturestart','gesturechange','gestureend','dblclick'])addEventListener(k,no,P);addEventListener('touchmove',e=>{if(e.touches.length>1)no(e)},P);
  /* and if it gets through after all, or somebody means it: the first time back leads to the very same place (nothing is loaded, the ride goes on), a second time within four seconds leaves */
- let t=0;const guard=()=>{try{if(!history.state?.ride)history.pushState({ride:1},'')}catch{}};addEventListener('pointerup',()=>{if(window.RIDE&&performance.now()-t>4000)guard()},{passive:true});
- addEventListener('popstate',()=>{if(!window.RIDE||history.state?.ride)return;t=performance.now();releaseControls();toast('Press back again to leave');setTimeout(()=>{if(!document.hidden)guard()},4100)})}})();
+ let t=0;const guard=()=>{try{if(!history.state?.ride)history.pushState({...history.state,ride:1},'')}catch{}};addEventListener('pointerup',()=>{if(window.RIDE&&performance.now()-t>4000)guard()},{passive:true});
+ addEventListener('popstate',()=>{if(!window.RIDE||/^#at=/.test(location.hash))return;keepPlace();if(history.state?.ride)return;t=performance.now();releaseControls();toast('Press back again to leave');setTimeout(()=>{if(!document.hidden)guard()},4100)})}})();
 /* While there is something to watch and nothing to touch, the phone would dim and lock: a match from the seat, a film, the evening from the steps, the day going by. Kept awake then, but not for ever:
    five minutes after the last touch (a match: a quarter of an hour) it may sleep, and it is let go as soon as the page is out of sight. Refused (Low Power Mode): asked again only at the next touch */
 ;(()=>{if(navigator.wakeLock){let L=null,ask=false,no=false,t=performance.now();const want=()=>!HAND.lost&&!document.hidden&&(mode==='seat'||mode==='cine'&&cs.play||REST.on||EVE.on)&&performance.now()-t<(mode==='seat'?9e5:3e5),
@@ -23965,7 +24169,7 @@ function handover({film,why}){if(HAND.lost)return;PACE.now();HOLD.on=false;SLO.c
  if(why==='land'&&oneCoveredPaint()&&!doorPic.had)doorPic.landing=true;
  if(SOFTWARE&&!SLO.full&&window.READY&&why!=='land'&&mode==='ride'&&!Q.has('queueparked')&&
     !stickOn&&!Object.values(keys).some(Boolean))entering=launchFrame(renderer.getContext());
- setTimeout(()=>{HERE.n=HERE.last=placeName(bk.x,bk.n);sayPlace(HERE.n)},1500)}
+ setTimeout(firstPlace,window.BACK?500:1500)}
 /* the first picture of the ride, kept for the next visit: it stands in front there while the town is made (DOOR in page.html). Taken anew when the page, the window or what is ready at the start has changed */
 // The cover for the next visit is a cache, so it can wait for the
 // graphics queue. A synchronous canvas copy here made the first steering
@@ -25228,13 +25432,15 @@ if(SLO.due())await breathe(155004);;await(async()=>{{if(SLO.due())await breathe(
  if(SLO.due())await breathe(155007);const dark=document.createElement('div');if(SLO.due())await breathe(155007);dark.id='dark';if(SLO.due())await breathe(155007);dark.setAttribute('aria-hidden','true');if(SLO.due())await breathe(155007);dark.style.cssText='position:fixed;inset:0;z-index:1;pointer-events:none;background:#08090b;opacity:0';if(SLO.due())await breathe(155007);document.body.append(dark);
  if(SLO.due())await breathe(155008);const fade=(to,ms)=>{const from=getComputedStyle(dark).opacity;a?.cancel();dark.style.opacity=to;a=dark.animate([{opacity:from},{opacity:to}],{duration:ms,easing:'ease-in-out'})},end=()=>{W.on=false;W.k=1;document.body.classList.remove('dark');fade(0,200)};if(SLO.due())await breathe(155008);W.fade=fade;
  /* The street stays for as long as there is anything to wait for: the teams, programs still being made. The dark covers the change alone, a few pictures. It used to come first, and a phone stood black for a second and a half */
- if(SLO.due())await breathe(155010);let due=false;if(SLO.due())await breathe(155010);const words=()=>{$('#head').classList.remove('show');$('#toast').classList.remove('show')};if(SLO.due())await breathe(155010);W.pend=0;
+ if(SLO.due())await breathe(155010);let due=false,request=0;
+ if(SLO.due())await breathe(155011);W.interrupt=()=>{request++;due=false;if(W.on){W.fast=false;end()}};
+ if(SLO.due())await breathe(155012);const words=()=>{$('#head').classList.remove('show');$('#toast').classList.remove('show')};if(SLO.due())await breathe(155012);W.pend=0;
  // The walk through the tunnel is a camera move. A slow display may
  // draw only one frame a second, turning 5.4 seconds into two minutes.
  // Keep the existing camera path and hurry control. After two slow
  // intervals let the camera catch up, always showing at least 18 views
  // at normal walking speed. The match and the bike keep their own clock.
- if(SLO.due())await breathe(155016);const arrival={
+ if(SLO.due())await breathe(155018);const arrival={
   reset(){this.last=null;this.slow=false},
   tick(dt){
    if(SLO.full||document.hidden||HAND.covered()||!(dt>0)){
@@ -25248,13 +25454,43 @@ if(SLO.due())await breathe(155004);;await(async()=>{{if(SLO.due())await breathe(
    return elapsed
   }
  };
- if(SLO.due())await breathe(155030);document.addEventListener('visibilitychange',()=>arrival.reset());
- if(SLO.due())await breathe(155031);SEAT.enter=async()=>{if(SLO.due())await breathe(155031);if(W.on||due||mode==='seat')return;if(SLO.due())await breathe(155031);if(SLO.full||calm()||document.hidden){if(SLO.due())await breathe(155031);goSeat(mobile?TVP:W.HOME);if(SLO.due())await breathe(155031);return}if(SLO.due())await breathe(155031);if(!SEAT.ok){if(SLO.due())await breathe(155031);$('#head').classList.remove('show');if(SLO.due())await breathe(155031);goSeat(mobile?TVP:W.HOME);if(SLO.due())await breathe(155031);return}
-  if(SLO.due())await breathe(155032);if(ZONE.busy||PRE.todo.length||SLO.inn||!SLO.ready()){if(SLO.due())await breathe(155032);const m=mode,x=bk.x,n=bk.n;if(SLO.due())await breathe(155032);due=true;if(SLO.due())await breathe(155032);toast('The teams are coming out…');if(SLO.due())await breathe(155032);await Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]);if(SLO.due())await breathe(155032);due=false;if(SLO.due())await breathe(155032);if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return}
-  if(SLO.due())await breathe(155033);words();if(SLO.due())await breathe(155033);document.body.classList.add('dark');if(SLO.due())await breathe(155033);W.on=true;if(SLO.due())await breathe(155033);W.t=-1;if(SLO.due())await breathe(155033);W.f=W.k=0;if(SLO.due())await breathe(155033);W.fast=false;if(SLO.due())await breathe(155033);rate=1;if(SLO.due())await breathe(155033);said=false;if(SLO.due())await breathe(155033);fade(1,170);if(SLO.due())await breathe(155033);setTimeout(()=>{if(!W.on)return;VIEW.stop();SEAT.walk=true;try{goSeat(W.HOME)}finally{SEAT.walk=false}if(mode!=='seat')return end();
-   /* until the way has been drawn once (seatStep), and never longer than a second */const t0=performance.now(),light=()=>{if(!W.on)return;if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);arrival.reset();W.t=0;document.body.classList.remove('dark');fade(0,800)};light()},180)};
- if(SLO.due())await breathe(155035);const yw=(x,n)=>Math.atan2(-x,n),yIn=yw(ux,un),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
- if(SLO.due())await breathe(155036);{if(SLO.due())await breathe(155036);const f=seatStep;if(SLO.due())await breathe(155036);seatStep=dt=>{if(!W.on)return f(dt);if(SEAT.i!==W.HOME){end();return f(dt)}
+ if(SLO.due())await breathe(155032);document.addEventListener('visibilitychange',()=>arrival.reset());
+ // Register the request during the input event. stage.cjs inserts pauses
+ // into async functions here. A pause before registration would let a later
+ // map jump cancel nothing, only for this request to start after the jump.
+ if(SLO.due())await breathe(155036);SEAT.enter=()=>{
+  if(W.on||due||mode==='seat')return;
+  if(SLO.full||calm()||document.hidden){goSeat(mobile?TVP:W.HOME);return}
+  if(!SEAT.ok){$('#head').classList.remove('show');goSeat(mobile?TVP:W.HOME);return}
+  const id=++request;
+  const start=()=>{
+   words();document.body.classList.add('dark');W.on=true;W.t=-1;W.f=W.k=0;W.fast=false;rate=1;said=false;fade(1,170);
+   setTimeout(()=>{
+    if(!W.on||id!==request)return;
+    VIEW.stop();SEAT.walk=true;
+    try{goSeat(W.HOME)}finally{SEAT.walk=false}
+    if(mode!=='seat')return end();
+    // Show the tunnel once it has been drawn, waiting at most one second.
+    const t0=performance.now(),light=()=>{
+     if(!W.on||id!==request)return;
+     if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);
+     arrival.reset();W.t=0;document.body.classList.remove('dark');fade(0,800)
+    };
+    light()
+   },180)
+  };
+  if(!ZONE.busy&&!PRE.todo.length&&!SLO.inn&&SLO.ready())return start();
+  const m=mode,x=bk.x,n=bk.n;
+  due=true;toast('The teams are coming out…');
+  return Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{
+   if(id!==request)return;
+   due=false;
+   if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return;
+   start()
+  })
+ };
+ if(SLO.due())await breathe(155067);const yw=(x,n)=>Math.atan2(-x,n),yIn=yw(ux,un),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+ if(SLO.due())await breathe(155068);{if(SLO.due())await breathe(155068);const f=seatStep;if(SLO.due())await breathe(155068);seatStep=dt=>{if(!W.on)return f(dt);if(SEAT.i!==W.HOME){end();return f(dt)}
   if(W.t>=0){
    const elapsed=arrival.tick(dt);
    rate+=((W.fast?3:1)-rate)*(1-Math.exp(-elapsed*5));
@@ -25265,35 +25501,35 @@ if(SLO.due())await breathe(155004);;await(async()=>{{if(SLO.due())await breathe(
   ty=yaw=turn(yIn,yw(l[0],l[2]),sst(.52,.99,k));const p1=Math.atan2(l[1],Math.hypot(l[0],l[2]));tp_=pit=lerp(.015,p1+(up?.09:0),sst(.6,1,k))+.13*sst(.34,.62,k)*(1-sst(.6,1,k));
   cam.position.set(m[0]+ux*s,m[1]+1.62-.022*(1-Math.cos(s*Math.PI*2/.74))*go,-(m[2]+un*s));cam.rotation.set(pit,yaw,Math.sin(s*Math.PI/.74)*.0035*go,'YXZ');const v=lerp(up?82:66,up?74:56,sst(.35,1,k));if(Math.abs(cam.fov-v)>.01){cam.fov=v;cam.updateProjectionMatrix()}
   if(W.t<0)return;if(k>.86&&!said){said=true;if(!mobile)SEAT.say?.()}if(k>=1){W.on=false;dLook=T;/* a phone is too small to follow the play from here: a moment to look round, then up to the television place */if(mobile)setTimeout(()=>{if(mode!=='seat'||SEAT.i!==W.HOME)return;fade(1,200);setTimeout(()=>{if(mode==='seat'&&SEAT.i===W.HOME){SEAT.walk=2;try{goSeat(TVP)}finally{SEAT.walk=false}SEAT.say()}fade(0,380)},230)},1700)}}}
- if(SLO.due())await breathe(155047);{if(SLO.due())await breathe(155047);const f=leaveSeat;if(SLO.due())await breathe(155047);leaveSeat=q=>{document.body.classList.remove('dark');W.on=false;W.fast=false;fade(0,120);return f(q)}}
- if(SLO.due())await breathe(155048);for(const k of['keydown','pointerdown']){if(SLO.due())await breathe(155048);addEventListener(k,e=>{if(W.on&&W.t>=0&&!e.repeat)W.fast=true},{passive:true,capture:true});}if(SLO.due())await breathe(155048);for(const k of['keyup','pointerup']){if(SLO.due())await breathe(155048);addEventListener(k,()=>{W.fast=false},{passive:true,capture:true})}}})();
+ if(SLO.due())await breathe(155079);{if(SLO.due())await breathe(155079);const f=leaveSeat;if(SLO.due())await breathe(155079);leaveSeat=q=>{document.body.classList.remove('dark');W.on=false;W.fast=false;fade(0,120);return f(q)}}
+ if(SLO.due())await breathe(155080);for(const k of['keydown','pointerdown']){if(SLO.due())await breathe(155080);addEventListener(k,e=>{if(W.on&&W.t>=0&&!e.repeat)W.fast=true},{passive:true,capture:true});}if(SLO.due())await breathe(155080);for(const k of['keyup','pointerup']){if(SLO.due())await breathe(155080);addEventListener(k,()=>{W.fast=false},{passive:true,capture:true})}}})();
 /* the five places, on show when one sits down or changes, so that nobody has to guess the keys */
-if(SLO.due())await breathe(155050);;await(async()=>{if(!mobile){if(SLO.due())await breathe(155050);const o=document.createElement('div');if(SLO.due())await breathe(155050);o.id='seats';if(SLO.due())await breathe(155050);o.className='panel seg';if(SLO.due())await breathe(155050);o.setAttribute('role','group');if(SLO.due())await breathe(155050);o.setAttribute('aria-label','Seats');if(SLO.due())await breathe(155050);const st=document.createElement('style');if(SLO.due())await breathe(155050);st.textContent=`#seats{left:0;right:0;margin:0 auto;width:max-content;bottom:var(--b);transform:translateY(14px);display:flex;gap:1px;padding:4px;z-index:5;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s var(--e),visibility 0s .5s}#seats.show{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--e)}#seats button{display:flex;align-items:center;gap:7px;padding:0 15px 1px 13px;font-size:15.5px;flex:none}#seats kbd{min-width:0;padding:0;background:none;box-shadow:none;font-weight:500;opacity:.5}@media(max-width:1180px){#seats kbd{display:none}}@media(max-width:900px){#seats{display:none}}`;if(SLO.due())await breathe(155050);document.head.append(st);
- if(SLO.due())await breathe(155051);['Pitchside','Behind the goal','Lower tier','Upper tier','TV camera'].forEach((n,j)=>{const i=SEAT.L[j],b=document.createElement('button'),k=document.createElement('kbd');k.textContent=j+1;b.append(k,n);b.onclick=()=>{goSeat(i);el.focus();capture()};o.append(b)});if(SLO.due())await breathe(155051);document.body.append(o);
- if(SLO.due())await breathe(155052);let till=0,was=-2;if(SLO.due())await breathe(155052);setInterval(()=>{const on=mode==='seat'&&!WAYIN.on&&!REC.play&&$('#map').hidden,i=on?SEAT.i:-1,now=performance.now();if(i!==was){if(on){till=now+(was<0?9000:3500);o.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',SEAT.L[j]===i))}was=i}o.classList.toggle('show',on&&(now<till||!locked()&&!noLock))},100)}})();
+if(SLO.due())await breathe(155082);;await(async()=>{if(!mobile){if(SLO.due())await breathe(155082);const o=document.createElement('div');if(SLO.due())await breathe(155082);o.id='seats';if(SLO.due())await breathe(155082);o.className='panel seg';if(SLO.due())await breathe(155082);o.setAttribute('role','group');if(SLO.due())await breathe(155082);o.setAttribute('aria-label','Seats');if(SLO.due())await breathe(155082);const st=document.createElement('style');if(SLO.due())await breathe(155082);st.textContent=`#seats{left:0;right:0;margin:0 auto;width:max-content;bottom:var(--b);transform:translateY(14px);display:flex;gap:1px;padding:4px;z-index:5;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s var(--e),visibility 0s .5s}#seats.show{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--e)}#seats button{display:flex;align-items:center;gap:7px;padding:0 15px 1px 13px;font-size:15.5px;flex:none}#seats kbd{min-width:0;padding:0;background:none;box-shadow:none;font-weight:500;opacity:.5}@media(max-width:1180px){#seats kbd{display:none}}@media(max-width:900px){#seats{display:none}}`;if(SLO.due())await breathe(155082);document.head.append(st);
+ if(SLO.due())await breathe(155083);['Pitchside','Behind the goal','Lower tier','Upper tier','TV camera'].forEach((n,j)=>{const i=SEAT.L[j],b=document.createElement('button'),k=document.createElement('kbd');k.textContent=j+1;b.append(k,n);b.onclick=()=>{goSeat(i);el.focus();capture()};o.append(b)});if(SLO.due())await breathe(155083);document.body.append(o);
+ if(SLO.due())await breathe(155084);let till=0,was=-2;if(SLO.due())await breathe(155084);setInterval(()=>{const on=mode==='seat'&&!WAYIN.on&&!REC.play&&$('#map').hidden,i=on?SEAT.i:-1,now=performance.now();if(i!==was){if(on){till=now+(was<0?9000:3500);o.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',SEAT.L[j]===i))}was=i}o.classList.toggle('show',on&&(now<till||!locked()&&!noLock))},100)}})();
 /* ---------- the moments ----------
    The final takes as long as it took. Whoever has a minute only is taken to a quarter of a minute before the goal, then to the shot against the post, to the last whistle, and back to the kick-off: one button, and what it
    says is what comes. All of it happens at the west end in front of the lower rows, so one sees it from there, on a phone too. The change itself lies in the dark */
 function toEvening(){tod=19.2;wx='clear';setSky(true);const x=stepMid(-5);mount(x,SN1-3,Math.PI/2,ST1);setMode('ride');mount(x,SN1-3,Math.PI/2,ST1);REST.sit();REST.k=1;setTimeout(()=>{if(REST.on)toast(touch?'Tap to ride on':'Press W to ride on')},9e3)}
-if(SLO.due())await breathe(155057);;await(async()=>{{if(SLO.due())await breathe(155057);const K2=3660,W=WAYIN,L=[{t:4248,s:2,n:'See the goal',hot:1},{t:5049,s:2,n:'Off the post'},{t:5691,s:2,n:'The final whistle'},{t:0,s:3,n:'From the kick-off'},/* and when it is over: out of the ground, down on the top step, and the evening comes */{n:'Out into the evening',hot:1,go(){out=true;leaveSeat(true);toEvening()}}],
- st=document.createElement('style');if(SLO.due())await breathe(155058);st.textContent=`#next,#eve{position:fixed;right:var(--r);bottom:calc(var(--b) + 68px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#next.show,#eve.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#next button,#eve button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#next kbd,#eve kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#next:has(kbd) button,#eve:has(kbd) button{padding-left:10px}#next .hot kbd{background:rgba(27,22,8,.16)}@media(hover:none){#next,#eve{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#next.show,#eve.show{transform:none}}#again{position:fixed;right:var(--r);bottom:calc(var(--b) + 134px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#again.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#again button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#again kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#again:has(kbd) button{padding-left:10px}@media(hover:none){#again{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#again.show{transform:none}}`;if(SLO.due())await breathe(155058);document.head.append(st);
- if(SLO.due())await breathe(155059);const o=document.createElement('div'),b=document.createElement('button');if(SLO.due())await breathe(155059);o.id='next';if(SLO.due())await breathe(155059);o.className='panel';if(SLO.due())await breathe(155059);o.append(b);if(SLO.due())await breathe(155059);document.body.append(o);if(SLO.due())await breathe(155059);let rest=0,shown=-1,gone=0,goals=0,ph='',out=false;
- if(SLO.due())await breathe(155060);const what=()=>{const S=MSIM.S;return S.phase==='ft'?out?3:4:S.half===2&&S.clk>5690?-1:S.half===2&&S.clk>5049?2:S.score[1]?1:S.half===2&&S.clk>4244?-1:0},
+if(SLO.due())await breathe(155089);;await(async()=>{{if(SLO.due())await breathe(155089);const K2=3660,W=WAYIN,L=[{t:4248,s:2,n:'See the goal',hot:1},{t:5049,s:2,n:'Off the post'},{t:5691,s:2,n:'The final whistle'},{t:0,s:3,n:'From the kick-off'},/* and when it is over: out of the ground, down on the top step, and the evening comes */{n:'Out into the evening',hot:1,go(){out=true;leaveSeat(true);toEvening()}}],
+ st=document.createElement('style');if(SLO.due())await breathe(155090);st.textContent=`#next,#eve{position:fixed;right:var(--r);bottom:calc(var(--b) + 68px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#next.show,#eve.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#next button,#eve button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#next kbd,#eve kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#next:has(kbd) button,#eve:has(kbd) button{padding-left:10px}#next .hot kbd{background:rgba(27,22,8,.16)}@media(hover:none){#next,#eve{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#next.show,#eve.show{transform:none}}#again{position:fixed;right:var(--r);bottom:calc(var(--b) + 134px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#again.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#again button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#again kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#again:has(kbd) button{padding-left:10px}@media(hover:none){#again{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#again.show{transform:none}}`;if(SLO.due())await breathe(155090);document.head.append(st);
+ if(SLO.due())await breathe(155091);const o=document.createElement('div'),b=document.createElement('button');if(SLO.due())await breathe(155091);o.id='next';if(SLO.due())await breathe(155091);o.className='panel';if(SLO.due())await breathe(155091);o.append(b);if(SLO.due())await breathe(155091);document.body.append(o);if(SLO.due())await breathe(155091);let rest=0,shown=-1,gone=0,goals=0,ph='',out=false;
+ if(SLO.due())await breathe(155092);const what=()=>{const S=MSIM.S;return S.phase==='ft'?out?3:4:S.half===2&&S.clk>5690?-1:S.half===2&&S.clk>5049?2:S.score[1]?1:S.half===2&&S.clk>4244?-1:0},
   jump_=()=>{const i=shown;if(i<0||mode!=='seat'||W.on||gone)return;const m=L[i];gone=1;W.fade(1,220);$('#head').classList.remove('show');$('#toast').classList.remove('show');document.body.classList.add('dark');audioOn();setTimeout(()=>{if(mode==='seat'&&m.go)m.go();else if(mode==='seat'){MSIM.real.seek(m.t&&K2+m.t-2700);const s=mobile&&!m.t?TVP:m.s;if(SEAT.i!==s){SEAT.walk=2;try{goSeat(s)}finally{SEAT.walk=false}}else SEAT.at=T;WATCH.tv=false/* the television place begins where the ball is */;dLook=-99;if(mobile||m.t)WATCH.gaze(1);rest=performance.now()+(m.t===5049?20e3:5e3)}gone=0;setTimeout(()=>{document.body.classList.remove('dark');W.fade(0,520)},90)},250)};
  /* the goal once more, from the television place, and back to where one sat */
- if(SLO.due())await breathe(155063);const o2=o.cloneNode(false),b2=document.createElement('button');if(SLO.due())await breathe(155063);o2.id='again';if(SLO.due())await breathe(155063);o2.append(b2);if(SLO.due())await breathe(155063);if(!touch){if(SLO.due())await breathe(155063);const k=document.createElement('kbd');if(SLO.due())await breathe(155063);k.textContent='R';if(SLO.due())await breathe(155063);b2.append(k)}if(SLO.due())await breathe(155063);b2.append('See it again');if(SLO.due())await breathe(155063);document.body.append(o2);
- if(SLO.due())await breathe(155064);const again=()=>{if(gone||W.on||mode!=='seat'||!REC.has())return;gone=1;const seat=SEAT.i,dark=v=>{document.body.classList.toggle('dark',!!v);W.fade(v,v?220:420)},go=i=>{SEAT.walk=2;try{goSeat(i)}finally{SEAT.walk=false}WATCH.tv=false};dark(1);setTimeout(()=>{if(mode!=='seat'){gone=0;dark(0);return}go(TVP);REC.start(()=>{if(mode!=='seat'){gone=0;return}if(SEAT.i!==TVP){gone=0;return}dark(1);setTimeout(()=>{if(mode==='seat'){go(seat);SEAT.at=T-5;dLook=-99;if(seat!==TVP)WATCH.gaze(1);rest=performance.now()+1500}gone=0;setTimeout(()=>dark(0),90)},240)});setTimeout(()=>dark(0),90)},250)};
- if(SLO.due())await breathe(155065);b2.onclick=()=>{again();el.focus();if(!mobile)capture()};if(SLO.due())await breathe(155065);addEventListener('keydown',e=>{if(e.code==='KeyR'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&o2.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();again()}},true);
- if(SLO.due())await breathe(155066);setInterval(()=>{const s=window.MSIM?.S;o2.classList.toggle('show',mode==='seat'&&!gone&&!W.on&&$('#map').hidden&&!document.body.classList.contains('clean')&&REC.has()&&s.half===2&&s.T-REC.goal>8.5&&s.T-REC.goal<44)},200);
+ if(SLO.due())await breathe(155095);const o2=o.cloneNode(false),b2=document.createElement('button');if(SLO.due())await breathe(155095);o2.id='again';if(SLO.due())await breathe(155095);o2.append(b2);if(SLO.due())await breathe(155095);if(!touch){if(SLO.due())await breathe(155095);const k=document.createElement('kbd');if(SLO.due())await breathe(155095);k.textContent='R';if(SLO.due())await breathe(155095);b2.append(k)}if(SLO.due())await breathe(155095);b2.append('See it again');if(SLO.due())await breathe(155095);document.body.append(o2);
+ if(SLO.due())await breathe(155096);const again=()=>{if(gone||W.on||mode!=='seat'||!REC.has())return;gone=1;const seat=SEAT.i,dark=v=>{document.body.classList.toggle('dark',!!v);W.fade(v,v?220:420)},go=i=>{SEAT.walk=2;try{goSeat(i)}finally{SEAT.walk=false}WATCH.tv=false};dark(1);setTimeout(()=>{if(mode!=='seat'){gone=0;dark(0);return}go(TVP);REC.start(()=>{if(mode!=='seat'){gone=0;return}if(SEAT.i!==TVP){gone=0;return}dark(1);setTimeout(()=>{if(mode==='seat'){go(seat);SEAT.at=T-5;dLook=-99;if(seat!==TVP)WATCH.gaze(1);rest=performance.now()+1500}gone=0;setTimeout(()=>dark(0),90)},240)});setTimeout(()=>dark(0),90)},250)};
+ if(SLO.due())await breathe(155097);b2.onclick=()=>{again();el.focus();if(!mobile)capture()};if(SLO.due())await breathe(155097);addEventListener('keydown',e=>{if(e.code==='KeyR'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&o2.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();again()}},true);
+ if(SLO.due())await breathe(155098);setInterval(()=>{const s=window.MSIM?.S;o2.classList.toggle('show',mode==='seat'&&!gone&&!W.on&&$('#map').hidden&&!document.body.classList.contains('clean')&&REC.has()&&s.half===2&&s.T-REC.goal>8.5&&s.T-REC.goal<44)},200);
  /* all twelve places seen: the round ends on the top step, with the evening coming down over Olympic Way. Offered for half a minute, when the last place has said its line */
- if(SLO.due())await breathe(155068);const o3=o.cloneNode(false),b3=document.createElement('button');if(SLO.due())await breathe(155068);o3.id='eve';if(SLO.due())await breathe(155068);b3.className='hot';if(SLO.due())await breathe(155068);o3.append(b3);if(SLO.due())await breathe(155068);if(!touch){if(SLO.due())await breathe(155068);const k=document.createElement('kbd');if(SLO.due())await breathe(155068);k.textContent='Enter';if(SLO.due())await breathe(155068);b3.append(k)}if(SLO.due())await breathe(155068);b3.append('Watch the evening');if(SLO.due())await breathe(155068);document.body.append(o3);if(SLO.due())await breathe(155068);let till=0;
- if(SLO.due())await breathe(155069);const eve=()=>{if(!till)return;till=0;o3.classList.remove('show');W.fade(1,300);setTimeout(()=>{if(mode==='drone')setMode('ride');toEvening();setTimeout(()=>W.fade(0,900),90)},320)};
- if(SLO.due())await breathe(155070);{if(SLO.due())await breathe(155070);const f=MOM.found;if(SLO.due())await breathe(155070);MOM.found=n=>{f(n);if(found.size===FIND.length)till=performance.now()+38e3}}
- if(SLO.due())await breathe(155071);b3.onclick=()=>{eve();el.focus()};if(SLO.due())await breathe(155071);addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&o3.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();eve()}},true);
- if(SLO.due())await breathe(155072);setInterval(()=>{const t=performance.now();if(till&&t>till)till=0;o3.classList.toggle('show',till>0&&t>till-31e3&&(mode==='ride'||mode==='drone')&&!REST.on&&$('#map').hidden&&!document.body.classList.contains('clean'))},250);
- if(SLO.due())await breathe(155073);b.onclick=()=>{jump_();el.focus();if(!mobile)capture()};
- if(SLO.due())await breathe(155074);addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();jump_()}},true);
- if(SLO.due())await breathe(155075);setInterval(()=>{const g=window.MSIM?.S.score[1]|0;if(g>goals&&mode==='seat')rest=performance.now()+11e3/* a goal is enjoyed first */;goals=g;const f=window.MSIM?.S.phase;if(f!==ph){if(f==='ft'&&ph&&mode==='seat')rest=performance.now()+1e4;ph=f}const on=mode==='seat'&&!W.on&&!gone&&!!window.MSIM&&MATCH.ready&&match&&$('#map').hidden&&performance.now()>rest&&!document.body.classList.contains('clean'),i=on?what():-1;if(i>=0&&i!==shown){b.textContent='';if(!touch){const k=document.createElement('kbd');k.textContent='Space';b.append(k)}b.append(L[i].n);b.classList.toggle('hot',!!L[i].hot)}shown=i;o.classList.toggle('show',i>=0)},200)}})();
+ if(SLO.due())await breathe(155100);const o3=o.cloneNode(false),b3=document.createElement('button');if(SLO.due())await breathe(155100);o3.id='eve';if(SLO.due())await breathe(155100);b3.className='hot';if(SLO.due())await breathe(155100);o3.append(b3);if(SLO.due())await breathe(155100);if(!touch){if(SLO.due())await breathe(155100);const k=document.createElement('kbd');if(SLO.due())await breathe(155100);k.textContent='Enter';if(SLO.due())await breathe(155100);b3.append(k)}if(SLO.due())await breathe(155100);b3.append('Watch the evening');if(SLO.due())await breathe(155100);document.body.append(o3);if(SLO.due())await breathe(155100);let till=0;
+ if(SLO.due())await breathe(155101);const eve=()=>{if(!till)return;till=0;o3.classList.remove('show');W.fade(1,300);setTimeout(()=>{if(mode==='drone')setMode('ride');toEvening();setTimeout(()=>W.fade(0,900),90)},320)};
+ if(SLO.due())await breathe(155102);{if(SLO.due())await breathe(155102);const f=MOM.found;if(SLO.due())await breathe(155102);MOM.found=n=>{f(n);if(found.size===FIND.length)till=performance.now()+38e3}}
+ if(SLO.due())await breathe(155103);b3.onclick=()=>{eve();el.focus()};if(SLO.due())await breathe(155103);addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&o3.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();eve()}},true);
+ if(SLO.due())await breathe(155104);setInterval(()=>{const t=performance.now();if(till&&t>till)till=0;o3.classList.toggle('show',till>0&&t>till-31e3&&(mode==='ride'||mode==='drone'||mode==='walk')&&!REST.on&&$('#map').hidden&&!document.body.classList.contains('clean'))},250);
+ if(SLO.due())await breathe(155105);b.onclick=()=>{jump_();el.focus();if(!mobile)capture()};
+ if(SLO.due())await breathe(155106);addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();jump_()}},true);
+ if(SLO.due())await breathe(155107);setInterval(()=>{const g=window.MSIM?.S.score[1]|0;if(g>goals&&mode==='seat')rest=performance.now()+11e3/* a goal is enjoyed first */;goals=g;const f=window.MSIM?.S.phase;if(f!==ph){if(f==='ft'&&ph&&mode==='seat')rest=performance.now()+1e4;ph=f}const on=mode==='seat'&&!W.on&&!gone&&!!window.MSIM&&MATCH.ready&&match&&$('#map').hidden&&performance.now()>rest&&!document.body.classList.contains('clean'),i=on?what():-1;if(i>=0&&i!==shown){b.textContent='';if(!touch){const k=document.createElement('kbd');k.textContent='Space';b.append(k)}b.append(L[i].n);b.classList.toggle('hot',!!L[i].hot)}shown=i;o.classList.toggle('show',i>=0)},200)}})();
 
 SLO.made++;
 /* written by source/tests/life.mjs --claim: the ground each small scene uses, as walks over half-metre squares. The standing crowd is kept off it (17f_l3_director.js) */

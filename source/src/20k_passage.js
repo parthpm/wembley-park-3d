@@ -111,7 +111,8 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
   step=dt=>{SEAT.checkWait();g(dt)}
  }
  {const f=leaveSeat;leaveSeat=q=>go_(()=>f(q))}
- jump=f=>go_(f);
+ // A map jump can leave the mode unchanged while abandoning a seat request.
+ jump=f=>{WAYIN.cancel();return go_(f)};
  parkView=(fn,near)=>go_(fn,near?{small:1,d:.4}:{});
  /* a key or a finger that comes after the start wants to be there: the rest of the way goes quickly */
  for(const k of['keydown','pointerdown'])addEventListener(k,e=>{if(V.on&&!e.repeat&&performance.now()-V.at>150)V.hurry=4},{passive:true,capture:true});

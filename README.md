@@ -22,7 +22,11 @@ When it rains, a man steps under the bridge by the station, folds his umbrella a
 
 <img src="docs/aerial.jpg" alt="Wembley Stadium from above, with the streets of north-west London beyond" width="49%"> <img src="docs/rain.jpg" alt="Umbrellas and reflections on the wet paving of Olympic Way at night" width="49%">
 
-There are twelve places to find, eleven on a phone. White Horse Bridge answers with hooves. The OVO Arena answers with a splash, because it was built as a swimming pool in 1934. Every find adds a note to a tune, and the last one plays it whole.
+There are twelve places to find. The phone route has eleven and leaves out the pitch. Press <kbd>M</kbd> or tap the map to check how many you’ve visited this trip. Each place counts once, whether you arrive on foot, by bike or by drone.
+
+Opening the game in a new tab or following a shared view starts a new count. Reloading the tab resumes your trip. If you’ve installed the game on your home screen, it can also pick up where you left off within the hour.
+
+White Horse Bridge answers with hooves. The OVO Arena answers with a splash, because it was built as a swimming pool in 1934. Every find adds a note to a tune, and the last one plays it whole.
 
 A [robot cyclist](source/tests/routes.mjs) tests the map. It rides every road, path, ramp and bridge with the game's own keys and lists each place where it got stuck, fell, sank into the ground or hit something invisible.
 

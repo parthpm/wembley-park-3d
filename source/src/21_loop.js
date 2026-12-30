@@ -12,16 +12,27 @@ window.NANS=0;const NET=(()=>{/* two places are kept: when a step begins the cam
  return(dt,k)=>{const L=K[k],p=cam.position,q=cam.quaternion,s=p.x+p.y+p.z+q.x+q.y+q.z+q.w+cam.fov+vel.x+vel.y+vel.z+yaw+pit+ty+tp_,b=bk.y===undefined||bk.n===undefined?0:bk.x+bk.n+bk.y+bk.v+bk.a;
   if(s-s===0&&b-b===0){L.n=1;L.p.copy(p);L.q.copy(q);L.f=cam.fov;on=bk.n!==undefined;if(on){S[0]=bk.x;S[1]=bk.n;S[2]=bk.y;S[3]=bk.a}return false}
   if(!L.n)return false;if(!window.NANS++)window.NAN1={mode,seat:SEAT.i,shot:cs.i,T,dt,bad:[...bad({x:p.x,y:p.y,z:p.z,turn:q.x+q.y+q.z+q.w,fov:cam.fov},'camera '),...bad(bk,'bike '),...bad(vel,'flight '),...bad({yaw,pit,ty,tp_,uPit,aPit,roll,dTurn},'')],last:L.p.toArray(),at:new Error().stack};
-  yaw=z(yaw);ty=z(ty);pit=z(pit);tp_=z(tp_);uPit=z(uPit);aPit=z(aPit);roll=z(roll);dTurn=z(dTurn);vel.set(0,0,0);/* only what is broken */const V=VIEW,w=V.p.x+V.p.y+V.p.z+V.s.x+V.s.y+V.s.z+(V.k||0)+(V.d||0)+(V.lift||0);if(w-w!==0){/* a way from or to nowhere is no way */V.on=V.far=false;V.p.copy(K[1].p);V.s.copy(K[0].p);V.v?.set(0,0,0)}const v=!k&&V.on;if(!Number.isFinite(p.x+p.y+p.z))p.copy(v?VIEW.s:L.p);if(!Number.isFinite(q.x+q.y+q.z+q.w))q.copy(L.q);if(!Number.isFinite(cam.fov)){cam.fov=L.f;cam.updateProjectionMatrix()}
+  yaw=z(yaw);ty=z(ty);pit=z(pit);tp_=z(tp_);uPit=z(uPit);aPit=z(aPit);roll=z(roll);dTurn=z(dTurn);vel.set(0,0,0);/* only what is broken */const V=VIEW,w=V.p.x+V.p.y+V.p.z+V.s.x+V.s.y+V.s.z+(V.k||0)+(V.d||0)+(V.lift||0);if(w-w!==0){/* a way from or to nowhere is no way */V.stop();V.p.copy(K[1].p);V.s.copy(K[0].p);V.v?.set(0,0,0)}const v=!k&&V.on;if(!Number.isFinite(p.x+p.y+p.z))p.copy(v?VIEW.s:L.p);if(!Number.isFinite(q.x+q.y+q.z+q.w))q.copy(L.q);if(!Number.isFinite(cam.fov)){cam.fov=L.f;cam.updateProjectionMatrix()}
   if(b-b!==0){for(const k in bk)if(typeof bk[k]==='number'&&!Number.isFinite(bk[k]))bk[k]=0;if(on)[bk.x,bk.n,bk.y,bk.a]=S;bk.v=0}return true}})();
 {const f=navigate;navigate=dt=>{try{f(dt)}catch(e){if(!NET(dt,1))throw e;return}NET(dt,1)}}
 /* Every part of a step runs behind its own bulkhead. An error in one of them used to end the step: the bike no longer answered, the camera stood still, and the page looked frozen for good. Now that part
    misses its turn and everybody else goes on; one that fails thirty times running rests for five seconds. Each kind is said aloud once, as an error of the page, so that every test still ends with it */
 const HULL=(()=>{const N={},told=new Set();return(k,f,a,b)=>{const q=N[k]||(N[k]={n:0,till:0});if(q.till>T)return;try{f(a,b);q.n=0}catch(e){if(++q.n>=30){q.n=0;q.till=T+5}const m=k+': '+(e?.message||e);if(!told.has(m)){told.add(m);(window.HULLS||(window.HULLS=[])).push(m);if(window.reportError)reportError(e);else console.error(e)}}}})();
-function step(dt){if(!(dt>=0))return;NET(dt,0);T+=dt;U.uTime.value=T;const M=SLO.mv;HULL('trains',M.trains,T);HULL('signals',M.signals,T);HULL('cars',M.cars,dt,true);HULL('people',M.people,dt,T);HULL('life',M.life,dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=Math.floor(T*6)/280);
- HULL('light',lightStep,dt);HULL('evening',EVE.step,dt);HULL('ride',navigate,dt);SLO.film?.();/* source/pipeline/intro sets the camera here */HULL('guide',guide,dt);HULL('moments',MOM.step,dt);shadows();NET(dt,0);
+function step(dt){if(!(dt>=0))return;NET(dt,0);T+=dt;U.uTime.value=T;const M=SLO.mv;HULL('trains',M.trains,T);HULL('signals',M.signals,T);HULL('cars',M.cars,dt,true);
+ // A live descent can land in a single frame. Wait for cullTiles to
+ // refresh the frustum and occluders used by camSees for that view.
+ // On the road, keep predictions before the bike moves.
+ // Skipping the flight switches modes between renders. The eyes
+ // stay above the roofs until navigate() places them at the bars.
+ const flying=(mode==='intro'||step.cut)&&!SLO.film&&!ROAD_TIME.intermediate;
+ if(!flying)HULL('people',M.people,dt,T);
+ HULL('life',M.life,dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=Math.floor(T*6)/280);
+ HULL('light',lightStep,dt);HULL('evening',EVE.step,dt);HULL('ride',navigate,dt);
+ SLO.film?.();/* source/pipeline/intro sets the camera here */HULL('guide',guide,dt);HULL('moments',MOM.step,dt);shadows();NET(dt,0);
  if(ROAD_TIME.intermediate)return;
- HULL('tiles',cullTiles);if(carsToDraw)HULL('vehicles',fleetEnd);HULL('map',minimap);HULL('sound',audio);rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;if(FLOOR.on)HULL('floor',FLOOR.look,dt);if(MIRR.on)HULL('mirror',MIRR.look,dt)}
+ HULL('tiles',cullTiles);
+ if(flying){step.cut=false;HULL('people',M.people,dt,T)}
+ if(carsToDraw)HULL('vehicles',fleetEnd);HULL('map',minimap);HULL('sound',audio);rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;if(FLOOR.on)HULL('floor',FLOOR.look,dt);if(MIRR.on)HULL('mirror',MIRR.look,dt)}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0;
 /* Sharp comes first. Most of a frame's cost here does not depend on the resolution, so a lower one is only kept if it really made the frames quicker. */
@@ -126,10 +137,11 @@ function frame(now){if(HAND.lost)return;/* the old page cannot draw again: keep 
   // It need not hold the bike to one step while the rider passes it.
   const live=ROAD_TIME.on&&window.RIDE&&window.READY&&!SLO.win&&!document.hidden&&!sized&&
     !SLO.film&&!HAND.covered()&&!VIEW.on&&(mode==='ride'||mode==='walk'||mode==='drone');
+  const held=ROAD_TIME.pressed>=0?ROAD_TIME.held(raw0,live):0;
   if(!live||raw0<=.05&&!ROAD_TIME.slow){
    if(ROAD_TIME.slow)ROAD_TIME.reset();
    step(Math.min(.05,sdt))
-  }else ROAD_TIME.advance(sdt,raw0,mode,step)
+  }else ROAD_TIME.advance(sdt,raw0,mode,step,held)
  }
  const c1=performance.now();const cov=HAND.covered();let must=sized||LIGHT.on;if(cov&&LIGHT.snap){/* a light chosen on the map begins at once, without a picture to melt from, and is drawn, so that the map does not lie over the old one */const g=LIGHT.snap;LIGHT.snap=null;g();must=true}if(cov&&!must){APP.ms=[c1-c0,0]}else{comp.render();
   if(doorPic.landing&&window.RIDE)afterLanding();

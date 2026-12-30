@@ -59,8 +59,13 @@ const layLand=(again)=>{/* again=1: only the colours outside the detailed core, 
   t.needsUpdate=true}
  if(again)return;/* the plain bytes go up, not the canvas: no conversion, no small copies, and the ground tests that follow read the same bytes */
  const raw=c=>{const t=new THREE.DataTexture(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t},t1=raw(cCls),t2=raw(cCls2);
+ // Three asks for uniforms and attributes synchronously. Resolve
+ // the finished program before the large uploads occupy the driver.
+ const program=renderer.properties.get(softM).currentProgram;
+ program?.getUniforms();program?.getAttributes();
  // Upload both raw sheets before drawing either one. Otherwise the
  // second upload can wait for both 17-megapixel passes on the first.
  renderer.initTexture(t1);renderer.initTexture(t2);
- U.uCls.value=softMask(t1,cCls.width,cCls.height,.65);U.uCls2.value=softMask(t2,cCls2.width,cCls2.height,1);softM.dispose();softM=null;for(const t of[tCls,tCls2])t.dispose()/* the softened copies are what is used */};
+ U.uCls.value=softMask(t1,cCls.width,cCls.height,.65);U.uCls2.value=softMask(t2,cCls2.width,cCls2.height,1);softM.dispose();softQuad.geometry.dispose();
+ softM=softQuad=softScene=softCamera=null;for(const t of[tCls,tCls2])t.dispose()/* the softened copies are what is used */};
 layLand();

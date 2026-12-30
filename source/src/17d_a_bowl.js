@@ -70,15 +70,25 @@ cam.layers.enable(5);OCC.bare=p=>STG.inside||roofIn.under(p);
 const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,in:1,
  /* on match day they come before anyone heads there, but not in the middle of a ride: the programs for ten thousand people under a roof make the card stop for a fifth of a second, twice */
  near(see){if(mobile)return match&&(SEAT.wait!=null||see||(cam.position.length()<450&&SLO.rested()/* not at the start, 600 m away: 1.8 MB for somebody who may never go there, and the thumb is on its way */||mode!=='ride'&&cam.position.length()<600));const p=cam.position,r=Math.hypot(p.x,p.z);if(match&&SLO.calm()&&r<450||see||SEAT.wait!=null||mode==='seat')return true;if(r<390)return true;if(mode==='drone'){/* up over the rim: the stands must be full before one looks in */if(match&&r<700&&p.y+vel.y*8>45)return true;_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play},
- async go(){this.st=1;/* phones need only the stands, computers need the teams too */if(!SLO.full){const ok=await Promise.all((mobile?['crowd']:['crowd','match','final']).map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.missing();return}}await SLO.part(async()=>{await SLO.game();await this.wait()},BOWL);mobile?this.st=9:this.out()},
+ // Reserve the work synchronously. stage.cjs can yield before the
+ // first line of any async method. Several frames of tick() may pass
+ // before it resumes, but the pitch must only be assembled once.
+ go(){this.st=1;return this.build()},
+ async build(){/* phones need only the stands, computers need the teams too */if(!SLO.full){const ok=await Promise.all((mobile?['crowd']:['crowd','match','final']).map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.missing();return}}await SLO.part(async()=>{await SLO.game();await this.wait()},BOWL);mobile?this.st=9:this.out()},
  /* computers, somebody asks for the match, or stands at its gates, while the town is still being made: it comes next, and the far town, which nobody sees from a seat, after it. Called between two files of the second part (stage.cjs),
     which owns the hooks and the time of a picture then. The dice of the files that follow fall as if nothing had come in between */
- async first(){if(SLO.full||mobile||SEAT.wait==null&&!(match&&window.RIDE&&nearGate())||this.st!==0)return;const s=_s;this.st=1;this.inl=SLO.ahead=true;try{const ok=await Promise.all(['crowd','match','final'].map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.missing();return}await SLO.game();await SLO.show();this.out()}catch(e){this.fail(e)}finally{_s=s;this.inl=SLO.ahead=false}},
+ first(){
+  if(SLO.full||mobile||SEAT.wait==null&&!(match&&window.RIDE&&nearGate())||this.st!==0)return;
+  this.st=1;
+  return this.priority()
+ },
+ async priority(){const s=_s;this.inl=SLO.ahead=true;try{const ok=await Promise.all(['crowd','match','final'].map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.missing();return}await SLO.game();await SLO.show();this.out()}catch(e){this.fail(e)}finally{_s=s;this.inl=SLO.ahead=false}},
  /* something broke half way: it is not begun a second time on top of the first, and nobody is left waiting for it */
  fail(e){console.error('teams',e);this.st=8;SEAT.broke=true;SLO.rush=false;if(SEAT.wait!=null){SEAT.wait=null;toast('The match can’t be shown just now.')}},
  /* phones: the teams, and all that is round the pitch, come when somebody is at the gates or has chosen to sit down. Before that not a byte of them is asked for */
  want(){return SEAT.wait!=null||match&&(nearGate()||mode==='ride'&&Math.hypot(bk.x+6,bk.n-262)<80&&SLO.rested(400))},
- async more(){this.st=3;const ok=await Promise.all(['match','final'].map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.missing();this.st=9;return}await SLO.part(SLO.teams,BOWL);this.st=4},
+ more(){this.st=3;return this.players()},
+ async players(){const ok=await Promise.all(['match','final'].map(f=>SLO.file('data/'+f+'.js')));if(!ok.every(Boolean)){this.missing();this.st=9;return}await SLO.part(SLO.teams,BOWL);this.st=4},
  /* phones: the first sight of the ground from the television place stopped the picture for half a second: every picture and shape in it went to the card at once. So a few of them at a time are drawn small
     and unseen, from that place, into a target of the same kind as the real one, while the rider still stands at the gate. Layer 9 is this and nothing else. A step a picture, called by tick: it waits for nothing that could fail to come back */
  look(){const now=performance.now(),w=this.w||(this.w={t:now,n:0,L:null,on:[]}),asked=SEAT.wait!=null,late=now-w.t>(asked?1500:4000)/* a slow phone sees the rest when it gets there */;

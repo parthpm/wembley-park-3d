@@ -159,12 +159,12 @@ function keyLights(dt){const o=$('#keys');if(o.hidden||!KUI[mode])return;let any
 let bl_=3.4;const vel=new V3();const bTop=new Map();const hAt_=(x,n)=>{const k=(Math.round(x)+4000)*10000+Math.round(n)+2000;if(bTop.has(k))return bTop.get(k);let h=-9;for(const b of D.B){if(b._o===undefined){b._o=pts(b.p);let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const q of b._o){a=Math.min(a,q.x);c=Math.max(c,q.x);d=Math.min(d,q.y);e=Math.max(e,q.y)}b._bb=[a,c,d,e]}const q=b._bb;if(x<q[0]||x>q[1]||n<q[2]||n>q[3])continue;if(b.t>h&&inPoly(b._o,x,n))h=b.t}if(bTop.size>4e4)bTop.clear();/* a long ride would fill it with every metre of the town */bTop.set(k,h);return h};
 const FOVS={t:-9};/* until when the angle of view changes slowly: the first seconds after the opening film */function fovT(f,dt){const n=lerp(cam.fov,f,1-Math.exp(-dt*(T<FOVS.t?1.3:5)));if(Math.abs(n-cam.fov)>.01){cam.fov=n;cam.updateProjectionMatrix()}}
 /* ---- maps ---- */
-/* the town from straight above, taken in this very model (source/pipeline/aerial.mjs): the big map and the little one lie on it. x, n: its north-west corner, m: metres across. It comes once one rides; until then the painted sheet serves */
+/* the town from straight above, taken in this very model (source/pipeline/aerial.mjs): the big map and the little one lie on it. x, n: its north-west corner, m: metres across. The painted sheet serves if the aerial picture cannot be loaded */
 const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
  // The round map needs its own small sheet. Keep the full 2268-square
  // picture encoded during a ride. The large map can use the small one
  // immediately while decoding the same original at full resolution.
- async ask(){
+ async ask(early=false){
   if(AIR.s)return AIR.detail();
   if(AIR.busy)return;
   AIR.busy=true;
@@ -173,7 +173,7 @@ const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
   try{
    const b=await(location.protocol==='file:'?new Promise((y,n)=>{
     const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u
-   }):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}));
+   }):fetch(u,early?{priority:'low'}:undefined).then(r=>{if(!r.ok)throw 0;return r.blob()}));
    const N=1300,m=await createImageBitmap(b,{resizeWidth:N,resizeHeight:N,resizeQuality:'high'});
    const [c,g]=canv(N,N),k=N/AIR.m;
    try{await next();g.drawImage(m,0,0)}finally{m.close()}
@@ -183,7 +183,7 @@ const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
    // Local file URLs cannot be fetched twice as a blob. Discard the
    // source image once the large picture is ready in that case.
    if(location.protocol==='file:')await AIR.detail()
-  }catch{AIR.no=true}finally{AIR.busy=false}
+  }catch{if(!early)AIR.no=true}finally{AIR.busy=false}
  },
  async detail(){
   if(!AIR.bytes||AIR.i||AIR.decoding)return;
@@ -212,7 +212,21 @@ if(location.protocol!=='file:'){
   },5000)
  }).observe(map,{attributes:true,attributeFilter:['hidden']})
 }
-{const i=setInterval(()=>{if(location.protocol==='file:'/* opened from the disk: nothing to fetch, but the browser unpacks it on the spot, so before the ride */||window.RIDE&&performance.now()-window.RIDE>(mobile?2500:900)&&!SLO.win){clearInterval(i);AIR.ask()}},250)}
+// Start the small sheet while the opening film covers the street. Do not
+// compete with the first town downloads or assume a slow link has room.
+// If this optional request fails, the ordinary on-ride attempt still runs.
+{const i=setInterval(()=>{
+ if(AIR.s||AIR.no){clearInterval(i);return}
+ if(AIR.busy)return;
+ if(location.protocol==='file:'||window.RIDE&&performance.now()-window.RIDE>(mobile?2500:900)&&!SLO.win){
+  clearInterval(i);AIR.ask();return
+ }
+ if(!window.PLAY||window.RIDE||SLO.full||SLO.win||KEEP.busy||document.hidden||AIR.tried)return;
+ const link=navigator.connection;
+ if(link?.saveData||/2g|3g/.test(link?.effectiveType))return;
+ AIR.tried=true;
+ AIR.ask(true)
+},250)}
 const mm=$('#mini'),mx=mm.getContext('2d'),mapS=cBig.width/GW;let mmT=0;
 const MMV=[];/* what the little map shows: drawn again only when that has moved by a sixth of a point or more */
 // A bicycle symbol only appears while exploring on foot. The player's
@@ -239,9 +253,12 @@ function miniSheet(g,im,x,y,k,span,W){
  const scale=W/(span*k);
  g.drawImage(im,u,v,w,h,(u-x)*scale,(v-y)*scale,w*scale,h*scale)
 }
-function minimap(){if(++mmT%3||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===(AIR.s||_mi)&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=AIR.s||_mi;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);if(AIR.k<1&&_mi)miniSheet(mx,_mi,(px-TR.x0)*mapS,(TR.n0-pn)*mapS,mapS,z,W);
+function minimap(){
+ const sheet=AIR.s||_mi;
+ // Draw the first usable map immediately, even on a slow display.
+ if((++mmT%3&&(!sheet||sheet===MMV[7]))||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===sheet&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=sheet;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);if(AIR.k<1&&_mi)miniSheet(mx,_mi,(px-TR.x0)*mapS,(TR.n0-pn)*mapS,mapS,z,W);
  if(AIR.s){
-  AIR.k=Math.min(1,(performance.now()-AIR.t)/700);mx.globalAlpha=AIR.k;
+  AIR.k=_mi?Math.min(1,(performance.now()-AIR.t)/700):1;mx.globalAlpha=AIR.k;
   const k=AIR.s.width/AIR.m;
   miniSheet(mx,AIR.s,(px-AIR.x)*k,(AIR.n-pn)*k,k,z,W);
   mx.globalAlpha=1

@@ -60,7 +60,16 @@ function rideReadings(){
  box.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)box.click()}
  });
- box.addEventListener('click',()=>{open=!open;box.setAttribute('aria-expanded',String(open));shown=0;setTimeout(()=>{try{navigator.clipboard.writeText(box.textContent).catch(()=>{})}catch{}},600)});
+ // Copy while a real tap or key still owns the clipboard permission.
+ // A timer can expire before the next frame and copy the compact meter,
+ // or lose the gesture completely in Safari.
+ box.addEventListener('click',()=>{
+  open=!open;box.setAttribute('aria-expanded',String(open));
+  const now=performance.now();
+  if(!m){m=CARD.page();mt=now}
+  printMeter(now);
+  if(open)try{navigator.clipboard?.writeText(box.textContent).catch(()=>{})}catch{}
+ });
  const gaps=[],long=[];let n0=APP.fr||0,seen=n0,tl=0,ta=0,ref=[],ms=[0,0],k=0,shown=0;
  addEventListener('visibilitychange',()=>{history.interrupt();tl=ta=0;gaps.length=0});
  const beat=t=>{requestAnimationFrame(beat);if(ta&&t-ta>1&&t-ta<60){ref.push(t-ta);if(ref.length>90)ref.shift()}ta=t;
@@ -71,6 +80,9 @@ function rideReadings(){
    const g=tl?t-tl:0;tl=t;if(g>0){gaps.push([t,g]);const pace=(PHONE?GOV.pace:1/60)*1000;min.n++;if(g>Math.max(34,pace*1.5)){long.push([t,g]);min.long++;min.worst=Math.max(min.worst,g)}}const m=APP.ms;if(m){ms[0]+=m[0];ms[1]+=m[1];k++;min.ms+=m[0]+m[1]}}
   if(t-min.t>=STEP){const q=CARD.page();mem.push([Math.round((t-t0)/STEP),Math.round(min.n*1e3/(t-min.t)),min.long,Math.round(min.worst),+(min.ms/Math.max(1,min.n)).toFixed(1),Math.round(min.cn?min.card/min.cn:0),Math.round((CARD.shape+CARD.pic+CARD.target)/1e6),Math.round((q.snd+q.pic+q.park+q.num)/1e6)]);if(mem.length>60)mem.shift();Object.assign(min,{t,n:0,long:0,worst:0,ms:0,card:0,cn:0});save()}
   if(t-shown<500)return;shown=t;if(GOV.card){min.card+=GOV.card;min.cn++}{const c=CARD.shape+CARD.pic+CARD.target;CARD.top=Math.max(CARD.top,c)}if(!m||t-mt>(open?4e3:15e3)){/* a look through the whole town: not often */mt=t;m=CARD.page()}while(gaps.length>1&&gaps[0][0]<t-1000)gaps.shift();while(long.length&&long[0][0]<t-60000)long.shift();
+  printMeter(t)
+ };
+ function printMeter(t){
   const s=gaps.reduce((a,g)=>a+g[1],0),r=ref.slice().sort((a,b)=>a-b)[ref.length>>1]||16.7,c=renderer.domElement,I=renderer.info,p=cam.position;
   const rate=s?gaps.length*1000/s:0,pace=rate?rate.toFixed(rate<10?2:0):'–';
   const h=history.stats();
@@ -84,6 +96,7 @@ function rideReadings(){
   }
   box.textContent=`${pace} fps  (screen ${(1000/r).toFixed(0)})  worst ${gaps.reduce((a,g)=>Math.max(a,g[1]),0).toFixed(0)} ms\npage ${k?(ms[0]/k).toFixed(1):'-'} + ${k?(ms[1]/k).toFixed(1):'-'} ms\n${c.width} x ${c.height}  (${(c.width*c.height/1e6).toFixed(2)} Mpx, x${renderer.getPixelRatio().toFixed(2)})\nprofile ${LITE}  step ${PHONE?GOV.lv+(GOV.slow?' (30)':GOV.idle?' (resting)':GOV.cap?' (30 by the phone)':'')+'  card ~'+GOV.card.toFixed(0)+' ms':'-'}\nlong ${long.length} in 60 s${long.length?`, worst ${long.reduce((a,g)=>Math.max(a,g[1]),0).toFixed(0)} ms`:''}\n${mode==='ride'?placeName(bk.x,bk.n):placeName(p.x,-p.z)}  ${Math.round(p.x)}, ${Math.round(-p.z)}  up ${p.y.toFixed(0)}`+(SLO.on?'\nbuilding':'');ms[0]=ms[1]=k=0;
   box.textContent+=`\nmemory  card ${MB(CARD.shape+CARD.pic+CARD.target)} MB (most ${MB(CARD.top)})  page ${MB(m.snd+m.pic+m.park+m.num)}+ MB`;
+  if(window.RIDE)box.textContent+='\nControls   '+(window.RIDE/1000).toFixed(2)+' s from navigation';
   if(h.n){
    box.textContent+='\nRide   '+h.n+' intervals   '+h.fps.toFixed(1)+' fps   p95 '+h.p95.toFixed(1)+' ms';
    box.textContent+='\nBike clock   '+h.pace.toFixed(2)+' s per real second';

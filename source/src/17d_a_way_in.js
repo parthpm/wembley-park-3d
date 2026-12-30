@@ -8,13 +8,38 @@
  const fade=(to,ms)=>{const from=getComputedStyle(dark).opacity;a?.cancel();dark.style.opacity=to;a=dark.animate([{opacity:from},{opacity:to}],{duration:ms,easing:'ease-in-out'})},end=()=>{W.on=false;W.k=1;document.body.classList.remove('dark');fade(0,200)};W.fade=fade;
  /* The street stays for as long as there is anything to wait for: the teams, programs still being made. The dark covers the change alone, a few pictures. It used to come first, and a phone stood black for a second and a half */
  let due=false;const words=()=>{$('#head').classList.remove('show');$('#toast').classList.remove('show')};W.pend=0;
+ // The walk through the tunnel is a camera move. A slow display may
+ // draw only one frame a second, turning 5.4 seconds into two minutes.
+ // Keep the existing camera path and hurry control. After two slow
+ // intervals let the camera catch up, always showing at least 18 views
+ // at normal walking speed. The match and the bike keep their own clock.
+ const arrival={
+  reset(){this.last=null;this.slow=false},
+  tick(dt){
+   if(SLO.full||document.hidden||HAND.covered()||!(dt>0)){
+    this.reset();return dt
+   }
+   const now=performance.now(),gap=(now-(this.last??now))*.001;
+   this.last=now;
+   const slow=gap>.052&&gap<4;
+   const elapsed=slow&&this.slow?Math.max(dt,Math.min(.30,gap)):dt;
+   this.slow=slow;
+   return elapsed
+  }
+ };
+ document.addEventListener('visibilitychange',()=>arrival.reset());
  SEAT.enter=async()=>{if(W.on||due||mode==='seat')return;if(SLO.full||calm()||document.hidden){goSeat(mobile?TVP:W.HOME);return}if(!SEAT.ok){$('#head').classList.remove('show');goSeat(mobile?TVP:W.HOME);return}
   if(ZONE.busy||PRE.todo.length||SLO.inn||!SLO.ready()){const m=mode,x=bk.x,n=bk.n;due=true;toast('The teams are coming out…');await Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]);due=false;if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return}
   words();document.body.classList.add('dark');W.on=true;W.t=-1;W.f=W.k=0;W.fast=false;rate=1;said=false;fade(1,170);setTimeout(()=>{if(!W.on)return;VIEW.stop();SEAT.walk=true;try{goSeat(W.HOME)}finally{SEAT.walk=false}if(mode!=='seat')return end();
-   /* until the way has been drawn once (seatStep), and never longer than a second */const t0=performance.now(),light=()=>{if(!W.on)return;if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);W.t=0;document.body.classList.remove('dark');fade(0,800)};light()},180)};
+   /* until the way has been drawn once (seatStep), and never longer than a second */const t0=performance.now(),light=()=>{if(!W.on)return;if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);arrival.reset();W.t=0;document.body.classList.remove('dark');fade(0,800)};light()},180)};
  const yw=(x,n)=>Math.atan2(-x,n),yIn=yw(ux,un),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
  {const f=seatStep;seatStep=dt=>{if(!W.on)return f(dt);if(SEAT.i!==W.HOME){end();return f(dt)}
-  if(W.t>=0)W.t+=dt*(rate+=((W.fast?3:1)-rate)*(1-Math.exp(-dt*5)));/* in the dark the card draws the way once from its end and its middle, so that nothing is new to it when it gets light */const up=innerWidth<innerHeight,k=W.t<0?[1,1,.6,.6,.3][W.f=(W.f|0)+1]??0:clamp(W.t/W.D,0,1),q=clamp((k-.78)/.22,0,1),e=(k<.78?k:.78+.22*(q-q*q/2))/.89/* a steady walk that comes to rest */,s=s0+L*e,l=[H.look[0]-H.eye[0],H.look[1]-H.eye[1],H.look[2]-H.eye[2]],go=1-sst(.78,1,k);W.k=W.t<0?0:k;
+  if(W.t>=0){
+   const elapsed=arrival.tick(dt);
+   rate+=((W.fast?3:1)-rate)*(1-Math.exp(-elapsed*5));
+   W.t+=Math.min(.45,elapsed*rate)
+  }
+  /* in the dark the card draws the way once from its end and its middle, so that nothing is new to it when it gets light */const up=innerWidth<innerHeight,k=W.t<0?[1,1,.6,.6,.3][W.f=(W.f|0)+1]??0:clamp(W.t/W.D,0,1),q=clamp((k-.78)/.22,0,1),e=(k<.78?k:.78+.22*(q-q*q/2))/.89/* a steady walk that comes to rest */,s=s0+L*e,l=[H.look[0]-H.eye[0],H.look[1]-H.eye[1],H.look[2]-H.eye[2]],go=1-sst(.78,1,k);W.k=W.t<0?0:k;
   /* the eyes: straight ahead in the passage, up to the roof as it opens, then down to the play */
   ty=yaw=turn(yIn,yw(l[0],l[2]),sst(.52,.99,k));const p1=Math.atan2(l[1],Math.hypot(l[0],l[2]));tp_=pit=lerp(.015,p1+(up?.09:0),sst(.6,1,k))+.13*sst(.34,.62,k)*(1-sst(.6,1,k));
   cam.position.set(m[0]+ux*s,m[1]+1.62-.022*(1-Math.cos(s*Math.PI*2/.74))*go,-(m[2]+un*s));cam.rotation.set(pit,yaw,Math.sin(s*Math.PI/.74)*.0035*go,'YXZ');const v=lerp(up?82:66,up?74:56,sst(.35,1,k));if(Math.abs(cam.fov-v)>.01){cam.fov=v;cam.updateProjectionMatrix()}

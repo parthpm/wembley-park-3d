@@ -25,7 +25,7 @@ try{
   const test=await page.evaluate(({soft,render,install,LITE})=>{
    const THREE=WPRenderer,renderer=new THREE.WebGLRenderer(),gl=renderer.getContext(),events=[];
    renderer.capabilities.getMaxAnisotropy=()=>1;
-   for(const k of ['generateMipmap','texSubImage2D','drawElements']){
+   for(const k of ['linkProgram','generateMipmap','texSubImage2D','drawElements']){
     const f=gl[k];
     gl[k]=function(...a){events.push(k);return f.apply(gl,a)}
    }
@@ -41,12 +41,14 @@ try{
     return c
    };
    const cCls=source(697,723),cCls2=source(320,448),tCls=new THREE.CanvasTexture(cCls),tCls2=new THREE.CanvasTexture(cCls2);
-   const U={uCls:{},uCls2:{}};
+   const U={uCls:{},uCls2:{}},PRE={rt:new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType})};
+   renderer.setRenderTarget(PRE.rt);renderer.setRenderTarget(null);
    function run(ref){
     const start=renderer.info.memory.textures;
     events.length=0;
     if(ref){
-     const old=soft.replace('generateMipmaps:false','generateMipmaps:true');
+     const old=soft.replace('generateMipmaps:false','generateMipmaps:true')
+      .replace(/\/\/ Start linking[^]*?(?=const softMask=)/,'');
      eval(old+render.replace('renderer.initTexture(t1);renderer.initTexture(t2);',''))
     }else eval(soft+render);
     const levels=[],trace=events.slice();
@@ -76,13 +78,13 @@ try{
     for(let j=0;j<p.length;j++)if(p[j]!==q[j])throw Error('mismatch at '+i+'/'+j);
     bytes+=p.length
    }
-   renderer.dispose();
+   PRE.rt.dispose();renderer.dispose();
    return {LITE,levels:a.levels.length,bytes,before:a.trace,after:b.trace}
   },{soft,render,install,LITE});
   assert.deepEqual(errors,[]);
   const mip='generateMipmap',draw='drawElements',upload='texSubImage2D';
   assert.equal(test.before.filter(e=>e===mip).length,4);
-  assert.deepEqual(test.after,[upload,upload,draw,draw,mip,draw,draw,mip]);
+  assert.deepEqual(test.after,['linkProgram',upload,upload,draw,draw,mip,draw,draw,mip]);
   console.log(test)
  }
 }finally{await browser.close()}

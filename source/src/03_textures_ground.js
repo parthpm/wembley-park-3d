@@ -9,6 +9,41 @@
 const canv=(w,h,cpu=false,solid=false)=>{cpu=cpu||SOFTWARE;const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',cpu||solid?{willReadFrequently:cpu,alpha:!solid}:undefined)]};// cpu: a sheet that is read back, kept off the graphics card
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 await tick('Painting streets and paving…');
+// masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
+/* one program for both ways and both maps: how far, and whether to turn it over, are numbers it is given. With each written into the text it was four programs, and the page waited for every one */
+let softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
+ /* Group the two neighbours on either side with bilinear filtering.
+    The effective weights of 1,4,6,4,1 are preserved for both spacings. */
+ void main(){gl_FragColor=vec4(texture2D(t,v).rgb*centre+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*(.5-.5*centre),1.);}`}),softQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),softM),
+ softScene=new THREE.Scene(),softCamera=new THREE.Camera();
+softQuad.frustumCulled=false;softScene.add(softQuad);
+// Start linking before painting the ground. Match both mask draws
+// with a linear offscreen target, no tone mapping and no lights.
+{
+ const old=renderer.getRenderTarget(),tm=renderer.toneMapping;
+ renderer.setRenderTarget(PRE.rt);renderer.toneMapping=THREE.NoToneMapping;
+ try{renderer.compile(softScene,softCamera)}
+ finally{renderer.setRenderTarget(old);renderer.toneMapping=tm}
+}
+const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:false,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM;
+ const s=softScene,cm=softCamera,tm=renderer.toneMapping;
+ renderer.toneMapping=THREE.NoToneMapping;
+ for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){
+  m.uniforms.t.value=src;
+  const a=1+(2*px-1)/(4*px+1);
+  m.uniforms.d.value.set(x/w*a,y/h*a);
+  m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;
+  renderer.setRenderTarget(dst);
+  // Three filters a target when allocating it and again after drawing.
+  // Only the finished vertical pass needs a mip chain.
+  if(dst===b)b.texture.generateMipmaps=true;
+  renderer.render(s,cm);
+  if(src===t0)t0.dispose()
+ }
+ m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;
+ a.dispose();return b.texture
+};
+U.uCls={value:null};U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 // albedo tints; and a class mask: R asphalt, G grass, B dark setts (none = paving)
 const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59',apron:'#5d5a56'};
 const CLS={base:'#707',resi:'#0f0',comm:'#707',grass:'#0f0',bed:'#0f0',wood:'#0f0',water:'#000',pitch:'#0f0',play:'#707',ped:'#000',rail:'#770',park:'#f00',apron:'#f00'};
@@ -195,30 +230,6 @@ const lamps=[];{const RQ=D.lines.filter(l=>/^(primary|secondary|tertiary|unclass
 function patch(m,vp,vb,fp,rep){m._own=Object.keys(rep).join()+(m._own||'');m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,m.userData.u||{});s.vertexShader=vp+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vb);s.fragmentShader=fp+'\n'+s.fragmentShader;for(const k in rep)s.fragmentShader=s.fragmentShader.replace(`#include <${k}>`,rep[k])};m.customProgramCacheKey=()=>vb.length+fp.length+Object.values(rep).join('').length+'k'+(m.userData.k||'');return m}
 const M=(c,r=.8,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
 const VIS='reflectedLight.indirectDiffuse*=mix(mix(.10,.28,uNight),1.,gvis);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunC*.010*gvis*(1.-uNight);reflectedLight.indirectSpecular*=mix(mix(.12,.35,uNight),1.,gvis);';
-// masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
-/* one program for both ways and both maps: how far, and whether to turn it over, are numbers it is given. With each written into the text it was four programs, and the page waited for every one */
-let softM=null;const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:false,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM||(softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
- /* Group the two neighbours on either side with bilinear filtering.
-    The effective weights of 1,4,6,4,1 are preserved for both spacings. */
- void main(){gl_FragColor=vec4(texture2D(t,v).rgb*centre+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*(.5-.5*centre),1.);}`}));
- const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;
- q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;q.material=m;
- for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){
-  m.uniforms.t.value=src;
-  const a=1+(2*px-1)/(4*px+1);
-  m.uniforms.d.value.set(x/w*a,y/h*a);
-  m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;
-  renderer.setRenderTarget(dst);
-  // Three filters a target when allocating it and again after drawing.
-  // Only the finished vertical pass needs a mip chain.
-  if(dst===b)b.texture.generateMipmaps=true;
-  renderer.render(s,cm);
-  if(src===t0)t0.dispose()
- }
- m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;
- a.dispose();q.geometry.dispose();return b.texture
-};
-U.uCls={value:null};U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 /* the ground itself: scanned aggregate and grass, with paving laid stone by stone so that no pattern repeats */
 const GSH=`uniform sampler2D uRF,uOW,uCls,uCls2,uCore,uBig;uniform float uDeck;
 float owA(float z){float u=clamp((z-150.)*1.5984375,0.,1022.99);int i=int(u);return mix(texelFetch(uOW,ivec2(i,0),0).r,texelFetch(uOW,ivec2(i+1,0),0).r,fract(u));}

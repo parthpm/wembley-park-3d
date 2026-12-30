@@ -55,6 +55,12 @@ Press <kbd>P</kbd> to brake, park and step off. On foot, use <kbd>W A S D</kbd> 
 
 On a phone, steer with your thumb. Tap **Walk** to get off and use the stick to walk. Tap **Walk** again to switch views or **Bike** to ride again. Hold **Bike** to change assistance, or tap it to switch views. The match is shown from the television gantry.
 
+## Check the ride on your device
+
+[Open the performance meter](https://parthpm.github.io/wembley-park-3d/?fps). From a standstill on Olympic Way, hold <kbd>W</kbd> or push the thumbstick forward. Tap the meter to expand it and copy the readings. Look for the delay to the first metre and the longest gaps between frames. The bike clock shows how much game time passes each second.
+
+The [measurement guide](source/tests/ride_costs.md) explains how to repeat a ride and measure CPU time and memory across the browser.
+
 ## Run it locally
 
 Download the repository, keep `data/` next to `index.html` and open the page in a WebGL 2 browser. The Three.js renderer and its add-ons are included. If your browser blocks local files, run `python3 -m http.server 8000` in the project folder and open [localhost](http://localhost:8000/).

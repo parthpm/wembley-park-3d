@@ -17,7 +17,10 @@ try{
     CARD={shape:7e7,pic:6e8,target:2e7,top:0,page:()=>({pic:0,num:0,park:0,snd:0})},
     renderer={domElement:{width:960,height:540},info:{programs:[],memory:{geometries:1}},getPixelRatio:()=>1},
     AC=null,cam={position:{x:0,y:0,z:0}},PARK={L:[]},ZONE={q:[]},placeName=()=>'Olympic Way';
-   window.RIDE=1;let T=0,render,t=0;
+   window.copied=[];Object.defineProperty(navigator,'clipboard',{value:{async writeText(t){
+    window.copied.push([t,navigator.userActivation.isActive])
+   }}});
+   window.RIDE=12683;let T=0,render,t=0;
    const requestAnimationFrame=f=>{render=f};
    window.frameStep=()=>{APP.fr++;bk.v=2;bk.n+=.58;T+=.1;render(t+=2000)};
    ${src}
@@ -35,12 +38,19 @@ try{
   assert.match(await panel.textContent(),/Pedal .*1 m in/);
   await fit();
   if(phone)await panel.tap();else await panel.press('Enter');
+  const copied=await p.evaluate(()=>window.copied);
+  assert.equal(copied.length,1);
+  assert.match(copied[0][0],/Controls   12\.68 s from navigation/);
+  assert.match(copied[0][0],/Pedal to motion/);
+  assert.equal(copied[0][1],true);
+  assert.equal(copied[0][0],await panel.textContent());
   await step();await fit();
   assert.equal(await panel.getAttribute('aria-expanded'),'true');
   assert.match(await panel.textContent(),/Bike clock/);
   assert.match(await panel.textContent(),/Pedal to motion/);
   await panel.press('Space');await step();
   assert.equal(await panel.getAttribute('aria-expanded'),'false');
+  assert.equal(await p.evaluate(()=>window.copied.length),1);
   assert.deepEqual(errors,[]);console.log('Meter fits',width,height);
   await p.close()
  }

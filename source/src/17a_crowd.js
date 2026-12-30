@@ -1254,8 +1254,18 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
  // A listener may smile back. Only a free hand joins in the conversation.
  if(walk&&(p.ld||p.fol)&&!p.dog){
   p.eg=p.chat<0?-.30:p.chat>0&&(p.ls*3.1+T*.06)%1<.38?.18:0;
-  if(p.chat<0&&!kid&&R<=F+1&&!(pr&~(PR_.PACK|PR_.SCARF)))R=F+7
+  if(p.chat<0&&!kid&&R<=F+1&&!(pr&~(PR_.PACK|PR_.SCARF))){
+   // In the speaker's turn a hand comes up for part of the sentence.
+   // Leave time to lower it before the next person answers.
+   const turn=T/3.7+(p.ld||p).ls*5.3,i=turn|0,t=turn-i;
+   const seed=p.ls*.414214+i*.618034,h=seed-Math.floor(seed);
+   if(t>.15*h&&t<.48+.19*h){
+    if(p.chat===-2&&L<=F+1)L=F+7;else R=F+7
+   }
+  }
  }else if(!p.k)p.eg=0;
+ // The bottom of the rucksack reaches the small of the back.
+ if(R===F+5&&pr&PR_.PACK)L=R=F+4;
  // Uncross the arms over a scarf. Only reach for a strap if there is one.
  if(pr&PR_.SCARF&&R===F+3){L=J;R=pr&PR_.PACK?F+2:0}
  // A hand to the brow for a few steps when walking into the sun. The hand
@@ -1295,9 +1305,32 @@ const replyNod=(p,t)=>{
  if(q<=0||q>=1)return 0;
  return .13*Math.sin(q*6.2831853)*4*q*(1-q)*(1.18-.72*q)
 };
+const clasped=(L,R)=>L===R&&(L===PB.FK+4||L===PB.FK+5);
+// The two arms are attached to separate, moving shoulders. Project the
+// difference in shoulder travel onto the wrist motion from equal, opposite
+// rotations. A little sliding up the hand is easier than through the palm.
+function claspTurn(A,r){
+ const S=A.bs,B=A.bp,a=PZ.a*4,b=PZ.b*4,f=PZ.f,h=r*4,w=(r*7+3)*7+4;
+ const x=lerp(S[a+2]-S[a],S[b+2]-S[b],f)-(S[h+2]-S[h]);
+ const y=lerp(S[a+3]-S[a+1],S[b+3]-S[b+1],f)-(S[h+3]-S[h+1]);
+ const u=S[h+1]+S[h+3]-B[w+1]-B[w+8],v=B[w]+B[w+7]-S[h]-S[h+2];
+ return clamp((2*u*x+v*y)/(2*u*u+v*v),-.17,.17)
+}
 /* they move there in a third of a second: first out of what they did, then into the next thing */
-function arms(p,A,k,pr,dt,cut){cut=cut||HOLD.on/* behind the opening film no time passes: an arm that is up is up at once, as in the film */;habit(p,A,k,pr);p.em+=(p.eg-p.em)*(cut?1:Math.min(1,dt*4.5));const same=p.hL===ARMS[0]&&p.hR===ARMS[1];if(cut||p.hW<.01&&!same){p.hL=ARMS[0];p.hR=ARMS[1];p.hW=cut?1:.011}else p.hW=clamp(p.hW+(same&&(p.hL||p.hR)?dt:-dt)*3.2,.001,1);
- if(p.hW>.02&&(p.hL||p.hR)){const w=p.hW;PST.L=p.hL;PST.R=p.hR;PST.W=Math.min(31,Math.round(w*w*(3-2*w)*32))/32}
+function arms(p,A,k,pr,dt,cut){cut=cut||HOLD.on/* behind the opening film no time passes: an arm that is up is up at once, as in the film */;habit(p,A,k,pr);
+ // In the second idle take the torso turns almost sideways. Let go
+ // before the turn and take up the clasp again when both shoulders return.
+ if(k==='i2'&&!p.handPair&&clasped(ARMS[0],ARMS[1])){
+  const S=A.bs,c=A.cl.i2,a=PZ.a*4,b=PZ.b*4,j=PZ.b+1<c.f0+c.n?b+4:c.f0*4,d=.13*A.hg.S;
+  if(Math.abs(S[a+2]-S[a])>d||Math.abs(S[b+2]-S[b])>d||Math.abs(S[j+2]-S[j])>d)ARMS[0]=ARMS[1]=0
+ }
+ p.em+=(p.eg-p.em)*(cut?1:Math.min(1,dt*4.5));const same=p.hL===ARMS[0]&&p.hR===ARMS[1];if(cut||p.hW<.01&&!same){p.hL=ARMS[0];p.hR=ARMS[1];p.hW=cut?1:.011}else p.hW=clamp(p.hW+(same&&(p.hL||p.hR)?dt:-dt)*3.2,.001,1);
+ if(p.hW>.02&&(p.hL||p.hR)){
+  const w=p.hW,L=PST.L=p.hL,R=PST.R=p.hR;
+  // Residual motion from the walk would shorten the forearm.
+  const held=(same||cut)&&!p.handPair&&(clasped(L,R)||!L&&R===PB.FK+7||!R&&L===PB.FK+7);
+  PST.W=Math.min(held?32:31,Math.round(w*w*(3-2*w)*32))/32
+ }
  PST.N=p.nd<-.02?p.nd:Math.max(p.nd>.02?p.nd:0,PST.R===A.cl.tx.f0?.36*PST.W:0)}
 const q_=d2=>clamp((31.6-Math.sqrt(d2))/8,0,1);
 /* From the height of a pair of eyes a crowd hides itself: beyond a hundred metres one sees the first rows and their heads, the rest stands behind them. Up to half of those far off are left out, always the same ones;
@@ -1375,15 +1408,23 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null,seen=false){if(p)p.foot0
  let aL=0,aR=0,linked=0;PST.L=PST.R=PST.W=PST.N=0;if(d2<900)sway(p,w);if(p){if(d2<3600)arms(p,A,k,pr,PPL_GR.dt,old<0||LFD.cut);const st=p.sit?0:1;if(d2<5700){PST.l=(p.le+p.tip)*st;PST.I=0;PST.S=A.hg.S;PST.h=Math.max(p.bd,-.2)*.03}
   if(p.handPair&&d2<220&&!shadow)linked=JOIN.arm(p,A,av,pr,x,y,n,yaw,sc,d2);
   if(project){
-  if(d2<1000){const q=clamp((31.6-Math.sqrt(d2))/8,0,1);if(st){const B=A.bp,a=(PZ.a*7+3)*7+5,b=a+7,sy=A.bs[PZ.a*4+1],zz=.21*A.hg.S,ab=Math.min(Math.atan2(-B[a+1]-zz,sy-B[a]),Math.atan2(B[b+1]-zz,sy-B[b]));PST.I=clamp(ab+.015-.05*Math.max(p.bd,0),0,.27)*q}if(p.bug&&k[0]==='w'){aL=(.70-armAt(A,0))*q;aR=(.70-armAt(A,1))*q}else if(k[0]==='w'&&k!=='wt'&&k!=='wp'&&k!=='wd'){const hold=pr&(PR_.BAG|PR_.TOTE|PR_.DOG|PR_.CUP|PR_.PHONE);aL=((p.ag-1)*(armAt(A,0)-.1)+p.ao)*q;if(!hold)aR=((p.ag*(.8+(p.ls%1)*.4)-1)*(armAt(A,1)-.1)-p.ao*.6)*q}
+  const clasp=PST.L&&clasped(PST.L,PST.R)&&!p.handPair&&!(pr&~(PR_.PACK|PR_.SCARF));
+  // Neither swing nor inward tilt contributes once both hands are held.
+  if(d2<1000&&(!clasp||PST.W<1)){const q=clamp((31.6-Math.sqrt(d2))/8,0,1);if(st){const B=A.bp,a=(PZ.a*7+3)*7+5,b=a+7,sy=A.bs[PZ.a*4+1],zz=.21*A.hg.S,ab=Math.min(Math.atan2(-B[a+1]-zz,sy-B[a]),Math.atan2(B[b+1]-zz,sy-B[b]));PST.I=clamp(ab+.015-.05*Math.max(p.bd,0),0,.27)*q}if(p.bug&&k[0]==='w'){aL=(.70-armAt(A,0))*q;aR=(.70-armAt(A,1))*q}else if(k[0]==='w'&&k!=='wt'&&k!=='wp'&&k!=='wd'){const hold=pr&(PR_.BAG|PR_.TOTE|PR_.DOG|PR_.CUP|PR_.PHONE);aL=((p.ag-1)*(armAt(A,0)-.1)+p.ao)*q;if(!hold)aR=((p.ag*(.8+(p.ls%1)*.4)-1)*(armAt(A,1)-.1)-p.ao*.6)*q}
    // As the path turns ahead of the shoulders, the outside arm comes forward. Leave both hands on a buggy and the carrying hand on its prop.
    if(p.k===0&&!p.bug&&!p.act&&pr>=0&&(k[0]==='w'||k==='rn')&&k!=='wp'&&k!=='wt'&&k!=='wd'){
     const turn=clamp((Math.cos(yaw)*p.vn-Math.sin(yaw)*p.vx)*.24,-.17,.17)*q;
     aL-=turn;if(!(pr&~(PR_.PACK|PR_.SCARF)))aR+=turn
    }
    /* hands come up */if(p.tip>.01&&!p.bug){aL+=p.tip*5.5*q;if(!(pr&~PR_.PACK&~PR_.SCARF)&&pr>=0)aR+=p.tip*4*q}}
-  {const u=1-PST.W;if(PST.L)aL=aL*u+.035*PST.W*Math.sin(T*.9+p.ls);if(PST.R)aR=aR*u+.03*PST.W*Math.sin(T*.8+p.ls*3);
-   if(PST.R===PB.FK+7)aR+=PST.W*(.06+.13*Math.sin(T*(4.6+1.65*(p.ls%1))+p.ls*9)*(.58+.42*Math.sin(T*(2+.85*(p.ls*.7361%1))+p.ls)))}
+  if(clasp){
+   const w=PST.W,t=claspTurn(A,PST.L),s=.028*Math.sin(T*(.67+.24*p.ag)+p.ls);
+   aL=aL*(1-w)+w*(s+t);aR=aR*(1-w)+w*(s-t)
+  }else{const u=1-PST.W;if(PST.L)aL=aL*u+.035*PST.W*Math.sin(T*.9+p.ls);if(PST.R)aR=aR*u+.03*PST.W*Math.sin(T*.8+p.ls*3);
+   if(PST.R===PB.FK+7||PST.L===PB.FK+7){
+    const beat=PST.W*(.06+.13*Math.sin(T*(4.6+1.65*(p.ls%1))+p.ls*9)*(.58+.42*Math.sin(T*(2+.85*(p.ls*.7361%1))+p.ls)));
+    if(PST.L===PB.FK+7)aL+=beat;else aR+=beat
+   }}
   if(linked>0)aR=0;else if(linked<0)aL=0;
   PST.A=0;if(p.fu>.01){aR=fistUp(p);aL=leftCheer(p,aR)}else if(p.cv>.01&&d2<1000&&!p.sit){const e=p.cv*p.cv*(3-2*p.cv)*q_(d2);PST.A=aR=(p.cam===2?1.86:1.50)*e;aL=p.cam===2?.12*e:1.40*e}else if(pr<0&&!p.act&&!p.sit&&d2<1000){
    aR=umbrellaArm(q_(d2),w[7])
@@ -1458,7 +1499,9 @@ function glance(p,x,n,yaw,dt,T,mate,i){
      const speak=telling(p),listen=telling(q),family=p.kd===1||q.kd===1;
      const phone=p.ld&&p.ls*3.3%1<.7&&u>.12&&(q.mf?q.pm:q.pr)&PR_.PHONE&&!q.halt;
      const attend=phone||listen&&u>.12||speak&&u<.7||u>(family?.44:.63)&&u<.92;
-     p.chat=speak?-1:listen?1:0;
+     // Positive bearings put the companion on the left (-2). Prefer the
+     // right (-1) if they are walking directly ahead or behind.
+     p.chat=speak?(angle>.18&&angle<2.96?-2:-1):listen?1:0;
      if(attend&&Math.abs(angle)<2.55){
       const nod=listen&&!phone?replyNod(p,T):0;
       g=clamp(angle*.72,-1.02,1.02);

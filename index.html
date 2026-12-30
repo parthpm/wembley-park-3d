@@ -2751,30 +2751,119 @@ PRE.go('01f_empty_draw');
    and no change can be seen. A list in which a shape would lose of its area (poles, wires, railings) is not used. The lists are worked out beside the page. ?nothin: everything in full */
 const THIN={on:!PHONE&&!Q.has('nothin'),pt:.6,at:[12,25,50,100,200,400,800],px:1.3/1215/* how large a point of the picture is, for each metre of distance: the widest view by bike, at the sharpest picture usual */,min:400/* triangles: below that a shape is not worth a list */,G:new WeakMap(),st:{asked:0,shapes:0,lists:0}};
 /* a helper gets this as text. X: the corners, I: the list, N: which way they look, K: which part of the shape they belong to; r: how large it is */
-const thinLists=(X,I,N,K,r,at,px,pt,car=false)=>{const n=X.length/3,C=new Uint8Array(n),out=[];if(!I)I=Uint32Array.from({length:n},(_,i)=>i);
+const thinLists=(X,I,N,K,r,at,px,pt,car=false)=>{
+ const n=X.length/3,m=I?I.length:n,out=[];
+ if(!n||m<150||!at.length||at[0]*px*pt>r*.5)return out;
+ // At most one cell per referenced corner, then one key per triangle
+ // that fits in the first budget. Later budgets can only be smaller.
+ // Reuse the same table for all distances. Keys retain the original
+ // double precision, even where large world coordinates round together.
+ const ratio=.8,faces=Math.floor(m*ratio/3),Index=n<65536?Uint16Array:Uint32Array,
+  cells=Math.min(n,m),keys=Math.max(cells,faces),
+  words=Math.max(4*cells,Math.ceil(faces*3*Index.BYTES_PER_ELEMENT/8));
+ let slots=1;
+ while(slots<keys*1.5)slots*=2;
+ const mask=slots-1,store=new ArrayBuffer((keys+words)*8+(slots+n+cells+(I?0:m))*4+n);
+ let offset=0;
+ const take=(T,k)=>{
+  const a=new T(store,offset,k);
+  offset+=a.byteLength;return a
+ };
+ const key=take(Float64Array,keys),sum=take(Float64Array,words),
+  table=take(Uint32Array,slots),of=take(Uint32Array,n),best=take(Int32Array,cells);
+ if(!I){I=take(Uint32Array,m);for(let i=0;i<m;i++)I[i]=i}
+ const C=take(Uint8Array,n);
+ // The centroid sums are dead by the time we write triangles.
+ // Only the levels we keep need their own storage.
+ const tris=new Index(store,sum.byteOffset,faces*3);
+ const slot=k=>{
+  let h=(k|0)^Math.imul(k/4294967296,0x9e3779b1);
+  h=Math.imul(h^h>>>16,0x7feb352d);
+  h=(h^h>>>15)&mask;
+  while(table[h]){
+   const v=key[table[h]-1];
+   if(v===k||v!==v&&k!==k)break;
+   h=(h+1)&mask
+  }
+  return h
+ };
  for(let i=0;i<n;i++){let c=0;if(N){const x=N[i*3],y=N[i*3+1],z=N[i*3+2],a=Math.abs(x),b=Math.abs(y),d=Math.abs(z);c=a>b&&a>d?(x<0?0:1):b>d?(y<0?2:3):z<0?4:5}if(K){
   // aK.xyz is a linear colour on the imported cars. aK.w tells
   // glass, paint and light lenses apart. Keep separate keys for them.
   if(car)c=6*K[i]+(K[i]===1||K[i]===2||K[i]===7?c:0);
   else c+=6*(Math.abs(Math.round(K[i]*7))%10);
  }C[i]=c}
- const area=I=>{let s=0;for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],vx=X[c]-X[a],vy=X[c+1]-X[a+1],vz=X[c+2]-X[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;s+=Math.sqrt(x*x+y*y+z*z)}return s},
-  melt=z=>{const M=new Map(),of=new Int32Array(n).fill(-1),S=[];for(let i=0;i<I.length;i++){const v=I[i];if(of[v]>=0)continue;
-   // Do not collapse a lamp into a pinprick at the first transition.
-   // At long range lamps need smaller cells than the surrounding panels.
-   const t=car?K[v]:0,lamp=t===3||t===4||t===6||t===8,
-    h=lamp?(z>.35?.19:.057):car&&z>=.055&&z<.35?z*.94:z,
-    x=Math.floor(X[v*3]/h)+(car?0:32768),y=Math.floor(X[v*3+1]/h)+32768,w=Math.floor(X[v*3+2]/h)+32768;
-   // The centred first coordinate keeps the packed car key below 2^53.
-   const k=((x*65536+y)*65536+w)*64+(car&&z>=.055?6*t:C[v]);
-   let c=lamp&&z<.16?undefined:M.get(k);
-   if(c===undefined){M.set(k,c=S.length/5);S.push(0,0,0,0,-1)}of[v]=c;S[c*5]+=X[v*3];S[c*5+1]+=X[v*3+1];S[c*5+2]+=X[v*3+2];S[c*5+3]++}
-   /* the corner nearest to the middle of its cell stands for all in it */const D=new Float64Array(S.length/5).fill(1e18);for(let v=0;v<n;v++){const c=of[v];if(c<0)continue;const q=c*5,m=S[q+3],d=(X[v*3]-S[q]/m)**2+(X[v*3+1]-S[q+1]/m)**2+(X[v*3+2]-S[q+2]/m)**2;if(d<D[c]){D[c]=d;S[q+4]=v}}
-   const out=[],had=new Set();for(let i=0;i<I.length;i+=3){let a=S[of[I[i]]*5+4],b=S[of[I[i+1]]*5+4],c=S[of[I[i+2]]*5+4];if(a===b||b===c||a===c)continue;if(b<a&&b<c){const t=a;a=b;b=c;c=t}else if(c<a&&c<b){const t=a;a=c;c=b;b=t}const k=(a*n+b)*n+c;if(had.has(k))continue;had.add(k);out.push(a,b,c)}return out};
- const A0=area(I);let was=I.length;for(const d of at){const z=d*px*pt;if(z>r*.5||was<150)break;const L=melt(z);if(L.length>was*.8||area(L)<A0*.83)continue;out.push([d,n<65536?Uint16Array.from(L):Uint32Array.from(L)]);was=L.length}return out};
+ let separate=false;
+ const area=(I,m)=>{let s=0;for(let i=0;i<m;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],vx=X[c]-X[a],vy=X[c+1]-X[a+1],vz=X[c+2]-X[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;s+=Math.sqrt(x*x+y*y+z*z)}return s},
+  melt=(z,limit)=>{
+   let count=0;
+   table.fill(0);of.fill(0);
+   // First encounter order matters for sums. Each table entry holds
+   // the cell number plus one so that zero is always an empty slot.
+   for(let i=0;i<m;i++){
+    const v=I[i];if(of[v])continue;
+    // Do not collapse a lamp into a pinprick at the first transition.
+    // At long range lamps need smaller cells than the surrounding panels.
+    const t=car?K[v]:0,lamp=t===3||t===4||t===6||t===8,
+     h=lamp?(z>.35?.19:.057):car&&z>=.055&&z<.35?z*.94:z,
+     x=Math.floor(X[v*3]/h)+(car?0:32768),y=Math.floor(X[v*3+1]/h)+32768,w=Math.floor(X[v*3+2]/h)+32768;
+    // The centred first coordinate keeps the packed car key below 2^53.
+    const k=((x*65536+y)*65536+w)*64+(car&&z>=.055?6*t:C[v]);
+    const j=slot(k);
+    let c=table[j];
+    if(!c||lamp&&z<.16){
+     c=++count;table[j]=c;key[c-1]=k;
+     const p=(c-1)*4;
+     sum[p]=sum[p+1]=sum[p+2]=sum[p+3]=0;
+    }
+    of[v]=c;
+    const p=(c-1)*4;
+    sum[p]+=X[v*3];sum[p+1]+=X[v*3+1];sum[p+2]+=X[v*3+2];sum[p+3]++
+   }
+   // If all corners are separate the list is identical to the first
+   // such list. The budget can only decrease and the area test is fixed.
+   if(count===n){if(separate)return -1;separate=true}
+   // With every cell assigned, reuse its key for the best distance.
+   // Ascending corner order breaks equal-distance ties as before.
+   key.fill(1e18,0,count);best.fill(-1,0,count);
+   for(let v=0;v<n;v++){
+    const c=of[v]-1;if(c<0)continue;
+    const p=c*4,q=sum[p+3],d=(X[v*3]-sum[p]/q)**2+(X[v*3+1]-sum[p+1]/q)**2+(X[v*3+2]-sum[p+2]/q)**2;
+    if(d<key[c]){key[c]=d;best[c]=v}
+   }
+   table.fill(0);
+   let len=0;
+   for(let i=0;i<m;i+=3){
+    let a=best[of[I[i]]-1],b=best[of[I[i+1]]-1],c=best[of[I[i+2]]-1];
+    if(a===b||b===c||a===c)continue;
+    if(b<a&&b<c){const t=a;a=b;b=c;c=t}
+    else if(c<a&&c<b){const t=a;a=c;c=b;b=t}
+    const k=(a*n+b)*n+c,j=slot(k);
+    if(table[j])continue;
+    // Adding more triangles cannot bring this level back under budget.
+    if(len+3>limit)return -1;
+    table[j]=len/3+1;key[len/3]=k;
+    tris[len++]=a;tris[len++]=b;tris[len++]=c
+   }
+   return len
+  };
+ let base,was=m;
+ for(const d of at){
+  const z=d*px*pt;if(z>r*.5||was<150)break;
+  const len=melt(z,was*ratio);
+  if(len<0)continue;
+  if(base===undefined)base=area(I,m);
+  if(area(tris,len)<base*.83)continue;
+  out.push([d,tris.slice(0,len)]);was=len
+ }
+ store.transfer?.(0);
+ return out
+};
 ;(()=>{if(THIN.on){const none=null,J=new Map();let w=null,no=0,end=0;
  /* the helpers of the start (00i_beside.js) have gone home by now: this one has its own, and it goes when nobody has asked for half a minute */
- const ask=q=>new Promise((r,x)=>{if(!w){const u=URL.createObjectURL(new Blob(['const f='+thinLists+';onmessage=e=>{const[i,a]=e.data;let r=[];try{r=f(...a)}catch{}postMessage([i,r],r.map(q=>q[1].buffer))}'],{type:'text/javascript'}));w=new Worker(u);URL.revokeObjectURL(u);w.onmessage=e=>{const[i,r]=e.data;J.get(i)?.(r);J.delete(i);clearTimeout(end);if(!J.size)end=setTimeout(()=>{w?.terminate();w=null},3e4)};w.onerror=e=>{e.preventDefault?.();for(const f of J.values())f([]);J.clear()}}clearTimeout(end);J.set(++no,r);try{w.postMessage([no,q],q.filter(a=>a?.buffer).map(a=>a.buffer))}catch(e){J.delete(no);x(e)}});
+ // The buffers sent into the worker are private copies. Release them as
+ // each job ends, while its returned index lists keep their own buffers.
+ const ask=q=>new Promise((r,x)=>{if(!w){const u=URL.createObjectURL(new Blob(['const f='+thinLists+';onmessage=e=>{const[i,a]=e.data;let r=[];try{r=f(...a)}catch{}for(const v of a)if(v?.buffer)v.buffer.transfer?.(0);postMessage([i,r],r.map(q=>q[1].buffer))}'],{type:'text/javascript'}));w=new Worker(u);URL.revokeObjectURL(u);w.onmessage=e=>{const[i,r]=e.data;J.get(i)?.(r);J.delete(i);clearTimeout(end);if(!J.size)end=setTimeout(()=>{w?.terminate();w=null},3e4)};w.onerror=e=>{e.preventDefault?.();for(const f of J.values())f([]);J.clear()}}clearTimeout(end);J.set(++no,r);try{w.postMessage([no,q],q.filter(a=>a?.buffer).map(a=>a.buffer))}catch(e){J.delete(no);x(e)}});
  const flat=a=>{if(!a||a.isInstancedBufferAttribute||!a.array?.length)return null;if(a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute)return a.itemSize===3?a.array.slice():null;const o=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){o[i*3]=a.getX(i);o[i*3+1]=a.getY(i);o[i*3+2]=a.getZ(i)}return o},
  one=(a,car)=>{if(!a||a.isInstancedBufferAttribute||!a.array?.length)return null;const o=new Float32Array(a.count);for(let i=0;i<a.count;i++)o[i]=car?a.getW(i):a.getX(i);return o},
  /* asked for at the first draw, while the corners are still in memory (00c_memory.js) */
@@ -3935,6 +4024,48 @@ const canv=(w,h,cpu=false,solid=false)=>{cpu=cpu||SOFTWARE;const c=document.crea
 function tex(c,srgb=true,rep){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 if(performance.now()-tick.t>tick.gap)await tick.air();
 await tick('Painting streets and paving…');
+// masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
+/* one program for both ways and both maps: how far, and whether to turn it over, are numbers it is given. With each written into the text it was four programs, and the page waited for every one */
+if(performance.now()-tick.t>tick.gap)await tick.air();
+let softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
+ /* Group the two neighbours on either side with bilinear filtering.
+    The effective weights of 1,4,6,4,1 are preserved for both spacings. */
+ void main(){gl_FragColor=vec4(texture2D(t,v).rgb*centre+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*(.5-.5*centre),1.);}`}),softQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),softM),
+ softScene=new THREE.Scene(),softCamera=new THREE.Camera();
+if(performance.now()-tick.t>tick.gap)await tick.air();
+softQuad.frustumCulled=false;if(performance.now()-tick.t>tick.gap)await tick.air();
+softScene.add(softQuad);
+// Start linking before painting the ground. Match both mask draws
+// with a linear offscreen target, no tone mapping and no lights.
+;if(performance.now()-tick.t>tick.gap)await tick.air();
+(()=>{{
+ const old=renderer.getRenderTarget(),tm=renderer.toneMapping;
+ renderer.setRenderTarget(PRE.rt);renderer.toneMapping=THREE.NoToneMapping;
+ try{renderer.compile(softScene,softCamera)}
+ finally{renderer.setRenderTarget(old);renderer.toneMapping=tm}
+}})();
+if(performance.now()-tick.t>tick.gap)await tick.air();
+const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:false,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM;
+ const s=softScene,cm=softCamera,tm=renderer.toneMapping;
+ renderer.toneMapping=THREE.NoToneMapping;
+ for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){
+  m.uniforms.t.value=src;
+  const a=1+(2*px-1)/(4*px+1);
+  m.uniforms.d.value.set(x/w*a,y/h*a);
+  m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;
+  renderer.setRenderTarget(dst);
+  // Three filters a target when allocating it and again after drawing.
+  // Only the finished vertical pass needs a mip chain.
+  if(dst===b)b.texture.generateMipmaps=true;
+  renderer.render(s,cm);
+  if(src===t0)t0.dispose()
+ }
+ m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;
+ a.dispose();return b.texture
+};
+if(performance.now()-tick.t>tick.gap)await tick.air();
+U.uCls={value:null};if(performance.now()-tick.t>tick.gap)await tick.air();
+U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 // albedo tints; and a class mask: R asphalt, G grass, B dark setts (none = paving)
 if(performance.now()-tick.t>tick.gap)await tick.air();
 const COL={base:'#8d897c',resi:'#7a7d5c',comm:'#8a8780',grass:'#66783f',bed:'#5d6a35',wood:'#4c5c30',water:'#40545a',pitch:'#58863c',play:'#9d7355',ped:'#a59f95',rail:'#776d60',park:'#5a5a59',apron:'#5d5a56'};
@@ -4134,34 +4265,6 @@ if(performance.now()-tick.t>tick.gap)await tick.air();
 const M=(c,r=.8,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
 if(performance.now()-tick.t>tick.gap)await tick.air();
 const VIS='reflectedLight.indirectDiffuse*=mix(mix(.10,.28,uNight),1.,gvis);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunC*.010*gvis*(1.-uNight);reflectedLight.indirectSpecular*=mix(mix(.12,.35,uNight),1.,gvis);';
-// masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
-/* one program for both ways and both maps: how far, and whether to turn it over, are numbers it is given. With each written into the text it was four programs, and the page waited for every one */
-if(performance.now()-tick.t>tick.gap)await tick.air();
-let softM=null;if(performance.now()-tick.t>tick.gap)await tick.air();
-const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:false,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM||(softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
- /* Group the two neighbours on either side with bilinear filtering.
-    The effective weights of 1,4,6,4,1 are preserved for both spacings. */
- void main(){gl_FragColor=vec4(texture2D(t,v).rgb*centre+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*(.5-.5*centre),1.);}`}));
- const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;
- q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;q.material=m;
- for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){
-  m.uniforms.t.value=src;
-  const a=1+(2*px-1)/(4*px+1);
-  m.uniforms.d.value.set(x/w*a,y/h*a);
-  m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;
-  renderer.setRenderTarget(dst);
-  // Three filters a target when allocating it and again after drawing.
-  // Only the finished vertical pass needs a mip chain.
-  if(dst===b)b.texture.generateMipmaps=true;
-  renderer.render(s,cm);
-  if(src===t0)t0.dispose()
- }
- m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;
- a.dispose();q.geometry.dispose();return b.texture
-};
-if(performance.now()-tick.t>tick.gap)await tick.air();
-U.uCls={value:null};if(performance.now()-tick.t>tick.gap)await tick.air();
-U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 /* the ground itself: scanned aggregate and grass, with paving laid stone by stone so that no pattern repeats */
 if(performance.now()-tick.t>tick.gap)await tick.air();
 const GSH=`uniform sampler2D uRF,uOW,uCls,uCls2,uCore,uBig;uniform float uDeck;
@@ -4705,10 +4808,15 @@ const layLand=(again)=>{/* again=1: only the colours outside the detailed core, 
   t.needsUpdate=true}
  if(again)return;/* the plain bytes go up, not the canvas: no conversion, no small copies, and the ground tests that follow read the same bytes */
  const raw=c=>{const t=new THREE.DataTexture(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t},t1=raw(cCls),t2=raw(cCls2);
+ // Three asks for uniforms and attributes synchronously. Resolve
+ // the finished program before the large uploads occupy the driver.
+ const program=renderer.properties.get(softM).currentProgram;
+ program?.getUniforms();program?.getAttributes();
  // Upload both raw sheets before drawing either one. Otherwise the
  // second upload can wait for both 17-megapixel passes on the first.
  renderer.initTexture(t1);renderer.initTexture(t2);
- U.uCls.value=softMask(t1,cCls.width,cCls.height,.65);U.uCls2.value=softMask(t2,cCls2.width,cCls2.height,1);softM.dispose();softM=null;for(const t of[tCls,tCls2])t.dispose()/* the softened copies are what is used */};
+ U.uCls.value=softMask(t1,cCls.width,cCls.height,.65);U.uCls2.value=softMask(t2,cCls2.width,cCls2.height,1);softM.dispose();softQuad.geometry.dispose();
+ softM=softQuad=softScene=softCamera=null;for(const t of[tCls,tCls2])t.dispose()/* the softened copies are what is used */};
 if(performance.now()-tick.t>tick.gap)await tick.air();
 layLand();
 
@@ -5998,10 +6106,12 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float fa=dy*smoothstep(225.,375.,bd)*(.67-.34*uSK.w),fd=max(fa,dy*smoothstep(.35,.7,-Vv.y));vec3 c=pow(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8,vec3(1.+.7*fd));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(.8,1.,1.05),fa*.75)*mix(1.,.55,fd);rf*=mix(.67,.43,uSK.w*dy);
   float gain=mix(mix(1.31,1.05,smoothstep(.10,.45,uSunD.y)),1.83,uSK.w);
   bg=bg*mix(mix(.45,.9,fd),.12,uNight)+c*uLC*mix(gain,1.94,uNight);}}
+ // The daylight reflection carries the blue-green tint of the panes.
+ // Leave the colour of the signs and the lit concourse independent.
  // A full pane seen at street level resolves its own sky reflection.
  // Beyond the Steps, crossbars and their reflections merge in the same
  // pixel. Preserve their daylight contribution even behind the screens.
- gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(mix(vec3(.70,.93,.94),vec3(.62,.93,1.08),dy),vec3(1.),Fr*.6)*Fr)*(k0||k2||k3?1.+dy*(.22+.46*smoothstep(150.,450.,bd)*(1.-.70*uSK.w)):mix(mix(2.5,.40,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
+ gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(mix(vec3(.70,.93,.94),vec3(.48,1.095,1.055),dy),vec3(1.),Fr*.6)*Fr)*(k0||k2||k3?1.+dy*(.22+.46*smoothstep(150.,450.,bd)*(1.-.70*uSK.w)):mix(mix(2.5,.40,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
  if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);}`,'roughnessmap_fragment':'float roughnessFactor=uRk<.5?.45:roughness;if(uRk>2.5)roughnessFactor*=.85+.3*vn(vec2(vW.x*7.,vW.z*55.));','aomap_fragment':'if(uRk>1.5){gvis=texture2D(uVis,gUV(vW.xz)).r;'+VIS+'reflectedLight.indirectSpecular*=uRk>2.5?.5:.85;}','emissivemap_fragment':'if(uRk>2.5)totalEmissiveRadiance+=below_(vW)*vU.x*mix(.16,.42,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.4;else if(uRk>1.5)totalEmissiveRadiance+=vec3(1.,.70,.36)*lit*mix(1.5,2.3,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.5;else if(uRk>.5)totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);','opaque_fragment':'if(uRk<.5)outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'})};
  const m=new THREE.Mesh(g,GLASSY(gm,0));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}})();
 // the floor of the deep bay under the main wall: without it one looks down at the red seats along the foot of the glass
@@ -6062,8 +6172,11 @@ const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypo
  {const NB=96,D=6.28319/NB,A=i=>BA+(i+.5)*D,T=(i,o,h)=>{const e=EDG(A(i),o,h);return v(e[0],e[2],e[1])},B=(i,o=5.8)=>{const e=FT(A(i),o);return v(e[0],e[2]+.2,e[1])},far=!PHONE;let n0=tubes.length;
   for(let i=0;i<NB;i++){const t=T(i,8.7,.8),l=T(i,.8,7),m=T(i+.5,1.3,.8);tube(t,T(i+1,8.7,.8),.25);tube(l,m,.33);tube(m,T(i+1,.8,7),.33);tube(l,T(i+1,.8,7),.37);tube(m,T(i+1.5,1.3,.8),.3);if(far){tube(m,t,.2);tube(m,T(i+1,8.7,.8),.2)}}tint('#c9cbc9',n0);n0=tubes.length;
   for(let i=0;i<NB;i++)tube(T(i,8.7,.8),T(i,.8,7),.42);tint('#a4a6a5',n0);n0=tubes.length;
-  for(let i=0;i<NB;i++){const s=i&1?1:-1,l=T(i,.9,7.1),w=T(i,.8,7).lerp(B(i),.47);tube(l,B(i+s*.41,7.6),.36);if(far)tube(w,B(i+s*.35,7.2),.29)}tint('#d6d8d7',n0);n0=tubes.length;
-  if(far){for(let i=0;i<NB;i++){const l=T(i,.8,7),f=B(i),w=l.clone().lerp(f,.47);tube(l,f,.34);tube(w,T(i+1,.8,7).lerp(B(i+1),.47),.22);tube(l.clone().lerp(f,.445),l.clone().lerp(f,.495),.62)}tint('#8f918f',n0)}}}})();
+  // In the Challenge Cup view the two feet on one side of a V
+  // stand about three pixels apart per 21-pixel bay. Keep the dark
+  // post behind them thin enough to see both diagonals from the street.
+  for(let i=0;i<NB;i++){const s=i&1?1:-1,l=T(i,.9,7.1),w=T(i,.8,7).lerp(B(i),.47);tube(l,B(i+s*.41,7.6),.36);if(far)tube(w,B(i+s*.265,7.2),.29)}tint('#d6d8d7',n0);n0=tubes.length;
+  if(far){for(let i=0;i<NB;i++){const l=T(i,.8,7),f=B(i),w=l.clone().lerp(f,.47);tube(l,f,.225);tube(w,T(i+1,.8,7).lerp(B(i+1),.47),.22);tube(l.clone().lerp(f,.445),l.clone().lerp(f,.495),.62)}tint('#62686c',n0)}}}})();
 ;if(performance.now()-tick.t>tick.gap)await tick.air();
 (()=>{{const m=flushTubes(M(0xffffff,.6,0)),c=new C(),d=K('#d3d6d7');for(let i=0;i<m.count;i++)m.setColorAt(i,TINT[i]?c.set(TINT[i]):d)}})();
 ;if(performance.now()-tick.t>tick.gap)await tick.air();
@@ -8881,7 +8994,7 @@ PRE.go('13_balconies');
    No metal/roughness environment lookup or opaque-surface BRDF per leaf. */
 function crownLight(m){
  const prev=m.onBeforeCompile;
- m.customProgramCacheKey=()=> 'leafLight2';
+ m.customProgramCacheKey=()=> 'leafLight3';
  m.onBeforeCompile=s=>{
   prev(s);
   s.fragmentShader=`
@@ -8952,7 +9065,14 @@ function crownLight(m){
   albedo*=1.-.14*uWet;
   float skyLight=(.46+.54*sky)*(.21+.92*open_)*(.94+.31*twig.y);
   float bounce=(.27+.32*sky)*(.22+.78*open_)*(.86+.38*change);
-  vec3 ambient=uAmb*albedo*(skyLight+vec3(.92,1.,.79)*bounce);
+  // The avenue's young trees sit over pale concrete. There is a broad
+  // yellow-green return from the paving and the other side of the crown.
+  // Use sky access for that path, not the spot shadow of a single leaf.
+  // Its energy comes from the sun. At night only the street lamps remain.
+  float returnLight=avenue*green*sky*(.078+.065*open_)*(1.-uNight);
+  vec3 daylight=uAmb*(skyLight+vec3(.92,1.,.79)*bounce);
+  daylight+=uSunC*vec3(1.28,1.,.32)*returnLight;
+  vec3 ambient=albedo*daylight;
   float dir=clamp((facing+.22)/1.22,0.,1.)*(.22+.78*open_);
   float forward=max(0.,-dot(V,L));
   float glow=forward*forward*forward;
@@ -12600,7 +12720,7 @@ const decalMat=()=>{const m=M(0xffffff,.6,0,{transparent:true,depthWrite:false,p
  for(let i=1;i<PLP.length;i++){const p=PLP[i-1],q=PLP[i];if(Math.abs(Math.hypot(p[0]-q[0],p[1]-q[1])-1.404)>.006)continue;const x=(p[0]+q[0])/2,n=(p[1]+q[1])/2,r=roadBy(x,n);if(!r||r[1]<.8||r[1]>3)continue;const e=r[0],a=Math.atan2(e[3]-e[1],e[2]-e[0]),c=Math.cos(a),s_=Math.sin(a),v0=-(x-e[0])*s_+(n-e[1])*c,sg=Math.sign(v0),W_=e[4]*2,u0=(x-e[0])*c+(n-e[1])*s_,at=(u,v)=>[e[0]+(u0+u)*c-v*s_,e[1]+(u0+u)*s_+v*c],vi=sg*(W_/2-2.75),L=15;if(W_<6)continue;if([-L/2,0,L/2].some(u=>{const z=at(u,sg*(W_/2-1.2));return roadD(...z)>-.5||!ok(...z)||near(...z)<8||NOC.some(q=>Math.hypot(q[0]-z[0],q[1]-z[1])<q[2]+3)}))continue;
   for(let u=-L/2;u<L/2;u+=1.5)line(...at(u+.4,vi),a,.8,.13,YEL);for(const z of[-L/2,L/2])for(let k=.2;k<2.5;k+=.9)line(...at(z,sg*(W_/2-k-.25)),a+Math.PI/2,.5,.13,YEL);const z=at(0,sg*(W_/2-1.5));decal('bus',...z,a+(sg>0?Math.PI/2:-Math.PI/2),8.4,1.55,YEL,1,.014);(NOC.cage=NOC.cage||[]).push(z);CAGES.push(z)}
  // along each street: centre line, speed roundels, repairs, covers
- const dn_=(x,n,l)=>{for(const g of l.gw||[])if(Math.hypot(g[0]-x,g[1]-n)<g[2]+16)return true;return false},busy=(x,n,l)=>{const r=roadBy(x,n);let c=0;for(const e of LNG.get(Math.floor(x/12)*5000+Math.floor(n/12))||[])if(RDM.has(e[5])&&e[4]*2>l.w+.5){const dx=e[2]-e[0],dn=e[3]-e[1],u=clamp(((x-e[0])*dx+(n-e[1])*dn)/(dx*dx+dn*dn||1),0,1);if(Math.hypot(x-e[0]-dx*u,n-e[1]-dn*u)<e[4]-.3)c=1}return c};
+ const dn_=(x,n,l)=>{for(const g of l.gw||[])if(Math.hypot(g[0]-x,g[1]-n)<g[2]+16)return true;return false},busy=(x,n,l)=>{let c=0;for(const e of LNG.get(Math.floor(x/12)*5000+Math.floor(n/12))||[])if(RDM.has(e[5])&&e[4]*2>l.w+.5){const dx=e[2]-e[0],dn=e[3]-e[1],u=clamp(((x-e[0])*dx+(n-e[1])*dn)/(dx*dx+dn*dn||1),0,1);if(Math.hypot(x-e[0]-dx*u,n-e[1]-dn*u)<e[4]-.3)c=1}return c};
  for(const l of R0){let P=0,nr=20+gr()*50,nc=6+gr()*20,nm=8+gr()*24,sd=1,cy=30+gr()*40;const big=l.c!=='residential',ph=gr()*6;for(let i=2;i<l.p.length;i+=2){const ax=l.p[i-2],an=l.p[i-1],dx=l.p[i]-ax,dn=l.p[i+1]-an,L=Math.hypot(dx,dn);if(L<.3)continue;const u=dx/L,w=dn/L,a=Math.atan2(w,u),pt=(t,o)=>[ax+u*t-w*o,an+w*t+u*o];
    if(big&&!l.o)for(let t=Math.ceil((P-ph)/6)*6+ph-P;t<L;t+=6){const[x,n]=pt(Math.min(t+1,L),0);if(t<0||!ok(x,n)||near(x,n)<7.5||inZig(x,n)||inZig(...pt(Math.min(t+4,L),0),1.4)||dn_(x,n,l)||busy(x,n,l))continue;line(x,n,a,2,.10);if(l.w>9.5)for(const s of[-1,1]){}decal('solid',...pt(Math.min(t+4,L),0),a,.10,.12,[.9,.9,.88],0,.016)}
    for(;nr<L;nr+=62+gr()*50){const o=l.o?0:sd*l.w*.25,[x,n]=pt(nr,o),h=a+(sd>0||l.o?0:Math.PI);sd=-sd;if(onCage(x,n)||!ok(x,n)||near(x,n)<9||inZig(x,n,3.6)||dn_(x,n,l)||busy(x,n,l))continue;if(big||gr()<.4)decal('twenty',x,n,h,1.35,2.7,WHT,1,.014)}nr-=L;
@@ -15531,8 +15651,10 @@ const PD=window.WPPL;let PZ_=await inflate(PD.z);const psub=([a,n])=>PZ_.subarra
  ARM:[[[.056,1.033,.231,.115,-.97,-.098,0,0,-1,-1,-.1,.30,.042]],/* 0 jacket pocket */[[.067,.962,.229,.12,-.98,-.077,0,0,-1,-1,-.1,.28,.05]],/* 1 side pocket */
   [[.165,1.235,.150,.12,.80,-.55,-1,.1,-.1,-.05,-1,.55,.21]],/* 2 at the strap on the shoulder */
   [[.232,1.215,-.115,-.42,.10,-1,-1,-.1,0,.18,-1,.25,.2],[.195,1.165,-.120,-.12,.28,-1,-1,0,-.1,.18,-1,.25,.12]],/* 3 folded */
-  [[.225,1.010,.055,.30,-.25,-1,-1,-.1,-.2,-.25,-1,.65,.35],[.250,1.035,.035,.25,-.35,-1,-1,-.1,-.2,-.25,-1,.65,.30]],/* 4 one hand in the other, in front */
-  [[-.160,.985,.060,-.15,-.45,-1,-1,0,0,-.35,-.2,1,.35],[-.185,.965,.045,-.15,-.40,-1,-1,0,0,-.35,-.2,1,.25]],/* 5 and behind the back */
+  // Leave the thickness of the knuckles between the wrists. In front the
+  // outer elbow comes forward, easing the turn of the wrist over the hand.
+  [[.225,1.010,.055,.30,-.25,-1,-1,-.1,-.2,0,-1,1.35,.35],[.268,1.022,.040,.25,-.35,-1,-1,-.1,-.2,0,-1,1.35,.30]],/* 4 one hand in the other, in front */
+  [[-.160,.985,.060,-.15,-.45,-1,-1,0,0,-.35,-.2,1,.35],[-.216,.981,.045,-.15,-.40,-1,-1,0,0,-.35,-.2,1,.25]],/* 5 and behind the back */
   [[.150,1.120,.190,.96,.10,-.30,0,.2,-1,-.45,-1,.35,.45]]/* 6 something over the forearm, or a hand at the zip */,
   [[.300,1.115,.170,.86,.22,-.30,0,.80,-.55,-.35,-1,.30,.16]]/* 7 open in front, by somebody who is telling something */,
   [[-.020,1.385,.560,.35,-.55,.75,.2,-1,-.3,-.75,-.75,.1,.30]]/* 8 round the shoulders of whoever stands beside */,
@@ -17854,8 +17976,18 @@ function habit(p,A,k,pr){ARMS[0]=ARMS[1]=0;if(p.act||p.sit||p.bug||p.dog||p.jog|
  // A listener may smile back. Only a free hand joins in the conversation.
  if(walk&&(p.ld||p.fol)&&!p.dog){
   p.eg=p.chat<0?-.30:p.chat>0&&(p.ls*3.1+T*.06)%1<.38?.18:0;
-  if(p.chat<0&&!kid&&R<=F+1&&!(pr&~(PR_.PACK|PR_.SCARF)))R=F+7
+  if(p.chat<0&&!kid&&R<=F+1&&!(pr&~(PR_.PACK|PR_.SCARF))){
+   // In the speaker's turn a hand comes up for part of the sentence.
+   // Leave time to lower it before the next person answers.
+   const turn=T/3.7+(p.ld||p).ls*5.3,i=turn|0,t=turn-i;
+   const seed=p.ls*.414214+i*.618034,h=seed-Math.floor(seed);
+   if(t>.15*h&&t<.48+.19*h){
+    if(p.chat===-2&&L<=F+1)L=F+7;else R=F+7
+   }
+  }
  }else if(!p.k)p.eg=0;
+ // The bottom of the rucksack reaches the small of the back.
+ if(R===F+5&&pr&PR_.PACK)L=R=F+4;
  // Uncross the arms over a scarf. Only reach for a strap if there is one.
  if(pr&PR_.SCARF&&R===F+3){L=J;R=pr&PR_.PACK?F+2:0}
  // A hand to the brow for a few steps when walking into the sun. The hand
@@ -17895,9 +18027,32 @@ const replyNod=(p,t)=>{
  if(q<=0||q>=1)return 0;
  return .13*Math.sin(q*6.2831853)*4*q*(1-q)*(1.18-.72*q)
 };
+const clasped=(L,R)=>L===R&&(L===PB.FK+4||L===PB.FK+5);
+// The two arms are attached to separate, moving shoulders. Project the
+// difference in shoulder travel onto the wrist motion from equal, opposite
+// rotations. A little sliding up the hand is easier than through the palm.
+function claspTurn(A,r){
+ const S=A.bs,B=A.bp,a=PZ.a*4,b=PZ.b*4,f=PZ.f,h=r*4,w=(r*7+3)*7+4;
+ const x=lerp(S[a+2]-S[a],S[b+2]-S[b],f)-(S[h+2]-S[h]);
+ const y=lerp(S[a+3]-S[a+1],S[b+3]-S[b+1],f)-(S[h+3]-S[h+1]);
+ const u=S[h+1]+S[h+3]-B[w+1]-B[w+8],v=B[w]+B[w+7]-S[h]-S[h+2];
+ return clamp((2*u*x+v*y)/(2*u*u+v*v),-.17,.17)
+}
 /* they move there in a third of a second: first out of what they did, then into the next thing */
-function arms(p,A,k,pr,dt,cut){cut=cut||HOLD.on/* behind the opening film no time passes: an arm that is up is up at once, as in the film */;habit(p,A,k,pr);p.em+=(p.eg-p.em)*(cut?1:Math.min(1,dt*4.5));const same=p.hL===ARMS[0]&&p.hR===ARMS[1];if(cut||p.hW<.01&&!same){p.hL=ARMS[0];p.hR=ARMS[1];p.hW=cut?1:.011}else p.hW=clamp(p.hW+(same&&(p.hL||p.hR)?dt:-dt)*3.2,.001,1);
- if(p.hW>.02&&(p.hL||p.hR)){const w=p.hW;PST.L=p.hL;PST.R=p.hR;PST.W=Math.min(31,Math.round(w*w*(3-2*w)*32))/32}
+function arms(p,A,k,pr,dt,cut){cut=cut||HOLD.on/* behind the opening film no time passes: an arm that is up is up at once, as in the film */;habit(p,A,k,pr);
+ // In the second idle take the torso turns almost sideways. Let go
+ // before the turn and take up the clasp again when both shoulders return.
+ if(k==='i2'&&!p.handPair&&clasped(ARMS[0],ARMS[1])){
+  const S=A.bs,c=A.cl.i2,a=PZ.a*4,b=PZ.b*4,j=PZ.b+1<c.f0+c.n?b+4:c.f0*4,d=.13*A.hg.S;
+  if(Math.abs(S[a+2]-S[a])>d||Math.abs(S[b+2]-S[b])>d||Math.abs(S[j+2]-S[j])>d)ARMS[0]=ARMS[1]=0
+ }
+ p.em+=(p.eg-p.em)*(cut?1:Math.min(1,dt*4.5));const same=p.hL===ARMS[0]&&p.hR===ARMS[1];if(cut||p.hW<.01&&!same){p.hL=ARMS[0];p.hR=ARMS[1];p.hW=cut?1:.011}else p.hW=clamp(p.hW+(same&&(p.hL||p.hR)?dt:-dt)*3.2,.001,1);
+ if(p.hW>.02&&(p.hL||p.hR)){
+  const w=p.hW,L=PST.L=p.hL,R=PST.R=p.hR;
+  // Residual motion from the walk would shorten the forearm.
+  const held=(same||cut)&&!p.handPair&&(clasped(L,R)||!L&&R===PB.FK+7||!R&&L===PB.FK+7);
+  PST.W=Math.min(held?32:31,Math.round(w*w*(3-2*w)*32))/32
+ }
  PST.N=p.nd<-.02?p.nd:Math.max(p.nd>.02?p.nd:0,PST.R===A.cl.tx.f0?.36*PST.W:0)}
 const q_=d2=>clamp((31.6-Math.sqrt(d2))/8,0,1);
 /* From the height of a pair of eyes a crowd hides itself: beyond a hundred metres one sees the first rows and their heads, the rest stands behind them. Up to half of those far off are left out, always the same ones;
@@ -17975,15 +18130,23 @@ function put(av,x,y,n,yaw,sc,k,ph,w,d2,hy=0,pr=0,p=null,seen=false){if(p)p.foot0
  let aL=0,aR=0,linked=0;PST.L=PST.R=PST.W=PST.N=0;if(d2<900)sway(p,w);if(p){if(d2<3600)arms(p,A,k,pr,PPL_GR.dt,old<0||LFD.cut);const st=p.sit?0:1;if(d2<5700){PST.l=(p.le+p.tip)*st;PST.I=0;PST.S=A.hg.S;PST.h=Math.max(p.bd,-.2)*.03}
   if(p.handPair&&d2<220&&!shadow)linked=JOIN.arm(p,A,av,pr,x,y,n,yaw,sc,d2);
   if(project){
-  if(d2<1000){const q=clamp((31.6-Math.sqrt(d2))/8,0,1);if(st){const B=A.bp,a=(PZ.a*7+3)*7+5,b=a+7,sy=A.bs[PZ.a*4+1],zz=.21*A.hg.S,ab=Math.min(Math.atan2(-B[a+1]-zz,sy-B[a]),Math.atan2(B[b+1]-zz,sy-B[b]));PST.I=clamp(ab+.015-.05*Math.max(p.bd,0),0,.27)*q}if(p.bug&&k[0]==='w'){aL=(.70-armAt(A,0))*q;aR=(.70-armAt(A,1))*q}else if(k[0]==='w'&&k!=='wt'&&k!=='wp'&&k!=='wd'){const hold=pr&(PR_.BAG|PR_.TOTE|PR_.DOG|PR_.CUP|PR_.PHONE);aL=((p.ag-1)*(armAt(A,0)-.1)+p.ao)*q;if(!hold)aR=((p.ag*(.8+(p.ls%1)*.4)-1)*(armAt(A,1)-.1)-p.ao*.6)*q}
+  const clasp=PST.L&&clasped(PST.L,PST.R)&&!p.handPair&&!(pr&~(PR_.PACK|PR_.SCARF));
+  // Neither swing nor inward tilt contributes once both hands are held.
+  if(d2<1000&&(!clasp||PST.W<1)){const q=clamp((31.6-Math.sqrt(d2))/8,0,1);if(st){const B=A.bp,a=(PZ.a*7+3)*7+5,b=a+7,sy=A.bs[PZ.a*4+1],zz=.21*A.hg.S,ab=Math.min(Math.atan2(-B[a+1]-zz,sy-B[a]),Math.atan2(B[b+1]-zz,sy-B[b]));PST.I=clamp(ab+.015-.05*Math.max(p.bd,0),0,.27)*q}if(p.bug&&k[0]==='w'){aL=(.70-armAt(A,0))*q;aR=(.70-armAt(A,1))*q}else if(k[0]==='w'&&k!=='wt'&&k!=='wp'&&k!=='wd'){const hold=pr&(PR_.BAG|PR_.TOTE|PR_.DOG|PR_.CUP|PR_.PHONE);aL=((p.ag-1)*(armAt(A,0)-.1)+p.ao)*q;if(!hold)aR=((p.ag*(.8+(p.ls%1)*.4)-1)*(armAt(A,1)-.1)-p.ao*.6)*q}
    // As the path turns ahead of the shoulders, the outside arm comes forward. Leave both hands on a buggy and the carrying hand on its prop.
    if(p.k===0&&!p.bug&&!p.act&&pr>=0&&(k[0]==='w'||k==='rn')&&k!=='wp'&&k!=='wt'&&k!=='wd'){
     const turn=clamp((Math.cos(yaw)*p.vn-Math.sin(yaw)*p.vx)*.24,-.17,.17)*q;
     aL-=turn;if(!(pr&~(PR_.PACK|PR_.SCARF)))aR+=turn
    }
    /* hands come up */if(p.tip>.01&&!p.bug){aL+=p.tip*5.5*q;if(!(pr&~PR_.PACK&~PR_.SCARF)&&pr>=0)aR+=p.tip*4*q}}
-  {const u=1-PST.W;if(PST.L)aL=aL*u+.035*PST.W*Math.sin(T*.9+p.ls);if(PST.R)aR=aR*u+.03*PST.W*Math.sin(T*.8+p.ls*3);
-   if(PST.R===PB.FK+7)aR+=PST.W*(.06+.13*Math.sin(T*(4.6+1.65*(p.ls%1))+p.ls*9)*(.58+.42*Math.sin(T*(2+.85*(p.ls*.7361%1))+p.ls)))}
+  if(clasp){
+   const w=PST.W,t=claspTurn(A,PST.L),s=.028*Math.sin(T*(.67+.24*p.ag)+p.ls);
+   aL=aL*(1-w)+w*(s+t);aR=aR*(1-w)+w*(s-t)
+  }else{const u=1-PST.W;if(PST.L)aL=aL*u+.035*PST.W*Math.sin(T*.9+p.ls);if(PST.R)aR=aR*u+.03*PST.W*Math.sin(T*.8+p.ls*3);
+   if(PST.R===PB.FK+7||PST.L===PB.FK+7){
+    const beat=PST.W*(.06+.13*Math.sin(T*(4.6+1.65*(p.ls%1))+p.ls*9)*(.58+.42*Math.sin(T*(2+.85*(p.ls*.7361%1))+p.ls)));
+    if(PST.L===PB.FK+7)aL+=beat;else aR+=beat
+   }}
   if(linked>0)aR=0;else if(linked<0)aL=0;
   PST.A=0;if(p.fu>.01){aR=fistUp(p);aL=leftCheer(p,aR)}else if(p.cv>.01&&d2<1000&&!p.sit){const e=p.cv*p.cv*(3-2*p.cv)*q_(d2);PST.A=aR=(p.cam===2?1.86:1.50)*e;aL=p.cam===2?.12*e:1.40*e}else if(pr<0&&!p.act&&!p.sit&&d2<1000){
    aR=umbrellaArm(q_(d2),w[7])
@@ -18058,7 +18221,9 @@ function glance(p,x,n,yaw,dt,T,mate,i){
      const speak=telling(p),listen=telling(q),family=p.kd===1||q.kd===1;
      const phone=p.ld&&p.ls*3.3%1<.7&&u>.12&&(q.mf?q.pm:q.pr)&PR_.PHONE&&!q.halt;
      const attend=phone||listen&&u>.12||speak&&u<.7||u>(family?.44:.63)&&u<.92;
-     p.chat=speak?-1:listen?1:0;
+     // Positive bearings put the companion on the left (-2). Prefer the
+     // right (-1) if they are walking directly ahead or behind.
+     p.chat=speak?(angle>.18&&angle<2.96?-2:-1):listen?1:0;
      if(attend&&Math.abs(angle)<2.55){
       const nod=listen&&!phone?replyNod(p,T):0;
       g=clamp(angle*.72,-1.02,1.02);
@@ -21401,12 +21566,12 @@ function keyLights(dt){const o=$('#keys');if(o.hidden||!KUI[mode])return;let any
 let bl_=3.4;const vel=new V3();const bTop=new Map();const hAt_=(x,n)=>{const k=(Math.round(x)+4000)*10000+Math.round(n)+2000;if(bTop.has(k))return bTop.get(k);let h=-9;for(const b of D.B){if(b._o===undefined){b._o=pts(b.p);let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const q of b._o){a=Math.min(a,q.x);c=Math.max(c,q.x);d=Math.min(d,q.y);e=Math.max(e,q.y)}b._bb=[a,c,d,e]}const q=b._bb;if(x<q[0]||x>q[1]||n<q[2]||n>q[3])continue;if(b.t>h&&inPoly(b._o,x,n))h=b.t}if(bTop.size>4e4)bTop.clear();/* a long ride would fill it with every metre of the town */bTop.set(k,h);return h};
 const FOVS={t:-9};/* until when the angle of view changes slowly: the first seconds after the opening film */function fovT(f,dt){const n=lerp(cam.fov,f,1-Math.exp(-dt*(T<FOVS.t?1.3:5)));if(Math.abs(n-cam.fov)>.01){cam.fov=n;cam.updateProjectionMatrix()}}
 /* ---- maps ---- */
-/* the town from straight above, taken in this very model (source/pipeline/aerial.mjs): the big map and the little one lie on it. x, n: its north-west corner, m: metres across. It comes once one rides; until then the painted sheet serves */
+/* the town from straight above, taken in this very model (source/pipeline/aerial.mjs): the big map and the little one lie on it. x, n: its north-west corner, m: metres across. The painted sheet serves if the aerial picture cannot be loaded */
 const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
  // The round map needs its own small sheet. Keep the full 2268-square
  // picture encoded during a ride. The large map can use the small one
  // immediately while decoding the same original at full resolution.
- async ask(){
+ async ask(early=false){
   if(AIR.s)return AIR.detail();
   if(AIR.busy)return;
   AIR.busy=true;
@@ -21415,7 +21580,7 @@ const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
   try{
    const b=await(location.protocol==='file:'?new Promise((y,n)=>{
     const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u
-   }):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}));
+   }):fetch(u,early?{priority:'low'}:undefined).then(r=>{if(!r.ok)throw 0;return r.blob()}));
    const N=1300,m=await createImageBitmap(b,{resizeWidth:N,resizeHeight:N,resizeQuality:'high'});
    const [c,g]=canv(N,N),k=N/AIR.m;
    try{await next();g.drawImage(m,0,0)}finally{m.close()}
@@ -21425,7 +21590,7 @@ const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
    // Local file URLs cannot be fetched twice as a blob. Discard the
    // source image once the large picture is ready in that case.
    if(location.protocol==='file:')await AIR.detail()
-  }catch{AIR.no=true}finally{AIR.busy=false}
+  }catch{if(!early)AIR.no=true}finally{AIR.busy=false}
  },
  async detail(){
   if(!AIR.bytes||AIR.i||AIR.decoding)return;
@@ -21454,7 +21619,21 @@ const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
   },5000)
  }).observe(map,{attributes:true,attributeFilter:['hidden']})
 }})();
-;(()=>{{const i=setInterval(()=>{if(location.protocol==='file:'/* opened from the disk: nothing to fetch, but the browser unpacks it on the spot, so before the ride */||window.RIDE&&performance.now()-window.RIDE>(mobile?2500:900)&&!SLO.win){clearInterval(i);AIR.ask()}},250)}})();
+// Start the small sheet while the opening film covers the street. Do not
+// compete with the first town downloads or assume a slow link has room.
+// If this optional request fails, the ordinary on-ride attempt still runs.
+;(()=>{{const i=setInterval(()=>{
+ if(AIR.s||AIR.no){clearInterval(i);return}
+ if(AIR.busy)return;
+ if(location.protocol==='file:'||window.RIDE&&performance.now()-window.RIDE>(mobile?2500:900)&&!SLO.win){
+  clearInterval(i);AIR.ask();return
+ }
+ if(!window.PLAY||window.RIDE||SLO.full||SLO.win||KEEP.busy||document.hidden||AIR.tried)return;
+ const link=navigator.connection;
+ if(link?.saveData||/2g|3g/.test(link?.effectiveType))return;
+ AIR.tried=true;
+ AIR.ask(true)
+},250)}})();
 const mm=$('#mini'),mx=mm.getContext('2d'),mapS=cBig.width/GW;let mmT=0;
 const MMV=[];/* what the little map shows: drawn again only when that has moved by a sixth of a point or more */
 // A bicycle symbol only appears while exploring on foot. The player's
@@ -21481,9 +21660,12 @@ function miniSheet(g,im,x,y,k,span,W){
  const scale=W/(span*k);
  g.drawImage(im,u,v,w,h,(u-x)*scale,(v-y)*scale,w*scale,h*scale)
 }
-function minimap(){if(++mmT%3||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===(AIR.s||_mi)&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=AIR.s||_mi;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);if(AIR.k<1&&_mi)miniSheet(mx,_mi,(px-TR.x0)*mapS,(TR.n0-pn)*mapS,mapS,z,W);
+function minimap(){
+ const sheet=AIR.s||_mi;
+ // Draw the first usable map immediately, even on a slow display.
+ if((++mmT%3&&(!sheet||sheet===MMV[7]))||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===sheet&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=sheet;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);if(AIR.k<1&&_mi)miniSheet(mx,_mi,(px-TR.x0)*mapS,(TR.n0-pn)*mapS,mapS,z,W);
  if(AIR.s){
-  AIR.k=Math.min(1,(performance.now()-AIR.t)/700);mx.globalAlpha=AIR.k;
+  AIR.k=_mi?Math.min(1,(performance.now()-AIR.t)/700):1;mx.globalAlpha=AIR.k;
   const k=AIR.s.width/AIR.m;
   miniSheet(mx,AIR.s,(px-AIR.x)*k,(AIR.n-pn)*k,k,z,W);
   mx.globalAlpha=1
@@ -22626,7 +22808,7 @@ window.LAND=(sec=3)=>{if(mode!=='ride'||bk.view||sec<.8)return false;/* sec: so 
  const S=[1,2,3,4,5].map(c=>{/* place and speed and acceleration run on through every key */const y=K.map(k=>k[c]),b=Array(n).fill(1),a=Array(n).fill(0),r=Array(n).fill(0),v=Array(n).fill(0);r[0]=(y[1]-y[0])/(T_[1]-T_[0]);for(let i=1;i<n-1;i++){const h=T_[i]-T_[i-1],g=T_[i+1]-T_[i];a[i]=g;b[i]=2*(h+g);r[i]=3*(g*(y[i]-y[i-1])/h+h*(y[i+1]-y[i])/g);v[i]=h}for(let i=1;i<n;i++){const m=a[i]/b[i-1];b[i]-=m*v[i-1];r[i]-=m*r[i-1]}const s=[];s[n-1]=r[n-1]/b[n-1];for(let i=n-2;i>=0;i--)s[i]=(r[i]-v[i]*s[i+1])/b[i];
   return t=>{let i=0;while(i<n-2&&t>T_[i+1])i++;const h=T_[i+1]-T_[i],u=clamp((t-T_[i])/h,0,1);return y[i]*(1+2*u)*(1-u)**2+h*s[i]*u*(1-u)**2+y[i+1]*u*u*(3-2*u)+h*s[i+1]*u*u*(u-1)}});
  const fov=cam.fov;setMode('intro');bHands.visible=true;intro={t:11.2-Math.min(3,sec),t0:11.2-Math.min(3,sec),s:performance.now(),d:11.2,at(t){cam.position.set(S[0](t),S[1](t),S[2](t));cam.rotation.set(S[4](t),S[3](t),0,'YXZ');if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}};return true};
-introStep=function(dt){const I=intro,down=()=>{intro=null;setMode('ride');camInit=true;document.body.classList.remove('cover');window.RIDE=performance.now();HERE.n=HERE.last=placeName(bk.x,bk.n);setTimeout(()=>sayPlace(HERE.n),900)};
+introStep=function(dt){const I=intro,down=()=>{if(I.cut)step.cut=true;intro=null;setMode('ride');camInit=true;document.body.classList.remove('cover');window.RIDE=performance.now();HERE.n=HERE.last=placeName(bk.x,bk.n);setTimeout(()=>sayPlace(HERE.n),900)};
  if(I.skip&&!I.cut){/* the picture of now melts away over the ride (LIGHT.snap, see 20f_scenes.js) */I.cut=1;document.body.classList.remove('cover');LIGHT.snap=down}I.t=I.t0+(performance.now()-I.s)/1e3;/* by the real clock, whatever a picture costs */if(!I.cut&&I.t>=I.d){down();ride(dt);return}I.at(I.t);placeBike(dt)};
 /* ---------- the same tab loaded again: where you were, on what, and in what light ---------- */
 /* the places found stay found on another day too; once all are, the next visit begins anew. The hour does not: a new visit opens in the light its film ends in */
@@ -23128,42 +23310,76 @@ const VIEW={on:false,p:new V3(),q:new THREE.Quaternion(),s:new V3(),n:0};
  const work=(ms,need)=>SLO.window?SLO.window(ms,need):new Promise(r=>{const t0=performance.now(),f=()=>{const far=need?.x!==undefined&&ZONE.q.some(e=>Math.hypot(e[0]-need.x,e[1]-need.n)-e[3]<150);if(!far&&!ZONE.busy||performance.now()-t0>2500)r({ready:!far,ms:performance.now()-t0});else setTimeout(f,60)};setTimeout(f,120)});
  const wind=(g,d,lp,rate=1)=>sfx('pink',{g,dur:d,lp,rate,off:Math.random()*2,in:d*.4,out:d*.55});
  /* the cloud: moved by the browser's own compositor, so it keeps drifting while the town is being made behind it */
- const css=document.createElement('style');css.textContent='#cloud{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden}/* square, and wider than the longer side of the window however it is turned: the ends of a drift are never seen. Made small and drawn large, which a phone keeps in little memory */#cloud i{position:absolute;left:50%;top:50%;width:44vmax;height:44vmax;margin:-22vmax;background-size:100% 100%;will-change:transform}';document.head.append(css);
+ const css=document.createElement('style');css.textContent='#cloud{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden}/* square, and wider than the longer side of the window however it is turned: the ends of a drift are never seen. Made small and drawn large, which a phone keeps in little memory */#cloud i{position:absolute;left:50%;top:50%;width:44vmax;height:44vmax;margin:-22vmax;opacity:0;background-size:100% 100%;will-change:transform}';document.head.append(css);
  const cloud=document.createElement('div');cloud.id='cloud';cloud.setAttribute('aria-hidden','true');cloud.append(...[0,1,2].map(()=>document.createElement('i')));document.body.append(cloud);
  const puff=(()=>{let u=0;return()=>{if(u)return;u=1;const n=96,[c,g]=canv(n,n,true),I=g.createImageData(n,n),G=[5,9,17,33].map(k=>({k,v:Float32Array.from({length:(k+1)*(k+1)},Math.random)})),at=(o,x,y)=>{const a=x*o.k,b=y*o.k,i=a|0,j=b|0,f=a-i,h=b-j,s=f*f*(3-2*f),t=h*h*(3-2*h),w=o.k+1;return lerp(lerp(o.v[j*w+i],o.v[j*w+i+1],s),lerp(o.v[j*w+w+i],o.v[j*w+w+i+1],s),t)};
-   for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,m=.5;for(const o of G){v+=at(o,x/n,y/n)*m;m*=.5}const i=(y*n+x)*4;I.data[i]=I.data[i+1]=I.data[i+2]=255;I.data[i+3]=255*sst(.42,.74,v)}g.putImageData(I,0,0);const s=`url(${c.toDataURL()})`;for(const q of cloud.children)q.style.backgroundImage=s;[0,180,90].forEach((a,i)=>cloud.children[i].style.rotate=a+'deg')}})();
- const run=(o,k,t)=>{const a=o.animate(k,{duration:t,easing:'ease-in-out',fill:'forwards'});return a};
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,m=.5;for(const o of G){v+=at(o,x/n,y/n)*m;m*=.5}const i=(y*n+x)*4;I.data[i]=I.data[i+1]=I.data[i+2]=255;I.data[i+3]=255*sst(.42,.74,v)*sst(0,8,Math.min(x,y,n-1-x,n-1-y))}g.putImageData(I,0,0);const s=`url(${c.toDataURL()})`;for(const q of cloud.children)q.style.backgroundImage=s;[0,180,90].forEach((a,i)=>cloud.children[i].style.rotate=a+'deg')}})();
+ // Only the current fade may hide the cloud or signal that it covers the town.
+ // A second jump or an early dismount continues from the opacity on screen.
+ let fade=null,wisp=[];
+ const fadeTo=(to,ms,done)=>{
+  const opacity=fade?getComputedStyle(cloud).opacity:0;
+  fade?.cancel();
+  const a=fade=cloud.animate([{opacity},{opacity:to}],{duration:ms,delay:to?80:0,easing:'ease-in-out',fill:'both'});
+  a.onfinish=()=>{if(a===fade)done()}
+ };
+ const clearWisps=()=>{for(const a of wisp)a.cancel();wisp=[]};
+ const hide=()=>{cloud.style.visibility='hidden';fade?.cancel();fade=null;clearWisps()};
  /* sky, darker above, and wisps that keep coming at you and pass, each a third of the way behind the last: it reads as flying, however long it lasts */
- let wisp=[];const shut=ms=>{puff();const N=U.uNight.value,g=wx==='clear'?sst(17,18.4,tod):0,mix=(a,b,k)=>a.map((q,i)=>lerp(q,b[i],k)),c=(d,e,n)=>`rgb(${mix(wx==='clear'?mix(d,e,g):[128,138,148],n,N).map(Math.round).join()})`;
-  cloud.style.background=`linear-gradient(${c([92,134,182],[120,132,160],[9,13,24])},${c([176,198,220],[226,178,140],[30,34,48])})`;cloud.style.visibility='visible';for(const a of wisp)a.cancel();
-  const top=lerp(wx==='clear'?.92:.6,.13,N);const n=V.n;V.shut=false;wisp=[...cloud.children].map((q,k)=>q.animate([{transform:'scale(2.6)',opacity:0},{transform:'scale(4.2)',opacity:top,offset:.4},{transform:'scale(7)',opacity:top*.8,offset:.75},{transform:'scale(11)',opacity:0}],{duration:1500,iterations:3,delay:-500*k-200,easing:'linear'}));/* the waiting before it, too, is the compositor's: a busy page cannot make it late. The view leaves for the goal only when it is really shut */const a=cloud.animate([{opacity:0},{opacity:1}],{duration:ms,delay:80,easing:'ease-in-out',fill:'both'});a.onfinish=()=>{if(V.n===n)V.shut=true}};
- const open=ms=>{const a=run(cloud,[{opacity:1},{opacity:0}],ms),n=V.n;a.onfinish=()=>{if(V.n===n||!V.on||!V.far){cloud.style.visibility='hidden';for(const a of wisp)a.cancel();wisp=[]}}};
+ const shut=ms=>{puff();const N=U.uNight.value,g=wx==='clear'?sst(17,18.4,tod):0,mix=(a,b,k)=>a.map((q,i)=>lerp(q,b[i],k)),c=(d,e,n)=>`rgb(${mix(wx==='clear'?mix(d,e,g):[128,138,148],n,N).map(Math.round).join()})`;
+  cloud.style.background=`linear-gradient(${c([92,134,182],[120,132,160],[9,13,24])},${c([176,198,220],[226,178,140],[30,34,48])})`;cloud.style.visibility='visible';clearWisps();
+  const top=lerp(wx==='clear'?.92:.6,.13,N);V.shut=false;wisp=[...cloud.children].map((q,k)=>q.animate([{transform:'scale(2.6)',opacity:0},{transform:'scale(4.2)',opacity:top,offset:.4},{transform:'scale(7)',opacity:top*.8,offset:.75},{transform:'scale(11)',opacity:0}],{duration:1500,iterations:3,delay:-500*k-200,easing:'linear'}));
+  fadeTo(1,ms,()=>{V.shut=true})};
+ const open=ms=>fadeTo(0,ms,hide);
  /* how much higher the way has to be so that it clears the roofs between here and there */
  const over=(a,b)=>{let L=0;for(let i=1;i<14;i++){const k=i/14,e=ease(k),x=lerp(a.x,b.x,e),y=lerp(a.y,b.y,e),n=-lerp(a.z,b.z,e),d=Math.hypot(x,n-10),h=d<147?(b.y>30&&Math.hypot(b.x,-b.z-10)<147||a.y>30&&Math.hypot(a.x,-a.z-10)<147?0:74):hit(x,n)?hAt_(x,n):-9;if(h>-9)L=Math.max(L,(h+2.5-y)/Math.max(.3,bell_(k)))}return clamp(L,0,90)};
  /* to the bike: a curve that ends along the street, from behind and above, so that the last of the way never leads through a house. b1 is over the start, b2 behind the goal; both are raised until the curve clears the roofs */
  const b1=new V3(),b2=new V3(),bez=(o,a,b,c,d,k)=>{const j=1-k,A=j*j*j,B=3*j*j*k,C_=3*j*k*k,D_=k*k*k;return o.set(a.x*A+b.x*B+c.x*C_+d.x*D_,a.y*A+b.y*B+c.y*C_+d.y*D_,a.z*A+b.z*B+c.z*C_+d.z*D_)},
   curve=(a,g,h,dist)=>{const L=clamp(dist*.30,3,30),s=Math.min(14,4+dist*.12);b1.copy(a).lerp(g,.18);b1.y=Math.max(a.y,g.y)+L*.6;b2.set(g.x-Math.cos(h)*s,g.y+Math.min(16,3+L*.6),g.z+Math.sin(h)*s);let up=0;for(let i=1;i<20;i++){const k=i/20;bez(pe,a,b1,b2,g,k);const n=-pe.z,H=Math.hypot(pe.x,n-10)<147?74:hit(pe.x,n)?hAt_(pe.x,n):-9;if(H>-9)up=Math.max(up,(H+2.5-pe.y)/(3*k*(1-k)))}up=clamp(up,0,95);b1.y+=up;b2.y+=up};
  /* the true view back in place: for whoever asks between two pictures */
- const live=()=>{if(!V.on||V.fresh)return;if(cam.position.distanceToSquared(V.s)>1e-6){V.on=false;return}cam.position.copy(V.p);cam.quaternion.copy(V.q);V.s.copy(V.p)};
- const stop=()=>{if(V.on&&V.far){V.n++;open(200)}V.on=false};
+ const stop=(instant=false)=>{
+  if(V.on&&V.far){V.n++;if(!instant&&V.st!==2)open(200)}
+  if(instant&&fade)hide();
+  V.on=V.far=false
+ };
+ // Inside go_, setMode may already have placed the eye beside the bike.
+ // Elsewhere a new camera takes over and must release the cloud too.
+ const live=()=>{if(!V.on||V.fresh||V.in)return;if(cam.position.distanceToSquared(V.s)>1e-6)return stop();cam.position.copy(V.p);cam.quaternion.copy(V.q);V.s.copy(V.p)};
  /* f does the change itself (as it always did); the eye then follows. goal: where the body is afterwards */
- const go_=(f,o={})=>{if(!window.RIDE||V.in||SLO.full||document.hidden||Q.has('shot'))return f();if(calm()){comp.render();LIGHT.snap=()=>{};lightSnap();V.in=true;try{return f()}finally{V.in=false}}
-  p0.copy(cam.position);q0.copy(cam.quaternion);const vv=V.v||(V.v=new V3()),m0=mode,x0=bk.x,n0=bk.n;live();V.in=true;let r;try{r=f()}finally{V.in=false}
+ const go_=(f,o={})=>{
+  if(V.in)return f();
+  const skip=!window.RIDE||SLO.full||document.hidden||Q.has('shot');
+  if(skip||calm()){
+   if(!skip){comp.render();LIGHT.snap=()=>{};lightSnap()}
+   live();stop(true);V.in=true;try{return f()}finally{V.in=false}
+  }
+  pe.copy(cam.position);qe.copy(cam.quaternion);const vv=V.v||(V.v=new V3()),m0=mode,x0=bk.x,n0=bk.n;live();V.in=true;let r;try{r=f()}finally{V.in=false}
   if(!PLAY(mode)||mode==='intro'){stop();return r}
-  const g=mode==='ride'?a_.set(bk.x,bk.y+1.5,-bk.n):a_.copy(cam.position),dist=Math.hypot(g.x-p0.x,g.z-p0.z),fr=Math.hypot(dist,g.y-p0.y);/* nothing has moved (the seat was asked for before the teams are ready): then the eye stays where it is as well */if(m0===mode&&!o.small&&(mode==='ride'?Math.hypot(bk.x-x0,bk.n-n0):fr)<.4)return r;
-  if(V.on&&V.far)open(200);v0.copy(vv).clampLength(0,14);if(m0==='seat')v0.set(0,0,0);V.far=dist>130&&!o.small&&!o.glide;V.goal=[g.x,-g.z];Object.assign(V,{on:true,fresh:true,t:0,k:0,hurry:1,st:0,n:V.n+1,at:performance.now(),ready:false,lift:0,down:0});
+  // Parking or changing view at the destination can happen mid-climb.
+  // Finish the covered crossing before following that new viewpoint.
+  if(o.small&&V.on&&V.far&&V.st<2){V.fresh=true;V.hurry=4;return r}
+  const g=mode==='ride'?a_.set(bk.x,bk.y+1.5,-bk.n):a_.copy(cam.position),dist=Math.hypot(g.x-pe.x,g.z-pe.z),fr=Math.hypot(dist,g.y-pe.y);/* nothing has moved (the seat was asked for before the teams are ready): then the eye stays where it is as well */if(m0===mode&&!o.small&&(mode==='ride'?Math.hypot(bk.x-x0,bk.n-n0):fr)<.4)return r;
+  p0.copy(pe);q0.copy(qe);
+  const far=dist>130&&!o.small&&!o.glide;
+  if(!far&&V.far)stop();
+  v0.copy(vv).clampLength(0,14);if(m0==='seat')v0.set(0,0,0);V.far=far;V.goal=[g.x,-g.z];Object.assign(V,{on:true,fresh:true,t:0,k:0,hurry:1,st:0,n:V.n+1,at:performance.now(),ready:false,lift:0,down:0});
   if(V.far){V.d=.3;const n=V.n;(mode==='seat'?work(150,{})/* from a seat one sees no street */:work(900,{x:V.goal[0],n:V.goal[1]})).then(()=>{if(V.n===n)V.ready=true});wind(.20,.6,1500,1.15);shut(200)}
   else if(o.small){/* another view of the same bike: over the shoulder, not through the head */V.bz=false;V.lift=.35;V.d=o.d}
   else{const inBowl=mode==='seat'&&m0==='seat';V.bz=mode==='ride';if(V.bz){curve(p0,g,bk.a,dist);V.lift=Math.max(b1.y,b2.y)-Math.max(p0.y,g.y)}else V.lift=inBowl?Math.min(6,fr*.05):Math.max(over(p0,g),dist>25?Math.min(26,dist*.22):0);V.d=o.d||(o.glide?clamp(.8+fr/420,.9,1.8):clamp(.55+Math.sqrt(fr)*.045,.6,1.1));const dy=p0.y-g.y;V.down=inBowl?0:mode==='drone'&&m0==='ride'?.24:clamp(Math.atan2(Math.abs(dy)+V.lift*.7,dist*.5+9)*.55,0,.7);work(V.d*1000,o.glide?{x:g.x,n:-g.z}:{});wind(.13,V.d,dy>0?900:1400,dy>0?.85:1.15)}
   return r};
  const show=dt=>{const c=cam.position;if(!V.on){V.v?.copy(c).sub(was).divideScalar(Math.max(dt,.004));was.copy(c);return}
   V.p.copy(c);V.q.copy(cam.quaternion);V.fresh=false;if(!PLAY(mode)||SLO.film){stop();return}
+  const late=V.far&&V.st<2&&performance.now()-V.at>1750;
   V.t+=dt;V.rate=(V.rate||1)+((V.hurry-(V.rate||1))*(1-Math.exp(-dt*14)));V.k=Math.min(1,V.k+dt/V.d*V.rate);const e=ease(V.k);a_.copy(p0).addScaledVector(v0,Math.min(V.t,.8));
   if(!V.far){if(V.bz)bez(c,a_,b1,b2,V.p,e);else{c.lerpVectors(a_,V.p,e);c.y+=V.lift*bell_(e)}qa.slerpQuaternions(q0,V.q,ease(Math.min(1,V.k*1.12)));if(V.down)qa.multiply(qi.setFromAxisAngle(X,-V.down*bell_(e)));cam.quaternion.copy(qa);if(V.k>=1)V.on=false}
   else if(V.st===0){/* up and towards it */const dx=V.goal[0]-p0.x,dz=-V.goal[1]-p0.z,l=Math.hypot(dx,dz)||1,u=V.k*V.k;c.copy(a_);c.x+=dx/l*34*u;c.z+=dz/l*34*u;c.y+=30*(.35*V.k+.65*u);const g=hit(c.x,-c.z)?hAt_(c.x,-c.z)+2:-99;if(c.y<g)c.y=g;/* the head turns towards it, but never whips round */E.setFromQuaternion(q0,'YXZ');const h0=E.y,t=Math.atan2(-dx,-dz)-h0;E.set(-.20,h0+clamp(Math.atan2(Math.sin(t),Math.cos(t)),-1.1,1.1),0,'YXZ');qe.setFromEuler(E);cam.quaternion.copy(q0).slerp(qe,ease(V.k));
-   if(V.k>=1&&V.shut){V.st=1;V.cloud=V.t}}
+   // A slow display can spend seconds on a single step. Once the cloud
+   // covers the view, the same wall clock bounds the climb and the wait.
+   if(V.shut&&(V.k>=1||late)){V.st=1;V.cloud=V.t;V.frame=window.APP.fr||0}}
   if(V.far&&V.st>0){/* behind the goal and above it, in the way you will look */b_.set(0,0,1).applyQuaternion(V.q);b_.y=0;b_.normalize();const seat=mode==='seat';pe.copy(V.p).addScaledVector(b_,seat?0:30);pe.y+=seat?9:22;if(!seat&&hit(pe.x,-pe.z))pe.y=Math.max(pe.y,hAt_(pe.x,-pe.z)+3);qe.copy(V.q).multiply(qi.setFromAxisAngle(X,seat?-.12:-.30));
-   if(V.st===1){c.copy(pe);cam.quaternion.copy(qe);/* one picture of the goal is drawn behind the cloud before it opens */if((V.ready||performance.now()-V.at>1750)&&V.t-V.cloud>.06){V.st=2;V.k=0;V.d=.6;V.rate=1;open(280);wind(.15,.6,900,.85)}}
+   if(V.st===1){c.copy(pe);cam.quaternion.copy(qe);
+    // Several simulation steps can pass without drawing the destination.
+    if((window.APP.fr||0)!==V.frame&&(late||V.ready&&V.t-V.cloud>.06)){V.st=2;V.k=0;V.d=.6;V.rate=1;open(280);wind(.15,.6,900,.85)}}
    else{const f=1-(1-V.k)**3,k=lerp(f,V.k*V.k*(3-2*V.k),.45);c.lerpVectors(pe,V.p,k);cam.quaternion.slerpQuaternions(qe,V.q,k);if(V.k>=1)V.on=V.far=false}}
   /* you see yourself on the bike until your eyes are back in your head */if(mode==='ride'&&bk.view===0&&c.distanceTo(V.p)>.75){hands(false);lap(false)/* made for your own eyes only */}
   /* on board, the drone's arms come into the picture from below towards the end */if(mode==='drone'&&!dChase&&V.on){const k=V.far?V.st===2?V.k:0:V.k;b_.copy(DRONE.position).sub(V.p).applyQuaternion(qi.copy(V.q).invert());b_.y-=(1-sst(.55,1,k))*.45;DRONE.position.copy(b_.applyQuaternion(cam.quaternion)).add(c);DRONE.quaternion.premultiply(qi).premultiply(cam.quaternion)}
@@ -23494,11 +23710,22 @@ PRE.go('20z_launch');
    No debt is carried across a menu, a pause or a return to the tab. */
 const ROAD_TIME={
  on:!SLO.full&&!Q.has('classicclock'),intermediate:false,
- slow:0,mode:'',cost:0,extra:0,
- reset(){this.slow=0;this.mode='';this.cost=0},
- advance(dt,gap,active,run){
+ pressed:-1,slow:0,mode:'',cost:0,extra:0,
+ reset(){this.pressed=-1;this.slow=0;this.mode='';this.cost=0},
+ // With the bike at rest a single long frame can hide the entire
+ // first pedal stroke. Count only the part of it we know the player
+ // held the control, and never carry the remainder to another frame.
+ held(gap,active){
+  const stamp=this.pressed;this.pressed=-1;
+  if(stamp<0||!active||gap<=.10||mode!=='ride'||!bk.on||Math.abs(bk.v)>.10||
+     !(keys.KeyW||keys.ArrowUp||mb.go||stickOn&&padV[1]<-.2)||
+     keys.KeyQ||keys.KeyS||keys.ArrowDown||mb.back)return 0;
+  const dt=(performance.now()-stamp)*.001;
+  return dt>.10&&dt<4?Math.min(.2,gap,dt):0
+ },
+ advance(dt,gap,active,run,held=0){
   let n=1,d=Math.min(.05,dt);
-  if(!active||gap>4||!(gap>0)){
+  if(!active||gap>4&&!held||!(gap>0)){
    this.reset();run(d);return
   }
   if(this.mode!==active){this.reset();this.mode=active}
@@ -23508,14 +23735,14 @@ const ROAD_TIME={
   // A draw may have blocked the final submit. Charge only the extra
   // steps against one quarter of the last frame, keeping 75% for display.
   const before=performance.now(),budget=Math.min(250,gap*250);
-  if(this.slow>=2&&gap>.051){
+  if(held||this.slow>=2&&gap>.051){
    // A single update must not carry a moving rider an entire metre
    // through a crowd before another steering input can arrive. Constrain
    // severe stalls at cycling speed, retaining full time down to 10 Hz.
    // At a standing start allow the longer catch-up while the tyre moves
    // only centimetres. Braking distance is still integrated in 50 ms or less.
    const reach=active==='ride'&&gap>.10?Math.max(.10,.50/(Math.abs(bk.v)+.35)):.20;
-   const wanted=gap>.10?Math.min(.20,reach,gap):dt;
+   const wanted=held|| (gap>.10?Math.min(.20,reach,gap):dt);
    // Give input and the next draw priority on a CPU-bound machine.
    const limit=1+Math.floor(budget/Math.max(.5,this.cost));
    n=Math.min(4,limit,Math.ceil(wanted/.05));
@@ -23541,6 +23768,19 @@ const ROAD_TIME={
 ;(()=>{for(const e of ['visibilitychange','pagehide','blur','focus','resize'])
  addEventListener(e,()=>ROAD_TIME.reset(),true);})();
 
+// These observers never claim the input. The ride still chooses the
+// gear, controls, grip and assistance at every physics step.
+;(()=>{if(ROAD_TIME.on){
+ const pedalDown=e=>{
+  if(!e.isTrusted||e.repeat||!window.RIDE||!window.READY||mode!=='ride'||
+     !bk.on||Math.abs(bk.v)>.10||HAND.covered()||document.hidden)return;
+  if(e.type==='keydown'?!['KeyW','ArrowUp'].includes(e.code):
+    e.target!==el&&!e.target.closest?.('#pad,#padz'))return;
+  ROAD_TIME.pressed=performance.now()
+ };
+ for(const k of ['keydown','pointerdown'])addEventListener(k,pedalDown,{passive:true,capture:true})
+}})();
+
 if(performance.now()-tick.t>tick.gap)await tick.air();
 PRE.go('20z_road_time');
 /* ---------- loop ---------- */
@@ -23557,16 +23797,27 @@ window.NANS=0;const NET=(()=>{/* two places are kept: when a step begins the cam
  return(dt,k)=>{const L=K[k],p=cam.position,q=cam.quaternion,s=p.x+p.y+p.z+q.x+q.y+q.z+q.w+cam.fov+vel.x+vel.y+vel.z+yaw+pit+ty+tp_,b=bk.y===undefined||bk.n===undefined?0:bk.x+bk.n+bk.y+bk.v+bk.a;
   if(s-s===0&&b-b===0){L.n=1;L.p.copy(p);L.q.copy(q);L.f=cam.fov;on=bk.n!==undefined;if(on){S[0]=bk.x;S[1]=bk.n;S[2]=bk.y;S[3]=bk.a}return false}
   if(!L.n)return false;if(!window.NANS++)window.NAN1={mode,seat:SEAT.i,shot:cs.i,T,dt,bad:[...bad({x:p.x,y:p.y,z:p.z,turn:q.x+q.y+q.z+q.w,fov:cam.fov},'camera '),...bad(bk,'bike '),...bad(vel,'flight '),...bad({yaw,pit,ty,tp_,uPit,aPit,roll,dTurn},'')],last:L.p.toArray(),at:new Error().stack};
-  yaw=z(yaw);ty=z(ty);pit=z(pit);tp_=z(tp_);uPit=z(uPit);aPit=z(aPit);roll=z(roll);dTurn=z(dTurn);vel.set(0,0,0);/* only what is broken */const V=VIEW,w=V.p.x+V.p.y+V.p.z+V.s.x+V.s.y+V.s.z+(V.k||0)+(V.d||0)+(V.lift||0);if(w-w!==0){/* a way from or to nowhere is no way */V.on=V.far=false;V.p.copy(K[1].p);V.s.copy(K[0].p);V.v?.set(0,0,0)}const v=!k&&V.on;if(!Number.isFinite(p.x+p.y+p.z))p.copy(v?VIEW.s:L.p);if(!Number.isFinite(q.x+q.y+q.z+q.w))q.copy(L.q);if(!Number.isFinite(cam.fov)){cam.fov=L.f;cam.updateProjectionMatrix()}
+  yaw=z(yaw);ty=z(ty);pit=z(pit);tp_=z(tp_);uPit=z(uPit);aPit=z(aPit);roll=z(roll);dTurn=z(dTurn);vel.set(0,0,0);/* only what is broken */const V=VIEW,w=V.p.x+V.p.y+V.p.z+V.s.x+V.s.y+V.s.z+(V.k||0)+(V.d||0)+(V.lift||0);if(w-w!==0){/* a way from or to nowhere is no way */V.stop();V.p.copy(K[1].p);V.s.copy(K[0].p);V.v?.set(0,0,0)}const v=!k&&V.on;if(!Number.isFinite(p.x+p.y+p.z))p.copy(v?VIEW.s:L.p);if(!Number.isFinite(q.x+q.y+q.z+q.w))q.copy(L.q);if(!Number.isFinite(cam.fov)){cam.fov=L.f;cam.updateProjectionMatrix()}
   if(b-b!==0){for(const k in bk)if(typeof bk[k]==='number'&&!Number.isFinite(bk[k]))bk[k]=0;if(on)[bk.x,bk.n,bk.y,bk.a]=S;bk.v=0}return true}})();
 ;(()=>{{const f=navigate;navigate=dt=>{try{f(dt)}catch(e){if(!NET(dt,1))throw e;return}NET(dt,1)}}})();
 /* Every part of a step runs behind its own bulkhead. An error in one of them used to end the step: the bike no longer answered, the camera stood still, and the page looked frozen for good. Now that part
    misses its turn and everybody else goes on; one that fails thirty times running rests for five seconds. Each kind is said aloud once, as an error of the page, so that every test still ends with it */
 const HULL=(()=>{const N={},told=new Set();return(k,f,a,b)=>{const q=N[k]||(N[k]={n:0,till:0});if(q.till>T)return;try{f(a,b);q.n=0}catch(e){if(++q.n>=30){q.n=0;q.till=T+5}const m=k+': '+(e?.message||e);if(!told.has(m)){told.add(m);(window.HULLS||(window.HULLS=[])).push(m);if(window.reportError)reportError(e);else console.error(e)}}}})();
-function step(dt){if(!(dt>=0))return;NET(dt,0);T+=dt;U.uTime.value=T;const M=SLO.mv;HULL('trains',M.trains,T);HULL('signals',M.signals,T);HULL('cars',M.cars,dt,true);HULL('people',M.people,dt,T);HULL('life',M.life,dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=Math.floor(T*6)/280);
- HULL('light',lightStep,dt);HULL('evening',EVE.step,dt);HULL('ride',navigate,dt);SLO.film?.();/* source/pipeline/intro sets the camera here */HULL('guide',guide,dt);HULL('moments',MOM.step,dt);shadows();NET(dt,0);
+function step(dt){if(!(dt>=0))return;NET(dt,0);T+=dt;U.uTime.value=T;const M=SLO.mv;HULL('trains',M.trains,T);HULL('signals',M.signals,T);HULL('cars',M.cars,dt,true);
+ // A live descent can land in a single frame. Wait for cullTiles to
+ // refresh the frustum and occluders used by camSees for that view.
+ // On the road, keep predictions before the bike moves.
+ // Skipping the flight switches modes between renders. The eyes
+ // stay above the roofs until navigate() places them at the bars.
+ const flying=(mode==='intro'||step.cut)&&!SLO.film&&!ROAD_TIME.intermediate;
+ if(!flying)HULL('people',M.people,dt,T);
+ HULL('life',M.life,dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=Math.floor(T*6)/280);
+ HULL('light',lightStep,dt);HULL('evening',EVE.step,dt);HULL('ride',navigate,dt);
+ SLO.film?.();/* source/pipeline/intro sets the camera here */HULL('guide',guide,dt);HULL('moments',MOM.step,dt);shadows();NET(dt,0);
  if(ROAD_TIME.intermediate)return;
- HULL('tiles',cullTiles);if(carsToDraw)HULL('vehicles',fleetEnd);HULL('map',minimap);HULL('sound',audio);rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;if(FLOOR.on)HULL('floor',FLOOR.look,dt);if(MIRR.on)HULL('mirror',MIRR.look,dt)}
+ HULL('tiles',cullTiles);
+ if(flying){step.cut=false;HULL('people',M.people,dt,T)}
+ if(carsToDraw)HULL('vehicles',fleetEnd);HULL('map',minimap);HULL('sound',audio);rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;if(FLOOR.on)HULL('floor',FLOOR.look,dt);if(MIRR.on)HULL('mirror',MIRR.look,dt)}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0;
 /* Sharp comes first. Most of a frame's cost here does not depend on the resolution, so a lower one is only kept if it really made the frames quicker. */
@@ -23671,10 +23922,11 @@ function frame(now){if(HAND.lost)return;/* the old page cannot draw again: keep 
   // It need not hold the bike to one step while the rider passes it.
   const live=ROAD_TIME.on&&window.RIDE&&window.READY&&!SLO.win&&!document.hidden&&!sized&&
     !SLO.film&&!HAND.covered()&&!VIEW.on&&(mode==='ride'||mode==='walk'||mode==='drone');
+  const held=ROAD_TIME.pressed>=0?ROAD_TIME.held(raw0,live):0;
   if(!live||raw0<=.05&&!ROAD_TIME.slow){
    if(ROAD_TIME.slow)ROAD_TIME.reset();
    step(Math.min(.05,sdt))
-  }else ROAD_TIME.advance(sdt,raw0,mode,step)
+  }else ROAD_TIME.advance(sdt,raw0,mode,step,held)
  }
  const c1=performance.now();const cov=HAND.covered();let must=sized||LIGHT.on;if(cov&&LIGHT.snap){/* a light chosen on the map begins at once, without a picture to melt from, and is drawn, so that the map does not lie over the old one */const g=LIGHT.snap;LIGHT.snap=null;g();must=true}if(cov&&!must){APP.ms=[c1-c0,0]}else{comp.render();
   if(doorPic.landing&&window.RIDE)afterLanding();
@@ -23928,7 +24180,16 @@ function rideReadings(){
  box.addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)box.click()}
  });
- box.addEventListener('click',()=>{open=!open;box.setAttribute('aria-expanded',String(open));shown=0;setTimeout(()=>{try{navigator.clipboard.writeText(box.textContent).catch(()=>{})}catch{}},600)});
+ // Copy while a real tap or key still owns the clipboard permission.
+ // A timer can expire before the next frame and copy the compact meter,
+ // or lose the gesture completely in Safari.
+ box.addEventListener('click',()=>{
+  open=!open;box.setAttribute('aria-expanded',String(open));
+  const now=performance.now();
+  if(!m){m=CARD.page();mt=now}
+  printMeter(now);
+  if(open)try{navigator.clipboard?.writeText(box.textContent).catch(()=>{})}catch{}
+ });
  const gaps=[],long=[];let n0=APP.fr||0,seen=n0,tl=0,ta=0,ref=[],ms=[0,0],k=0,shown=0;
  addEventListener('visibilitychange',()=>{history.interrupt();tl=ta=0;gaps.length=0});
  const beat=t=>{requestAnimationFrame(beat);if(ta&&t-ta>1&&t-ta<60){ref.push(t-ta);if(ref.length>90)ref.shift()}ta=t;
@@ -23939,6 +24200,9 @@ function rideReadings(){
    const g=tl?t-tl:0;tl=t;if(g>0){gaps.push([t,g]);const pace=(PHONE?GOV.pace:1/60)*1000;min.n++;if(g>Math.max(34,pace*1.5)){long.push([t,g]);min.long++;min.worst=Math.max(min.worst,g)}}const m=APP.ms;if(m){ms[0]+=m[0];ms[1]+=m[1];k++;min.ms+=m[0]+m[1]}}
   if(t-min.t>=STEP){const q=CARD.page();mem.push([Math.round((t-t0)/STEP),Math.round(min.n*1e3/(t-min.t)),min.long,Math.round(min.worst),+(min.ms/Math.max(1,min.n)).toFixed(1),Math.round(min.cn?min.card/min.cn:0),Math.round((CARD.shape+CARD.pic+CARD.target)/1e6),Math.round((q.snd+q.pic+q.park+q.num)/1e6)]);if(mem.length>60)mem.shift();Object.assign(min,{t,n:0,long:0,worst:0,ms:0,card:0,cn:0});save()}
   if(t-shown<500)return;shown=t;if(GOV.card){min.card+=GOV.card;min.cn++}{const c=CARD.shape+CARD.pic+CARD.target;CARD.top=Math.max(CARD.top,c)}if(!m||t-mt>(open?4e3:15e3)){/* a look through the whole town: not often */mt=t;m=CARD.page()}while(gaps.length>1&&gaps[0][0]<t-1000)gaps.shift();while(long.length&&long[0][0]<t-60000)long.shift();
+  printMeter(t)
+ };
+ function printMeter(t){
   const s=gaps.reduce((a,g)=>a+g[1],0),r=ref.slice().sort((a,b)=>a-b)[ref.length>>1]||16.7,c=renderer.domElement,I=renderer.info,p=cam.position;
   const rate=s?gaps.length*1000/s:0,pace=rate?rate.toFixed(rate<10?2:0):'–';
   const h=history.stats();
@@ -23952,6 +24216,7 @@ function rideReadings(){
   }
   box.textContent=`${pace} fps  (screen ${(1000/r).toFixed(0)})  worst ${gaps.reduce((a,g)=>Math.max(a,g[1]),0).toFixed(0)} ms\npage ${k?(ms[0]/k).toFixed(1):'-'} + ${k?(ms[1]/k).toFixed(1):'-'} ms\n${c.width} x ${c.height}  (${(c.width*c.height/1e6).toFixed(2)} Mpx, x${renderer.getPixelRatio().toFixed(2)})\nprofile ${LITE}  step ${PHONE?GOV.lv+(GOV.slow?' (30)':GOV.idle?' (resting)':GOV.cap?' (30 by the phone)':'')+'  card ~'+GOV.card.toFixed(0)+' ms':'-'}\nlong ${long.length} in 60 s${long.length?`, worst ${long.reduce((a,g)=>Math.max(a,g[1]),0).toFixed(0)} ms`:''}\n${mode==='ride'?placeName(bk.x,bk.n):placeName(p.x,-p.z)}  ${Math.round(p.x)}, ${Math.round(-p.z)}  up ${p.y.toFixed(0)}`+(SLO.on?'\nbuilding':'');ms[0]=ms[1]=k=0;
   box.textContent+=`\nmemory  card ${MB(CARD.shape+CARD.pic+CARD.target)} MB (most ${MB(CARD.top)})  page ${MB(m.snd+m.pic+m.park+m.num)}+ MB`;
+  if(window.RIDE)box.textContent+='\nControls   '+(window.RIDE/1000).toFixed(2)+' s from navigation';
   if(h.n){
    box.textContent+='\nRide   '+h.n+' intervals   '+h.fps.toFixed(1)+' fps   p95 '+h.p95.toFixed(1)+' ms';
    box.textContent+='\nBike clock   '+h.pace.toFixed(2)+' s per real second';
@@ -24786,15 +25051,25 @@ if(SLO.due())await breathe(153058);;await(async()=>{{if(SLO.due())await breathe(
 if(SLO.due())await breathe(153070);const uFull={value:1},TEAM_={st:LITE>1?9:0,t:0,in:1,
  /* on match day they come before anyone heads there, but not in the middle of a ride: the programs for ten thousand people under a roof make the card stop for a fifth of a second, twice */
  near(see){if(mobile)return match&&(SEAT.wait!=null||see||(cam.position.length()<450&&SLO.rested()/* not at the start, 600 m away: 1.8 MB for somebody who may never go there, and the thumb is on its way */||mode!=='ride'&&cam.position.length()<600));const p=cam.position,r=Math.hypot(p.x,p.z);if(match&&SLO.calm()&&r<450||see||SEAT.wait!=null||mode==='seat')return true;if(r<390)return true;if(mode==='drone'){/* up over the rim: the stands must be full before one looks in */if(match&&r<700&&p.y+vel.y*8>45)return true;_b.copy(p).addScaledVector(vel,6);return bowlSeen(_b)}return mode==='cine'&&cs.play},
- async go(){if(SLO.due())await breathe(153073);this.st=1;/* phones need only the stands, computers need the teams too */if(SLO.due())await breathe(153073);if(!SLO.full){if(SLO.due())await breathe(153073);const ok=await Promise.all((mobile?['crowd']:['crowd','match','final']).map(f=>SLO.file('data/'+f+'.js')));if(SLO.due())await breathe(153073);if(!ok.every(Boolean)){if(SLO.due())await breathe(153073);this.missing();if(SLO.due())await breathe(153073);return}}if(SLO.due())await breathe(153073);await SLO.part(async()=>{if(SLO.due())await breathe(153073);await SLO.game();if(SLO.due())await breathe(153073);await this.wait()},BOWL);if(SLO.due())await breathe(153073);mobile?this.st=9:this.out()},
+ // Reserve the work synchronously. stage.cjs can yield before the
+ // first line of any async method. Several frames of tick() may pass
+ // before it resumes, but the pitch must only be assembled once.
+ go(){this.st=1;return this.build()},
+ async build(){/* phones need only the stands, computers need the teams too */if(SLO.due())await breathe(153077);if(!SLO.full){if(SLO.due())await breathe(153077);const ok=await Promise.all((mobile?['crowd']:['crowd','match','final']).map(f=>SLO.file('data/'+f+'.js')));if(SLO.due())await breathe(153077);if(!ok.every(Boolean)){if(SLO.due())await breathe(153077);this.missing();if(SLO.due())await breathe(153077);return}}if(SLO.due())await breathe(153077);await SLO.part(async()=>{if(SLO.due())await breathe(153077);await SLO.game();if(SLO.due())await breathe(153077);await this.wait()},BOWL);if(SLO.due())await breathe(153077);mobile?this.st=9:this.out()},
  /* computers, somebody asks for the match, or stands at its gates, while the town is still being made: it comes next, and the far town, which nobody sees from a seat, after it. Called between two files of the second part (stage.cjs),
     which owns the hooks and the time of a picture then. The dice of the files that follow fall as if nothing had come in between */
- async first(){if(SLO.due())await breathe(153076);if(SLO.full||mobile||SEAT.wait==null&&!(match&&window.RIDE&&nearGate())||this.st!==0)return;if(SLO.due())await breathe(153076);const s=_s;if(SLO.due())await breathe(153076);this.st=1;if(SLO.due())await breathe(153076);this.inl=SLO.ahead=true;if(SLO.due())await breathe(153076);try{if(SLO.due())await breathe(153076);const ok=await Promise.all(['crowd','match','final'].map(f=>SLO.file('data/'+f+'.js')));if(SLO.due())await breathe(153076);if(!ok.every(Boolean)){if(SLO.due())await breathe(153076);this.missing();if(SLO.due())await breathe(153076);return}if(SLO.due())await breathe(153076);await SLO.game();if(SLO.due())await breathe(153076);await SLO.show();if(SLO.due())await breathe(153076);this.out()}catch(e){this.fail(e)}finally{_s=s;this.inl=SLO.ahead=false}},
+ first(){
+  if(SLO.full||mobile||SEAT.wait==null&&!(match&&window.RIDE&&nearGate())||this.st!==0)return;
+  this.st=1;
+  return this.priority()
+ },
+ async priority(){if(SLO.due())await breathe(153085);const s=_s;if(SLO.due())await breathe(153085);this.inl=SLO.ahead=true;if(SLO.due())await breathe(153085);try{if(SLO.due())await breathe(153085);const ok=await Promise.all(['crowd','match','final'].map(f=>SLO.file('data/'+f+'.js')));if(SLO.due())await breathe(153085);if(!ok.every(Boolean)){if(SLO.due())await breathe(153085);this.missing();if(SLO.due())await breathe(153085);return}if(SLO.due())await breathe(153085);await SLO.game();if(SLO.due())await breathe(153085);await SLO.show();if(SLO.due())await breathe(153085);this.out()}catch(e){this.fail(e)}finally{_s=s;this.inl=SLO.ahead=false}},
  /* something broke half way: it is not begun a second time on top of the first, and nobody is left waiting for it */
  fail(e){console.error('teams',e);this.st=8;SEAT.broke=true;SLO.rush=false;if(SEAT.wait!=null){SEAT.wait=null;toast('The match can’t be shown just now.')}},
  /* phones: the teams, and all that is round the pitch, come when somebody is at the gates or has chosen to sit down. Before that not a byte of them is asked for */
  want(){return SEAT.wait!=null||match&&(nearGate()||mode==='ride'&&Math.hypot(bk.x+6,bk.n-262)<80&&SLO.rested(400))},
- async more(){if(SLO.due())await breathe(153081);this.st=3;if(SLO.due())await breathe(153081);const ok=await Promise.all(['match','final'].map(f=>SLO.file('data/'+f+'.js')));if(SLO.due())await breathe(153081);if(!ok.every(Boolean)){if(SLO.due())await breathe(153081);this.missing();if(SLO.due())await breathe(153081);this.st=9;if(SLO.due())await breathe(153081);return}if(SLO.due())await breathe(153081);await SLO.part(SLO.teams,BOWL);if(SLO.due())await breathe(153081);this.st=4},
+ more(){this.st=3;return this.players()},
+ async players(){if(SLO.due())await breathe(153091);const ok=await Promise.all(['match','final'].map(f=>SLO.file('data/'+f+'.js')));if(SLO.due())await breathe(153091);if(!ok.every(Boolean)){if(SLO.due())await breathe(153091);this.missing();if(SLO.due())await breathe(153091);this.st=9;if(SLO.due())await breathe(153091);return}if(SLO.due())await breathe(153091);await SLO.part(SLO.teams,BOWL);if(SLO.due())await breathe(153091);this.st=4},
  /* phones: the first sight of the ground from the television place stopped the picture for half a second: every picture and shape in it went to the card at once. So a few of them at a time are drawn small
     and unseen, from that place, into a target of the same kind as the real one, while the rider still stands at the gate. Layer 9 is this and nothing else. A step a picture, called by tick: it waits for nothing that could fail to come back */
  look(){const now=performance.now(),w=this.w||(this.w={t:now,n:0,L:null,on:[]}),asked=SEAT.wait!=null,late=now-w.t>(asked?1500:4000)/* a slow phone sees the rest when it gets there */;
@@ -24807,9 +25082,9 @@ if(SLO.due())await breathe(153070);const uFull={value:1},TEAM_={st:LITE>1?9:0,t:
  /* The player can ask again at once. Automatic attempts still wait twenty seconds. */
  missing(){this.st=0;this.t=-20;SLO.rush=false;if(SEAT.wait!=null){SEAT.wait=null;toast('The match didn’t load. Try the gate again.')}},
  // the stands fill first, and gently if they are being looked at
- async full(){if(SLO.due())await breathe(153094);await this.wait();if(SLO.due())await breathe(153094);if(!SLO.full&&bowlSeen())uFull.value=0;if(SLO.due())await breathe(153094);return SLO.show()},
+ async full(){if(SLO.due())await breathe(153104);await this.wait();if(SLO.due())await breathe(153104);if(!SLO.full&&bowlSeen())uFull.value=0;if(SLO.due())await breathe(153104);return SLO.show()},
  // built, but its programs wait until the rider stands still, something else is on the screen, or the ground is close (computers: on phones the places ahead come first and must not wait behind this)
- async wait(){if(SLO.due())await breathe(153096);if(mobile||SLO.full||this.inl/* the rest of the town stands behind this one: it may not stop here */)return;if(SLO.due())await breathe(153096);for(const p=cam.position;!SLO.calm()&&SEAT.wait==null&&!bowlSeen()&&Math.hypot(p.x,p.z)>(mode==='drone'?330:210);){if(SLO.due())await breathe(153096);await frames(1)}},
+ async wait(){if(SLO.due())await breathe(153106);if(mobile||SLO.full||this.inl/* the rest of the town stands behind this one: it may not stop here */)return;if(SLO.due())await breathe(153106);for(const p=cam.position;!SLO.calm()&&SEAT.wait==null&&!bowlSeen()&&Math.hypot(p.x,p.z)>(mode==='drone'?330:210);){if(SLO.due())await breathe(153106);await frames(1)}},
  out(){this.st=2;SLO.rush=false;if(!SLO.full){const t=performance.now();for(const q of BOWL.children)LEAN.q.push({q,t})}/* a little at a time, not the whole town in one frame */MX.step=MX.step_;MATCH.ready=SEAT.ok=true;/* if the pitch is being looked at, the players walk out of the tunnel and nobody appears out of the air */if(!SLO.full&&bowlSeen()&&SEAT.wait==null){MX.walk=true;this.in=0}if(mobile)this.cut=SEAT.wait!=null?5:14;/* a phone first gives the teams a few pictures' time, see tick */else this.sit()},
  sit(){SEAT.checkWait?.();if(SEAT.wait!=null){const i=SEAT.wait;SEAT.wait=null;if(mode!=='seat')i===WAYIN.HOME||mobile?SEAT.enter():goSeat(i)}},
  tick(dt,see){const asked=SEAT.wait!=null;SLO.rush=asked;if(asked){/* never a dead end: after a while the wish is let go, what is being made goes on */if((this.w8=(this.w8||0)+dt)>25){this.w8=0;SEAT.wait=null;toast('The match is still loading. Try again shortly.')}}else this.w8=0;if(this.st===8)return;/* the second part is made and waits for its last programs: the time is free */if(asked&&SLO.tail&&this.st===0&&!mobile)this.run=this.first();
@@ -24821,8 +25096,8 @@ if(SLO.due())await breathe(153070);const uFull={value:1},TEAM_={st:LITE>1?9:0,t:
 function bowlStep(dt,T){const day=match,see=bowlSeen();BOWLT.near?.(cam.position,see,mobile&&LITE<2&&(TEAM_.st===3||TEAM_.st===4||TEAM_.st===2&&(mode==='seat'||TEAM_.want())));MATCH.seen=day&&see;BOWL.visible=see;if(BOWL.userData.old)BOWL.userData.old.visible=!see;for(const o of BOWL.children)if(o.userData.day)o.visible=!!day;
  const N=U.uNight.value;uFlood.value=day?lerp(.15,.48,N):N*.02;uBrd.value=day?lerp(1.25,.60,N):0;if(see)STG.seats(tvOn()?STG.none:cam.position);/* from the camera over the pitch no seat is near */STG.rib(!!day);STG.layer(roofIn.under(cam.position));if(day){STG.lamp.color.setScalar(lerp(5,9,N)/renderer.toneMappingExposure);STG.gl.value=lerp(.35,1.0,N)/renderer.toneMappingExposure}else STG.scr?.(0);
  TEAM_.tick(dt,see);MX.step?.(dt,T,!!day,see)}
-if(SLO.due())await breathe(153108);;await(async()=>{{if(SLO.due())await breathe(153108);const f=movePeople;if(SLO.due())await breathe(153108);movePeople=(dt,T)=>{f(dt,T);bowlStep(dt,T)};if(SLO.due())await breathe(153108);if(!SLO.full){if(SLO.due())await breathe(153108);const g=SLO.mv.people;if(SLO.due())await breathe(153108);SLO.mv.people=(dt,T)=>{g(dt,T);bowlStep(dt,T)}}}})();
-if(SLO.due())await breathe(153109);STG.none=new V3(1e5,0,0);if(SLO.due())await breathe(153109);APP.teams=TEAM_;
+if(SLO.due())await breathe(153118);;await(async()=>{{if(SLO.due())await breathe(153118);const f=movePeople;if(SLO.due())await breathe(153118);movePeople=(dt,T)=>{f(dt,T);bowlStep(dt,T)};if(SLO.due())await breathe(153118);if(!SLO.full){if(SLO.due())await breathe(153118);const g=SLO.mv.people;if(SLO.due())await breathe(153118);SLO.mv.people=(dt,T)=>{g(dt,T);bowlStep(dt,T)}}}})();
+if(SLO.due())await breathe(153119);STG.none=new V3(1e5,0,0);if(SLO.due())await breathe(153119);APP.teams=TEAM_;
 
 poolAll();SLO.show();
 SLO.made++;
@@ -24954,46 +25229,71 @@ if(SLO.due())await breathe(155004);;await(async()=>{{if(SLO.due())await breathe(
  if(SLO.due())await breathe(155008);const fade=(to,ms)=>{const from=getComputedStyle(dark).opacity;a?.cancel();dark.style.opacity=to;a=dark.animate([{opacity:from},{opacity:to}],{duration:ms,easing:'ease-in-out'})},end=()=>{W.on=false;W.k=1;document.body.classList.remove('dark');fade(0,200)};if(SLO.due())await breathe(155008);W.fade=fade;
  /* The street stays for as long as there is anything to wait for: the teams, programs still being made. The dark covers the change alone, a few pictures. It used to come first, and a phone stood black for a second and a half */
  if(SLO.due())await breathe(155010);let due=false;if(SLO.due())await breathe(155010);const words=()=>{$('#head').classList.remove('show');$('#toast').classList.remove('show')};if(SLO.due())await breathe(155010);W.pend=0;
- if(SLO.due())await breathe(155011);SEAT.enter=async()=>{if(SLO.due())await breathe(155011);if(W.on||due||mode==='seat')return;if(SLO.due())await breathe(155011);if(SLO.full||calm()||document.hidden){if(SLO.due())await breathe(155011);goSeat(mobile?TVP:W.HOME);if(SLO.due())await breathe(155011);return}if(SLO.due())await breathe(155011);if(!SEAT.ok){if(SLO.due())await breathe(155011);$('#head').classList.remove('show');if(SLO.due())await breathe(155011);goSeat(mobile?TVP:W.HOME);if(SLO.due())await breathe(155011);return}
-  if(SLO.due())await breathe(155012);if(ZONE.busy||PRE.todo.length||SLO.inn||!SLO.ready()){if(SLO.due())await breathe(155012);const m=mode,x=bk.x,n=bk.n;if(SLO.due())await breathe(155012);due=true;if(SLO.due())await breathe(155012);toast('The teams are coming out…');if(SLO.due())await breathe(155012);await Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]);if(SLO.due())await breathe(155012);due=false;if(SLO.due())await breathe(155012);if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return}
-  if(SLO.due())await breathe(155013);words();if(SLO.due())await breathe(155013);document.body.classList.add('dark');if(SLO.due())await breathe(155013);W.on=true;if(SLO.due())await breathe(155013);W.t=-1;if(SLO.due())await breathe(155013);W.f=W.k=0;if(SLO.due())await breathe(155013);W.fast=false;if(SLO.due())await breathe(155013);rate=1;if(SLO.due())await breathe(155013);said=false;if(SLO.due())await breathe(155013);fade(1,170);if(SLO.due())await breathe(155013);setTimeout(()=>{if(!W.on)return;VIEW.stop();SEAT.walk=true;try{goSeat(W.HOME)}finally{SEAT.walk=false}if(mode!=='seat')return end();
-   /* until the way has been drawn once (seatStep), and never longer than a second */const t0=performance.now(),light=()=>{if(!W.on)return;if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);W.t=0;document.body.classList.remove('dark');fade(0,800)};light()},180)};
- if(SLO.due())await breathe(155015);const yw=(x,n)=>Math.atan2(-x,n),yIn=yw(ux,un),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
- if(SLO.due())await breathe(155016);{if(SLO.due())await breathe(155016);const f=seatStep;if(SLO.due())await breathe(155016);seatStep=dt=>{if(!W.on)return f(dt);if(SEAT.i!==W.HOME){end();return f(dt)}
-  if(W.t>=0)W.t+=dt*(rate+=((W.fast?3:1)-rate)*(1-Math.exp(-dt*5)));/* in the dark the card draws the way once from its end and its middle, so that nothing is new to it when it gets light */const up=innerWidth<innerHeight,k=W.t<0?[1,1,.6,.6,.3][W.f=(W.f|0)+1]??0:clamp(W.t/W.D,0,1),q=clamp((k-.78)/.22,0,1),e=(k<.78?k:.78+.22*(q-q*q/2))/.89/* a steady walk that comes to rest */,s=s0+L*e,l=[H.look[0]-H.eye[0],H.look[1]-H.eye[1],H.look[2]-H.eye[2]],go=1-sst(.78,1,k);W.k=W.t<0?0:k;
+ // The walk through the tunnel is a camera move. A slow display may
+ // draw only one frame a second, turning 5.4 seconds into two minutes.
+ // Keep the existing camera path and hurry control. After two slow
+ // intervals let the camera catch up, always showing at least 18 views
+ // at normal walking speed. The match and the bike keep their own clock.
+ if(SLO.due())await breathe(155016);const arrival={
+  reset(){this.last=null;this.slow=false},
+  tick(dt){
+   if(SLO.full||document.hidden||HAND.covered()||!(dt>0)){
+    this.reset();return dt
+   }
+   const now=performance.now(),gap=(now-(this.last??now))*.001;
+   this.last=now;
+   const slow=gap>.052&&gap<4;
+   const elapsed=slow&&this.slow?Math.max(dt,Math.min(.30,gap)):dt;
+   this.slow=slow;
+   return elapsed
+  }
+ };
+ if(SLO.due())await breathe(155030);document.addEventListener('visibilitychange',()=>arrival.reset());
+ if(SLO.due())await breathe(155031);SEAT.enter=async()=>{if(SLO.due())await breathe(155031);if(W.on||due||mode==='seat')return;if(SLO.due())await breathe(155031);if(SLO.full||calm()||document.hidden){if(SLO.due())await breathe(155031);goSeat(mobile?TVP:W.HOME);if(SLO.due())await breathe(155031);return}if(SLO.due())await breathe(155031);if(!SEAT.ok){if(SLO.due())await breathe(155031);$('#head').classList.remove('show');if(SLO.due())await breathe(155031);goSeat(mobile?TVP:W.HOME);if(SLO.due())await breathe(155031);return}
+  if(SLO.due())await breathe(155032);if(ZONE.busy||PRE.todo.length||SLO.inn||!SLO.ready()){if(SLO.due())await breathe(155032);const m=mode,x=bk.x,n=bk.n;if(SLO.due())await breathe(155032);due=true;if(SLO.due())await breathe(155032);toast('The teams are coming out…');if(SLO.due())await breathe(155032);await Promise.race([SLO.window(150,{}),new Promise(r=>setTimeout(r,1500))]);if(SLO.due())await breathe(155032);due=false;if(SLO.due())await breathe(155032);if(mode!==m||W.on||m==='ride'&&Math.hypot(bk.x-x,bk.n-n)>12)return}
+  if(SLO.due())await breathe(155033);words();if(SLO.due())await breathe(155033);document.body.classList.add('dark');if(SLO.due())await breathe(155033);W.on=true;if(SLO.due())await breathe(155033);W.t=-1;if(SLO.due())await breathe(155033);W.f=W.k=0;if(SLO.due())await breathe(155033);W.fast=false;if(SLO.due())await breathe(155033);rate=1;if(SLO.due())await breathe(155033);said=false;if(SLO.due())await breathe(155033);fade(1,170);if(SLO.due())await breathe(155033);setTimeout(()=>{if(!W.on)return;VIEW.stop();SEAT.walk=true;try{goSeat(W.HOME)}finally{SEAT.walk=false}if(mode!=='seat')return end();
+   /* until the way has been drawn once (seatStep), and never longer than a second */const t0=performance.now(),light=()=>{if(!W.on)return;if(W.f<6&&performance.now()-t0<1000)return setTimeout(light,12);arrival.reset();W.t=0;document.body.classList.remove('dark');fade(0,800)};light()},180)};
+ if(SLO.due())await breathe(155035);const yw=(x,n)=>Math.atan2(-x,n),yIn=yw(ux,un),turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+ if(SLO.due())await breathe(155036);{if(SLO.due())await breathe(155036);const f=seatStep;if(SLO.due())await breathe(155036);seatStep=dt=>{if(!W.on)return f(dt);if(SEAT.i!==W.HOME){end();return f(dt)}
+  if(W.t>=0){
+   const elapsed=arrival.tick(dt);
+   rate+=((W.fast?3:1)-rate)*(1-Math.exp(-elapsed*5));
+   W.t+=Math.min(.45,elapsed*rate)
+  }
+  /* in the dark the card draws the way once from its end and its middle, so that nothing is new to it when it gets light */const up=innerWidth<innerHeight,k=W.t<0?[1,1,.6,.6,.3][W.f=(W.f|0)+1]??0:clamp(W.t/W.D,0,1),q=clamp((k-.78)/.22,0,1),e=(k<.78?k:.78+.22*(q-q*q/2))/.89/* a steady walk that comes to rest */,s=s0+L*e,l=[H.look[0]-H.eye[0],H.look[1]-H.eye[1],H.look[2]-H.eye[2]],go=1-sst(.78,1,k);W.k=W.t<0?0:k;
   /* the eyes: straight ahead in the passage, up to the roof as it opens, then down to the play */
   ty=yaw=turn(yIn,yw(l[0],l[2]),sst(.52,.99,k));const p1=Math.atan2(l[1],Math.hypot(l[0],l[2]));tp_=pit=lerp(.015,p1+(up?.09:0),sst(.6,1,k))+.13*sst(.34,.62,k)*(1-sst(.6,1,k));
   cam.position.set(m[0]+ux*s,m[1]+1.62-.022*(1-Math.cos(s*Math.PI*2/.74))*go,-(m[2]+un*s));cam.rotation.set(pit,yaw,Math.sin(s*Math.PI/.74)*.0035*go,'YXZ');const v=lerp(up?82:66,up?74:56,sst(.35,1,k));if(Math.abs(cam.fov-v)>.01){cam.fov=v;cam.updateProjectionMatrix()}
   if(W.t<0)return;if(k>.86&&!said){said=true;if(!mobile)SEAT.say?.()}if(k>=1){W.on=false;dLook=T;/* a phone is too small to follow the play from here: a moment to look round, then up to the television place */if(mobile)setTimeout(()=>{if(mode!=='seat'||SEAT.i!==W.HOME)return;fade(1,200);setTimeout(()=>{if(mode==='seat'&&SEAT.i===W.HOME){SEAT.walk=2;try{goSeat(TVP)}finally{SEAT.walk=false}SEAT.say()}fade(0,380)},230)},1700)}}}
- if(SLO.due())await breathe(155022);{if(SLO.due())await breathe(155022);const f=leaveSeat;if(SLO.due())await breathe(155022);leaveSeat=q=>{document.body.classList.remove('dark');W.on=false;W.fast=false;fade(0,120);return f(q)}}
- if(SLO.due())await breathe(155023);for(const k of['keydown','pointerdown']){if(SLO.due())await breathe(155023);addEventListener(k,e=>{if(W.on&&W.t>=0&&!e.repeat)W.fast=true},{passive:true,capture:true});}if(SLO.due())await breathe(155023);for(const k of['keyup','pointerup']){if(SLO.due())await breathe(155023);addEventListener(k,()=>{W.fast=false},{passive:true,capture:true})}}})();
+ if(SLO.due())await breathe(155047);{if(SLO.due())await breathe(155047);const f=leaveSeat;if(SLO.due())await breathe(155047);leaveSeat=q=>{document.body.classList.remove('dark');W.on=false;W.fast=false;fade(0,120);return f(q)}}
+ if(SLO.due())await breathe(155048);for(const k of['keydown','pointerdown']){if(SLO.due())await breathe(155048);addEventListener(k,e=>{if(W.on&&W.t>=0&&!e.repeat)W.fast=true},{passive:true,capture:true});}if(SLO.due())await breathe(155048);for(const k of['keyup','pointerup']){if(SLO.due())await breathe(155048);addEventListener(k,()=>{W.fast=false},{passive:true,capture:true})}}})();
 /* the five places, on show when one sits down or changes, so that nobody has to guess the keys */
-if(SLO.due())await breathe(155025);;await(async()=>{if(!mobile){if(SLO.due())await breathe(155025);const o=document.createElement('div');if(SLO.due())await breathe(155025);o.id='seats';if(SLO.due())await breathe(155025);o.className='panel seg';if(SLO.due())await breathe(155025);o.setAttribute('role','group');if(SLO.due())await breathe(155025);o.setAttribute('aria-label','Seats');if(SLO.due())await breathe(155025);const st=document.createElement('style');if(SLO.due())await breathe(155025);st.textContent=`#seats{left:0;right:0;margin:0 auto;width:max-content;bottom:var(--b);transform:translateY(14px);display:flex;gap:1px;padding:4px;z-index:5;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s var(--e),visibility 0s .5s}#seats.show{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--e)}#seats button{display:flex;align-items:center;gap:7px;padding:0 15px 1px 13px;font-size:15.5px;flex:none}#seats kbd{min-width:0;padding:0;background:none;box-shadow:none;font-weight:500;opacity:.5}@media(max-width:1180px){#seats kbd{display:none}}@media(max-width:900px){#seats{display:none}}`;if(SLO.due())await breathe(155025);document.head.append(st);
- if(SLO.due())await breathe(155026);['Pitchside','Behind the goal','Lower tier','Upper tier','TV camera'].forEach((n,j)=>{const i=SEAT.L[j],b=document.createElement('button'),k=document.createElement('kbd');k.textContent=j+1;b.append(k,n);b.onclick=()=>{goSeat(i);el.focus();capture()};o.append(b)});if(SLO.due())await breathe(155026);document.body.append(o);
- if(SLO.due())await breathe(155027);let till=0,was=-2;if(SLO.due())await breathe(155027);setInterval(()=>{const on=mode==='seat'&&!WAYIN.on&&!REC.play&&$('#map').hidden,i=on?SEAT.i:-1,now=performance.now();if(i!==was){if(on){till=now+(was<0?9000:3500);o.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',SEAT.L[j]===i))}was=i}o.classList.toggle('show',on&&(now<till||!locked()&&!noLock))},100)}})();
+if(SLO.due())await breathe(155050);;await(async()=>{if(!mobile){if(SLO.due())await breathe(155050);const o=document.createElement('div');if(SLO.due())await breathe(155050);o.id='seats';if(SLO.due())await breathe(155050);o.className='panel seg';if(SLO.due())await breathe(155050);o.setAttribute('role','group');if(SLO.due())await breathe(155050);o.setAttribute('aria-label','Seats');if(SLO.due())await breathe(155050);const st=document.createElement('style');if(SLO.due())await breathe(155050);st.textContent=`#seats{left:0;right:0;margin:0 auto;width:max-content;bottom:var(--b);transform:translateY(14px);display:flex;gap:1px;padding:4px;z-index:5;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s var(--e),visibility 0s .5s}#seats.show{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--e)}#seats button{display:flex;align-items:center;gap:7px;padding:0 15px 1px 13px;font-size:15.5px;flex:none}#seats kbd{min-width:0;padding:0;background:none;box-shadow:none;font-weight:500;opacity:.5}@media(max-width:1180px){#seats kbd{display:none}}@media(max-width:900px){#seats{display:none}}`;if(SLO.due())await breathe(155050);document.head.append(st);
+ if(SLO.due())await breathe(155051);['Pitchside','Behind the goal','Lower tier','Upper tier','TV camera'].forEach((n,j)=>{const i=SEAT.L[j],b=document.createElement('button'),k=document.createElement('kbd');k.textContent=j+1;b.append(k,n);b.onclick=()=>{goSeat(i);el.focus();capture()};o.append(b)});if(SLO.due())await breathe(155051);document.body.append(o);
+ if(SLO.due())await breathe(155052);let till=0,was=-2;if(SLO.due())await breathe(155052);setInterval(()=>{const on=mode==='seat'&&!WAYIN.on&&!REC.play&&$('#map').hidden,i=on?SEAT.i:-1,now=performance.now();if(i!==was){if(on){till=now+(was<0?9000:3500);o.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',SEAT.L[j]===i))}was=i}o.classList.toggle('show',on&&(now<till||!locked()&&!noLock))},100)}})();
 /* ---------- the moments ----------
    The final takes as long as it took. Whoever has a minute only is taken to a quarter of a minute before the goal, then to the shot against the post, to the last whistle, and back to the kick-off: one button, and what it
    says is what comes. All of it happens at the west end in front of the lower rows, so one sees it from there, on a phone too. The change itself lies in the dark */
 function toEvening(){tod=19.2;wx='clear';setSky(true);const x=stepMid(-5);mount(x,SN1-3,Math.PI/2,ST1);setMode('ride');mount(x,SN1-3,Math.PI/2,ST1);REST.sit();REST.k=1;setTimeout(()=>{if(REST.on)toast(touch?'Tap to ride on':'Press W to ride on')},9e3)}
-if(SLO.due())await breathe(155032);;await(async()=>{{if(SLO.due())await breathe(155032);const K2=3660,W=WAYIN,L=[{t:4248,s:2,n:'See the goal',hot:1},{t:5049,s:2,n:'Off the post'},{t:5691,s:2,n:'The final whistle'},{t:0,s:3,n:'From the kick-off'},/* and when it is over: out of the ground, down on the top step, and the evening comes */{n:'Out into the evening',hot:1,go(){out=true;leaveSeat(true);toEvening()}}],
- st=document.createElement('style');if(SLO.due())await breathe(155033);st.textContent=`#next,#eve{position:fixed;right:var(--r);bottom:calc(var(--b) + 68px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#next.show,#eve.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#next button,#eve button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#next kbd,#eve kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#next:has(kbd) button,#eve:has(kbd) button{padding-left:10px}#next .hot kbd{background:rgba(27,22,8,.16)}@media(hover:none){#next,#eve{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#next.show,#eve.show{transform:none}}#again{position:fixed;right:var(--r);bottom:calc(var(--b) + 134px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#again.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#again button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#again kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#again:has(kbd) button{padding-left:10px}@media(hover:none){#again{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#again.show{transform:none}}`;if(SLO.due())await breathe(155033);document.head.append(st);
- if(SLO.due())await breathe(155034);const o=document.createElement('div'),b=document.createElement('button');if(SLO.due())await breathe(155034);o.id='next';if(SLO.due())await breathe(155034);o.className='panel';if(SLO.due())await breathe(155034);o.append(b);if(SLO.due())await breathe(155034);document.body.append(o);if(SLO.due())await breathe(155034);let rest=0,shown=-1,gone=0,goals=0,ph='',out=false;
- if(SLO.due())await breathe(155035);const what=()=>{const S=MSIM.S;return S.phase==='ft'?out?3:4:S.half===2&&S.clk>5690?-1:S.half===2&&S.clk>5049?2:S.score[1]?1:S.half===2&&S.clk>4244?-1:0},
+if(SLO.due())await breathe(155057);;await(async()=>{{if(SLO.due())await breathe(155057);const K2=3660,W=WAYIN,L=[{t:4248,s:2,n:'See the goal',hot:1},{t:5049,s:2,n:'Off the post'},{t:5691,s:2,n:'The final whistle'},{t:0,s:3,n:'From the kick-off'},/* and when it is over: out of the ground, down on the top step, and the evening comes */{n:'Out into the evening',hot:1,go(){out=true;leaveSeat(true);toEvening()}}],
+ st=document.createElement('style');if(SLO.due())await breathe(155058);st.textContent=`#next,#eve{position:fixed;right:var(--r);bottom:calc(var(--b) + 68px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#next.show,#eve.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#next button,#eve button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#next kbd,#eve kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#next:has(kbd) button,#eve:has(kbd) button{padding-left:10px}#next .hot kbd{background:rgba(27,22,8,.16)}@media(hover:none){#next,#eve{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#next.show,#eve.show{transform:none}}#again{position:fixed;right:var(--r);bottom:calc(var(--b) + 134px);display:flex;padding:5px;z-index:6;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .5s var(--e),visibility 0s .4s}#again.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--e)}#again button{min-height:48px;padding:0 24px 1px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}#again kbd{font-size:14px;padding:8px 12px 9px;border-radius:99px}#again:has(kbd) button{padding-left:10px}@media(hover:none){#again{right:0;left:0;margin:0 auto;width:max-content;transform:translateY(8px)}#again.show{transform:none}}`;if(SLO.due())await breathe(155058);document.head.append(st);
+ if(SLO.due())await breathe(155059);const o=document.createElement('div'),b=document.createElement('button');if(SLO.due())await breathe(155059);o.id='next';if(SLO.due())await breathe(155059);o.className='panel';if(SLO.due())await breathe(155059);o.append(b);if(SLO.due())await breathe(155059);document.body.append(o);if(SLO.due())await breathe(155059);let rest=0,shown=-1,gone=0,goals=0,ph='',out=false;
+ if(SLO.due())await breathe(155060);const what=()=>{const S=MSIM.S;return S.phase==='ft'?out?3:4:S.half===2&&S.clk>5690?-1:S.half===2&&S.clk>5049?2:S.score[1]?1:S.half===2&&S.clk>4244?-1:0},
   jump_=()=>{const i=shown;if(i<0||mode!=='seat'||W.on||gone)return;const m=L[i];gone=1;W.fade(1,220);$('#head').classList.remove('show');$('#toast').classList.remove('show');document.body.classList.add('dark');audioOn();setTimeout(()=>{if(mode==='seat'&&m.go)m.go();else if(mode==='seat'){MSIM.real.seek(m.t&&K2+m.t-2700);const s=mobile&&!m.t?TVP:m.s;if(SEAT.i!==s){SEAT.walk=2;try{goSeat(s)}finally{SEAT.walk=false}}else SEAT.at=T;WATCH.tv=false/* the television place begins where the ball is */;dLook=-99;if(mobile||m.t)WATCH.gaze(1);rest=performance.now()+(m.t===5049?20e3:5e3)}gone=0;setTimeout(()=>{document.body.classList.remove('dark');W.fade(0,520)},90)},250)};
  /* the goal once more, from the television place, and back to where one sat */
- if(SLO.due())await breathe(155038);const o2=o.cloneNode(false),b2=document.createElement('button');if(SLO.due())await breathe(155038);o2.id='again';if(SLO.due())await breathe(155038);o2.append(b2);if(SLO.due())await breathe(155038);if(!touch){if(SLO.due())await breathe(155038);const k=document.createElement('kbd');if(SLO.due())await breathe(155038);k.textContent='R';if(SLO.due())await breathe(155038);b2.append(k)}if(SLO.due())await breathe(155038);b2.append('See it again');if(SLO.due())await breathe(155038);document.body.append(o2);
- if(SLO.due())await breathe(155039);const again=()=>{if(gone||W.on||mode!=='seat'||!REC.has())return;gone=1;const seat=SEAT.i,dark=v=>{document.body.classList.toggle('dark',!!v);W.fade(v,v?220:420)},go=i=>{SEAT.walk=2;try{goSeat(i)}finally{SEAT.walk=false}WATCH.tv=false};dark(1);setTimeout(()=>{if(mode!=='seat'){gone=0;dark(0);return}go(TVP);REC.start(()=>{if(mode!=='seat'){gone=0;return}if(SEAT.i!==TVP){gone=0;return}dark(1);setTimeout(()=>{if(mode==='seat'){go(seat);SEAT.at=T-5;dLook=-99;if(seat!==TVP)WATCH.gaze(1);rest=performance.now()+1500}gone=0;setTimeout(()=>dark(0),90)},240)});setTimeout(()=>dark(0),90)},250)};
- if(SLO.due())await breathe(155040);b2.onclick=()=>{again();el.focus();if(!mobile)capture()};if(SLO.due())await breathe(155040);addEventListener('keydown',e=>{if(e.code==='KeyR'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&o2.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();again()}},true);
- if(SLO.due())await breathe(155041);setInterval(()=>{const s=window.MSIM?.S;o2.classList.toggle('show',mode==='seat'&&!gone&&!W.on&&$('#map').hidden&&!document.body.classList.contains('clean')&&REC.has()&&s.half===2&&s.T-REC.goal>8.5&&s.T-REC.goal<44)},200);
+ if(SLO.due())await breathe(155063);const o2=o.cloneNode(false),b2=document.createElement('button');if(SLO.due())await breathe(155063);o2.id='again';if(SLO.due())await breathe(155063);o2.append(b2);if(SLO.due())await breathe(155063);if(!touch){if(SLO.due())await breathe(155063);const k=document.createElement('kbd');if(SLO.due())await breathe(155063);k.textContent='R';if(SLO.due())await breathe(155063);b2.append(k)}if(SLO.due())await breathe(155063);b2.append('See it again');if(SLO.due())await breathe(155063);document.body.append(o2);
+ if(SLO.due())await breathe(155064);const again=()=>{if(gone||W.on||mode!=='seat'||!REC.has())return;gone=1;const seat=SEAT.i,dark=v=>{document.body.classList.toggle('dark',!!v);W.fade(v,v?220:420)},go=i=>{SEAT.walk=2;try{goSeat(i)}finally{SEAT.walk=false}WATCH.tv=false};dark(1);setTimeout(()=>{if(mode!=='seat'){gone=0;dark(0);return}go(TVP);REC.start(()=>{if(mode!=='seat'){gone=0;return}if(SEAT.i!==TVP){gone=0;return}dark(1);setTimeout(()=>{if(mode==='seat'){go(seat);SEAT.at=T-5;dLook=-99;if(seat!==TVP)WATCH.gaze(1);rest=performance.now()+1500}gone=0;setTimeout(()=>dark(0),90)},240)});setTimeout(()=>dark(0),90)},250)};
+ if(SLO.due())await breathe(155065);b2.onclick=()=>{again();el.focus();if(!mobile)capture()};if(SLO.due())await breathe(155065);addEventListener('keydown',e=>{if(e.code==='KeyR'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&o2.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();again()}},true);
+ if(SLO.due())await breathe(155066);setInterval(()=>{const s=window.MSIM?.S;o2.classList.toggle('show',mode==='seat'&&!gone&&!W.on&&$('#map').hidden&&!document.body.classList.contains('clean')&&REC.has()&&s.half===2&&s.T-REC.goal>8.5&&s.T-REC.goal<44)},200);
  /* all twelve places seen: the round ends on the top step, with the evening coming down over Olympic Way. Offered for half a minute, when the last place has said its line */
- if(SLO.due())await breathe(155043);const o3=o.cloneNode(false),b3=document.createElement('button');if(SLO.due())await breathe(155043);o3.id='eve';if(SLO.due())await breathe(155043);b3.className='hot';if(SLO.due())await breathe(155043);o3.append(b3);if(SLO.due())await breathe(155043);if(!touch){if(SLO.due())await breathe(155043);const k=document.createElement('kbd');if(SLO.due())await breathe(155043);k.textContent='Enter';if(SLO.due())await breathe(155043);b3.append(k)}if(SLO.due())await breathe(155043);b3.append('Watch the evening');if(SLO.due())await breathe(155043);document.body.append(o3);if(SLO.due())await breathe(155043);let till=0;
- if(SLO.due())await breathe(155044);const eve=()=>{if(!till)return;till=0;o3.classList.remove('show');W.fade(1,300);setTimeout(()=>{if(mode==='drone')setMode('ride');toEvening();setTimeout(()=>W.fade(0,900),90)},320)};
- if(SLO.due())await breathe(155045);{if(SLO.due())await breathe(155045);const f=MOM.found;if(SLO.due())await breathe(155045);MOM.found=n=>{f(n);if(found.size===FIND.length)till=performance.now()+38e3}}
- if(SLO.due())await breathe(155046);b3.onclick=()=>{eve();el.focus()};if(SLO.due())await breathe(155046);addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&o3.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();eve()}},true);
- if(SLO.due())await breathe(155047);setInterval(()=>{const t=performance.now();if(till&&t>till)till=0;o3.classList.toggle('show',till>0&&t>till-31e3&&(mode==='ride'||mode==='drone')&&!REST.on&&$('#map').hidden&&!document.body.classList.contains('clean'))},250);
- if(SLO.due())await breathe(155048);b.onclick=()=>{jump_();el.focus();if(!mobile)capture()};
- if(SLO.due())await breathe(155049);addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();jump_()}},true);
- if(SLO.due())await breathe(155050);setInterval(()=>{const g=window.MSIM?.S.score[1]|0;if(g>goals&&mode==='seat')rest=performance.now()+11e3/* a goal is enjoyed first */;goals=g;const f=window.MSIM?.S.phase;if(f!==ph){if(f==='ft'&&ph&&mode==='seat')rest=performance.now()+1e4;ph=f}const on=mode==='seat'&&!W.on&&!gone&&!!window.MSIM&&MATCH.ready&&match&&$('#map').hidden&&performance.now()>rest&&!document.body.classList.contains('clean'),i=on?what():-1;if(i>=0&&i!==shown){b.textContent='';if(!touch){const k=document.createElement('kbd');k.textContent='Space';b.append(k)}b.append(L[i].n);b.classList.toggle('hot',!!L[i].hot)}shown=i;o.classList.toggle('show',i>=0)},200)}})();
+ if(SLO.due())await breathe(155068);const o3=o.cloneNode(false),b3=document.createElement('button');if(SLO.due())await breathe(155068);o3.id='eve';if(SLO.due())await breathe(155068);b3.className='hot';if(SLO.due())await breathe(155068);o3.append(b3);if(SLO.due())await breathe(155068);if(!touch){if(SLO.due())await breathe(155068);const k=document.createElement('kbd');if(SLO.due())await breathe(155068);k.textContent='Enter';if(SLO.due())await breathe(155068);b3.append(k)}if(SLO.due())await breathe(155068);b3.append('Watch the evening');if(SLO.due())await breathe(155068);document.body.append(o3);if(SLO.due())await breathe(155068);let till=0;
+ if(SLO.due())await breathe(155069);const eve=()=>{if(!till)return;till=0;o3.classList.remove('show');W.fade(1,300);setTimeout(()=>{if(mode==='drone')setMode('ride');toEvening();setTimeout(()=>W.fade(0,900),90)},320)};
+ if(SLO.due())await breathe(155070);{if(SLO.due())await breathe(155070);const f=MOM.found;if(SLO.due())await breathe(155070);MOM.found=n=>{f(n);if(found.size===FIND.length)till=performance.now()+38e3}}
+ if(SLO.due())await breathe(155071);b3.onclick=()=>{eve();el.focus()};if(SLO.due())await breathe(155071);addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&o3.classList.contains('show')){e.preventDefault();e.stopImmediatePropagation();eve()}},true);
+ if(SLO.due())await breathe(155072);setInterval(()=>{const t=performance.now();if(till&&t>till)till=0;o3.classList.toggle('show',till>0&&t>till-31e3&&(mode==='ride'||mode==='drone')&&!REST.on&&$('#map').hidden&&!document.body.classList.contains('clean'))},250);
+ if(SLO.due())await breathe(155073);b.onclick=()=>{jump_();el.focus();if(!mobile)capture()};
+ if(SLO.due())await breathe(155074);addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='seat'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();jump_()}},true);
+ if(SLO.due())await breathe(155075);setInterval(()=>{const g=window.MSIM?.S.score[1]|0;if(g>goals&&mode==='seat')rest=performance.now()+11e3/* a goal is enjoyed first */;goals=g;const f=window.MSIM?.S.phase;if(f!==ph){if(f==='ft'&&ph&&mode==='seat')rest=performance.now()+1e4;ph=f}const on=mode==='seat'&&!W.on&&!gone&&!!window.MSIM&&MATCH.ready&&match&&$('#map').hidden&&performance.now()>rest&&!document.body.classList.contains('clean'),i=on?what():-1;if(i>=0&&i!==shown){b.textContent='';if(!touch){const k=document.createElement('kbd');k.textContent='Space';b.append(k)}b.append(L[i].n);b.classList.toggle('hot',!!L[i].hot)}shown=i;o.classList.toggle('show',i>=0)},200)}})();
 
 SLO.made++;
 /* written by source/tests/life.mjs --claim: the ground each small scene uses, as walks over half-metre squares. The standing crowd is kept off it (17f_l3_director.js) */

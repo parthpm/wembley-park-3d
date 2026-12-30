@@ -219,10 +219,12 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
  if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float fa=dy*smoothstep(225.,375.,bd)*(.67-.34*uSK.w),fd=max(fa,dy*smoothstep(.35,.7,-Vv.y));vec3 c=pow(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8,vec3(1.+.7*fd));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(.8,1.,1.05),fa*.75)*mix(1.,.55,fd);rf*=mix(.67,.43,uSK.w*dy);
   float gain=mix(mix(1.31,1.05,smoothstep(.10,.45,uSunD.y)),1.83,uSK.w);
   bg=bg*mix(mix(.45,.9,fd),.12,uNight)+c*uLC*mix(gain,1.94,uNight);}}
+ // The daylight reflection carries the blue-green tint of the panes.
+ // Leave the colour of the signs and the lit concourse independent.
  // A full pane seen at street level resolves its own sky reflection.
  // Beyond the Steps, crossbars and their reflections merge in the same
  // pixel. Preserve their daylight contribution even behind the screens.
- gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(mix(vec3(.70,.93,.94),vec3(.62,.93,1.08),dy),vec3(1.),Fr*.6)*Fr)*(k0||k2||k3?1.+dy*(.22+.46*smoothstep(150.,450.,bd)*(1.-.70*uSK.w)):mix(mix(2.5,.40,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
+ gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(mix(vec3(.70,.93,.94),vec3(.48,1.095,1.055),dy),vec3(1.),Fr*.6)*Fr)*(k0||k2||k3?1.+dy*(.22+.46*smoothstep(150.,450.,bd)*(1.-.70*uSK.w)):mix(mix(2.5,.40,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
  if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);}`,'roughnessmap_fragment':'float roughnessFactor=uRk<.5?.45:roughness;if(uRk>2.5)roughnessFactor*=.85+.3*vn(vec2(vW.x*7.,vW.z*55.));','aomap_fragment':'if(uRk>1.5){gvis=texture2D(uVis,gUV(vW.xz)).r;'+VIS+'reflectedLight.indirectSpecular*=uRk>2.5?.5:.85;}','emissivemap_fragment':'if(uRk>2.5)totalEmissiveRadiance+=below_(vW)*vU.x*mix(.16,.42,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.4;else if(uRk>1.5)totalEmissiveRadiance+=vec3(1.,.70,.36)*lit*mix(1.5,2.3,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.5;else if(uRk>.5)totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);','opaque_fragment':'if(uRk<.5)outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'})};
  const m=new THREE.Mesh(g,GLASSY(gm,0));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
 // the floor of the deep bay under the main wall: without it one looks down at the red seats along the foot of the glass
@@ -275,8 +277,11 @@ const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypo
  {const NB=96,D=6.28319/NB,A=i=>BA+(i+.5)*D,T=(i,o,h)=>{const e=EDG(A(i),o,h);return v(e[0],e[2],e[1])},B=(i,o=5.8)=>{const e=FT(A(i),o);return v(e[0],e[2]+.2,e[1])},far=!PHONE;let n0=tubes.length;
   for(let i=0;i<NB;i++){const t=T(i,8.7,.8),l=T(i,.8,7),m=T(i+.5,1.3,.8);tube(t,T(i+1,8.7,.8),.25);tube(l,m,.33);tube(m,T(i+1,.8,7),.33);tube(l,T(i+1,.8,7),.37);tube(m,T(i+1.5,1.3,.8),.3);if(far){tube(m,t,.2);tube(m,T(i+1,8.7,.8),.2)}}tint('#c9cbc9',n0);n0=tubes.length;
   for(let i=0;i<NB;i++)tube(T(i,8.7,.8),T(i,.8,7),.42);tint('#a4a6a5',n0);n0=tubes.length;
-  for(let i=0;i<NB;i++){const s=i&1?1:-1,l=T(i,.9,7.1),w=T(i,.8,7).lerp(B(i),.47);tube(l,B(i+s*.41,7.6),.36);if(far)tube(w,B(i+s*.35,7.2),.29)}tint('#d6d8d7',n0);n0=tubes.length;
-  if(far){for(let i=0;i<NB;i++){const l=T(i,.8,7),f=B(i),w=l.clone().lerp(f,.47);tube(l,f,.34);tube(w,T(i+1,.8,7).lerp(B(i+1),.47),.22);tube(l.clone().lerp(f,.445),l.clone().lerp(f,.495),.62)}tint('#8f918f',n0)}}}
+  // In the Challenge Cup view the two feet on one side of a V
+  // stand about three pixels apart per 21-pixel bay. Keep the dark
+  // post behind them thin enough to see both diagonals from the street.
+  for(let i=0;i<NB;i++){const s=i&1?1:-1,l=T(i,.9,7.1),w=T(i,.8,7).lerp(B(i),.47);tube(l,B(i+s*.41,7.6),.36);if(far)tube(w,B(i+s*.265,7.2),.29)}tint('#d6d8d7',n0);n0=tubes.length;
+  if(far){for(let i=0;i<NB;i++){const l=T(i,.8,7),f=B(i),w=l.clone().lerp(f,.47);tube(l,f,.225);tube(w,T(i+1,.8,7).lerp(B(i+1),.47),.22);tube(l.clone().lerp(f,.445),l.clone().lerp(f,.495),.62)}tint('#62686c',n0)}}}
 {const m=flushTubes(M(0xffffff,.6,0)),c=new C(),d=K('#d3d6d7');for(let i=0;i<m.count;i++)m.setColorAt(i,TINT[i]?c.set(TINT[i]):d)}
 {const g=GZ.geo;g.setAttribute('position',new THREE.Float32BufferAttribute(GZ.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(GZ.n,3));g.setAttribute('aU',new THREE.Float32BufferAttribute(GZ.u,3));}
 for(const[S_,r,k]of[[RS,.42,.25],[ES,.95,0]]){const m=S_.mesh(finishM('bowlroof',0xffffff,r,k));m.userData.x='roof';scene.add(m)}

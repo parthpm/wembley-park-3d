@@ -7,7 +7,7 @@
    No metal/roughness environment lookup or opaque-surface BRDF per leaf. */
 function crownLight(m){
  const prev=m.onBeforeCompile;
- m.customProgramCacheKey=()=> 'leafLight2';
+ m.customProgramCacheKey=()=> 'leafLight3';
  m.onBeforeCompile=s=>{
   prev(s);
   s.fragmentShader=`
@@ -78,7 +78,14 @@ function crownLight(m){
   albedo*=1.-.14*uWet;
   float skyLight=(.46+.54*sky)*(.21+.92*open_)*(.94+.31*twig.y);
   float bounce=(.27+.32*sky)*(.22+.78*open_)*(.86+.38*change);
-  vec3 ambient=uAmb*albedo*(skyLight+vec3(.92,1.,.79)*bounce);
+  // The avenue's young trees sit over pale concrete. There is a broad
+  // yellow-green return from the paving and the other side of the crown.
+  // Use sky access for that path, not the spot shadow of a single leaf.
+  // Its energy comes from the sun. At night only the street lamps remain.
+  float returnLight=avenue*green*sky*(.078+.065*open_)*(1.-uNight);
+  vec3 daylight=uAmb*(skyLight+vec3(.92,1.,.79)*bounce);
+  daylight+=uSunC*vec3(1.28,1.,.32)*returnLight;
+  vec3 ambient=albedo*daylight;
   float dir=clamp((facing+.22)/1.22,0.,1.)*(.22+.78*open_);
   float forward=max(0.,-dot(V,L));
   float glow=forward*forward*forward;

@@ -4,9 +4,72 @@ const MAT={paint:3,wood:1,steel:2,conc:4,rubber:5,cloth:6,print:7,galv:8,net:9,s
  KM=(hex,m)=>{const c=new C(hex);c._m=MAT[m];return c},
  /* printed panels: one sheet, filled as they are asked for */
  /* places are given on a sheet 4096 high; the real one is only as tall as it has to be (PRINT.k puts that right in the shader) and half the size in light mode */
- PRINT=(()=>{const z=LITE?.5:1,ROWS=[1024,1536,2048,3072,4096];let hc,c,g,x,y,h,memo;const start=()=>{hc=ROWS[0];[c,g]=canv(4096*z,hc*z);bg(0,hc);x=y=h=0;memo=new Map();P_.used=0},bg=(y,h)=>{g.scale(z,z);g.fillStyle='#888';g.fillRect(0,y,4096,h)};
-  const P_={used:0,held:null,/* the places on a sheet already handed over, for whoever draws the same thing once more */add(key,w,H,draw){if(P_.held?.has(key))return P_.held.get(key);if(!c)start();if(memo.has(key))return memo.get(key);if(x+w+4>4096){x=0;y+=h+4;h=0}if(y+H>hc&&hc<4096){const o=c,oh=hc;hc=ROWS.find(q=>q>=y+H)||4096;[c,g]=canv(4096*z,hc*z);bg(0,hc);g.drawImage(o,0,0,4096,oh);o.width=o.height=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();const r=[x/4096,1-(y+H)/4096,w/4096,H/4096];x+=w+4;h=Math.max(h,H);memo.set(key,r);P_.used=y+H;if(y+H>4096)console.warn('print sheet full');return r},
-   /* hands the sheet over and starts a new one for whoever prints later; the drawing is let go of as soon as it is on the card */tex(){if(!c)start();const q=c,t=tex(q),k=4096/hc;c=null;t.generateMipmaps=true;t.onUpdate=()=>{t.onUpdate=null;if(LEAN.keep)return;const o={width:q.width,height:q.height};q.width=q.height=0;t.source.data=o};return{t,k,memo}}};return P_})();
+ PRINT=(()=>{
+  const z=LITE?.5:1,ROWS=[1024,1536,2048,2560,3072,4096],top=new Float32Array(256);
+  let high,c,g,x,y,h,memo,rects;
+  const start=()=>{
+   high=ROWS[0];[c,g]=canv(4096*z,high*z);bg(0,high);
+   x=y=h=0;top.fill(0);memo=new Map();rects=[];P_.used=0
+  },bg=(y,h)=>{g.scale(z,z);g.fillStyle='#888';g.fillRect(0,y,4096,h)};
+  // Track the height of each 16-pixel column. Draw in the original
+  // order and move only by multiples of 16 in either direction. This
+  // preserves the pixel grid of text and the first four smaller copies.
+  const place=(w,H)=>{
+   if(x+w+4>4096){x=0;y+=h+4;h=0}
+   const dx=x%16,n=Math.min(256,Math.ceil((w+dx+12)/16));
+   let X=0,Y=Infinity;
+   for(let a=0;a+n<=256;a++){
+    let b=top[a];
+    for(let i=a+1;i<a+n;i++)if(b<top[i])b=top[i];
+    b=y+Math.ceil((b-y)/16)*16;
+    if(b<Y){X=a;Y=b;if(!b)break}
+   }
+   top.fill(Y+H+12,X,X+n);
+   x+=w+4;h=Math.max(h,H);
+   return [X*16+dx,Y,x-w-4,y]
+  };
+  const P_={used:0,held:null,/* the places on a sheet already handed over, for whoever draws the same thing once more */
+   add(key,w,H,draw){
+    if(P_.held?.has(key))return P_.held.get(key);
+    if(!c)start();if(memo.has(key))return memo.get(key);
+    const [u,v,ox,oy]=place(w,H);
+    if(oy+H>high&&high<4096){
+     const o=c,oh=high;high=ROWS.find(q=>q>=oy+H&&q!==2560)||4096;
+     [c,g]=canv(4096*z,high*z);bg(0,high);
+     g.drawImage(o,0,0,4096,oh);o.width=o.height=0
+    }
+    g.save();g.translate(ox,oy);g.beginPath();g.rect(0,0,w,H);g.clip();draw(g,w,H);g.restore();
+    const r=[u/4096,1-(v+H)/4096,w/4096,H/4096];
+    rects.push([ox,oy,w,H,u,v]);memo.set(key,r);P_.used=Math.max(P_.used,v+H);
+    if(v+H>4096||oy+H>4096)console.warn('print sheet full');
+    return r
+   },
+   // Keep the original canvas coordinates while rasterising. Even an
+   // integral shift can change how a browser rounds a fine printed line.
+   // Copy whole pixels to their new slots, with no resampling.
+   tex(){
+    if(!c)start();
+    const hc=ROWS.find(q=>q>=P_.used)||4096,[q,p]=canv(4096*z,hc*z);
+    p.fillStyle='#888';p.fillRect(0,0,q.width,q.height);
+    p.imageSmoothingEnabled=false;
+    for(const [a,b,w,H,u,v] of rects){
+     const sx=Math.floor(a*z),sy=Math.floor(b*z),
+      W=Math.ceil((a+w)*z)-sx,L=Math.ceil((b+H)*z)-sy;
+     p.drawImage(c,sx,sy,W,L,sx+(u-a)*z,sy+(v-b)*z,W,L)
+    }
+    c.width=c.height=0;c=g=rects=null;
+    const t=tex(q),k=4096/hc;
+    t.generateMipmaps=true;
+    t.onUpdate=()=>{
+     t.onUpdate=null;if(LEAN.keep)return;
+     const o={width:q.width,height:q.height};
+     q.width=q.height=0;t.source.data=o
+    };
+    return {t,k,memo}
+   }
+  };
+  return P_
+ })();
 /* corners go straight into typed arrays that double when full, so nothing is left behind for the collector. A model that is still bent after it is built (14a_wheels) keeps full precision until then: fine=1.
    P place, N normal x127, A colour as bytes and material x10, U sheet position; n corners so far */
 let KCr=-9,KCg=-9,KCb=-9,KBr=0,KBg=0,KBb=0;const KBY=v=>Math.round(255*Math.pow(clamp(v,0,1),1/2.2));
@@ -131,7 +194,15 @@ function kitSeal(B){
    I[i]=H[h]=c++
   }
   if(c<n){
-   for(const k in g.attributes){const a=g.attributes[k];a.clearUpdateRanges();a.count=c;a.array=a.array.subarray(0,c*a.itemSize)}
+   // BatchedMesh allocated each attribute independently. The unused
+   // tail belongs to this batch too. Remember that ownership before
+   // keeping a shorter view so the upload can free both parts together.
+   for(const k in g.attributes){
+    const a=g.attributes[k];
+    const full=a.array.byteLength===a.array.buffer.byteLength;
+    a.clearUpdateRanges();a.count=c;a.array=a.array.subarray(0,c*a.itemSize);
+    if(full)LEAN.sealed.add(a.array)
+   }
    g.setIndex(new THREE.BufferAttribute(I,1));SHARE.n++;SHARE.was+=n;SHARE.now+=c;SHARE.ms+=performance.now()-t
   }
  }
@@ -150,7 +221,7 @@ function kitBatch(m,tiles,names=[],n=0,own){let nv=0;
  const B=new THREE.BatchedMesh(tiles.length+n,nv,0,m);B.sortObjects=false;B.frustumCulled=false;B.castShadow=B.receiveShadow=true;B.userData.live=1;stillBatch(B);const mt=new THREE.Matrix4();
  for(const[q,fine]of tiles){const g=q.ready||q.geo(true);q.ready=null;g.computeBoundingSphere();const s=g.boundingSphere,i=B.addInstance(B.addGeometry(g));B.setMatrixAt(i,mt);KSEE.push({B,i,x:s.center.x,y:s.center.y,z:s.center.z,r:s.radius,a:-1e9,b:fine?60:PHONE?PHONE.kit:2500,v:true});g.dispose();if(LITE)q.empty()}
  for(const[k,l]of names){const p=PROTO.get(k);if(lone(k,l)){/* only its outline now; the shape itself when somebody is near (kitNear) */const F=kfile(k);if(F){const[fine,f]=WWHEEL.foot[F.n];if(!p.foot||!fine)p.foot=f}else{const g=bake(k,0).G_[0],c=g.n,q=g.geo(true);if(!p.foot||c<=6000)p.foot=footOf(q)}p.G_[0]=null;KN.set(k,{k,p,m,B:null,Q:[],need:F?.ask});continue}const c=p.G_[l].n,g=p.G_[l].geo(true);/* what it takes up on the ground: from the close-up shape, unless that is very fine */if(!p.foot||l===0&&c<=6000)p.foot=footOf(g);const F=!l&&KFILE.get(p.fn);if(F){/* ?shot: is the outline on file still the shape's own? */const f=[c>6000?1:0,p.foot];if(JSON.stringify(f)!==JSON.stringify(WWHEEL.foot?.[F.n])){(window.FOOT||(window.FOOT={}))[F.n]=f;console.warn('outline of '+k+' is out of date: wheels_outline.mjs')}}p.id[l]=B.addGeometry(g);p.B[l]=B;p.G_[l]=null}
- kitSeal(B);if(!KDEP){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};KDEP=dm}B.customDepthMaterial=KDEP;KLP.set(1e9,0,0);scene.add(B);return B}
+ kitSeal(B);kitRuns(B,tiles.length);if(!KDEP){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:2});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aM;varying float vI;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aM.a*25.5;');s.fragmentShader='varying float vI;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','if(abs(vI-13.)<.4||abs(vI-16.)<.4)discard;if(abs(vI-9.)<.4&&fract(gl_FragCoord.x*.5+gl_FragCoord.y*.25)<.3)discard;')};KDEP=dm}B.customDepthMaterial=KDEP;KLP.set(1e9,0,0);scene.add(B);return B}
 const kitPut=(()=>{const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new V3(0,1,0),A=new V3(),S=new V3();return(it,l,b)=>{const[k,x,n,a,y,s]=it,p=PROTO.get(k),B=b||p.B[l];if(!B){KN.get(k).Q.push(it);return}const i=B.addInstance(b?0:p.id[l]);B.setMatrixAt(i,mt.compose(A.set(x,y,-n),q.setFromAxisAngle(Y,a),S.set(s,s,s)));B.setVisibleAt(i,false);const e={B,i,x,y,z:-n,r:0,a:l&&(lone(k,0)?KN.get(k)?.B:true)?p.nr:-1e9,b:l?p.far:p.nr,v:false};KSEE.push(e);if(l&&lone(k,0))(p.E||(p.E=[])).push(e)}})();
 /* Phones, and on computers the models with a file of their own: the close-up shape of a model is on the card only while you are near one of its places, a batch for each model. Until it is there the far shape stands in for it,
    so there is never a gap. Its random numbers and its prints are those of the first time, so it is the same thing again. */

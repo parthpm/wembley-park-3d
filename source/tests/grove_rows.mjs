@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const THREE=Function(read('../../data/renderer.js')+';return WPRenderer')();
 const src=n=>read('../src/'+n+'.js');
-const trees=src('14_trees'),draw=src('00g_draw'),memory=src('00c_memory');
+const tiles=src('18b_tiles'),trees=src('14_trees'),draw=src('00g_draw'),memory=src('00c_memory');
 const V=THREE.Vector3;
 const {Grove,SHB,shSees,KEPT,camSees}=Function('THREE',`
 const GROVES=[],scene=new THREE.Scene(),V3=THREE.Vector3,OCC={n:0},KEPT={on:true};
@@ -14,6 +14,7 @@ const hyp2=(x,z)=>Math.sqrt(x*x+z*z);
 const camSees=(x,y,z,r)=>z<SHB.z+r&&Math.abs(x-SHB.x)<.7*(SHB.z-z)+r*1.23;
 `+draw.slice(draw.indexOf('const SHB='))+'\n'
  +memory.slice(memory.indexOf('const sendNew'),memory.indexOf('const LEAN='))+'\n'
+ +tiles.slice(tiles.indexOf('function poolLimit('),tiles.indexOf('function pool(m,'))+'\n'
  +trees.slice(trees.indexOf('const GROVE_SH='),trees.indexOf('{const NO=mobile?'))
  +'\nreturn {Grove,SHB,shSees,KEPT,camSees}')(THREE);
 let seed=952;

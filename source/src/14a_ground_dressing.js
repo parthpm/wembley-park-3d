@@ -1,7 +1,7 @@
 /* ---------- tree pits, fallen leaves, and the ducks ---------- */
 /* what the ground is at a place: [road, grass, setts] 0..255, from the one copy of the class sheets that everybody shares (03_textures_ground.js) */
 for(const c of[cCls,cCls2])c.getContext('2d').getImageData(0,0,c.width,c.height);/* read anew: what has been painted so far counts */
-const groundCls=(()=>{return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],G=(c?cCls2:cCls).table(),i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0,k=G.at(i,j),d=G.d;return[d[k],d[k+1],d[k+2]]}})();
+const groundCls=(()=>{return(x,n)=>{const c=x>CR[0]&&x<CR[2]&&n>CR[1]&&n<CR[3],sheet=c?cCls2:cCls,G=sheet.table(),i=clamp(c?(x-CR[0])/(CR[2]-CR[0])*G.w:(x-TR.x0)/GW*G.w,0,G.w-1)|0,j=clamp(c?(CR[3]-n)/(CR[3]-CR[1])*G.h:(TR.n0-n)/GH*G.h,0,G.h-1)|0;return sheet.rgb(i,j,G)}})();
 const LKND=[0,2,3,5,6,8,9,10,11,14,15,1,13];
 /* small things that only show close by are drawn cell by cell, 120 m square, and a cell only when you are near it */
 const CELLM=120,CSEE=[];NATF.push(()=>{const p=cam.position;for(let i=0;i<CSEE.length;i++){const c=CSEE[i],m=c[0],r=c[3],v=Math.abs(c[1]-p.x)<r&&Math.abs(c[2]+p.z)<r&&(!c[4]||c[4](p));if(m.visible!==v)m.visible=v}});
@@ -27,7 +27,26 @@ function launchDucks(){if(!DUCKS.length)return;const P=[],N=[],C_=[],ring=(L,k)=
  NATF.push(()=>{if(Math.hypot(cam.position.x-W[0].x,-cam.position.z-W[0].n)>260){q.visible=false;return}q.visible=true;const T_=U.uTime.value;for(let i=0;i<W.length;i++){const d=W[i],a=d.f+T_*d.w,e=1+.35*Math.sin(a*2.3+d.f),X=d.x+Math.cos(a)*d.r*e*.74,Z=d.n+Math.sin(a)*d.r*.6*e,b=a+.02*Math.sign(d.w),e2=1+.35*Math.sin(b*2.3+d.f),dx=d.x+Math.cos(b)*d.r*e2*.74-X,dn=d.n+Math.sin(b)*d.r*.6*e2-Z;o.position.set(X,d.y-.012+.004*Math.sin(T_*2.1+i),-Z);o.rotation.set(0,Math.atan2(dn,dx),.03*Math.sin(T_*1.7+i*2));o.updateMatrix();q.setMatrixAt(i,o.matrix)}q.instanceMatrix.needsUpdate=true})}
 
 /* mark ground that something else now covers, so no lawn grows through it; colours as in paintGround */
-function paintCls(list){for(const[tx,c,x0,n0,x1,n1]of[[tCls,cCls,TR.x0,NB,X1,TR.n0],[tCls2,cCls2,...CR]]){const g=c.getContext('2d'),sx=c.width/(x1-x0),sy=c.height/(n1-n0);for(const[P,col]of list){g.fillStyle=col;g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo']((p[0]-x0)*sx,(n1-p[1])*sy));g.fill()}tx.needsUpdate=true}}
+function paintCls(list){
+ for(const[tx,c,x0,n0,x1,n1]of[[tCls,cCls,TR.x0,NB,X1,TR.n0],[tCls2,cCls2,...CR]]){
+  const g=c.getContext('2d'),sx=c.width/(x1-x0),sy=c.height/(n1-n0);
+  c.paths(touch=>{
+   for(const[P,col]of list){
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    g.fillStyle=col;g.beginPath();
+    P.forEach((p,i)=>{
+     const x=(p[0]-x0)*sx,y=(n1-p[1])*sy;
+     left=Math.min(left,x);right=Math.max(right,x);
+     top=Math.min(top,y);bottom=Math.max(bottom,y);
+     g[i?'lineTo':'moveTo'](x,y)
+    });
+    if(P.length)touch(left,top,right,bottom);
+    g.fill()
+   }
+  });
+  tx.needsUpdate=true
+ }
+}
 /* cut ponds and play pits out of the coarse ground mesh, so their edges are ours to draw: a class colour nothing else uses means 'no ground here' */
 const TURF=new Soup(),TG=K('#66783f');
 function cutGround(){const gm=scene.children.find(m=>m.userData.x==='ground'&&!m.userData.yard);if(!gm)return;gm.material.userData.u.uHole.value=1;

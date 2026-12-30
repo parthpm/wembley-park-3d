@@ -45,13 +45,126 @@ const[tBig,cBig]=paintGround(TR.x0,NB,X1,TR.n0,mobile?1.3:2.4),[tCore,cCore]=pai
 if(LITE){tBig.userData.cap=.5;tCore.userData.cap=.7}
 /* The class sheets are read back in four places (what grows, lies or rolls here?), 95 MB a time. One copy serves them all: it is brought up to date in place, and only when something has been painted since.
    When the town is finished the sheets themselves go. */
-for(const c of[cCls,cCls2]){const g=c.getContext('2d'),read=g.getImageData.bind(g);let all=null,old=true,tab=null,painted=0;for(const k of['fill','stroke','fillRect','clearRect','drawImage','putImageData','fillText']){const f=g[k];g[k]=function(...a){old=true;painted++;return f.apply(g,a)}}
- g.getImageData=(x,y,w,h)=>{if(x||y||w!==c.width||h!==c.height)return c.width?read(x,y,w,h):null;if(old){if(!all)all=read(0,0,w,h);else for(let r=0;r<h;r+=256){const m=Math.min(256,h-r);all.data.set(read(0,r,w,m).data,r*w*4)}old=false;tab=null}return all};
+for(const c of[cCls,cCls2]){
+ const g=c.getContext('2d'),read=g.getImageData.bind(g);
+ let all=null,old=true,tab=null,painted=0,whole=true,local=false;
+ // After the first read, only planted areas, holes and railway paths
+ // change these sheets. Mark the 128-pixel squares touched by each.
+ // Any other painting, transform or filter requires a complete refresh.
+ const cols=Math.ceil(c.width/128),dirty=new Uint8Array(cols*Math.ceil(c.height/128));
+ const touch=(x,y,u,v,r=0)=>{
+  if(whole)return;
+  if(!Number.isFinite(x+y+u+v+r)){whole=true;return}
+  const p=r+2, // round cap or join, with room for antialiasing
+   x0=Math.max(0,Math.floor((Math.min(x,u)-p)/128)),x1=Math.min(cols,Math.floor((Math.max(x,u)+p)/128)+1),
+   y0=Math.max(0,Math.floor((Math.min(y,v)-p)/128)),y1=Math.min(dirty.length/cols,Math.floor((Math.max(y,v)+p)/128)+1);
+  if(x0<x1)for(let j=y0;j<y1;j++)dirty.fill(1,j*cols+x0,j*cols+x1)
+ };
+ c.paths=draw=>{
+  if(!g.getTransform?.().isIdentity||g.globalCompositeOperation!=='source-over'||
+    g.filter&&g.filter!=='none'||g.shadowBlur||g.shadowOffsetX||g.shadowOffsetY)whole=true;
+  local=true;
+  try{draw(touch)}finally{local=false}
+ };
+ for(const k of['fill','stroke','fillRect','strokeRect','clearRect','drawImage','putImageData','fillText','strokeText']){
+  const f=g[k];
+  if(f)g[k]=function(...a){old=true;painted++;if(!local)whole=true;return f.apply(g,a)}
+ }
+ // Point queries on the outer sheet keep the placement survey until
+ // the late neighbourhoods have finished. A changed row doubles as
+ // storage for the old colours. Shared by all its dirty squares.
+ let prior=null;
+ c.hold=()=>{if(!LEAN.keep)prior=new Array(dirty.length)};
+ c.publish=()=>{
+  if(prior){
+   let last;
+   for(const p of prior)if(p&&p!==last){gone(p.row);last=p}
+   prior=null
+  }
+ };
+ c.rgb=(i,j,G)=>{
+  const p=prior?.[(j>>7)*cols+(i>>7)];
+  const d=p?p.row:G.d,k=p?((j&127)*p.w+i-p.x)*4:G.at(i,j);
+  return [d[k],d[k+1],d[k+2]]
+ };
+ // Merge neighbouring squares in each row. Keep the original ImageData
+ // and its typed array so all users see the latest complete read.
+ const refresh=function*(im){
+  const W=im.width,H=im.height,D=im.data;
+  for(let y=0,t=0;y<H;y+=128,t+=cols){
+   const h=Math.min(128,H-y);let any=false;
+   for(let i=0;i<cols;){
+    if(!whole&&!dirty[t+i]){i++;continue}
+    const x=i++*128;
+    while(i<cols&&(whole||dirty[t+i]))i++;
+    const w=Math.min(W,i*128)-x,row=read(x,y,w,h).data;
+    if(prior){
+     // The last paint is complete. Exchange whole RGBA pixels so
+     // both readings are exact, including antialiased edges.
+     const a=new Uint32Array(D.buffer,D.byteOffset,D.length/4),b=new Uint32Array(row.buffer,row.byteOffset,row.length/4);
+     for(let j=0,k=0;j<h;j++)for(let p=(y+j)*W+x,end=p+w;p<end;p++,k++){
+      const v=a[p];a[p]=b[k];b[k]=v
+     }
+     prior.fill({row,x,w},t+(x>>7),t+i)
+    }else{
+     if(w===W)D.set(row,y*W*4);
+     else for(let j=0,k=0;j<h;j++,k+=w*4)D.set(row.subarray(k,k+w*4),((y+j)*W+x)*4);
+     gone(row)
+    }
+    any=true
+   }
+   if(any)yield y
+  }
+ },clean=()=>{old=whole=false;tab=null;dirty.fill(0)};
+ g.getImageData=(x,y,w,h)=>{
+  if(x||y||w!==c.width||h!==c.height)return c.width?read(x,y,w,h):null;
+  if(old){
+   if(!all)all=read(0,0,w,h);
+   else for(const _ of refresh(all)){}
+   clean()
+  }
+  return all
+ };
  /* the sheet as it was last read, for questions about single places. One for all who ask */const flat=w=>(i,j)=>(j*w+i)*4;
  c.table=()=>{if(!tab){const im=all||g.getImageData(0,0,c.width,c.height);tab={d:im.data,at:flat(im.width),w:im.width,h:im.height}}return tab};
- /* when the town is finished: cut into squares (00c_memory.js), a tenth of the room, a few milliseconds a picture */
- c.done=async()=>{if(LEAN.keep)return;if(old||!all){/* painted on since it was last read: once more, or the sheet stayed for ever. In strips, a picture apart: someone is riding by now */const n=painted,w=c.width,h=c.height,im=all||new ImageData(w,h);for(let r=0;r<h;r+=128){im.data.set(read(0,r,w,Math.min(128,h-r)).data,r*w*4);await frames(1)}if(n!==painted)return c.done();all=im;old=false;tab=null}const go=thinGo(all.data,all.width,all.height,4),W=c.width,H=c.height;let r,s=performance.now();while(!(r=go.next()).done)if(performance.now()-s>3){await frames(1);s=performance.now()}if(old)return c.done();const t=tab={...r.value,w:W,h:H};all=null;c.width=c.height=0;for(const[k,v]of[['width',W],['height',H]])Object.defineProperty(c,k,{value:v});/* those who ask still get the old size */g.getImageData=()=>{const im=new ImageData(W,H);for(let j=0,k=0;j<H;j++)for(let i=0;i<W;i++,k+=4){const e=t.at(i,j);for(let q=0;q<4;q++)im.data[k+q]=t.d[e+q]}return im}}}
-{const f=async()=>{if(!window.READY)return void setTimeout(f,3000);for(const c of[cCls,cCls2])await c.done()};f()}
+ /* On slow software graphics one street frame can take seconds. These reads
+    are from CPU canvases. Yield in short tasks so both sheets can be
+    released while the graphics queue is still busy. */
+ c.done=async()=>{
+  if(LEAN.keep)return;
+  const W=c.width,H=c.height,rest=()=>SOFTWARE?new Promise(r=>setTimeout(r,0)):frames(1);
+  if(old||!all){
+   const n=painted,im=all||new ImageData(W,H);
+   for(const y of refresh(im))if(!SOFTWARE||window.READY||y%512===384)await rest();
+   if(n!==painted||all&&all!==im)return c.done();
+   all=im;clean()
+  }
+  const pass=painted,go=thinGo(all.data,W,H,4);
+  let r,s=performance.now();
+  while(!(r=go.next()).done)if(performance.now()-s>3){await rest();s=performance.now()}
+  if(old||pass!==painted)return c.done();
+  const t=tab={...r.value,w:W,h:H};
+  if(t.d.buffer!==all.data.buffer)gone(all.data);
+  all=null;
+  c.width=c.height=0;
+  for(const[k,v]of[['width',W],['height',H]])Object.defineProperty(c,k,{value:v});
+  g.getImageData=()=>{
+   const im=new ImageData(W,H);
+   for(let j=0,k=0;j<H;j++)for(let i=0;i<W;i++,k+=4){
+    const e=t.at(i,j);
+    for(let q=0;q<4;q++)im.data[k+q]=t.d[e+q]
+   }
+   return im
+  }
+ }
+}
+// The only later repaint (layLand with again=1) is for colour, never
+// ground type. Run beside the rest of the build. At this point tyres
+// and footsteps only read through the live table accessor.
+const finishSheets=async()=>{
+ cCls.hold();
+ for(const c of[cCls,cCls2])await c.done()
+};
 // city height map (absolute height) + facade colour map, 1 m
 {const W=GW,H=GH,[h,g]=canv(W,H,true),[c,q]=canv(W,H),X=x=>x-TR.x0,Y=n=>TR.n0-n,hs=y=>`rgb(${clamp(Math.round((y+10)/HMAX*255),0,255)},0,0)`;
  {const im=g.createImageData(W,H),d=new Uint32Array(im.data.buffer),s=TR.s;/* each survey point fills the 4 m square round it */for(let j=0;j<TR.nz;j++)for(let i=0;i<TR.nx;i++){const v=0xff000000|clamp(Math.round((th[j*TR.nx+i]/100-.6+10)/HMAX*255),0,255),a=Math.max(0,i*s-2),b=Math.min(W,i*s+2),e=Math.min(H,j*s+2);for(let y=Math.max(0,j*s-2);y<e;y++)d.fill(v,y*W+a,y*W+b)}g.putImageData(im,0,0)}q.fillStyle='#8a867c';q.fillRect(0,0,W,H);
@@ -84,11 +197,27 @@ const M=(c,r=.8,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,m
 const VIS='reflectedLight.indirectDiffuse*=mix(mix(.10,.28,uNight),1.,gvis);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSunC*.010*gvis*(1.-uNight);reflectedLight.indirectSpecular*=mix(mix(.12,.35,uNight),1.,gvis);';
 // masks softened once on the GPU: a smooth ramp whose half-way line is the true edge, which the shader then cuts sharp
 /* one program for both ways and both maps: how far, and whether to turn it over, are numbers it is given. With each written into the text it was four programs, and the page waited for every one */
-let softM=null;const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM||(softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
+let softM=null;const softMask=(t0,w,h,px)=>{const o={type:LITE?THREE.UnsignedShort5551Type:THREE.UnsignedByteType,depthBuffer:false},a=new THREE.WebGLRenderTarget(w,h,o),b=new THREE.WebGLRenderTarget(w,h,{...o,generateMipmaps:false,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),m=softM||(softM=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()},centre:{value:0},up:{value:0}},vertexShader:'uniform float up;varying vec2 v;void main(){v=vec2(uv.x,mix(uv.y,1.-uv.y,up));gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float centre;
  /* Group the two neighbours on either side with bilinear filtering.
     The effective weights of 1,4,6,4,1 are preserved for both spacings. */
  void main(){gl_FragColor=vec4(texture2D(t,v).rgb*centre+(texture2D(t,v+d).rgb+texture2D(t,v-d).rgb)*(.5-.5*centre),1.);}`}));
- const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;q.material=m;for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){m.uniforms.t.value=src;const a=1+(2*px-1)/(4*px+1);m.uniforms.d.value.set(x/w*a,y/h*a);m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;renderer.setRenderTarget(dst);renderer.render(s,cm)}m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;a.dispose();return b.texture};
+ const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),s=new THREE.Scene(),cm=new THREE.Camera(),tm=renderer.toneMapping;
+ q.frustumCulled=false;s.add(q);renderer.toneMapping=THREE.NoToneMapping;q.material=m;
+ for(const[src,dst,x,y,up]of[[t0,a,1,0,1],[a.texture,b,0,1,0]]){
+  m.uniforms.t.value=src;
+  const a=1+(2*px-1)/(4*px+1);
+  m.uniforms.d.value.set(x/w*a,y/h*a);
+  m.uniforms.centre.value=(14-8*px)/16;m.uniforms.up.value=up;
+  renderer.setRenderTarget(dst);
+  // Three filters a target when allocating it and again after drawing.
+  // Only the finished vertical pass needs a mip chain.
+  if(dst===b)b.texture.generateMipmaps=true;
+  renderer.render(s,cm);
+  if(src===t0)t0.dispose()
+ }
+ m.uniforms.t.value=null;renderer.setRenderTarget(null);renderer.toneMapping=tm;
+ a.dispose();q.geometry.dispose();return b.texture
+};
 U.uCls={value:null};U.uCls2={value:null};// filled by layLand (03a_land.js), once everything is painted
 /* the ground itself: scanned aggregate and grass, with paving laid stone by stone so that no pattern repeats */
 const GSH=`uniform sampler2D uRF,uOW,uCls,uCls2,uCore,uBig;uniform float uDeck;
@@ -355,6 +484,33 @@ void pave(int md,vec2 w,vec3 tint,vec3 N){vec2 xz=vW.xz,trk=w,rf=vec2(0.);float 
 const G_OUT=`float gvis=skyAt(vW,uDeck);float dist=gD;float pud=uWet*smoothstep(.55-.0022*min(gD,30.),.60+.003*min(gD,30.),gP)*(1.-smoothstep(12.,42.,gD));{float wl=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb*=1.-uWet*mix(mix(.72,.90,smoothstep(.14,.40,wl)),.22,smoothstep(.0,.03,diffuseColor.g-diffuseColor.r))*mix(1.,.8,uNight)*(1.-.30*blvW(vec2(vW.x,-vW.z)));}diffuseColor.rgb*=1.-.35*pud;`;
 /* phones on a grey day: worn setts shine like silver, most towards the sun behind the cloud. The same words for the ground's own program and for the stored floor (20y_floor.js), so nothing changes when one takes over from the other */
 const GREYSHINE=to=>`if(uSK.w>.5&&uNight<.5&&uWet<.5){vec3 v_=normalize(vW-cameraPosition);float s_=max(dot(normalize(v_.xz+1e-4),normalize(uSunD.xz+1e-4)),0.);s_*=s_*s_;${to}+=uAmb*(min(.03+.72*pow(1.-min(abs(v_.y),1.),4.2),.5)*(.10+.36*s_)+.22*s_)*clamp(dot(diffuseColor.rgb,vec3(2.3)),.35,1.6)*gvis;}`;
+
+// A rain impact sends a steep crest across a thin film of water, with
+// a shallower wave behind. The slope, rather than a painted white ring,
+// bends the reflection. Centre and phase belong to the street, even
+// while the camera moves. An impact dies before it reaches its tile.
+// One footprint can cover both crests at grazing incidence. Filter them
+// by that footprint and retain the coarser movement of the surface.
+const PUDDLE_RIPPLE=`
+ float wave=0.;
+ float resolved=1.-smoothstep(.005,.024,max(length(gX2),length(gY2)));
+ if(resolved>0.){
+  vec2 field=mat2(2.24,-1.68,1.68,2.24)*vW.xz;
+  vec2 cell=floor(field);
+  float age=uTime*1.86+h21(cell+17.3);
+  float phase=fract(age);
+  vec2 seat=cell+floor(age)*vec2(.823,-.915);
+  vec2 centre=vec2(h21(seat),h21(seat+42.));
+  vec2 off=fract(field)-.5-(centre-.5)*.27;
+  float r=length(off),x=r-(.318*phase+.006);
+  float lead=max(0.,1.-abs(x)*26.);
+  float tail=max(0.,1.-abs(x+.062)*22.);
+  float amp=smoothstep(.0,.054,phase)*(1.-smoothstep(.28,.99,phase));
+  wave=(lead*lead-.58*tail*tail)*amp*resolved;
+  vec2 disp=mat2(.8,.6,-.6,.8)*off;
+  rp+=.096*wave*disp/max(.027,r);
+ }
+`;
 const paveRep=body=>({'color_fragment':'#include <color_fragment>\n'+body+G_OUT,'roughnessmap_fragment':'float roughnessFactor=mix(gR,gR>.92?.78:.33-.05*gT.x,uWet);roughnessFactor=mix(roughnessFactor,.10,pud);',
  'normal_fragment_maps':'vec2 nx=gN.xy*(1.-pud)*(1.-.55*uWet*smoothstep(3.,14.,dist))*clamp(1.15-dist*.016,0.,1.);normal=normalize(normal+(viewMatrix*vec4(nx.x,0.,-nx.y,0.)).xyz);','aomap_fragment':VIS+'reflectedLight.indirectSpecular*=(1.-.80*uWet)*(1.-pud);',
  'emissivemap_fragment':`vec3 lightOnStone=lampAt(vW.xz)*mix(1.05,.36,uWet);
@@ -374,13 +530,17 @@ const paveRep=body=>({'color_fragment':'#include <color_fragment>\n'+body+G_OUT,
  totalEmissiveRadiance+=diffuseColor.rgb*lightOnStone*uNight;`,
  'opaque_fragment':(PHONE?`if(uDeck<.5){${GREYSHINE('outgoingLight')}}`:'')+`if((uWet>.5${PHONE?'':'||uSK.w>.5&&uNight<.5&&uDeck<.5'})&&dist<240.){vec3 V0=normalize(cameraPosition-vW);vec2 dh=-normalize(V0.xz+1e-4);float nv=clamp(V0.y,0.,1.),e0=V0.y/max(length(V0.xz),.05);
  ${/* the film of water on stone: what stands along the line of sight, smeared up and down and never sharp. Each block leans a little, so the edges break up stone by stone */''}
- float fa_=1.-smoothstep(10.,34.,dist),w1=vn(vW.xz*.7)-.5,w2=vn(vW.xz*vec2(5.,5.))-.5,lean=(gT.x+gT.y)*mix(.10,.010,uNight)*fa_+w1*.03+w2*.012*uNight,${/* by night every stone looks for the houses a little nearer or farther than the next: at the same few distances for all, their outline lay on the ground as a jagged edge. What is finer than a dot of the picture fades out, or it would glitter while one rides */''}far_=1.+uNight*((vn(vW.xz*.11)-.5)*.55+w1*.60*(1.-smoothstep(25.,70.,dist))+(w2*.30+gT.x*.28)*fa_);vec2 d1=dh*mat2(cos(lean),-sin(lean),sin(lean),cos(lean));vec3 fc=vec3(0.);float ac=0.;vec3 lk=vec3(0.);for(int k=-1;k<=1;k+=2){vec2 d2=normalize(d1+vec2(-d1.y,d1.x)*float(k)*.045);float r=(6.+2.*float(k))*far_,am=0.;for(int i=0;i<4;i++){vec2 q=vW.xz+d2*r;float a=smoothstep(e0-.22,e0+.48,(hAt(q)-vW.y)/r)*(1.-am);vec3 c=textureLod(uHC,gUV(q),0.).rgb;c*=c;fc+=mix(c,vec3(dot(c,vec3(.33))),mix(.78,.30,uNight))${/* by day the film is thin and grey: with the full colour of its front the paving before the Novotel looked like red brick in the rain */''}*a*.5;am+=a;if(i<2)lk+=lampAt(q);r*=2.35;}ac+=am*.5;}
+ float fa_=1.-smoothstep(10.,34.,dist),w1=vn(vW.xz*.7)-.5,w2=vn(vW.xz*vec2(5.,5.))-.5,lean=(gT.x+gT.y)*mix(.10,.010,uNight)*fa_+w1*.03+w2*.012*uNight,${/* by night every stone looks for the houses a little nearer or farther than the next: at the same few distances for all, their outline lay on the ground as a jagged edge. What is finer than a dot of the picture fades out, or it would glitter while one rides */''}far_=1.+uNight*((vn(vW.xz*.11)-.5)*.55+w1*.60*(1.-smoothstep(25.,70.,dist))+(w2*.30+gT.x*.28)*fa_);vec2 d1=dh*mat2(cos(lean),-sin(lean),sin(lean),cos(lean));vec3 fc=vec3(0.);float ac=0.;vec3 lk=vec3(0.);for(int k=-1;k<=1;k+=2){vec2 d2=normalize(d1+vec2(-d1.y,d1.x)*float(k)*.045);float r=(6.+2.*float(k))*far_,am=0.;for(int i=0;i<4;i++){vec2 q=vW.xz+d2*r;float a=smoothstep(e0-.22,e0+.48,(hAt(q)-vW.y)/r)*(1.-am);vec3 c=textureLod(uHC,gUV(q),0.).rgb;c*=c;fc+=mix(c,vec3(dot(c,vec3(.33))),mix(.78,.30,uNight))${/* by day the film is thin and grey: with the full colour of its front the paving before the Novotel looked like red brick in the rain */''}*a*.5;am+=a;if(i<2&&uNight>0.)lk+=lampAt(q);r*=2.35;}ac+=am*.5;}
  vec3 film=fc*(uAmb*.85+uSunC*.04)+vec3(1.,.78,.55)*uNight*(.009+.019*ac)+mix(1.-mix(.55,.80,uWet)*ac,(1.-ac)*(1.-ac),uNight)*min(skyCol(normalize(vec3(d1.x,.30+e0*.5,d1.y)))*.60,uAmb*.62)${/* wet stone is darker than dry: only a soft sheen of sky, and no hard edge where a roof begins to hide it */''}+lk*uNight*.022;${/* dark block shines, pale bands stay dull: p009 */''}float kf=min(.018+mix(.78,.70,uNight)*pow(1.-nv,mix(5.4,4.6,uNight)),.50)*(gR>.92?.25:1.)*mix(1.,.32+.40*smoothstep(.25,.70,gP),blvW(vec2(vW.x,-vW.z)))*mix(1.,.55,smoothstep(.16,.34,gC.g))*(1.-.75*gJ)*mix(.78+.44*(gT.x+.5),1.,max(uNight*.75,smoothstep(8.,30.,dist)));float wd=uWet*(1.-uNight);${/* by day every wet stone shines a little otherwise than the next, and its rough skin glints */''}kf*=mix(1.,(.58+.84*clamp(gT.x+.5,0.,1.))*mix(1.,.62+.76*vn(vW.xz*mat2(15.,6.1,-6.1,15.)),1.-smoothstep(3.,11.,dist)),wd*(1.-smoothstep(5.,26.,dist)));outgoingLight*=1.-.5*gJ*wd*(1.-smoothstep(4.,18.,dist));film*=mix(1.,smoothstep(-.25,1.,gvis),wd);${/* under trees and walls it mirrors them, not the sky */''}
  float oz=-vW.z;if(oz>280.&&oz<730.&&abs(vW.x+16.)<42.){float sg=dh.y<0.?1.:-1.,k0=ceil(sg*(oz-310.)/27.),st=0.,left=1.;vec3 ban=vec3(0.);for(int i=0;i<4;i++){float ln=310.+27.*sg*(k0+float(i));if(ln<309.||ln>721.)continue;float cx=owA(ln);for(int s=0;s<2;s++){vec3 D=vec3(cx+(s==0?-10.6:10.6),vW.y+12.,-ln)-vW;float l=length(D.xz),da=(D.x*d1.y-D.z*d1.x)/l,de=D.y/l-e0,wa=.030+1.5/l;if(dot(D.xz,d1)<0.)continue;st+=exp(-da*da/(wa*wa))*exp(-de*de*3.2)*.23;${/* and the banner that hangs from it, 3.4 to 12.1 m up */''}float bd=abs(da+(s==0?2.2:-2.2)*d1.y/l),bh=1.1*abs(d1.y)/l,bw=.045+.6/l,bc=smoothstep(bh+bw,max(bh-bw,0.),bd)*smoothstep(3.4/l-.10,3.4/l+.04,e0)*smoothstep(12.1/l+.16,12.1/l-.06,e0)*left*.30;ban+=mix(vec3(.22,.010,.045),vec3(.17,.022,.060),step(ln,520.))*bc;left-=bc;}}film=mix(ban*(uAmb*1.1+vec3(.34,.28,.20)*uNight),film,left)+vec3(1.10,.95,.76)*uNight*st;}
  ${/* by day the stadium's front lies on the stone in upright stripes: pale under its masts and columns, dark between, turquoise under the ribbon over the entrance, a breath of blue under the screen */''}if(uNight<.5&&vW.z<-190.&&vW.z>-520.&&dh.y>.5){float t=(-151.-vW.z)/dh.y,X=vW.x+dh.x*t+6.,x=abs(X),y=vW.y+e0*t,f=t*.03,o=smoothstep(46.,34.,x),nr=1.-smoothstep(395.,470.,-cameraPosition.z);${/* only a little way off do the screens reach the stone at one's feet */''}film*=mix(1.,.38+.90*smoothstep(.22,.78,vn(vec2(X*.23+9.,.5))),o*nr);film=mix(film,vec3(.02,.24,.62)*1.3,smoothstep(30.+f,26.-f,x)*smoothstep(26.,40.,y)*smoothstep(62.,42.,y)*mix(.30,.10,uWet)*nr);film=mix(film,vec3(.01,.62,.58)*1.3,smoothstep(17.+f,10.-f,x)*(.35+.65*smoothstep(.35,.65,vn(vec2(X*.31+40.,.5))))*smoothstep(4.,20.,y)*smoothstep(58.,19.,y)*mix(.42,.16,uWet)*nr);}
  if(uWet<.5){${/* a grey day: worn setts and granite shine a little too, most towards the sun behind the cloud; laid over the stone, so its pattern stays */''}float s_=max(dot(dh,normalize(uSunD.xz+1e-4)),0.);outgoingLight+=film*kf*(.06+.25*s_*s_*s_)*clamp(dot(diffuseColor.rgb,vec3(2.3)),.35,1.5);}else outgoingLight=mix(outgoingLight,film,kf);
  ${/* standing water: the only true mirror, broken by rings from the rain */''}
- if(pud>.01){float t=uTime*1.1;vec2 rp=(vec2(vn(vW.xz*7.+t),vn(vW.xz.yx*7.7-t))-.5)*.05+(vec2(vn(vW.xz*23.+t*2.3),vn(vW.zx*21.-t*2.))-.5)*.035;vec3 R0=reflect(-V0,normalize(vec3(rp.x,1.,rp.y)));R0.y=abs(R0.y)+.01;vec3 rc=envRay(vW+vec3(0.,.3,0.),normalize(R0),.5);rc=mix(vec3(dot(rc,vec3(.33))),rc,mix(.40,1.,uNight));rc=mix(rc,film,.35+.6*smoothstep(8.,34.,dist));rc=min(rc,film*1.7+.02)*.86;float kp=clamp(.03+.97*pow(1.-nv,5.),0.,.50);outgoingLight=mix(outgoingLight,mix(outgoingLight,rc,kp),pud);}}
+ if(pud>.01){float t=uTime*1.1;vec2 rp=(vec2(vn(vW.xz*7.+t),vn(vW.xz.yx*7.7-t))-.5)*.05;
+ ${PHONE?`rp+=(vec2(vn(vW.xz*23.+t*2.3),vn(vW.zx*21.-t*2.))-.5)*.035;`:PUDDLE_RIPPLE}
+ vec3 R0=reflect(-V0,normalize(vec3(rp.x,1.,rp.y)));R0.y=abs(R0.y)+.01;vec3 rc=envRay(vW+vec3(0.,.3,0.),normalize(R0),.5);rc=mix(vec3(dot(rc,vec3(.33))),rc,mix(.40,1.,uNight));rc=mix(rc,film,.35+.6*smoothstep(8.,34.,dist));rc=min(rc,film*1.7+.02)*.86;
+ ${PHONE?'':`rc*=1.+wave*.86;`}
+ float kp=clamp(.03+.97*pow(1.-nv,5.),0.,.50);outgoingLight=mix(outgoingLight,mix(outgoingLight,rc,kp),pud);}}
  #include <opaque_fragment>`});
 // decks, bridges and podiums: cls picks the surface: 0 slabs tinted by vertex colour, 1 asphalt where that colour is dark, 2 grass
 /* the ground and the decks in one program: uPv -1 is the ground itself. uHole: a class colour nothing else uses means 'no ground here' (ponds and play pits have edges of their own) */
@@ -394,7 +554,7 @@ const PAVE=paveRep(`int md=uPv>2.5?vK.w>4.5?0:2${/* kerbs and pavements, 16b_str
    The rim of a tile always keeps every corner: neighbours of different versions meet without a crack. */
 // Terrain planes have up to 160,000 points. Write straight to the final arrays
 // in PlaneGeometry order, including the same diagonals, UVs and float rounding.
-/* tiles: the triangles written in squares of 16 by 16 cells and not row by row, so that a run of them is a place and not a line through half of London (01e_cut.js leaves out what is not in view) */
+/* tiles: the triangles written in squares of 8 by 8 cells and not row by row, so that a run of them is a place and not a line through half of London (01e_cut.js leaves out what is not in view) */
 function terrainSheet(width,height,sx,sy,tiles){
  const g=new THREE.PlaneGeometry(width,height),nx=sx+1,n=nx*(sy+1),dx=width/sx,dy=height/sy,
   p=new Float32Array(n*3),u=new Float32Array(n*2),d=new Float32Array(n*3),I=n>65535?new Uint32Array(sx*sy*6):new Uint16Array(sx*sy*6);
@@ -403,27 +563,119 @@ function terrainSheet(width,height,sx,sy,tiles){
   p[a*3]=i*dx-width/2;p[a*3+1]=-(j*dy-height/2);d[a*3+2]=1;u[a*2]=i/sx;u[a*2+1]=1-j/sy;
   if(!tiles&&i<sx&&j<sy){I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1}
  }
- if(tiles)for(let t=0,k=0;t<sy;t+=16)for(let l=0;l<sx;l+=16)for(let j=t;j<sy&&j<t+16;j++)for(let i=l;i<sx&&i<l+16;i++){const a=j*nx+i,b=a+nx;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1}
+ if(tiles){
+  const step=8,st=g.userData.sheet=new Int32Array(Math.ceil(sx/step)*Math.ceil(sy/step)+1);
+  let h=0,k=0;
+  for(let t=0;t<sy;t+=step)for(let l=0;l<sx;l+=step){
+   st[h++]=k;
+   for(let j=t;j<sy&&j<t+step;j++)for(let i=l;i<sx&&i<l+step;i++){
+    const a=j*nx+i,b=a+nx;
+    I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=b;I[k++]=b+1;I[k++]=a+1
+   }
+  }
+  st[h]=k
+ }
  g.parameters.widthSegments=sx;g.parameters.heightSegments=sy;
  g.setIndex(new THREE.BufferAttribute(I,1));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(d,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g
 }
+// The local grid lies flat in world XZ. Set all three coordinates
+// directly, keeping PlaneGeometry's Float32 intermediates. Add face
+// normals in index order before yard cuts remove any of the triangles.
+function terrainSurface(TR,th){
+ const width=(TR.nx-1)*TR.s,height=(TR.nz-1)*TR.s;
+ const g=terrainSheet(width,height,TR.nx-1,TR.nz-1);
+ const P=g.attributes.position.array,N=g.attributes.normal.array,I=g.index.array;
+ const x=TR.x0+width/2,z=height/2-TR.n0;
+ for(let i=0,k=0;i<th.length;i++,k+=3){
+  P[k]+=x;P[k+2]=z-P[k+1];P[k+1]=th[i]/100
+ }
+ N.fill(0);
+ for(let i=0;i<I.length;i+=3){
+  const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;
+  const u=P[c]-P[b],v=P[c+1]-P[b+1],w=P[c+2]-P[b+2];
+  const r=P[a]-P[b],s=P[a+1]-P[b+1],t=P[a+2]-P[b+2];
+  const nx=v*t-w*s,ny=w*r-u*t,nz=u*s-v*r;
+  N[a]+=nx;N[a+1]+=ny;N[a+2]+=nz;
+  N[b]+=nx;N[b+1]+=ny;N[b+2]+=nz;
+  N[c]+=nx;N[c+1]+=ny;N[c+2]+=nz
+ }
+ for(let i=0;i<N.length;i+=3){
+  const u=N[i],v=N[i+1],w=N[i+2],r=1/(Math.sqrt(u*u+v*v+w*w)||1);
+  N[i]=u*r;N[i+1]=v*r;N[i+2]=w*r
+ }
+ return g
+}
 const GTILE=PHONE||{fine:[130,330,800],bump:[7,18,45],over:2.5};
+// Every full terrain tile has the same binary triangle tree. Build
+// its relative indices once. Errors travel from each depth to the next
+// coarser one. A draw visits the two children or skips their whole run.
+function tileSplits(B,NX){
+ const S=B+1,levels=[],order=[],at=(x,y)=>y*NX+x;
+ const split=(ax,ay,bx,by,cx,cy,depth)=>{
+  const mx=(ax+bx)>>1,my=(ay+by)>>1,a=at(ax,ay),b=at(bx,by),c=at(cx,cy);
+  const leaf=Math.abs(ax-cx)+Math.abs(ay-cy)<=1,m=leaf?-1:my*S+mx;
+  const p=order.length;
+  order.push(m,a,b,c,0); // both children inherit the parent winding
+  if(!leaf){
+   const l=split(cx,cy,ax,ay,mx,my,depth+1),r=split(bx,by,cx,cy,mx,my,depth+1);
+   (levels[depth]??=[]).push(a,b,at(mx,my),m,l,r)
+  }
+  order[p+4]=order.length;
+  return m
+ };
+ split(0,0,B,B,B,0,0);split(B,B,0,0,0,B,0);
+ return {edges:new Int32Array(levels.reverse().flat()),draw:new Int32Array(order)}
+}
 const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=16,I=g.index.array,has=new Uint8Array(CX*CZ),S=B+1,E=new Float32Array(S*S),KL=fine.length+1,out=Array.from({length:KL},(_,i)=>new Grow(i?I.length>>1:0,Uint32Array)),T=[];
+ const {edges,draw}=tileSplits(B,NX);
  out[0].a=I; // after the occupancy pass the original index can hold the same cells in tile order
  for(let c=0;c<I.length;c+=6){const a=I[c],i=a%NX,j=(a-i)/NX;has[j*CX+i]=1}
- for(let tj=0;tj<CZ;tj+=B)for(let ti=0;ti<CX;ti+=B){const w=Math.min(B,CX-ti),d=Math.min(B,CZ-tj),at=out.map(o=>o.length),V=(x,y)=>(tj+y)*NX+ti+x;let all=w===B&&d===B,lo=1e9,hi=-1e9;
+ for(let tj=0;tj<CZ;tj+=B)for(let ti=0;ti<CX;ti+=B){
+  const w=Math.min(B,CX-ti),d=Math.min(B,CZ-tj),at=out.map(o=>o.length),base=tj*NX+ti;
+  let all=w===B&&d===B,lo=1e9,hi=-1e9,end=at[0];
   // Include both far edges in the height bounds. These vertices are
   // shared with the next tile and also belong to this one.
-  for(let y=0;y<=d;y++)for(let x=0;x<=w;x++){const h=th[V(x,y)];if(h<lo)lo=h;if(h>hi)hi=h;if(x===w||y===d)continue;if(!has[(tj+y)*CX+ti+x]){all=false;continue}const a=V(x,y),b=a+NX;out[0].add3(a,b,a+1);out[0].add3(b,b+1,a+1)}
-  if(!all)for(let l=1;l<KL;l++)for(let k=at[0];k<out[0].length;k++)out[l].add1(I[k]);else{const H=(x,y)=>th[V(x,y)],nT=B*B*2-2,nP=nT-B*B;E.fill(0);for(let k=0;k<S;k++)E[k]=E[B*S+k]=E[k*S]=E[k*S+B]=1e6;
-   for(let k=nT-1;k>=0;k--){let id=k+2,ax=0,ay=0,bx=0,by=0,cx=0,cy=0;if(id&1)bx=by=cx=B;else ax=ay=cy=B;while((id>>=1)>1){const mx=(ax+bx)>>1,my=(ay+by)>>1;if(id&1){bx=ax;by=ay;ax=cx;ay=cy}else{ax=bx;ay=by;bx=cx;by=cy}cx=mx;cy=my}
-    const mx=(ax+bx)>>1,my=(ay+by)>>1,q=(H(ax,ay)+H(bx,by))/2-H(mx,my),m=my*S+mx;let e=q>0?q*GTILE.over:-q;if(k<nP)e=Math.max(e,E[((ay+cy)>>1)*S+((ax+cx)>>1)],E[((by+cy)>>1)*S+((bx+cx)>>1)]);if(e>E[m])E[m]=e}
-   for(let l=1;l<KL;l++){const o=out[l],tol=GTILE.bump[l-1],cut=(ax,ay,bx,by,cx,cy)=>{const mx=(ax+bx)>>1,my=(ay+by)>>1;if(Math.abs(ax-cx)+Math.abs(ay-cy)>1&&E[my*S+mx]>tol){cut(cx,cy,ax,ay,mx,my);cut(bx,by,cx,cy,mx,my)}else if((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)<0)o.add3(V(ax,ay),V(bx,by),V(cx,cy));else o.add3(V(ax,ay),V(cx,cy),V(bx,by))};cut(0,0,B,B,B,0);cut(B,B,0,0,0,B)}}
+  for(let y=0;y<=d;y++)for(let x=0;x<=w;x++){
+   const a=base+y*NX+x,h=th[a];
+   if(h<lo)lo=h;if(h>hi)hi=h;
+   if(x===w||y===d)continue;
+   if(!has[(tj+y)*CX+ti+x]){all=false;continue}
+   const b=a+NX;
+   I[end++]=a;I[end++]=b;I[end++]=a+1;I[end++]=b;I[end++]=b+1;I[end++]=a+1
+  }
+  out[0].length=end;
+  if(!all){
+   const list=I.subarray(at[0],end);
+   for(let l=1;l<KL;l++){
+    const o=out[l];o.room(list.length);o.a.set(list,o.length);o.length+=list.length
+   }
+  }else{
+   E.fill(0);
+   for(let k=0;k<S;k++)E[k]=E[B*S+k]=E[k*S]=E[k*S+B]=1e6;
+   for(let k=0;k<edges.length;k+=6){
+    const q=(th[base+edges[k]]+th[base+edges[k+1]])/2-th[base+edges[k+2]],m=edges[k+3],left=edges[k+4];
+    let e=q>0?q*GTILE.over:-q;
+    if(left>=0)e=Math.max(e,E[left],E[edges[k+5]]);
+    if(e>E[m])E[m]=e
+   }
+   for(let l=1;l<KL;l++){
+    const o=out[l],tol=GTILE.bump[l-1];
+    o.room(B*B*6);
+    const A=o.a;let n=o.length;
+    for(let k=0;k<draw.length;){
+     const m=draw[k];
+     if(m>=0&&E[m]>tol){k+=5;continue}
+     A[n++]=base+draw[k+1];A[n++]=base+draw[k+2];A[n++]=base+draw[k+3];
+     k=draw[k+4]
+    }
+    o.length=n
+   }
+  }
   const s=TR.s;if(out[0].length>at[0])T.push({b:[TR.x0+(ti+w/2)*s,(lo+hi)/200,-(TR.n0-(tj+d/2)*s),Math.hypot(w*s/2,d*s/2,(hi-lo)/200)],size:[w*s/2,(hi-lo)/200,d*s/2],r:out.map((o,l)=>[at[l],o.length-at[l]])})}
+ if(!CUT.off&&!Q.has('noridges')&&GTILE.bump.every(h=>h<1e5))CUT.ridges=groundSight(TR,th,has,B,fine[0]);
  const n0=out[0].length,A=new Uint32Array(out.reduce((a,o)=>a+o.length,0));let o0=0;out.forEach((o,l)=>{A.set(o.a.subarray(0,o.length),o0);for(const t of T)t.r[l][0]+=o0;o0+=o.length});g.setIndex(new THREE.BufferAttribute(A,1));g.setDrawRange(0,n0);/* whoever knows nothing of versions draws the first */g.userData.lod={T,at:fine}};
 { // terrain mesh
- const g=terrainSheet(GW,GH,TR.nx-1,TR.nz-1);g.rotateX(-Math.PI/2);g.translate(TR.x0+GW/2,0,-(TR.n0-GH/2));
- const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,th[i]/100);g.computeVertexNormals();
+ const g=terrainSurface(TR,th);
  // cells the yard wall runs through are cut fine and laid level on either side of it, so the face can be sheer
  if(YARD.length){const I=g.index.array,P=new Grow(65536),F=14,S_=TR.s;let keep=0;for(let c=0;c<I.length;c+=6){const k=(c/6)|0,i=k%(TR.nx-1),j=(k/(TR.nx-1))|0,x=TR.x0+i*S_,n=TR.n0-j*S_;
    if(ASQ.cut(i,j)){/* the steps of Arena Square: exact pieces. Along the rim the height of the neighbour's edge, so that no light comes through */const rim=(X,N)=>X-x<1e-4&&!ASQ.cut(i-1,j)||x+S_-X<1e-4&&!ASQ.cut(i+1,j)||n-N<1e-4&&!ASQ.cut(i,j-1)||N-n+S_<1e-4&&!ASQ.cut(i,j+1);
@@ -434,4 +686,4 @@ const groundTiles=(g,fine)=>{const NX=TR.nx,CX=NX-1,CZ=TR.nz-1,B=16,I=g.index.ar
   const e=new THREE.BufferGeometry(),nr_=new Float32Array(P.length);for(let i=1;i<nr_.length;i+=3)nr_[i]=1;e.setAttribute('position',P.attr(3));e.setAttribute('normal',new THREE.BufferAttribute(nr_,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(new THREE.BufferAttribute(I.subarray(0,keep),1));const t=new THREE.Mesh(e,groundMat());t.receiveShadow=true;t.userData.x='ground';t.userData.yard=1;scene.add(t)}
  if(PHONE||!Q.has('nothin'))groundTiles(g,GTILE.fine);
  const m=groundMat();
- const t=new THREE.Mesh(whiteOn(g),m);t.receiveShadow=true;t.userData.x='ground';scene.add(t)}
+ const t=CUT.surface=new THREE.Mesh(whiteOn(g),m);t.receiveShadow=true;t.userData.x='ground';scene.add(t)}

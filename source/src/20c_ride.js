@@ -1,7 +1,10 @@
 /* ---------- riding ---------- */
 const rideHit=(x,n)=>AREA.far(x,n)>AREA.EDGE+3||hit(x,n);
 
-const clsRead=()=>{cCls2.getContext('2d').getImageData(0,0,cCls2.width,cCls2.height);return{get d(){return cCls2.table().d},at:(a,b)=>cCls2.table().at(a,b),get width(){return cCls2.table().w},get height(){return cCls2.table().h}}};let clsD=clsRead();
+const clsRead=()=>{cCls2.getContext('2d').getImageData(0,0,cCls2.width,cCls2.height);return{get d(){return cCls2.table().d},at:(a,b)=>cCls2.table().at(a,b),get width(){return cCls2.table().w},get height(){return cCls2.table().h}}};const clsD=clsRead();
+// The last rail and pit paint is complete. Tyres read the current
+// survey through the table accessor while both canvases are released.
+finishSheets().catch(e=>console.warn('ground tables',e));
 // Each caller reads the channels immediately, before asking for the next point.
 const clsSample=new Uint8Array(3),clsOutside=[255,0,0],clsAt=(x,n)=>{const a=Math.round((x-CR[0])/(CR[2]-CR[0])*clsD.width),b=Math.round((CR[3]-n)/(CR[3]-CR[1])*clsD.height);if(a<0||b<0||a>=clsD.width||b>=clsD.height)return clsOutside;const i=clsD.at(a,b),d=clsD.d;clsSample[0]=d[i];clsSample[1]=d[i+1];clsSample[2]=d[i+2];return clsSample};
 const rin={f:0,s:0,brake:0,hard:false,hop:false,wh:false};let gyS=0,camP=new V3(),camInit=true;

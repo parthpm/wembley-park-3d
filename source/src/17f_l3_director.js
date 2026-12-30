@@ -193,7 +193,7 @@ const LSC=LPROP?(()=>{
    if(s.ahead>0){const c1=performance.now();while(s.ahead>0&&s.on&&(free||performance.now()-c1<2)){s.ahead--;runQuiet(s,1/15)}if(s.ahead>0)continue}
    if(s.fresh&&s.on){s.fresh=0;if(!free&&!s.any&&!SCN.all&&!SCN.only&&!SCN.dbg){for(const a of s.A)resume(a,0);/* somebody would appear before your eyes: try again when you have looked away */if(s.A.some(a=>a.show&&!a.thru&&!unseen(a.x,a.n))){end(s);s.runs--;s.hold=T+2;continue}}}
    if(s.on)run(s,dt)}catch(e){s.broken=1;SCN.err?.(s.id+' '+e.message);console.warn('scene put away: '+s.id+' '+e.message);try{end(s)}catch{s.on=false}for(const a of s.A||[]){a.show=false;a.vis=0}}}
-  for(const f of SCN.back)f();LPROP.end();LROOM.end();LPOSE.flush();
+  for(const f of SCN.back)f();LPROP.end();LROOM.end();if(!ROAD_TIME.intermediate)LPOSE.flush();
   // the crowd's meshes were closed before us: open them again for the extra bodies and what they carry
   for(const A of AV)for(let l=0;l<2;l++)ups(A.M[l],A.ct[l],A.M[l].userData.A);for(let l=0;l<2;l++)ups(PB.far[l],PB.n[l],PB.far[l].userData.A);
   for(const S of KIT.S)ups(S.m,S.n,S.A);ups(KIT.bl,KIT.nb,KIT.A);ups(DOGS.m,DOGS.n,DOGS.A);

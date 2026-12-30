@@ -3,9 +3,9 @@
    long). So on computers a helper beside the page makes them while the page itself lays out the streets (01_renderer.js starts it, 17_people.js takes them). It gets this function as text: nothing in it may
    come from outside. Without a helper the page runs it itself: the same function, the same numbers.
    P: the lists of data/people.js; u: its unpacked block; KB: the bones kept for hands and feet; NK: rows for arms on their own */
-const BONEK={KB:[3,4,5,9,13,16,20],NK:10,links:5},bodies=(P,u8,LITE,KB,NK,links=0)=>{
+const BONEK={KB:[3,4,5,9,13,16,20],NK:10,links:5,live:20,fixed:150},bodies=(P,u8,LITE,KB,NK,links=0,actors=0)=>{
  const f32=r=>new Float32Array(psub(r).slice().buffer),psub=([a,n])=>u8.subarray(a,a+n),NB=22,BN=52,PAR=P.par,nA=P.av.length,PD=P,OUT=[],
-  bin=b=>{const s=atob(b),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);return u},un=(u,at,n,o,k=0,st=1,m=1)=>{let v=0;for(let i=0;i<n;i++,k+=st){const z=u[at+i]|u[at+n+i]<<8;v=(v+((z>>>1)^-(z&1)))<<16>>16;o[k]=v*m}return at+2*n};
+  bin=b=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b);const s=atob(b),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);return u},un=(u,at,n,o,k=0,st=1,m=1)=>{let v=0;for(let i=0;i<n;i++,k+=st){const z=u[at+i]|u[at+n+i]<<8;v=(v+((z>>>1)^-(z&1)))<<16>>16;o[k]=v*m}return at+2*n};
  /* numbers of 16 bits as the library makes and reads them */
  const V=new Float32Array(1),I=new Uint32Array(V.buffer),BT=new Uint32Array(512),SH=new Uint32Array(512);for(let i=0;i<256;i++){const e=i-127,[b,s]=e<-27?[0,24]:e<-14?[0x400>>-e-14,-e-1]:e<16?[e+15<<10,13]:e<128?[0x7c00,24]:[0x7c00,13];BT[i]=b;BT[i|256]=b|0x8000;SH[i]=SH[i|256]=s}
  const hf=v=>{V[0]=v>65504?65504:v<-65504?-65504:v;const f=I[0],e=f>>>23;return BT[e]+((f&0x7fffff)>>SH[e])},uh=h=>{const e=h>>10&31,m=h&1023;return(h&0x8000?-1:1)*(e?(1+m/1024)*2**(e-15):m*2**-24)};
@@ -14,7 +14,10 @@ const BONEK={KB:[3,4,5,9,13,16,20],NK:10,links:5},bodies=(P,u8,LITE,KB,NK,links=
  /* poses: turn the shared skeleton into skinning rotations and joint positions for each body */
  /* Fingers never move against the hand within a clip. Phones keep them once per clip (two rows each, under the poses) instead of 30 bones in every pose: 10 MB instead of 23.
     The hand's spare number says which clip a pose belongs to */
- let TB_=null;const TB=LITE?NB:BN,NC=LITE?1+Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW+links;TB_=new Uint16Array(W*H*4);
+ // Reserve the shared live and celebration rows once, immediately before
+ // the hand-clasp slots. Each CPU track needs just its own recorded poses
+ // and those shared rows, regardless of the column it occupies on the GPU.
+ let TB_=null;const TB=LITE?NB:BN,NC=LITE?1+Math.max(...Object.values(PD.an).map(A=>A.c.length)):0,FK=F+1+NC*2,ROW=FK+NK,COL=8,W=TB*2*COL,H=Math.ceil(nA/COL)*ROW+actors+links;TB_=new Uint16Array(W*H*4);
  for(const g in PD.an){const A=PD.an[g];A.Q=new Int16Array(A.n*88);{const u=psub(A.q);for(let i=0,at=0;i<88;i++)at=un(u,at,A.n,A.Q,i,88,8)}A.H=new Int16Array(A.h[1]/2);{const u=psub(A.h),m=A.h[1]/6;for(let i=0;i<3;i++)un(u,i*m*2,m,A.H,i,3)}A.F=new Int16Array(psub(A.f).slice().buffer);A.W=new Float32Array(F*BN*4);
   /* the recorded hands are held open, almost flat. At rest a hand is half closed, more so towards the little finger, and round a handle it is shut. Every joint of a finger bends about its own z */
   A.c.forEach(([k],ci)=>{
@@ -136,7 +139,7 @@ const BONEK={KB:[3,4,5,9,13,16,20],NK:10,links:5},bodies=(P,u8,LITE,KB,NK,links=
    if(!l){TB_[o+4]=hf(P[e]);TB_[o+5]=hf(P[e+1]-.9);TB_[o+6]=hf(P[e+2])}
   }
  }
- PD.av.forEach((a,ai)=>{const A=PD.an[a.g],lapPose=lap[a.g],B=new Float32Array(bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=KB,bp=new Float32Array(ROW*K.length*7),bs=new Float32Array(ROW*4),bz=new Float32Array(ROW*2),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
+ PD.av.forEach((a,ai)=>{const A=PD.an[a.g],lapPose=lap[a.g],B=new Float32Array(bin(a.b).buffer),Hd=f32(a.h),Y=(()=>{const n=a.y[1]/2,o=new Int16Array(n);un(psub(a.y),0,n,o);return o})(),sc=Hd[1]/A.hip,S=new Float32Array(BN*4),P=new Float32Array(BN*3),K=KB,bp=new Float32Array((ROW+actors)*K.length*7),bs=new Float32Array((ROW+actors)*4),bz=new Float32Array(ROW*2),X=(ai%COL)*TB*2,Y0=(ai/COL|0)*ROW,at0=LITE?new Map(A.c.map((c,i)=>[c[1],i])):null,R=[0,0,0,0];let ci=0;
   for(let f_=LITE?-1:0;f_<F;f_++){const fist=f_<0/* first the extra hand (A.X): only its fingers are kept */,f=fist?A.c.find(c=>c[0]==='i1')[1]:f_,gy_=Y[f]/1e4,seat=lapPose[f],first=LITE&&(fist||at0.has(f)),m=LITE&&!first?NB:BN;if(first)ci=fist?NC-1:at0.get(f);for(let b=0;b<m;b++){const o=fist?b*4:(f*BN+b)*4,w=fist?A.X:A.W;mul(S,w[o],w[o+1],w[o+2],w[o+3],-B[b*4+1],-B[b*4+2],-B[b*4+3],B[b*4],b*4);
     if(!b){P[0]=A.H[f*3]/1e4*sc;P[1]=A.H[f*3+1]/1e4*sc-gy_;P[2]=A.H[f*3+2]/1e4*sc}else{const p=PAR[b],x=Hd[b*3]-Hd[p*3],y=Hd[b*3+1]-Hd[p*3+1],z=Hd[b*3+2]-Hd[p*3+2],qx=S[p*4],qy=S[p*4+1],qz=S[p*4+2],qw=S[p*4+3],tx=2*(qy*z-qz*y),ty=2*(qz*x-qx*z),tz=2*(qx*y-qy*x);P[b*3]=P[p*3]+x+qw*tx+qy*tz-qz*ty;P[b*3+1]=P[p*3+1]+y+qw*ty+qz*tx-qx*tz;P[b*3+2]=P[p*3+2]+z+qw*tz+qx*ty-qy*tx}
     if(seat&&(b===16||b===20)&&a.n==='Female_Adult_02')restHeel(b,P,S,((Y0+f)*W+X)*4);
@@ -151,13 +154,40 @@ const BONEK={KB:[3,4,5,9,13,16,20],NK:10,links:5},bodies=(P,u8,LITE,KB,NK,links=
   plant(A,Hd,bp,sc,X,Y0);
   OUT.push({bp,bs,bz,hd:Hd,sc})});
  const an={};for(const g in PD.an){const{Q,H,F,W}=PD.an[g];an[g]={Q,H,F,W}}
- /* creases (slope across, slope along, height) and strands of hair (shade, cover, tilt), both tile */
+ /* creases (slope across, slope along, height) and strands of hair (shade, cover, tilt, lock), both tile */
  const pics=(()=>{const N=256,H=new Float32Array(N*N),r=[];let q=9176;const rn=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<4096;i++)r.push(rn());
  const vn=(x,y,px,py,o)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,a=f*f*(3-2*f),b=g*g*(3-2*g),h=(u,v)=>r[(((u%px+px)%px)*57+((v%py+py)%py)*131+o)&4095];return(h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b},rg=v=>{const a=1-Math.abs(2*v-1);return a*a*(3-2*a)};
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,w=vn(u*3,v*3,3,3,11)*1.3,w2=vn(u*4,v*5,4,5,777);H[y*N+x]=rg(vn(u*2+w*.7,v*8+w*1.5,2,8,301))*.62*(.35+.9*w2)+rg(vn(u*4+w2,v*15+w*2,4,15,911))*.26*w2+vn(u*3,v*4,3,4,1501)*.25}
  const d=new Uint8Array(N*N*4),c8=v=>Math.max(0,Math.min(255,Math.round(v)));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(y*N+x)*4,g=(X,Y)=>H[((Y+N)%N)*N+(X+N)%N],gx=(g(x+1,y)-g(x-1,y))*N/2/.55,gy=(g(x,y+1)-g(x,y-1))*N/2/.55;d[o]=c8(127.5+gx/14.5*127.5);d[o+1]=c8(127.5+gy/14.5*127.5);d[o+2]=c8(g(x,y)*230);d[o+3]=255}
- const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=new Float32Array(N*N);for(let k=0;k<230;k++){const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;for(let t=0;t<L;t++){const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);for(let j=-3;j<=3;j++){const X=Math.round(x)+j,f=Math.max(0,1-Math.abs(X-x)/wd)*k1;if(f<=0)continue;const o=y*N+((X%N)+N)%N;if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}}}}
- for(let i=0;i<N*N;i++){e[i*4]=c8(sh[i]*255);e[i*4+1]=c8(cov[i]*255);e[i*4+2]=c8(127.5+ti[i]*120);e[i*4+3]=255}return[d,e]})();
+ // Each strand keeps its own cover. Under several adjacent strands a broader
+ // lock rolls from one side to the other. Bake its height into the spare
+ // channel and its slope into the tilt, reusing the crease work surface.
+ const e=new Uint8Array(N*N*4),cov=new Float32Array(N*N),sh=new Float32Array(N*N).fill(.35),ti=H.fill(0);
+ for(let k=0;k<230;k++){
+  const x0=rn()*N,y0=rn()*N|0,L=N*(.45+rn()*.55)|0,a=rn()*6.28,am=2+rn()*7,b=.25+rn()*.75,wd=1.1+rn()*1.5,cl=Math.sin(x0/N*6.283*5)*4;
+  for(let t=0;t<L;t++){
+   const y=(y0+t)%N,x=x0+Math.sin(y/N*6.283+a)*am+Math.sin(y/N*12.566+a*2)*am*.3+cl,k1=Math.min(1,(L-t)/40)*Math.min(1,t/14);
+   for(let X=Math.floor(x-wd)+1;X<x+wd;X++){
+    const f=(1-Math.abs(X-x)/wd)*k1,o=y*N+(X&255);
+    if(f>cov[o]*.8){cov[o]=Math.max(cov[o],f);sh[o]=sh[o]*(1-f)+b*f;ti[o]=(X-x)/wd*f}
+   }
+  }
+ }
+ for(let k=0;k<13;k++){
+  const x0=(k+rn()*.66)*N/13,a=rn()*6.28,w=11+rn()*9;
+  for(let y=0;y<N;y++){
+   const t=y*(2*Math.PI/N)+a,x=x0+5*Math.sin(t)+2*Math.sin(2*t),r=w+3*Math.sin(t+a),h=205+36*Math.cos(t);
+   for(let i=Math.ceil(x-r);i<x+r;i++){
+    const o=(y*N+(i&255))*4+3,u=(i-x)/r,b=1-u*u;
+    e[o]=Math.max(e[o],h*b*b)
+   }
+  }
+ }
+ for(let i=0;i<N*N;i++){
+  const j=i*4,o=j&~1023,s=e[o+((j-1)&1023)]-e[o+((j+7)&1023)];
+  e[j]=c8(sh[i]*255);e[j+1]=c8(cov[i]*255);e[j+2]=c8(127.5+ti[i]*120+s*.82)
+ }
+ return[d,e]})();
  return{an,av:OUT,TB:TB_,NK,pics}};
 /* fn as text to one of the helpers beside the page (woken in page.html), with these arguments; give(answer): the buffers that are handed over, not copied. Each does its jobs one after another, so it is said here who does what (slot): the road field, for which the page waits first,
    has one to itself. Taken in turn, who came back had it queue behind the swirls: the people's file is there sooner then, and took the free helper.
@@ -171,7 +201,7 @@ const HAND_={n:0,J:new Map(),end(){for(const w of window.HANDS||[])w.terminate()
    if(!HAND_.left.size&&!HAND_.J.size)HAND_.end()
   };w.onerror=w.onmessageerror=e=>{e.preventDefault?.();HAND_.end()};
   try{w.postMessage([i,''+fn,''+give,args])}catch(e){HAND_.J.delete(i);no(e)}}),
- bodyJob=(P,u)=>beside(bodies,[{par:P.par,an:P.an,av:P.av.map(({g,b,h,y,n})=>({g,b,h,y,n}))},u,LITE,BONEK.KB,BONEK.NK,BONEK.links],r=>{const B=[r.TB.buffer,...r.pics.map(a=>a.buffer)];for(const o of[...Object.values(r.an),...r.av])for(const k in o)if(o[k].buffer)B.push(o[k].buffer);return B},1);
+ bodyJob=(P,u)=>beside(bodies,[{par:P.par,an:P.an,av:P.av.map(({g,b,h,y,n})=>({g,b,h,y,n}))},u,LITE,BONEK.KB,BONEK.NK,BONEK.links,LITE?0:BONEK.live+BONEK.fixed],r=>{const B=[r.TB.buffer,...r.pics.map(a=>a.buffer)];for(const o of[...Object.values(r.an),...r.av])for(const k in o)if(o[k].buffer)B.push(o[k].buffer);return B},1);
 /* poured paint: folded ribbons of dark and bright red with veins of white, as on the tunnel walls at the 2026 final (pour in 07_led_content.js). L: sheets to paint, [width, height, seed, how much white]; each comes back at no
    more than 420 points a side. Nothing but arithmetic, so the helper has them ready (SWIRL) before the screens and banners are drawn */
 const swirls=L=>{

@@ -42,7 +42,7 @@ function fixture(lite){
  const args=bodyJob(PD,bytes);
  assert.deepEqual(args[0].av.map(a=>a.n),PD.av.map(a=>a.n));
  const result=bodies(...args);
- const AV=result.av.map((a,i)=>({...a,g:PD.av[i].g,n:PD.av[i].n,cl:{},F:a.bs.length/4}));
+ const AV=result.av.map((a,i)=>({...a,g:PD.av[i].g,n:PD.av[i].n,cl:{},F:a.bz.length/2}));
  return {PD,AV,TB:result.TB}
 }
 function joint(table,level,i,f,b){
@@ -145,18 +145,18 @@ let ankleRows=0,shoeRows=0,clearance=Infinity;
 
 // Keep the production sampling, inverse kinematics and half-float write.
 // Only the unrelated action clips and GPU upload are left out.
-const globals={THREE,V3,clamp,sst,PD:desktop.PD,WPPL:desktop.PD.av,AV:desktop.AV};
+const globals={THREE,V3,BONEK,clamp,sst,PD:desktop.PD,WPPL:desktop.PD.av,AV:desktop.AV};
 const bake=Function(...Object.keys(globals),[
  'const CHEST={},PB={KB:[3,4,5,9,13,16,20],ROW:AV[0].F},PPL_GR={t:1},SCN={dbg:0};',
  between(street,' for(const a of AV){a.hb=','\n'),
  between(live,'const bytes=','\n'),
  'const LPOSE=(()=>{',
  between(live,' const NB=',' /* the shared bone texture'),
- 'const TW=52*16,H0=PB.ROW,big=new Uint16Array(TW*(H0+ROWS+FIX)*4);',
+ 'const TW=52*16,H0=PB.ROW,fixed=new Uint16Array(TW*FIX*4);',
  between(live,' const LIVE=', ' const lz='),
  between(live,' for(const[ai,A]of AV.entries()', ' function sendFix'),
  between(live,' // which way fingers',' const clr_='),
- 'return{bake,big,fu,FIX,sendFix(){}}})();',
+ 'return{bake,fixed,fu,FIX,start:H0+ROWS,sendFix(){}}})();',
  'const MEN=[0],WOM=[1],MEN2=[],WOM2=[];',
  between(match,' const both=',' // sit, stand, clap, sing'),
  'moreMoves();moreMoves();return LPOSE'
@@ -165,7 +165,7 @@ let poses=0,arms=0;
 for(const [i,A]of desktop.AV.entries()){
  assert(bake.fu[i]*3<=bake.FIX);
  for(const {k,f0,n}of Object.values(A.cl)){
-  const pose=(b,j)=>joint(bake.big,52,i,f0+j,b);
+  const pose=(b,j)=>joint(bake.fixed,52,i,f0+j-bake.start,b);
   for(let j=1;j<n;j++)for(let b=0;b<52;b++){
    assert(pose(b,j).q.dot(pose(b,j-1).q)>=0,'sign flip in '+k+' bone '+b)
   }
@@ -175,7 +175,7 @@ for(const [i,A]of desktop.AV.entries()){
   assert(Object.hasOwn(A.cl,k));
   const {f0,n}=A.cl[k];
   for(let j=0;j<n;j++){
-   const row=b=>joint(bake.big,52,i,f0+j,b),palms=[];
+   const row=b=>joint(bake.fixed,52,i,f0+j-bake.start,b),palms=[];
    for(let s=0;s<2;s++){
     const H=A.hb[s],{p,q}=row(9+4*s);
     const palm=p.clone().addScaledVector(H.d.clone().applyQuaternion(q),.063)

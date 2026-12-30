@@ -5,7 +5,7 @@ const aim=new V3(),stand_=(a,b)=>{cam.position.copy(v(...a));aim.copy(v(...b));c
 const CX0=-840,CN1=1180,CW=1560,CH=1640,[cc2,cg]=canv(CW,CH),lowB=b=>{let g=-99;for(let i=0;i<b.p.length;i+=2)g=Math.max(g,hT(b.p[i],b.p[i+1]));return b.k!=='canopy'&&b.b-g<2.6&&b.t-g>.5};cg.fillStyle='#f00';for(const b of D.B){if(!lowB(b))continue;cg.beginPath();for(const r of[b.p,...b.h]){for(let i=0;i<r.length;i+=2)cg[i?'lineTo':'moveTo'](r[i]-CX0,CN1-r[i+1]);cg.closePath()}cg.fill('evenodd')}
 const solid=(()=>{/* one byte a square metre, not four */const d=cg.getImageData(0,0,CW,CH).data,o=new Uint8Array(CW*CH);for(let i=0;i<o.length;i++)o[i]=d[i*4];cc2.width=cc2.height=0/* read once, never looked at again */;return o})(),hit=(x,n)=>{const a=Math.round(x-CX0),b=Math.round(CN1-n);return a>=0&&b>=0&&a<CW&&b<CH&&solid[b*CW+a]>120},blocked=(x,n)=>Math.hypot(x,n-10)<146.4||typeof me!=='undefined'&&mode==='walk'&&underDeck(x,n,me.y)||[[.38,0],[-.38,0],[0,.38],[0,-.38]].some(o=>hit(x+o[0],n+o[1]));
 // exact walls: every building edge at street level, with its outward side
-const WSEG=new Map(),wkey=(i,j)=>(i+400)*4000+j+400;{let ns=0;for(const b of D.B){if(b.k==='canopy')continue;const rings=[b.p,...(b.h||[])];rings.forEach((r,ri)=>{const rg=pts(r);let A=0;for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length;A+=r[i]*r[j+1]-r[j]*r[i+1]}const sg=(A>0?1:-1)*(ri?-1:1);for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length,ax=r[i],an=r[i+1],dx=r[j]-ax,dn=r[j+1]-an,L=Math.hypot(dx,dn);if(L<.05)continue;const w=[ax,an,dx/L,dn/L,L,dn/L*sg,-dx/L*sg,b.foot??b.b,b.t,ns++,rg,ri>0],put=new Set();for(let t=0;t<=L+3;t+=3){const q=Math.min(t,L);put.add(wkey(Math.floor((ax+dx/L*q)/6),Math.floor((an+dn/L*q)/6)))}for(const k of put){let g=WSEG.get(k);if(!g)WSEG.set(k,g=[]);g.push(w)}}})}}
+const WSEG=new Map(),wkey=(i,j)=>(i+400)*4000+j+400;{let ns=0;for(const b of D.B){if(b.k==='canopy')continue;const rings=[b.p,...(b.h||[])];rings.forEach((r,ri)=>{const rg=ri?pts(r):wallRing(b,r);let A=0;for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length;A+=r[i]*r[j+1]-r[j]*r[i+1]}const sg=(A>0?1:-1)*(ri?-1:1);for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length,ax=r[i],an=r[i+1],dx=r[j]-ax,dn=r[j+1]-an,L=Math.hypot(dx,dn);if(L<.05)continue;const w=[ax,an,dx/L,dn/L,L,dn/L*sg,-dx/L*sg,b.foot??b.b,b.t,ns++,rg,ri>0],put=new Set();for(let t=0;t<=L+3;t+=3){const q=Math.min(t,L);put.add(wkey(Math.floor((ax+dx/L*q)/6),Math.floor((an+dn/L*q)/6)))}for(const k of put){let g=WSEG.get(k);if(!g)WSEG.set(k,g=[]);g.push(w)}}})}}
 // the stadium's podium is solid below its deck
 {const r=D.podium[0].p,rg=pts(r);let A=0;for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length;A+=r[i]*r[j+1]-r[j]*r[i+1]}const sg=A>0?1:-1;for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length,ax=r[i],an=r[i+1],dx=r[j]-ax,dn=r[j+1]-an,L=Math.hypot(dx,dn);if(L<.05)continue;const w=[ax,an,dx/L,dn/L,L,dn/L*sg,-dx/L*sg,-99,POD-.6,-1,rg,false],put=new Set();for(let t=0;t<=L+3;t+=3){const q=Math.min(t,L);put.add(wkey(Math.floor((ax+dx/L*q)/6),Math.floor((an+dn/L*q)/6)))}for(const k of put){let g=WSEG.get(k);if(!g)WSEG.set(k,g=[]);g.push(w)}}}
 // sides of stairs and terraces, cut into short lengths so a sloping flight blocks only where it is above you
@@ -19,7 +19,8 @@ const FRN=(()=>{const A=Float32Array.from(FRONTS),H=new Map(),n=A.length/7;FRONT
 function frontOf(w){w[12]=null;const L=w[4],n=Math.ceil(L*4),A=FRN.A,seen=new Set();let q=null;if(w[9]<0)return;for(let t=0;t<=L+2;t+=2){const T_=Math.min(t,L),I=Math.floor((w[0]+w[2]*T_)/4),J=Math.floor((w[1]+w[3]*T_)/4);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const z=wkey(I+i,J+j);if(seen.has(z))continue;seen.add(z);const g=FRN.H.get(z);if(g)for(const e of g){const k=e*7;if(A[k+4]*w[5]+A[k+5]*w[6]<.97)continue;const ax=A[k]-w[0],an=A[k+1]-w[1],bx=A[k+2]-w[0],bn=A[k+3]-w[1],s=((ax+bx)*w[5]+(an+bn)*w[6])/2;if(s<-.3||s>.62)continue;const o=s+A[k+6];if(o<.05||o>.9)continue;let a=ax*w[2]+an*w[3],b=bx*w[2]+bn*w[3];if(a>b){const c=a;a=b;b=c}if(b<=.02||a>=L-.02)continue;q??=new Float32Array(n);for(let c=Math.max(0,Math.floor(a*4+.1));c<=Math.min(n-1,Math.floor(b*4-.1));c++)if(o>q[c])q[c]=o}}}
  if(!q)return;let l=-1;const r=Float32Array.from(q);for(let i=0;i<n;i++)if(q[i]){if(l>=0&&i-l<=4)for(let k=l+1;k<i;k++)r[k]=Math.max(r[k],Math.min(q[l],q[i]));l=i}for(let i=1;i<n;i++)r[i]=Math.max(r[i],r[i-1]-.2);for(let i=n-2;i>=0;i--)r[i]=Math.max(r[i],r[i+1]-.2);
  w[12]=r;w[13]=Math.max(hT(w[0]+w[5],w[1]+w[6]),hT(w[0]+w[2]*L+w[5],w[1]+w[3]*L+w[6]))+1}
-const STR=146,_wp=[0,0,0];function wallPush(x,n,r,y,fly){let best=0;const I=Math.floor(x/6),J=Math.floor(n/6);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const G=WSEG.get(wkey(I+i,J+j));if(!G)continue;for(const w of G){if(w[7]>y+1.95||w[8]<y+.5)continue;const px=x-w[0],pn=n-w[1],t=px*w[2]+pn*w[3],s0=px*w[5]+pn*w[6];if(s0>=r+.9||s0<-1.6||t<-r-.9||t>w[4]+r+.9)continue;if(w[12]===undefined)frontOf(w);const e=w[12]&&!fly&&y<w[13]?w[12][t<=0?0:Math.min(w[12].length-1,t*4|0)]:0,s=s0-e;if(s>=r||s<-1.6||t<-r-e||t>w[4]+r+e)continue;/* behind the line of a wall is only inside if the building really reaches that far: not beyond a sharp corner */if(s0<0&&w[10]&&inRing(w[10],x,n)===w[11])continue;let nx,nn,pen;if(t>=0&&t<=w[4]){nx=w[5];nn=w[6];pen=r-s}else{const q=t<0?0:w[4],ex=px-w[2]*q,en=pn-w[3]*q,d=hyp2(ex,en);if(d>=r+e||s0<0||!d)continue;nx=ex/d;nn=en/d;pen=r+e-d}if(pen>best){best=pen;_wp[0]=nx;_wp[1]=nn;_wp[2]=pen}}}if(!fly){const dx=x,dn=n-10,d=hyp2(dx,dn);if(d<STR+r&&d>1&&STR+r-d>best){best=STR+r-d;_wp[0]=dx/d;_wp[1]=dn/d;_wp[2]=Math.min(best,2)}}return best>0?_wp:null}
+const nearbyWalls=wallCells(WSEG,wkey);
+const STR=146,_wp=[0,0,0];function wallPush(x,n,r,y,fly){let best=0;const I=Math.floor(x/6),J=Math.floor(n/6);for(const w of nearbyWalls(I,J,r)){if(w[7]>y+1.95||w[8]<y+.5)continue;const px=x-w[0],pn=n-w[1],t=px*w[2]+pn*w[3],s0=px*w[5]+pn*w[6];if(s0>=r+.9||s0<-1.6||t<-r-.9||t>w[4]+r+.9)continue;if(w[12]===undefined)frontOf(w);const e=w[12]&&!fly&&y<w[13]?w[12][t<=0?0:Math.min(w[12].length-1,t*4|0)]:0,s=s0-e;if(s>=r||s<-1.6||t<-r-e||t>w[4]+r+e)continue;/* behind the line of a wall is only inside if the building really reaches that far: not beyond a sharp corner */if(s0<0&&w[10]&&inRing(w[10],x,n)===w[11])continue;let nx,nn,pen;if(t>=0&&t<=w[4]){nx=w[5];nn=w[6];pen=r-s}else{const q=t<0?0:w[4],ex=px-w[2]*q,en=pn-w[3]*q,d=hyp2(ex,en);if(d>=r+e||s0<0||!d)continue;nx=ex/d;nn=en/d;pen=r+e-d}if(pen>best){best=pen;_wp[0]=nx;_wp[1]=nn;_wp[2]=pen}}if(!fly){const dx=x,dn=n-10,d=hyp2(dx,dn);if(d<STR+r&&d>1&&STR+r-d>best){best=STR+r-d;_wp[0]=dx/d;_wp[1]=dn/d;_wp[2]=Math.min(best,2)}}return best>0?_wp:null}
 /* b.foot: how far down its walls are drawn. Floors put too deep by the survey are lifted to the highest ground at the wall; on a slope the low side then counted as open underneath, one rolled into the wall, and a few centimetres higher one was inside */
 const indoors=(x,n,y)=>{if(underDeck(x,n,y))return true;if(hyp2(x,n-10)<STR-.4||y<POD-1.2&&hyp2(x,n)<230&&inPoly(podO,x,n))return true;for(const[b,o]of BGR.get(Math.floor(x/20)*5000+Math.floor(n/20))||[])if((b.foot??b.b)<y+1.95&&b.t>y+.5&&b.k!=='canopy'&&inPoly(o,x,n)&&!(b._hh||(b._hh=(b.h||[]).map(pts))).some(h=>inPoly(h,x,n)))return true;return false};
 // exactly inside a building at this height: footprint, not a one metre grid
@@ -159,9 +160,58 @@ let bl_=3.4;const vel=new V3();const bTop=new Map();const hAt_=(x,n)=>{const k=(
 const FOVS={t:-9};/* until when the angle of view changes slowly: the first seconds after the opening film */function fovT(f,dt){const n=lerp(cam.fov,f,1-Math.exp(-dt*(T<FOVS.t?1.3:5)));if(Math.abs(n-cam.fov)>.01){cam.fov=n;cam.updateProjectionMatrix()}}
 /* ---- maps ---- */
 /* the town from straight above, taken in this very model (source/pipeline/aerial.mjs): the big map and the little one lie on it. x, n: its north-west corner, m: metres across. It comes once one rides; until then the painted sheet serves */
-const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,/* in small steps, a picture apart: whoever is riding by then must not feel it arrive */async ask(){if(AIR.i||AIR.busy)return;AIR.busy=true;const next=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r))),u=KEEP.url('data/air.webp');try{const b=await(location.protocol==='file:'?/* opened from the disk: there is no fetching there */new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u}):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()})),f=(w,o)=>createImageBitmap(b,{resizeWidth:w,resizeHeight:w,resizeQuality:'high',...o});
-  /* the little map is drawn many times a second: for it the picture is made small and the edge drawn in once */const N=1300,m=await f(N),[c,g]=canv(N,N),k=N/AIR.m;await next();g.drawImage(m,0,0);m.close();await next();AREA.shade(g,N,N,x=>(x-AIR.x)*k,n=>(AIR.n-n)*k,k);await next();AIR.s=c;AIR.t=performance.now();if(!$('#map').hidden)drawMap();const i=mobile?await f(1400):await createImageBitmap(b);await next();AIR.i=i;if(!$('#map').hidden)drawMap()}catch{AIR.busy=false;AIR.no=true}},
+const AIR={x:-800,n:1106,m:1620,i:null,s:null,t:0,k:0,busy:false,no:false,
+ // The round map needs its own small sheet. Keep the full 2268-square
+ // picture encoded during a ride. The large map can use the small one
+ // immediately while decoding the same original at full resolution.
+ async ask(){
+  if(AIR.s)return AIR.detail();
+  if(AIR.busy)return;
+  AIR.busy=true;
+  const next=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
+  const u=KEEP.url('data/air.webp');
+  try{
+   const b=await(location.protocol==='file:'?new Promise((y,n)=>{
+    const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u
+   }):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}));
+   const N=1300,m=await createImageBitmap(b,{resizeWidth:N,resizeHeight:N,resizeQuality:'high'});
+   const [c,g]=canv(N,N),k=N/AIR.m;
+   try{await next();g.drawImage(m,0,0)}finally{m.close()}
+   await next();AREA.shade(g,N,N,x=>(x-AIR.x)*k,n=>(AIR.n-n)*k,k);
+   await next();AIR.s=c;AIR.t=performance.now();AIR.bytes=b;
+   if(!$('#map').hidden)drawMap();
+   // Local file URLs cannot be fetched twice as a blob. Discard the
+   // source image once the large picture is ready in that case.
+   if(location.protocol==='file:')await AIR.detail()
+  }catch{AIR.no=true}finally{AIR.busy=false}
+ },
+ async detail(){
+  if(!AIR.bytes||AIR.i||AIR.decoding)return;
+  const disk=location.protocol==='file:';
+  if(!disk&&$('#map').hidden)return;
+  AIR.decoding=true;
+  try{
+   const i=mobile?await createImageBitmap(AIR.bytes,{resizeWidth:1400,resizeHeight:1400,resizeQuality:'high'}):
+     await createImageBitmap(AIR.bytes);
+   if(disk)AIR.bytes=null;
+   if(!disk&&$('#map').hidden){i.close();return}
+   AIR.i=i;
+   if(!$('#map').hidden)drawMap()
+  }catch{/* the round map sheet remains usable */}finally{AIR.decoding=false}
+ },
  /* over whatever sheet has been drawn: X, Y place a point, z is a metre */lay(g,X,Y,z,w,h){g.save();g.imageSmoothingQuality='high';g.drawImage(AIR.i,X(AIR.x),Y(AIR.n),AIR.m*z,AIR.m*z);AREA.shade(g,w,h,X,Y,z);g.restore()}};
+// A quick close and reopen keeps the decoded sheet. All map exit
+// paths change the same hidden attribute, including scene shortcuts.
+if(location.protocol!=='file:'){
+ const map=$('#map');
+ let idle;
+ new window.MutationObserver(()=>{
+  clearTimeout(idle);
+  if(map.hidden&&AIR.i)idle=setTimeout(()=>{
+   if(map.hidden&&AIR.i){AIR.i.close();AIR.i=null}
+  },5000)
+ }).observe(map,{attributes:true,attributeFilter:['hidden']})
+}
 {const i=setInterval(()=>{if(location.protocol==='file:'/* opened from the disk: nothing to fetch, but the browser unpacks it on the spot, so before the ride */||window.RIDE&&performance.now()-window.RIDE>(mobile?2500:900)&&!SLO.win){clearInterval(i);AIR.ask()}},250)}
 const mm=$('#mini'),mx=mm.getContext('2d'),mapS=cBig.width/GW;let mmT=0;
 const MMV=[];/* what the little map shows: drawn again only when that has moved by a sixth of a point or more */
@@ -177,7 +227,27 @@ function bikePin(g,x,y,k){
  g.moveTo(0,2);g.lineTo(-2,-3.6);g.moveTo(-3.3,-3.6);g.lineTo(-1.3,-3.6);
  g.moveTo(4.7,2);g.lineTo(2.7,-4);g.lineTo(4.8,-4);g.stroke();g.restore()
 }
-function minimap(){if(++mmT%3||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===(AIR.s||_mi)&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=AIR.s||_mi;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);mx.scale(s/mapS,s/mapS);mx.translate(-(px-TR.x0)*mapS,-(TR.n0-pn)*mapS);if(AIR.k<1&&_mi)mx.drawImage(_mi,0,0);if(AIR.s){AIR.k=Math.min(1,(performance.now()-AIR.t)/700);mx.globalAlpha=AIR.k;mx.drawImage(AIR.s,(AIR.x-TR.x0)*mapS,(TR.n0-AIR.n)*mapS,AIR.m*mapS,AIR.m*mapS);mx.globalAlpha=1}mx.fillStyle='#19c2b2';for(const q of STANDS){if(Math.hypot(q.x-px,q.n-pn)>z)continue;/* outside the frame */const X=(q.x-TR.x0)*mapS,Y=(TR.n0-q.n)*mapS;mx.beginPath();mx.arc(X,Y,4.2*mapS*z/170*.55,0,7);mx.fill()}mx.restore();const f=go_,ca=Math.cos(a),sa=Math.sin(a);if(f){let dx=(f[1]-px)*s,dy=-(f[2]-pn)*s;[dx,dy]=[dx*ca+dy*sa,-dx*sa+dy*ca];const l=hyp2(dx,dy),R=W/2-22;if(l>R){dx*=R/l;dy*=R/l}if(walking){if(l>32)bikePin(mx,W/2+dx,W/2+dy,1.84)}else{mx.fillStyle='#ffce5c';mx.strokeStyle='rgba(20,16,6,.75)';mx.lineWidth=3;mx.beginPath();mx.arc(W/2+dx,W/2+dy,8.5,0,7);mx.stroke();mx.fill()}}
+// Only the neighbourhood below the round window can be seen. Keep the
+// rotated source rectangle small and its origin near the eye. At oblique
+// bearings, drawing the whole kilometre-wide sheet could clamp entire
+// scan lines to a single colour in a software 2D canvas.
+function miniSheet(g,im,x,y,k,span,W){
+ const half=Math.ceil(span*k*.5)+3;
+ const u=Math.max(0,Math.floor(x)-half),v=Math.max(0,Math.floor(y)-half);
+ const w=Math.min(im.width,Math.ceil(x)+half)-u,h=Math.min(im.height,Math.ceil(y)+half)-v;
+ if(w<=0||h<=0)return;
+ const scale=W/(span*k);
+ g.drawImage(im,u,v,w,h,(u-x)*scale,(v-y)*scale,w*scale,h*scale)
+}
+function minimap(){if(++mmT%3||mode==='title'||mode==='intro'||document.body.classList.contains('clean')||mode==='cine')return;const W=mm.width,z=mode==='drone'?clamp(cam.position.y*3+150,180,700):170,px=third&&mode==='walk'?me.x:cam.position.x,pn=third&&mode==='walk'?me.n:-cam.position.z,d=new V3(0,0,-1).applyQuaternion(cam.quaternion),a=Math.atan2(d.x,-d.z),s=W/z;const walking=mode==='walk'&&!REST.on,go_=walking?[0,bk.x,bk.n]:(mode==='ride'||mode==='drone')&&WAY.f,V=MMV;if(mode!=='orbit'&&!(mmT%15))hereIs(placeName(px,pn));if(V[0]===W&&Math.abs(V[1]-px)*s<.15&&Math.abs(V[2]-pn)*s<.15&&Math.abs(V[3]-a)<.0015&&Math.abs(V[4]-z)<.1&&V[5]===(go_?go_[1]:0)&&V[6]===(go_?go_[2]:0)&&V[7]===(AIR.s||_mi)&&(!AIR.s||AIR.k===1))return;V[0]=W;V[1]=px;V[2]=pn;V[3]=a;V[4]=z;V[5]=go_?go_[1]:0;V[6]=go_?go_[2]:0;V[7]=AIR.s||_mi;mx.save();mx.fillStyle='#6d7063';mx.fillRect(0,0,W,W);mx.translate(W/2,W/2);mx.rotate(-a);if(AIR.k<1&&_mi)miniSheet(mx,_mi,(px-TR.x0)*mapS,(TR.n0-pn)*mapS,mapS,z,W);
+ if(AIR.s){
+  AIR.k=Math.min(1,(performance.now()-AIR.t)/700);mx.globalAlpha=AIR.k;
+  const k=AIR.s.width/AIR.m;
+  miniSheet(mx,AIR.s,(px-AIR.x)*k,(AIR.n-pn)*k,k,z,W);
+  mx.globalAlpha=1
+ }
+ mx.scale(s/mapS,s/mapS);mx.translate(-(px-TR.x0)*mapS,-(TR.n0-pn)*mapS);
+ mx.fillStyle='#19c2b2';for(const q of STANDS){if(Math.hypot(q.x-px,q.n-pn)>z)continue;/* outside the frame */const X=(q.x-TR.x0)*mapS,Y=(TR.n0-q.n)*mapS;mx.beginPath();mx.arc(X,Y,4.2*mapS*z/170*.55,0,7);mx.fill()}mx.restore();const f=go_,ca=Math.cos(a),sa=Math.sin(a);if(f){let dx=(f[1]-px)*s,dy=-(f[2]-pn)*s;[dx,dy]=[dx*ca+dy*sa,-dx*sa+dy*ca];const l=hyp2(dx,dy),R=W/2-22;if(l>R){dx*=R/l;dy*=R/l}if(walking){if(l>32)bikePin(mx,W/2+dx,W/2+dy,1.84)}else{mx.fillStyle='#ffce5c';mx.strokeStyle='rgba(20,16,6,.75)';mx.lineWidth=3;mx.beginPath();mx.arc(W/2+dx,W/2+dy,8.5,0,7);mx.stroke();mx.fill()}}
  mx.fillStyle='#fff';mx.strokeStyle='rgba(16,22,28,.8)';mx.lineWidth=5;mx.lineJoin='round';mx.beginPath();mx.moveTo(W/2,W/2-16);mx.lineTo(W/2+12,W/2+13);mx.lineTo(W/2,W/2+6);mx.lineTo(W/2-12,W/2+13);mx.closePath();mx.stroke();mx.fill();mx.font='600 23px "Cabin","Avenir Next",system-ui';mx.textAlign='center';mx.textBaseline='middle';mx.lineWidth=4;const r=W/2-19,nx=W/2-sa*r,ny=W/2-ca*r;mx.strokeText('N',nx,ny);mx.fillText('N',nx,ny)}
 /* the name of a place is said once, when you have really come to it, and again only much later */
 const HERE={n:'',t:0,busy:0,said:new Map(),h:0};
@@ -193,7 +263,7 @@ function*mapMake(){const[c,g]=canv(cBig.width,cBig.height);g.drawImage(cBig,0,0)
  {const[t,q]=paintGround(TR.x0,NB,X1,TR.n0,1.2);yield;const s=[g.fillStyle,g.strokeStyle,g.lineWidth];g.save();g.beginPath();g.rect(0,0,c.width,c.height);g.rect(X(-430),Y(920),900*mapS,1200*mapS);g.clip('evenodd');g.imageSmoothingQuality='high';g.drawImage(q,0,0,q.width,q.height,X(TR.x0),Y(TR.n0),(X1-TR.x0)*mapS,(TR.n0-NB)*mapS);g.restore();t.dispose();q.width=q.height=0;[g.fillStyle,g.strokeStyle,g.lineWidth]=s}yield;
  let nb=0;for(const b of D.B){if(!(++nb%150))yield;g.beginPath();for(let i=0;i<b.p.length;i+=2)g[i?'lineTo':'moveTo'](X(b.p[i]),Y(b.p[i+1]));g.closePath();g.fill();g.stroke()}g.fillStyle='#eceae4';g.beginPath();g.arc(X(0),Y(10),144*mapS,0,7);g.fill();g.fillStyle='#4f8a3a';g.fillRect(X(-52),Y(29),104*mapS,68*mapS);yield;AREA.shade(g,c.width,c.height,X,Y,mapS);yield;return c}
 /* one portion at a time, none longer than five thousandths of a second, from soon after the ride begins: ready in two or three seconds */
-{const i=setInterval(()=>{if(_mi||AIR.i){clearInterval(i);return}if(AIR.no&&!document.hidden&&!SLO.win&&cBig.width)mapWork(1.5)},90)}
+{const i=setInterval(()=>{if(_mi||AIR.s){clearInterval(i);return}if(AIR.no&&!document.hidden&&!SLO.win&&cBig.width)mapWork(1.5)},90)}
 let jump=f=>f();/* gone there by the map: see 20k_passage.js */
 /* where one gets off for a place on the map: x, n, what one looks at (x, n), and a height to come down from where there are two levels. What is not named here is found by its entry in FIND: from that spot towards the thing itself */
 const GETOFF={'The Olympic Steps':[-6.9,285,-6.9,250],'The pitch':[-6.9,285,-6.9,250],'BOXPARK':[-9,476,-31,494],'The top of the arch':[-13,425,-5.5,99],'Bobby Moore Bridge':[-15,722,-19,754],'Olympic Way':[-28,717,-14,600],'Square of Fame':[-152.5,227.5,-158,218.7],

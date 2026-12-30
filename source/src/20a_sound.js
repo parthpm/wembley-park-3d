@@ -24,7 +24,7 @@ const sGet=async(ac,k)=>{if(SN.got.has(k))return;SN.got.add(k);
     if(!await SLO.file('data/sound.js',undefined,false)){SN.retryBase=performance.now()+20000;return}}}
   else if(!window.WSND2?.[k]&&!await SLO.file('data/sound2.js',k,false))return;
   const q=(one?window.WSND:window.WSND2)?.[k];if(!q)return;
-  const a=atob(q.b),u=new Uint8Array(a.length);for(let i=0;i<u.length;i++)u[i]=a.charCodeAt(i);
+  const u=unB64(q.b);
   const b=await ac.decodeAudioData(u.buffer);SN.b[k]=q.loop?loopBuf(ac,b,q.loop,q.n):trimBuf(ac,b,q.n);
   if(one)q.b='';else delete WSND2[k];SN.on[k]?.()
  }catch(e){console.warn('sound',k,e.message)}
@@ -40,7 +40,20 @@ async function audioLoad(ac){if(SN.got)return;SN.got=new Set();
 // every clip carries a little spare at both ends, so codec padding never reaches the ear
 function trimBuf(ac,b,sec){const L=Math.min(b.length,Math.round(sec*b.sampleRate)),o=Math.max(0,b.length-L>>1),r=ac.createBuffer(1,L,b.sampleRate);r.copyToChannel(b.getChannelData(0).subarray(o,o+L),0);return r}
 // a loop with no seam: the tail is folded over the head at equal power
-function loopBuf(ac,b,xf,sec){const d=trimBuf(ac,b,sec).getChannelData(0),X=Math.round(xf*b.sampleRate),n=d.length-X,r=ac.createBuffer(1,n,b.sampleRate),o=r.getChannelData(0);o.set(d.subarray(0,n));for(let i=0;i<X;i++){const k=i/X*Math.PI/2;o[i]=d[i]*Math.sin(k)+d[n+i]*Math.cos(k)}return r}
+function loopBuf(ac,b,xf,sec){
+ // The decoder already owns the samples. Read the same centred interval
+ // as trimBuf and copy into the final loop once, including its seam.
+ const frames=Math.min(b.length,Math.round(sec*b.sampleRate));
+ const start=(b.length-frames)>>1,X=Math.round(xf*b.sampleRate);
+ const n=frames-X,r=ac.createBuffer(1,n,b.sampleRate),o=r.getChannelData(0);
+ const d=b.getChannelData(0);
+ o.set(d.subarray(start,start+n));
+ for(let i=0;i<X;i++){
+  const k=i/X*Math.PI/2;
+  o[i]=d[start+i]*Math.sin(k)+d[start+n+i]*Math.cos(k)
+ }
+ return r
+}
 /* the synthesised raw material: nothing but sums, so it is worked out in a thread of its own */
 function audioSynth(R){const mk=(s,X,rms,f)=>{// synthesise a little extra and fold it back over the start, so every loop closes
   const n=Math.round(s*R),x=Math.round(X*R),d=new Float32Array(n+x);f(d,n+x);const o=d.slice(0,n);for(let i=0;i<x;i++){const k=i/x*1.5708;o[i]=d[i]*Math.sin(k)+d[n+i]*Math.cos(k)}let q=0;for(const v of o)q+=v*v;q=rms/Math.sqrt(q/n||1);for(let i=0;i<n;i++)o[i]*=q;return o};
@@ -73,16 +86,57 @@ const soundJob=(source,input,done,fail)=>{let url,w;const close=()=>{if(w){w.onm
  try{url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));w=new Worker(url);w.onmessage=e=>{close();done(e.data)};w.onerror=w.onmessageerror=e=>{e.preventDefault?.();close();fail(e)};w.postMessage(input)}catch(e){close();fail(e)}};
 const audioRaw=R=>new Promise(r=>soundJob(audioSynth+';onmessage=e=>{const B=audioSynth(e.data);postMessage(B,Object.values(B).map(a=>a.buffer))}',R,r,()=>r(audioSynth(R))));
 const aNext=()=>new Promise(r=>setTimeout(r,20));
-async function audioBuild(ac){const R=ac.sampleRate,W=await audioRaw(R),B=SN.b;for(const k in W)if(k.slice(0,3)!=='rev'){const b=ac.createBuffer(1,W[k].length,R);b.copyToChannel(W[k],0);B[k]=b}await aNext();
- const gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to){g.connect(to);g.to_=to}return g},filt=(t,f,q,to)=>{const w=ac.createBiquadFilter();w.type=t;w.frequency.value=f;w.Q.value=q;if(to)w.connect(to);return w};
+// Positions and head direction follow the existing smooth 30 ms curves.
+// Updating the source-listener transform once per Web Audio block gives
+// 375 spatial updates a second at 48 kHz. Asking for one per audio sample
+// kept a CPU core busy even when the view barely changed. Leave gains,
+// pitch and the binaural convolution at their own rates.
+function soundPose(obj,listener=false){
+ if(!obj||Q.has('samplepose'))return;
+ try{
+  for(const name of listener?['position','forward','up']:['position','orientation']){
+   for(const axis of 'XYZ'){
+    const p=obj[name+axis];
+    if(p&&p.automationRate==='a-rate')p.automationRate='k-rate'
+   }
+  }
+ }catch{/* Some engines fix this control at the sample rate. */}
+}
+// Traffic speed and distance to a wall change over tens of milliseconds.
+// Filter the continuous street beds once per block too. Bells, sirens,
+// knocks and other short transients use their own nodes and envelopes.
+function bedFilter(w){
+ if(!Q.has('samplefilters')){
+  try{
+   for(const param of [w.frequency,w.detune,w.Q,w.gain])
+    if(param.automationRate==='a-rate')param.automationRate='k-rate'
+  }catch{/* Use the engine's fixed rate. */}
+ }
+ return w
+}
+// The stadium flyover has its own crowd source feeding the speakers.
+// Build and decode the street in parallel, but keep its output detached
+// until that source starts its fade. Otherwise the audio thread mixes
+// cars, listeners, reverberation and a stationary bicycle under the film.
+// With no film sound (or for an offline render) connect straight away.
+function streetOutput(ac,output){
+ const attach=()=>output.connect(ac.destination);
+ if(SLO.full||SN.off||!SLO.crowd||SLO.crowd.gone){attach();return}
+ SN.openStreet=()=>{
+  if(!SN.openStreet||!SLO.crowd.gone&&!window.RIDE)return;
+  SN.openStreet=null;attach()
+ }
+}
+async function audioBuild(ac){soundPose(ac.listener,true);const R=ac.sampleRate,W=await audioRaw(R),B=SN.b;for(const k in W)if(k.slice(0,3)!=='rev'){const b=ac.createBuffer(1,W[k].length,R);b.copyToChannel(W[k],0);B[k]=b}await aNext();
+ const gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to){g.connect(to);g.to_=to}return g},filt=(t,f,q,to)=>{const w=bedFilter(ac.createBiquadFilter());w.type=t;w.frequency.value=f;w.Q.value=q;if(to)w.connect(to);return w};
  Object.assign(SN,{gain,filt,on:{}});
  // mixing desk: beds, things in space, your own bike or drone; then a gentle bus compressor and a safety limiter
- const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;const fin=gain(.80,ac.destination);lim.connect(fin);const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-15;cmp.knee.value=12;cmp.ratio.value=1.9;cmp.attack.value=.018;cmp.release.value=.35;const post=gain(1.15,lim);cmp.connect(post);
+ const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;const fin=gain(.80);streetOutput(ac,fin);lim.connect(fin);const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-15;cmp.knee.value=12;cmp.ratio.value=1.9;cmp.attack.value=.018;cmp.release.value=.35;const post=gain(1.15,lim);cmp.connect(post);
  SN.out=gain(0,filt('highpass',30,.6,cmp));SN.bed=gain(1,SN.out);SN.wrd=gain(1,SN.out);SN.self=gain(1,SN.out);
  // the street answers back: early slaps off the facades, a short tail; more of it under a bridge
  {const c=ac.createConvolver(),b=ac.createBuffer(2,W.rev0.length,R);b.copyToChannel(W.rev0,0);b.copyToChannel(W.rev1,1);c.buffer=b;const wet=gain(.5,SN.out),hp=filt('highpass',180,.5,wet);c.connect(hp);SN.rev=c;SN.send=gain(.16,c);SN.sendS=gain(.05,c);SN.wrd.connect(SN.send);SN.self.connect(SN.sendS)}
  // a voice: looping source, filter, level, and optionally a place in space
- const loop=SN.loop=(buf,to,rate=1)=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;s.connect(to);s.start(0,Math.random()*buf.duration);return s},pan=SN.pan=(to,ref=4,roll=1.15,hr=true)=>{const p=ac.createPanner();p.panningModel=hr&&!mobile?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=ref;p.rolloffFactor=roll;p.maxDistance=2000;p.connect(to);return p};
+ const loop=SN.loop=(buf,to,rate=1)=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;s.connect(to);s.start(0,Math.random()*buf.duration);return s},pan=SN.pan=(to,ref=4,roll=1.15,hr=true)=>{const p=ac.createPanner();p.panningModel=hr&&!mobile?'HRTF':'equalpower';soundPose(p);p.distanceModel='inverse';p.refDistance=ref;p.rolloffFactor=roll;p.maxDistance=2000;p.connect(to);return p};
  const bedV=(buf,type,f,q,rate,st)=>{const g=gain(0,SN.bed),w=filt(type,f,q,g);/* one stretch of wind for each ear */for(const e of st?[-1,1]:[0]){const p=ac.createStereoPanner();p.pan.value=e*.85;p.connect(w);loop(buf,p,rate*(1+e*.03))}return{g,w}};SN.wind=bedV(B.brown,'lowpass',420,.4,1.4,1);SN.wind2=bedV(B.pink,'bandpass',900,.5,1,1);SN.hum=bedV(B.brown,'lowpass',210,.5,.8);
  // beds from recordings start when they have been decoded, each as two copies at slightly different speeds so nothing repeats
  const two=(k,to,r=1,w=.6)=>{SN.on[k]=()=>{for(const[s,q]of[[-1,.97],[1,1.035]]){const p=ac.createStereoPanner();p.pan.value=s*w;p.connect(to);loop(B[k],p,r*q)}}};
@@ -133,7 +187,9 @@ function cheer(t){const S=window.MSIM?.S;if(!window.MATCH?.ready||!S)return fals
  if(SN.sh&&S.phase!=='goal'&&(S.T-SN.sh>1.5||S.phase==='dead')){SN.sh=0;ooh()}return true}
 /* and those on their way up the steps sing: one place on the stairs or the terrace after another, never on top of you */
 function singing(t,x,y,n){if(t<(SN.sgN||0)||Math.hypot(x+6,n-240)>95||y>45||tod<10||tod>23)return;const k=Math.random()<.5?'chant':'chant2',b=SN.b[k];if(!b){SN.sgN=t+2;return}let X,N,i=0;do{X=sRnd(-22,9);N=sRnd(206,268)}while(Math.hypot(X-x,N-n)<14&&++i<9);SN.sg=sfx(k,{x:X,y:groundAt(X,N,20)+1.6,z:-N,ref:14,roll:1,g:.8,in:1.6,out:2.8,rate:sRnd(.97,1.03),lp:6500});SN.sgN=t+b.duration+sRnd(3,11)}
-function audio(){const ac=SN.ac;if(!ac)return;const t=ac.currentTime,p=cam.position,x=p.x,y=p.y,n=-p.z,hush=muted||mode==='title'||document.hidden&&!SN.off;
+function audio(){const ac=SN.ac;if(!ac)return;
+ if(SN.openStreet){SN.openStreet();if(SN.openStreet)return}
+ const t=ac.currentTime,p=cam.position,x=p.x,y=p.y,n=-p.z,hush=muted||mode==='title'||document.hidden&&!SN.off;
  if(hush!==SN.hu){SN.hu=hush;SN.out.gain.setTargetAtTime(hush?0:1,t,hush?.06:.7);/* 20y_in_the_hand.js sets it as well */clearTimeout(SN.st);if(AC&&hush)SN.st=setTimeout(()=>{if(SN.hu)AC.suspend().catch(()=>{})},600);else if(AC)AC.resume().catch(()=>{})}if(hush)return;
  const dt=clamp(t-SN.t,0,.2);SN.t=t;const slow=t-SN.last>.18;if(slow){SN.last=t;SN.gy=groundAt(x,n,y)}/* above what one stands on: the steps and the terrace lie up to nine metres over the land, and the crowd there used to sound as if one flew over it */const ag=Math.max(0,y-Math.max(hT(x,n),SN.gy??-99)),hi=clamp(ag/90,0,1),ng=U.uNight.value,wet=U.uWet.value,L=ac.listener;
  cam.getWorldDirection(_sf);_su2.set(0,1,0).applyQuaternion(cam.quaternion);if(L.positionX){sPos(L,x,y,p.z,t);sTo(L.forwardX,_sf.x,t,.03);sTo(L.forwardY,_sf.y,t,.03);sTo(L.forwardZ,_sf.z,t,.03);sTo(L.upX,_su2.x,t,.03);sTo(L.upY,_su2.y,t,.03);sTo(L.upZ,_su2.z,t,.03)}else{L.setPosition(x,y,p.z);L.setOrientation(_sf.x,_sf.y,_sf.z,_su2.x,_su2.y,_su2.z)}

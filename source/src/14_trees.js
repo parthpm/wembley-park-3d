@@ -82,7 +82,7 @@ LEAFS=`
 #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
 float leafSh(vec4 c,vec2 sz,float bias){vec3 q=c.xyz/c.w;if(q.x<=0.||q.x>=1.||q.y<=0.||q.y>=1.||q.z>=1.)return 1.;q.z+=bias-.8/1690.;vec2 t=vec2(1.2,.7)/sz;float h=step(q.z,unpackRGBAToDepth(texture2D(directionalShadowMap[0],q.xy+t)))+step(q.z,unpackRGBAToDepth(texture2D(directionalShadowMap[0],q.xy-t)));${PHONE?'return h*.5;':'t=vec2(-t.y,t.x);h+=step(q.z,unpackRGBAToDepth(texture2D(directionalShadowMap[0],q.xy+t)))+step(q.z,unpackRGBAToDepth(texture2D(directionalShadowMap[0],q.xy-t)));return h*.25;'}}
 #endif
-`,
+`.replaceAll('unpackRGBAToDepth(',SUN_DEPTH?'sunDistance(':'unpackRGBAToDepth('),
 LEAFL=(()=>{const t=THREE.ShaderChunk.lights_fragment_begin,i=t.indexOf('getShadow( directionalShadowMap'),a=t.lastIndexOf('( directLight.visible',i),b=t.indexOf(': 1.0;',i);if(i<0||a<0||b<0){console.warn('leaves: shade from the library');return t}return t.slice(0,a)+'leafSh(vDirectionalShadowCoord[i],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowBias);'+t.slice(b+6)})(),
 /* leaves: scanned colour, leaf-level normals, light coming through from behind */
 leafMat=(vt,k='')=>{const m=M(0xffffff,.55,0,{map:natT.leaf,alphaTest:.42,side:2});m.alphaToCoverage=PHONE?PHONE.msaa>0:!ECO;m.userData.nrm=natT.leafN;m.userData.k=k;
@@ -213,8 +213,17 @@ const CI=[[0,1,4,0,4,3,1,2,5,1,5,4],[0,1,3,0,3,2]],
  cardIdx=(n,fold)=>{const I=[],q=CI[fold?0:1],k=fold?6:4;for(let i=0;i<n;i++)for(const j of q)I.push(i*k+j);return I};
 /* a grove: items sorted into cells, each frame spread over the levels of detail with a dithered cross-fade */
 const GROVE_SH={on:true};
+const crownRadius=v=>v===12||v===13?1.85:1.45;
 class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n=items.length;this.cells=[];const G=new Map(),o=new THREE.Object3D();this.M=new Float32Array(this.n*16);this.C=new Float32Array(this.n*3);items.forEach((t,i)=>{o.position.set(t.x,t.y,-t.n);o.rotation.set(t.lx||0,t.r,t.lz||0);o.scale.set(t.w,t.h,t.w);o.updateMatrix();this.M.set(o.matrix.elements,i*16);this.C.set(t.c,i*3);const k=Math.floor(t.x/cell)*9999+Math.floor(t.n/cell);let g=G.get(k);if(!g)G.set(k,g=[]);g.push(i)});
-  for(const g of G.values()){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of g){const t=items[i],r=t.w*.5;a=[Math.min(a[0],t.x-r),Math.min(a[1],t.y),Math.min(a[2],-t.n-r)];b=[Math.max(b[0],t.x+r),Math.max(b[1],t.y+t.h),Math.max(b[2],-t.n+r)]}this.cells.push({g,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,z:(a[2]+b[2])/2,r:Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2})}
+  for(const g of G.values()){
+   let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+   for(const i of g){
+    const t=items[i],r=t.w*.5;
+    x0=Math.min(x0,t.x-r);y0=Math.min(y0,t.y);z0=Math.min(z0,-t.n-r);
+    x1=Math.max(x1,t.x+r);y1=Math.max(y1,t.y+t.h);z1=Math.max(z1,-t.n+r)
+   }
+   this.cells.push({g,n:g.length,x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,y1-y0,z1-z0)/2})
+  }
   // The same five values are touched for every patch in the district.
   // Keep them in a dense array and test distance without a square root.
   const bb=this.bounds=new Float64Array(5*this.cells.length),limit=levels[levels.length-1].d1;
@@ -223,10 +232,33 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
    bb[k]=c.x;bb[k+1]=c.y;bb[k+2]=c.z;bb[k+3]=c.r;bb[k+4]=(limit+c.r)**2
   }
   for(const l of levels){
-   l.row=new Int32Array(this.n);
-   l.fade=new Float32Array(this.n);
-   l.previous=new Int32Array(this.n);
-   l.v=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);l.v.setUsage(THREE.DynamicDrawUsage);l.ms=l.parts.map(([g,m,dm])=>{g.setAttribute('iV',l.v);const q=new THREE.InstancedMesh(g,m,this.n);q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(this.n*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.instanceColor.setUsage(THREE.DynamicDrawUsage);if(dm)q.customDepthMaterial=dm;q.castShadow=l.sh!==false;q.receiveShadow=true;q.frustumCulled=false;q.userData={live:1,x:'grove'};q.count=0;scene.add(q);return q});for(const q of l.ms.slice(1)){q.instanceMatrix=l.ms[0].instanceMatrix;q.instanceColor=l.ms[0].instanceColor}/* those whose shadow falls into the shadow picture stand first (00g_draw.js) */if(l.sh!==false)for(const q of l.ms)shMesh(q,[l.v])}
+   // Each plant centre is inside its cell's sphere. Even during a
+   // cross-fade this level takes only plants closer than l.d1.
+   const cap=poolLimit(this.cells,l.d1,this.n);
+   l.row=new Int32Array(cap);
+   l.fade=new Float32Array(cap);
+   l.previous=new Int32Array(cap);
+   l.v=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);
+   l.v.setUsage(THREE.DynamicDrawUsage);
+   let first;
+   l.ms=l.parts.map(([g,m,dm])=>{
+    g.setAttribute('iV',l.v);
+    const q=new THREE.InstancedMesh(g,m,first?0:cap);
+    if(first){
+     q.instanceMatrix=first.instanceMatrix;
+     q.instanceColor=first.instanceColor
+    }else{
+     first=q;
+     // Kept shadows share this attribute and have their own reach.
+     q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(this.n*3),3);
+     q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.instanceColor.setUsage(THREE.DynamicDrawUsage)
+    }
+    if(dm)q.customDepthMaterial=dm;
+    q.castShadow=l.sh!==false;q.receiveShadow=true;q.frustumCulled=false;q.userData={live:1,x:'grove'};
+    q.count=0;scene.add(q);return q
+   });
+   if(l.sh!==false)for(const q of l.ms)shMesh(q,[l.v])
+  }
   this.lp=new V3(1e9,0,0);this.lq=new THREE.Quaternion();GROVES.push(this)}
  // Shadow casters occupy a prefix. Swap only the plant numbers and
  // fade amounts while forming that prefix. Their matrices and colour
@@ -260,9 +292,19 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
   if(hi){sendPart(a,lo*16,hi*16);sendPart(b,lo*3,hi*3)}
   if(fh)sendPart(v,fl*4,fh*4)
  }
- update(p,q){const sd=SHB.d+SHB.b*7+SHB.r;if(p.distanceToSquared(this.lp)<.0025&&Math.abs(q.dot(this.lq))>.9999995&&sd===this.sd)return;this.sd=sd;this.lp.copy(p);this.lq.copy(q);const L=this.L,only=L[0].only??-1;for(const l of L){l.c=0;l.ms[0].ns=0}
-  const bb=this.bounds,kept=KEPT.on,sky=kept&&OCC.n&&OCC.sky;
-  for(let j=0;j<bb.length;j+=5){
+ update(p,q){
+  const sd=SHB.d+SHB.b*7+SHB.r,kept=KEPT.on;
+  const panels=this.trees&&kept&&OCC.n&&CUT.screen(cam);
+  // A late hole in the terrain may reveal a tree before the camera moves.
+  if((!this.hiddenAt||panels&&this.hiddenAt===panels.version)&&
+   p.distanceToSquared(this.lp)<.0025&&Math.abs(q.dot(this.lq))>.9999995&&sd===this.sd)return;
+  this.sd=sd;this.lp.copy(p);this.lq.copy(q);const L=this.L,only=L[0].only??-1;for(const l of L){l.c=0;l.ms[0].ns=0}
+  const bb=this.bounds,sky=kept&&OCC.n&&OCC.sky;
+  this.hiddenAt=0;
+  const view=bb.length<640?null:cellWindow(this,bb,5,p.x,p.y,p.z,L[L.length-1].d1,0);
+  const count=view?view.n:this.cells.length;
+  for(let u=0;u<count;u++){
+   const j=(view?view.rows[u]:u)*5;
    const x=bb[j],y=bb[j+1],z=bb[j+2],r=bb[j+3];
    const dx=x-p.x,dy=y-p.y,dz=z-p.z,d2=dx*dx+dy*dy+dz*dz;
    if(d2>bb[j+4]+1e-6)continue;
@@ -271,7 +313,24 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
    // these rows. Keep extra space for a leaning trunk and moving sprays.
    if(sky&&d2>(r+160)**2&&sky.hidden(x,y,z,r*1.5+3,r*1.5+3,r*1.5+3))continue;
    const c=this.cells[j/5];
-   const g=c.g;for(let j=0;j<g.length;j++){const i=g[j],t=this.it[i],x=t.x-p.x,y=t.y+t.h*.5-p.y,z=-t.n-p.z,d=Math.sqrt(x*x+y*y+z*z);if(!camSees(t.x,t.y+t.h*.5,-t.n,t.h*.62+(KEPT.on?1:d<60?14:d<150?5:1)))continue;
+   // A negative radius asks the reverse question. The whole cell
+   // must be in front of all six planes, and for each building the
+   // entire cell must miss at least one side of its hidden volume.
+   // Every plant centre is then visible to camSees. Keep the tighter
+   // tests against wall panels and terrain for each individual tree.
+   const g=c.g,clear=g.length>=4&&camSees(x,y,z,-r-.01);
+   for(let j=0;j<g.length;j++){
+    const i=g[j],t=this.it[i],x=t.x-p.x,y=t.y+t.h*.5-p.y,z=-t.n-p.z,d=Math.sqrt(x*x+y*y+z*z);
+    if(!clear&&!camSees(t.x,t.y+t.h*.5,-t.n,t.h*.62+(kept?1:d<60?14:d<150?5:1)))continue;
+    if(panels&&d>40){
+     // A sphere about the middle of the leaning trunk. Bound every
+     // spray in any orientation plus its swing in the strongest wind.
+     // The two tallest species need more room (tests/avenue.mjs).
+     const k=i*16,A=this.M,r=crownRadius(t.v)*Math.max(t.w,t.h)+.75;
+     if(panels.hidden(A[k+12]+A[k+4]*.5,A[k+13]+A[k+5]*.5,A[k+14]+A[k+6]*.5,r,r,r)){
+      this.hiddenAt=panels.version;continue
+     }
+    }
     for(let k=t.v<only?1:0;k<L.length;k++){const l=L[k],d0=k===1&&t.v<only?0:l.d0;if(d<d0-l.b0||d>=l.d1)continue;let f=1;if(d<d0)f=-(d0-d)/l.b0;else if(d>l.d1-l.b1)f=(l.d1-d)/l.b1;if(f===0)f=1e-3;this.put(l,i,f)}}}
   for(const l of L){const n=l.c;if(n)this.fill(l);for(const m of l.ms){
    // Leaves and wood share rows. Trim collapsed wood from the end only, so no leaf
@@ -281,6 +340,55 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
    m.count=count;m.visible=count>0;if(m.shA){m.ns=Math.min(count,l.ms[0].ns);shShut(m)}
   }
   }}}
+// The same roads are tested in survey order on each of the three
+// passes. A tree can move into another square during a pass. Finish
+// the current road, then continue in that square after this road.
+function treeRoads(lines){
+ const grid=new Map(),kinds=new Set(['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link']);
+ const cell=x=>Math.floor(x/32),at=t=>grid.get(cell(t[0]))?.get(cell(t[1]));
+ for(let i=0;i<lines.length;i++){
+  const l=lines[i];if(!kinds.has(l.c))continue;
+  const p=l.p,w=l.w/2+1;
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  for(let k=0;k<p.length;k+=2){
+   a=Math.min(a,p[k]);c=Math.max(c,p[k]);
+   b=Math.min(b,p[k+1]);d=Math.max(d,p[k+1])
+  }
+  const q={i,p,w:l.w/2+.95,a:a-w,b:b-w,c:c+w,d:d+w};
+  for(let x=cell(q.a);x<=cell(q.c);x++){
+   let row=grid.get(x);if(!row)grid.set(x,row=new Map());
+   for(let n=cell(q.b);n<=cell(q.d);n++){
+    let group=row.get(n);if(!group)row.set(n,group=[]);
+    group.push(q)
+   }
+  }
+ }
+ return t=>{
+  for(let k=0;k<3;k++){
+   let group=at(t),moved=false;
+   for(let j=0;group&&j<group.length;){
+    const q=group[j++];
+    if(t[0]<q.a||t[1]<q.b||t[0]>q.c||t[1]>q.d)continue;
+    const p=q.p,w=q.w;
+    for(let i=2;i<p.length;i+=2){
+     const ax=p[i-2],an=p[i-1],dx=p[i]-ax,dn=p[i+1]-an,L2=dx*dx+dn*dn||1;
+     const u=clamp(((t[0]-ax)*dx+(t[1]-an)*dn)/L2,0,1);
+     const ex=t[0]-ax-dx*u,en=t[1]-an-dn*u,d=Math.hypot(ex,en);
+     if(!(d<w))continue;
+     if(d<.05)return false;
+     t[0]+=ex/d*(w-d+.02);t[1]+=en/d*(w-d+.02);moved=true
+    }
+    const next=at(t);
+    if(next!==group){
+     group=next;j=0;
+     while(group&&j<group.length&&group[j].i<=q.i)j++
+    }
+   }
+   if(!moved)break
+  }
+  return roadD(t[0],t[1])>=0
+ }
+}
 {const NO=mobile?[170,56,18,10]:[560,155,43,16]/* turned to the eye, two sprays cover what took three */,N=mobile?[620,108,27,10]:[760,124,31,14]/* the feathered ones; the rest of the row stays empty for the others */,kinds=[];SPEC.forEach((s,i)=>{for(const v of[0,1])kinds.push([s,i*2+v])});
  // Four more silhouettes, including high clear stems visible from the
  // bike, using the same twig atlas and the existing four draw ranges.
@@ -305,7 +413,9 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
   const k=a*5+j,e=b*5+j;distantStem.push(k,e+1,k+1,k,e,e+1)
  }
  for(const v of lv)v.cv=4,v.fc=1;const leafP=l=>[vtGeo(lv[l].vn,cardIdx(N[l])),leafMat(lv[l],'L'+l),leafDepth(lv[l])],woodP=(l,far=false)=>[vtGeo(wd[l].vn,far?distantStem:wd[l].idx),barkFix(barkMat(wd[l])),vtPatch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),wd[l],'',{},' ')];
- const noTree=[BQT,...D.station.hall.map(pts),...D.station.can.map(c=>pts(c.p)),pts([-55,762,-15,762,-5,790,-60,790])];const RD=D.lines.filter(l=>['primary','secondary','tertiary','unclassified','residential','primary_link','tertiary_link'].includes(l.c)),RBB=RD.map(l=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<l.p.length;i+=2){a=Math.min(a,l.p[i]);c=Math.max(c,l.p[i]);b=Math.min(b,l.p[i+1]);d=Math.max(d,l.p[i+1])}const w=l.w/2+1;return[a-w,b-w,c+w,d+w]}),RBN=Float64Array.from(RBB.flat())/* one row of numbers: 5 million looks */,offRoad=t=>{for(let k=0;k<3;k++)for(let li=0;li<RD.length;li++){const j=li*4;if(t[0]<RBN[j]||t[1]<RBN[j+1]||t[0]>RBN[j+2]||t[1]>RBN[j+3])continue;const l=RD[li];for(let i=2;i<l.p.length;i+=2){const ax=l.p[i-2],an=l.p[i-1],dx=l.p[i]-ax,dn=l.p[i+1]-an,L2=dx*dx+dn*dn||1,u=clamp(((t[0]-ax)*dx+(t[1]-an)*dn)/L2,0,1),ex=t[0]-ax-dx*u,en=t[1]-an-dn*u,d=Math.hypot(ex,en),w=l.w/2+.95;if(d<w){if(d<.05)return false;t[0]+=ex/d*(w-d+.02);t[1]+=en/d*(w-d+.02)}}}return roadD(t[0],t[1])>=0};const near=[],mid=[];for(const t of NEWT)if(t[3]!==undefined)near.push(t);for(let i=0;i<LANE.T.length;i+=3){/* with the four of the Outlet's lane, which are left out below, so that all others keep their dice */const t=[LANE.T[i],LANE.T[i+1],LANE.T[i+2]];if(LANE.lost(t[0],t[1]))t.lost=1;if(t[0]>-29&&t[0]<17&&t[1]>228&&t[1]<268||noTree.some(q=>inPoly(q,t[0],t[1]))||!offRoad(t))continue;(Math.abs(t[0]+20)<260&&t[1]>120&&t[1]<900?near:mid).push(t)}
+ const noTree=[BQT,...D.station.hall.map(pts),...D.station.can.map(c=>pts(c.p)),pts([-55,762,-15,762,-5,790,-60,790])];
+ const offRoad=treeRoads(D.lines);
+ const near=[],mid=[];for(const t of NEWT)if(t[3]!==undefined)near.push(t);for(let i=0;i<LANE.T.length;i+=3){/* with the four of the Outlet's lane, which are left out below, so that all others keep their dice */const t=[LANE.T[i],LANE.T[i+1],LANE.T[i+2]];if(LANE.lost(t[0],t[1]))t.lost=1;if(t[0]>-29&&t[0]<17&&t[1]>228&&t[1]<268||noTree.some(q=>inPoly(q,t[0],t[1]))||!offRoad(t))continue;(Math.abs(t[0]+20)<260&&t[1]>120&&t[1]<900?near:mid).push(t)}
  TREES=[...near,...mid];
  const woods=PLK('wood').concat(PLK('scrub')).filter(o=>o.p.length>4).map(ringOf),parks=PLK('park').filter(o=>/Union|Elvin|Samovar|Daisley/.test(o.n)).map(ringOf),
  kind=(x,n,h,yy)=>{const r=hash(x+','+n),g=hash(Math.floor(x/26)+'g'+Math.floor(n/26));/* groups of one kind, as planted */
@@ -323,5 +433,6 @@ class Grove{constructor(items,levels,cell=24){this.L=levels;this.it=items;this.n
  const items=TREES.map(([x,n,h,yy])=>{const k0=kind(x,n,h,yy),k=inMarketSquare(x,n)?4:n<190&&BLV.some(p=>segD(p,x,n)<16)?0:k0,b=nu(.80,1.14),w=nu(-.09,.09),q=HU[k];return{x,n,h,y:(yy===undefined?hT(x,n):yy)-.04,w:h*(k===5?1:.92)*nu(.86,1.12)*(h<5?.95:1),r:nr()*6.283,v:k*2+(nr()<.5?1:0),s:nr(),lx:nu(-.03,.03),lz:nu(-.03,.03),k,c:(k0<5||k0===8)&&nr()<.13?[1.12*b,1.08*b,.80*b]:[q[0]*b*(1+w),q[1]*b,q[2]*b*(1-w)]}});/* no two trees of a row are quite the same green: some stand warmer, some cooler, paler or darker (photographs 2b, 3a, 6b: from yellow-green to blue-green) */for(const t of items){const e=(t.s*7.31)%1-.5,f=1+.34*((t.s*13.7)%1-.5);t.c=[t.c[0]*f*(1.05+.56*e),t.c[1]*f*(1+.04*e),t.c[2]*f*(.95-.24*e)]}TREES.forEach((t,i)=>{t.k=items[i].k;items[i].lost=t.lost});TREES=TREES.filter(t=>!t.lost);
  for(const t of items)if(t.k===8)avenueTree(t);
  const LV0={only:HAS||undefined,d0:0,b0:0,d1:mobile?16:26,b1:4,parts:[leafP(0),woodP(0)]},GV=new Grove(items.filter(t=>!t.lost),[LV0,{d0:mobile?16:26,b0:4,d1:mobile?60:92,b1:9,parts:[leafP(1),woodP(1)]},{d0:mobile?60:92,b0:9,d1:260,b1:20,parts:[leafP(2),woodP(2)]},{d0:260,b0:20,d1:4000,b1:1,parts:[leafP(3),woodP(2,true)]}]);
+ GV.trees=true;
  if(HAS){const t=lv[0].t,D_=t.image.data;t.userData.live=1;LATER.push(async()=>{for(let i=0;i<HAS;i++){const k=NS[0];storePlant(D_,i*lv[0].vn*12,leafSet(kinds[i][0],kinds[i][1],0,NO[0]));NS[0]=k;await calm()}t.needsUpdate=true;renderer.initTexture(t);delete t.userData.live;LV0.only=undefined;GV.lp.set(1e9,0,0);GROWN.clear()})}else GROWN.clear();
 }

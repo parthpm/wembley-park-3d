@@ -1,5 +1,5 @@
 /* ---------- terrain sampling ---------- */
-const th=TR.th||new Int16Array(Uint8Array.from(atob(TR.b64),c=>c.charCodeAt(0)).buffer);// centimetres, from 00a_town.js
+const th=TR.th||new Int16Array(unB64(TR.b64).buffer);// centimetres, from 00a_town.js
 var yardH=null;// set in 02c_m_yard.js: exact heights either side of the yard's retaining wall
 function hT(x,n){if(yardH!==null){const h=yardH(x,n);if(h!==undefined)return h}const fx=clamp((x-TR.x0)/TR.s,0,TR.nx-1.001),fz=clamp((TR.n0-n)/TR.s,0,TR.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TR.nx+i;
  /* the same two triangles the ground is drawn with, so nothing floats or sinks where it bends */const b=th[k+TR.nx],d=th[k+1];return(u+v<=1?th[k]+(d-th[k])*u+(b-th[k])*v:th[k+TR.nx+1]+(b-th[k+TR.nx+1])*(1-u)+(d-th[k+TR.nx+1])*(1-v))/100}

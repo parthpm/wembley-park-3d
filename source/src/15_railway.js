@@ -19,6 +19,25 @@ const TK=[];
  const KD=[{L:15.43,w:2.92,h:3.68,fl:1.0,doors:3,n:8,col:'#d9dcdc',skirt:'#16357f',door:'#b8202b',v:17,dest:['Uxbridge','Aldgate'],front:'#c4161f',tumble:.05,num:'21037'}, // S8, Metropolitan
   {L:17.77,w:2.63,h:2.88,fl:.68,doors:2,n:7,col:'#cfd3d4',skirt:'#16357f',door:'#b8202b',v:17,dest:['Stanmore','Stratford'],front:'#b8202b',tumble:.16,singles:1,num:'96687'}, // 1996 stock, Jubilee
   {L:23.0,w:2.70,h:3.77,fl:1.15,doors:2,n:4,col:'#c3c8cb',skirt:'#474d52',door:'#d5d9da',v:26,dest:['Aylesbury','London Marylebone'],front:'#f0b51c',tumble:.07,num:'168 113'}];
+ // The window mask uses red and green. Roughness and metalness use
+ // green and blue. In the uncompressed software path keep all four in
+ // one linear RGBA map. No alpha blending, colour conversion or scaling.
+ // Keep separate pictures for export, PIC and block compression.
+ const joinTrain=SOFTWARE&&!LITE&&!LEAN.keep&&!SQUEEZE,
+ trainMaps=(rc,ec)=>{
+  const w=rc.width,h=rc.height,read=c=>c.getContext('2d').getImageData(0,0,w,h).data,
+   a=read(rc),b=read(ec);
+  for(let i=0;i<a.length;i+=4){a[i]=b[i];a[i+3]=b[i+1]}
+  rc.width=rc.height=ec.width=ec.height=0;
+  gone(b);
+  const t=new THREE.DataTexture(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),w,h);
+  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
+  t.anisotropy=8;t.flipY=true;t.generateMipmaps=true;t.needsUpdate=true;
+  renderer.initTexture(t);
+  t.source.data={width:w,height:h,depth:1,data:null};
+  LEAN.mb+=a.byteLength/1e6;gone(a);
+  return t
+ };
  const stock=(k,ki)=>{const PX=2048,PY=512,L=k.L-.55,ppm=PX/L,Yp=y=>PY-(y-.55)/(k.h-.55)*PY,[c,g]=canv(PX,PY),[rc,r]=canv(PX,PY),[ec,e]=canv(PX,PY);
   g.fillStyle=k.col;g.fillRect(0,0,PX,PY);r.fillStyle='rgb(0,96,20)';r.fillRect(0,0,PX,PY);e.fillStyle='#000';e.fillRect(0,0,PX,PY);
   const top=Yp(k.fl+2.02),bot=Yp(k.fl+.86),flr=Yp(k.fl+.02);
@@ -46,9 +65,11 @@ const TK=[];
   const bx=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z).toNonIndexed(),und=[];for(const s_ of[-1,1]){const cx=s_*(L/2-2.35);for(const a of[-1.05,1.05]){for(const z of[-.76,.76]){und.push(new THREE.CylinderGeometry(.40,.40,.12,22).rotateX(Math.PI/2).translate(cx+a,.42,z).toNonIndexed());und.push(bx(.34,.24,.16,cx+a,.44,z+Math.sign(z)*.17))}und.push(new THREE.CylinderGeometry(.08,.08,1.5,8).rotateX(Math.PI/2).translate(cx+a,.42,0).toNonIndexed())}for(const z of[-.95,.95]){und.push(bx(2.5,.17,.10,cx,.58,z),bx(.5,.30,.12,cx,.50,z))}}for(let i=0;i<7;i++)und.push(bx(1.1+rnd()*.5,.42,.95,-L/2+5+i*(L-10)/6,.62,(i&1?.62:-.62)));und.push(bx(L-1,.10,k.w*.72,0,.86,0));
   // concertina gangway between cars, coupler, buffer beam, air boxes, door steps
   for(let i=0;i<5;i++)und.push(bx(.075,ki===1?1.7:2.05,ki===0?2.1:.95,-L/2-.06-i*.115,k.fl+(ki===1?.92:1.02),0));und.push(bx(.7,.22,.30,-L/2-.3,.72,0),bx(.5,.16,.9,L/2-.35,.62,0),bx(.55,.20,.26,L/2+.12,.70,0),bx(.12,.30,.34,L/2+.38,.70,0));for(const z of[-1,1]){for(let i=0;i<5;i++)und.push(bx(.7+rnd()*.9,.30+rnd()*.16,.10,-L/2+4.6+i*(L-9.2)/4,.66,z*(k.w/2-.16)));for(let i=0;i<k.doors;i++)und.push(bx(1.55,.05,.12,(-L/2+L*(i+.5+(k.doors===2?(i?.10:-.10):0))/k.doors)*z,k.fl-.02,z*(k.w/2+.02)))}const roofB=[];for(const x of ki===1?[]:[-L*.24,L*.24])roofB.push(bx(2.7,.16,1.55,x,k.h-.02,0));
-  const rt=sent(tex(rc,false)),seatC=[[.028,.05,.17],[.03,.045,.15],[.05,.06,.10]][ki],bm=patch(Object.assign(new THREE.MeshPhysicalMaterial({map:sent(tex(c)),roughnessMap:rt,metalnessMap:rt,roughness:1,metalness:1,emissive:0xffe2b4,emissiveMap:sent(tex(ec,false)),emissiveIntensity:0,side:2,clearcoat:.35,clearcoatRoughness:.12}),{userData:{k:'train',u:{uTr:{value:new THREE.Vector4(+(k.w/2-.10).toFixed(2),k.fl,L,k.h-.55)},uSeatC:{value:new V3(...seatC)}}}}),
+  const rt=joinTrain?trainMaps(rc,ec):sent(tex(rc,false)),seatC=[[.028,.05,.17],[.03,.045,.15],[.05,.06,.10]][ki],bm=patch(Object.assign(new THREE.MeshPhysicalMaterial({map:sent(tex(c)),roughnessMap:rt,metalnessMap:rt,roughness:1,metalness:1,emissive:0xffe2b4,emissiveMap:joinTrain?rt:sent(tex(ec,false)),emissiveIntensity:0,side:2,clearcoat:.35,clearcoatRoughness:.12}),{userData:{k:'train',u:{uTr:{value:new THREE.Vector4(+(k.w/2-.10).toFixed(2),k.fl,L,k.h-.55)},uSeatC:{value:new V3(...seatC)}}}}),
    'varying vec3 vO,vCl,vW;','vO=transformed;mat4 im_=mat4(1.);\n#ifdef USE_INSTANCING\nim_=instanceMatrix;\n#endif\nvW=(im_*vec4(transformed,1.)).xyz;vCl=(cameraPosition-im_[3].xyz)*mat3(im_);','uniform vec4 uTr;uniform vec3 uSeatC;varying vec3 vO,vCl,vW;'+LMG,{
-   'emissivemap_fragment':'vec3 em=texture2D(emissiveMap,vEmissiveMapUv).rgb;float wn=em.r;totalEmissiveRadiance=em.g*(1.-em.r)*vec3(1.,.55,.12)*(.4+uNight);totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.35;',
+   'roughnessmap_fragment':'vec4 rail=texture2D(roughnessMap,vRoughnessMapUv);float roughnessFactor=roughness*rail.g;',
+   'metalnessmap_fragment':'float metalnessFactor=metalness*rail.b;',
+   'emissivemap_fragment':(joinTrain?'vec2 em=rail.ra;':'vec2 em=texture2D(emissiveMap,vEmissiveMapUv).rg;')+'float wn=em.r;totalEmissiveRadiance=em.g*(1.-em.r)*vec3(1.,.55,.12)*(.4+uNight);totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vW.xz)*uNight*.35;',
    'opaque_fragment':`if(wn>.01){float dst=length(vCl-vO);vec3 rd=normalize(vO-vCl);vec3 gl=uAmb*.16+vec3(1.,.9,.75)*uNight*.08;
     if(dst<150.){float sg=sign(vO.z),W=uTr.x,FL=uTr.y,CE=uTr.y+2.12;vec3 Li=uAmb*.62+vec3(1.,.94,.84)*mix(.16,.20,uNight),c=vec3(.5);
      float dz=min(rd.z*sg,-.02)*sg;float tz=(-sg*W-vO.z)/dz,ty=rd.y>0.?(CE-vO.y)/max(rd.y,1e-4):(FL-vO.y)/min(rd.y,-1e-4),ts=(-sg*(W-.58)-vO.z)/dz,tm=-vO.z/dz,tb=(-sg*(W-.16)-vO.z)/dz,t=min(tz,ty);vec3 q=vO+rd*t;
@@ -62,7 +83,7 @@ const TK=[];
      gl=c*Li;}
     vec3 vv=normalize(cameraPosition-vW),nn=normalize(vNormal*mat3(viewMatrix));if(dot(nn,vv)<0.)nn=-nn;vec3 R=reflect(-vv,nn);float F=.05+.95*pow(1.-max(dot(vv,nn),0.),5.);vec3 rf=dst<110.?envRay(vW+nn*.4,R,.5):skyCol(R);gl=gl*vec3(.80,.86,.84)*(1.-F)+rf*F*.85;outgoingLight=mix(outgoingLight,gl,wn);}
 #include <opaque_fragment>`}),fms=faces.map(fc=>new THREE.MeshPhysicalMaterial({map:sent(tex(fc)),roughness:.34,metalness:0,clearcoat:.5,clearcoatRoughness:.22,side:2})),dm=M(0x1e1c1a,.85,.2),rm=M(0x6f7476,.7,.2);trainGlow.push(bm);
-  const mk=(cab,N)=>{const l=loft(cab),out=[];const ad=(g_,m_)=>{const m=new THREE.InstancedMesh(g_,m_,N);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=N;scene.add(m);out.push(m)};ad(l.body,bm);ad(mergeGeometries([...und,...l.ends.map(q=>q.toNonIndexed())]),dm);if(roofB.length)ad(mergeGeometries(roofB),rm);if(l.front)out.fr=fms.map(m_=>{ad(l.front,m_);return out.pop()});return out};TK.push({...k,mid:mk(false,30),cab:mk(true,12),nm:0,nc:0,nf:[0,0]})};
+  const mk=(cab,N)=>{const l=loft(cab),out=[];const ad=(g_,m_)=>{const m=new THREE.InstancedMesh(g_,m_,N);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=N;vehicleRows(m);scene.add(m);out.push(m)};ad(l.body,bm);ad(mergeGeometries([...und,...l.ends.map(q=>q.toNonIndexed())]),dm);if(roofB.length)ad(mergeGeometries(roofB),rm);if(l.front)out.fr=fms.map(m_=>{ad(l.front,m_);return out.pop()});return out};TK.push({...k,mid:mk(false,30),cab:mk(true,12),nm:0,nc:0,nf:[0,0]})};
  KD.forEach((k,ki)=>ZONE.at(-55,852,drawn(387,()=>stock(k,ki))));
  // usable chain segments inside the terrain
  ZONE.at(-55,852,drawn(mobile?4:10,()=>D.thru.forEach((c,ci)=>{const P=[];for(let i=0;i<c.length;i+=3)if(c[i]>-835&&c[i]<705&&c[i+1]>-455&&c[i+1]<1175)P.push([c[i],c[i+1],c[i+2]]);if(P.length<20)return;const S_=[0];for(let i=1;i<P.length;i++)S_.push(S_[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));let st=-1,bd=1e9;P.forEach((p,i)=>{const d=Math.hypot(p[0]+55,p[1]-852);if(d<bd){bd=d;st=S_[i]}});// six Underground platforms at Wembley Park run south to north: 1 and 2 Metropolitan northbound, 3 Jubilee northbound, 4 Jubilee southbound, 5 and 6 Metropolitan southbound; Chiltern's pair passes on the south side and again through Wembley Stadium station. Everything keeps left. [type, 0 out of London | 1 towards London]

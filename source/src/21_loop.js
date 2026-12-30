@@ -19,7 +19,9 @@ window.NANS=0;const NET=(()=>{/* two places are kept: when a step begins the cam
    misses its turn and everybody else goes on; one that fails thirty times running rests for five seconds. Each kind is said aloud once, as an error of the page, so that every test still ends with it */
 const HULL=(()=>{const N={},told=new Set();return(k,f,a,b)=>{const q=N[k]||(N[k]={n:0,till:0});if(q.till>T)return;try{f(a,b);q.n=0}catch(e){if(++q.n>=30){q.n=0;q.till=T+5}const m=k+': '+(e?.message||e);if(!told.has(m)){told.add(m);(window.HULLS||(window.HULLS=[])).push(m);if(window.reportError)reportError(e);else console.error(e)}}}})();
 function step(dt){if(!(dt>=0))return;NET(dt,0);T+=dt;U.uTime.value=T;const M=SLO.mv;HULL('trains',M.trains,T);HULL('signals',M.signals,T);HULL('cars',M.cars,dt,true);HULL('people',M.people,dt,T);HULL('life',M.life,dt);tRib.offset.x=T*.05;tunnelLED.forEach(m=>m.material.map.offset.x=Math.floor(T*6)/280);
- HULL('light',lightStep,dt);HULL('evening',EVE.step,dt);HULL('ride',navigate,dt);SLO.film?.();/* source/pipeline/intro sets the camera here */HULL('guide',guide,dt);HULL('moments',MOM.step,dt);shadows();NET(dt,0);HULL('tiles',cullTiles);if(carsToDraw)HULL('vehicles',fleetEnd);HULL('map',minimap);HULL('sound',audio);rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;if(FLOOR.on)HULL('floor',FLOOR.look,dt);if(MIRR.on)HULL('mirror',MIRR.look,dt)}
+ HULL('light',lightStep,dt);HULL('evening',EVE.step,dt);HULL('ride',navigate,dt);SLO.film?.();/* source/pipeline/intro sets the camera here */HULL('guide',guide,dt);HULL('moments',MOM.step,dt);shadows();NET(dt,0);
+ if(ROAD_TIME.intermediate)return;
+ HULL('tiles',cullTiles);if(carsToDraw)HULL('vehicles',fleetEnd);HULL('map',minimap);HULL('sound',audio);rain.material.uniforms.uC.value.copy(cam.position);grade.uniforms.t.value=T;if(FLOOR.on)HULL('floor',FLOOR.look,dt);if(MIRR.on)HULL('mirror',MIRR.look,dt)}
 /* steady frames: measure what this machine can do, pick a resolution it can hold, and pace the clock evenly */
 let sdt=1/60,debt=0,PX=2.4e6,rf=1/60,hz=[],every=1,fc=0;
 /* Sharp comes first. Most of a frame's cost here does not depend on the resolution, so a lower one is only kept if it really made the frames quicker. */
@@ -109,17 +111,41 @@ function frame(now){if(HAND.lost)return;/* the old page cannot draw again: keep 
        comp.render();SLO.shownBytes=0;HOLD.drawAt=performance.now()+350
      }
    }
-   SLO.beat();if(SLO.on)SLO.pump(window.ENT?.film?.()?22:/* only a picture in front: nothing moves that could stutter */60);/* and squeeze the pictures that are done: they used to wait until somebody had ridden for six seconds, and all of them lay on the card at full size until then, 900 MB more than afterwards */if(SQUEEZE)SQUEEZE.step(PHONE?1.6e6:5e6);return}/* a frame asked for while the page was busy can carry a time from before the clock was set: never step backwards */if(now<=last)return;const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
+   SLO.beat();if(SLO.on)SLO.pump(window.ENT?.film?.()?22:/* only a picture in front: nothing moves that could stutter */60);/* and squeeze the pictures that are done: they used to wait until somebody had ridden for six seconds, and all of them lay on the card at full size until then, 900 MB more than afterwards */if(SQUEEZE)SQUEEZE.step(PHONE?1.6e6:5e6);return}/* a frame asked for while the page was busy can carry a time from before the clock was set: never step backwards */if(now<=last)return;
+ if(entering){
+  if(entering())return;
+  entering=null
+ }
+ const raw0=(now-last)/1000;hz.push(raw0-(frame.p||0)*0);
  // fast screens get every second refresh: an even 60 feels smoother than anything that wobbles
  if(PHONE){if(GOV.skip(now,raw0)&&!SLO.sized)return}else{if(fc<50){fc++;if(raw0>.002)frame.m=Math.min(frame.m||1,raw0);if(fc===50){rf=clamp(frame.m,1/240,1/50);every=PACE.k||Math.max(1,Math.round((1/62)/rf))}}
  frame.k=(frame.k||0)+1;const ev=CALM.look(now);if(ev>1&&frame.k%ev&&raw0<rf*(ev-.4)&&!SLO.sized&&!frame.hot){if(ev===2&&every===2)BETW.half(now,rf*2);return}if(frame.hot){frame.hot=false;frame.k=0/* and evenly on from there */}}last=now;PACE.sky();if(RESZ.due&&!HAND.covered()){const r=RESZ.due;RESZ.due=0;if(TOWNR.on)TOWNR.r=r;else renderer.setPixelRatio(r);size()}const sized=SLO.sized;SLO.sized=false;hz.length=0;
  const raw=clamp(raw0,0,.1),tgt=PHONE?GOV.pace:rf*(CALM.on?Math.max(every,Math.round((1/31)/rf)):every);// timestamps wobble by a millisecond or two; the picture should not
- const snap=Math.max(1,Math.round(raw/tgt))*tgt,want=Math.abs(snap-raw)<tgt*.25?snap:raw;debt+=raw-want;const fix=clamp(debt,-.0006,.0006);debt-=fix;sdt=want+fix;const pre=BETW.done(sdt),c0=performance.now()-pre;if(!pre)step(Math.min(.05,sdt));const c1=performance.now();const cov=HAND.covered();let must=sized||LIGHT.on;if(cov&&LIGHT.snap){/* a light chosen on the map begins at once, without a picture to melt from, and is drawn, so that the map does not lie over the old one */const g=LIGHT.snap;LIGHT.snap=null;g();must=true}if(cov&&!must){APP.ms=[c1-c0,0]}else{comp.render();if(SQUEEZE&&window.RIDE)SQUEEZE.step(SLO.on?6e5:1.6e6);BETW.take();if(LIGHT.snap)lightSnap();APP.ms=[c1-c0,performance.now()-c1];APP.fr=(APP.fr||0)+1}
- SLO.beat();/* still building: spend what is left of this frame on it, more when nothing on screen is moving */if(SLO.on){if(SOFTWARE&&SLO.rush)SLO.seatLoad();SLO.pump(SLO.share(performance.now()-c0,tgt*1e3,raw>tgt*1.3));RESZ.after=true;if(PHONE)GOV.look(raw,now,true);else if(window.READY&&!SLO.win&&!document.hidden&&raw0<=.25)tune(raw,tgt,now);RESZ.after=false;return}if(Q.has('shot')||document.hidden)return;
+ const snap=Math.max(1,Math.round(raw/tgt))*tgt,want=Math.abs(snap-raw)<tgt*.25?snap:raw;debt+=raw-want;const fix=clamp(debt,-.0006,.0006);debt-=fix;sdt=want+fix;const pre=BETW.done(sdt),c0=performance.now()-pre;if(!pre){
+  // Background work can still be furnishing a district after READY.
+  // It need not hold the bike to one step while the rider passes it.
+  const live=ROAD_TIME.on&&window.RIDE&&window.READY&&!SLO.win&&!document.hidden&&!sized&&
+    !SLO.film&&!HAND.covered()&&!VIEW.on&&(mode==='ride'||mode==='walk'||mode==='drone');
+  if(!live||raw0<=.05&&!ROAD_TIME.slow){
+   if(ROAD_TIME.slow)ROAD_TIME.reset();
+   step(Math.min(.05,sdt))
+  }else ROAD_TIME.advance(sdt,raw0,mode,step)
+ }
+ const c1=performance.now();const cov=HAND.covered();let must=sized||LIGHT.on;if(cov&&LIGHT.snap){/* a light chosen on the map begins at once, without a picture to melt from, and is drawn, so that the map does not lie over the old one */const g=LIGHT.snap;LIGHT.snap=null;g();must=true}if(cov&&!must){APP.ms=[c1-c0,0]}else{comp.render();
+  if(doorPic.landing&&window.RIDE)afterLanding();
+  if(SQUEEZE&&window.RIDE)SQUEEZE.step(SLO.on?6e5:1.6e6);BETW.take();if(LIGHT.snap)lightSnap();APP.ms=[c1-c0,performance.now()-c1];APP.fr=(APP.fr||0)+1}
+ SLO.beat();/* still building: spend what is left of this frame on it, more when nothing on screen is moving */if(SLO.on){if(SOFTWARE&&SLO.rush){
+  SLO.seatLoad();
+  // Building the stadium can compete with several queued renders of
+  // the street. Leave room for the incoming uploads until this picture
+  // is finished. Input and completion both end the wait immediately.
+  if(SEAT.wait!=null&&!SEAT.ok&&!SLO.win&&!document.hidden)
+   entering=launchFrame(renderer.getContext(),()=>SLO.on&&SLO.rush&&!SEAT.ok&&SEAT.wait!=null)
+ }SLO.pump(SLO.share(performance.now()-c0,tgt*1e3,raw>tgt*1.3));RESZ.after=true;if(PHONE)GOV.look(raw,now,true);else if(window.READY&&!SLO.win&&!document.hidden&&raw0<=.25)tune(raw,tgt,now);RESZ.after=false;return}if(Q.has('shot')||document.hidden)return;
  if(PHONE?!GOV.accept(raw0,ZONE.busy):raw0>.25)return;
  RESZ.after=true;if(PHONE)GOV.look(raw,now,ZONE.busy);else if(!CALM.on){PACE.way(raw,tgt,now);tune(raw,tgt,now)}RESZ.after=false}
 setMatch(!Q.has('shot'));stand_([-14.5,3.6,560],[-9,20,150]);placeBike(0);setSky(true);await tick('Switching on the lights…');
-window.APP={ECO,SOFTWARE,SQUEEZE,HULL,rest:()=>REST.sit(),movers:()=>SLO.mv,map:toggleMap,AREA,BETW,TUNE,PACE,CALM,every:()=>every,/* what is near and has not come yet, for the tests */late:()=>{const c=cam.position,o=[];if(LITE<2&&typeof pD2!=='undefined'){pDist();AV.forEach((a,i)=>{if(!a.mid&&pD2[i]<1600)o.push('body '+i)})}for(const q of LITE<2?carsNear(c.x,c.z,40,0):[])o.push('car '+q.k);for(const e of KN.values())if(e.need&&e.Q.some(q=>Math.hypot(q[1]-c.x,q[2]+c.z)<e.p.nr))o.push('shape '+e.k);if(CARLATE.length)o.push('vehicles');if(SLO.on||SLO.go.length)o.push('the build');if(!SLO.all)o.push('better pictures');return o},SHARE,CARD,/* the film at shot i, share k of it: for the tests */shot:(i,k)=>{playShot(i);cs.t=SHOTS[i].d*k},OCC,HAND,SN,FLOOR,MIRR,KEPT,VF,CUT,PHONE,GOV,GROVE_SH,GROVES,/* the inside of things, for the tests */lab:()=>({WSEG,frontOf,FRN,D,SOL,POOLS,VT,trains,decks,inBlock,indoors,solidPush,wallPush,vehPush,deepAt,personNear,openWay,edges,nodes,SIG,STOPS,MOD,JUN,RRT,ribAt,scene,GCH,WALLS,PLW,PPL_GR}),PIC,PARK,PNEAR,ribs,trail,PLOB,SOLQ,hT,holds,rideStep,AVN:AV.map(a=>a.n),LITE,SLO,PRE,ZONE,LEAN,leanAll,size,setPx,px:()=>PX,pools:()=>POOLS.length+"/"+POOLS.reduce((a,p)=>a+p.M.length/16,0),waterY:(x,n)=>{for(const o of PONDS)if(Math.hypot(o.p[0]-x,o.p[1]-n)<90&&inPoly(ringOf(o),x,n))return o.y;return -99},off:()=>getOff(),me,EVE,REST,trees:()=>TREES,vel:()=>vel,scene:i=>scene_(i-1),look:a=>{ty=yaw=a},fly:(p,a)=>{cam.position.set(p[0],p[1],-p[2]);ty=yaw=a;vel.set(0,0,0);uPit=0;aPit=0;droneUp=0},goSeat,leaveSeat,FIND:()=>FIND,foundOne,groundAt,owY,underDeck,hP,ram(lim=1e9,step=3){// ride at every wall from outside, at full speed, square on and at a slant; report where the bike ends up indoors
+window.APP={clock:ROAD_TIME,ECO,SOFTWARE,SQUEEZE,HULL,rest:()=>REST.sit(),movers:()=>SLO.mv,map:toggleMap,AREA,BETW,TUNE,PACE,CALM,every:()=>every,/* what is near and has not come yet, for the tests */late:()=>{const c=cam.position,o=[];if(LITE<2&&typeof pD2!=='undefined'){pDist();AV.forEach((a,i)=>{if(!a.mid&&pD2[i]<1600)o.push('body '+i)})}for(const q of LITE<2?carsNear(c.x,c.z,40,0):[])o.push('car '+q.k);for(const e of KN.values())if(e.need&&e.Q.some(q=>Math.hypot(q[1]-c.x,q[2]+c.z)<e.p.nr))o.push('shape '+e.k);if(CARLATE.length)o.push('vehicles');if(SLO.on||SLO.go.length)o.push('the build');if(!SLO.all)o.push('better pictures');return o},SHARE,CARD,/* the film at shot i, share k of it: for the tests */shot:(i,k)=>{playShot(i);cs.t=SHOTS[i].d*k},OCC,HAND,SN,FLOOR,MIRR,KEPT,VF,CUT,PHONE,GOV,GROVE_SH,GROVES,/* the inside of things, for the tests */lab:()=>({WSEG,frontOf,FRN,D,SOL,POOLS,VT,trains,decks,inBlock,indoors,solidPush,wallPush,vehPush,deepAt,personNear,openWay,edges,nodes,SIG,STOPS,MOD,JUN,RRT,ribAt,scene,GCH,WALLS,PLW,PPL_GR}),PIC,PARK,PNEAR,ribs,trail,PLOB,SOLQ,hT,holds,rideStep,AVN:AV.map(a=>a.n),LITE,SLO,PRE,ZONE,LEAN,leanAll,size,setPx,px:()=>PX,pools:()=>POOLS.length+"/"+POOLS.reduce((a,p)=>a+(p.packed?.tint.length??p.M.length/16),0),waterY:(x,n)=>{for(const o of PONDS)if(Math.hypot(o.p[0]-x,o.p[1]-n)<90&&inPoly(ringOf(o),x,n))return o.y;return -99},off:()=>getOff(),me,EVE,REST,trees:()=>TREES,vel:()=>vel,scene:i=>scene_(i-1),look:a=>{ty=yaw=a},fly:(p,a)=>{cam.position.set(p[0],p[1],-p[2]);ty=yaw=a;vel.set(0,0,0);uPit=0;aPit=0;droneUp=0},goSeat,leaveSeat,FIND:()=>FIND,foundOne,groundAt,owY,underDeck,hP,ram(lim=1e9,step=3){// ride at every wall from outside, at full speed, square on and at a slant; report where the bike ends up indoors
  const ov=muted;muted=true;const bad=[],by={};let n=0;const inB=(x,q,y)=>{for(const[b,o]of BGR.get(Math.floor(x/20)*5000+Math.floor(q/20))||[])if(b.b<y+1.9&&b.t>y+.6&&inPoly(o,x,q)&&!(b.h||[]).some(h=>inPoly(pts(h),x,q)))return b;return null};
  for(let i=0;i<WALLS.length&&n<lim;i+=step){const[ax,an,bx,bn,y0,y1]=WALLS[i],L=Math.hypot(bx-ax,bn-an);if(L<2.5)continue;const mx=(ax+bx)/2,mn=(an+bn)/2,nx=(bn-an)/L,nn=-(bx-ax)/L,sx=mx+nx*5,sn=mn+nn*5,g=hT(sx,sn);if(AREA.far(sx,sn)>AREA.EDGE||y0>g+1.4||y1<g+1.5||inB(sx,sn,g)||inB(sx+nx*2,sn+nn*2,g)||inB(sx+nx,sn+nn,g))continue;n++;for(const sl of[0,.7]){mount(sx+nx*2,sn+nn*2,Math.atan2(-nn,-nx)+sl);bk.v=9;rin.f=1;rin.s=0;rin.hard=true;rin.brake=rin.hop=rin.wh=false;let hitB=null;for(let t=0;t<2.6&&!hitB;t+=1/60){rideStep(1/60);hitB=inB(bk.x,bk.n,bk.y)}if(hitB){const k=hitB.n||hitB.k;by[k]=(by[k]||0)+1;bad.push([Math.round(bk.x),Math.round(bk.n),k,+(hitB.b-hT(bk.x,bk.n)).toFixed(1)]);break}}}
  rin.f=0;rin.hard=false;muted=ov;return{walls:n,inside:bad.length,by:Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,22),where:bad.filter((_,i)=>i%Math.ceil(bad.length/18)===0)}},GUIDE,WAY,PLP,mb,drn:()=>({ty,uPit,pit,yaw,vel:vel.toArray().map(q=>+q.toFixed(2)),y:cam.position.y}),topY:(x,n)=>Math.max(hT(x,n),ribAt(x,n)??-99),VT,people,STILL,PARKED:()=>PARKED,moveCars,T:d=>{T+=d},toRoad,campos:()=>cam.position.toArray().map(q=>Math.round(q)),step,render:()=>comp.render(),set(o){if(o.tod!=null)tod=o.tod;if(o.wx)wx=o.wx;if(o.match!=null)setMatch(o.match);/* pictures beside a photograph taken just after rain: wet ground, no drops */if(o.drops!=null)rain.layers.set(o.drops?0:1);setSky(true)},cam:stand_,info:()=>renderer.info.render,setMode,bot,ride:(x,n,a,v)=>{mount(x,n,a);bk.v=v||0;setMode('ride');mount(x,n,a);bk.v=v||0},bk,rin,keys,startRide,dbg:()=>({mode,tod,wx,match,bar:grade.uniforms.bar.value,yaw:+yaw.toFixed(2),ty:+ty.toFixed(2),x:me.x,n:me.n,y:me.y,T,lock:document.pointerLockElement===el,cine:[cs.i,cs.play,cs.play]})};
@@ -131,11 +157,115 @@ PACE.log=new TimingLog();TUNE.log=new TimingLog();
 /* the movers as they are now: the second part wraps more round them, and that counts only once it is complete */SLO.movers=()=>{SLO.mv={trains:moveTrains,signals:moveSignals,cars:moveCars,people:movePeople,life:moveLife}};SLO.movers();if(!window.DOOR||SLO.full)step(.016)/* who comes back: ride1 does it once, right before the first picture */;/* nobody waits for this: the second part goes on beside it, and shows nothing before the ride has begun (SLO.last) */if(!SLO.full)SLO.last=(async()=>{if(renderer.compileAsync){const o=renderer.getRenderTarget();renderer.setRenderTarget(gRT);renderer.debug.checkShaderErrors=Q.has('log');/* a look at the log makes the page wait for the card, three times a program */try{PRE.mark('built');PRE.take();/* before any pause */SLO.effects();const near=PB.start();/* fetched meanwhile, waited for below: a pause here would let the second part into the list of what the ride needs, 22 programs too many */SLO.pictures();audioPrep();await PRE.wait();await near;PNEAR.first();PRE.keys=new Set(renderer.info.programs.map(p=>p.cacheKey))}catch(e){console.warn('programs',e.message)}renderer.setRenderTarget(o)}/* what the ride itself puts into the town is not part of the second part */const on=SLO.on;SLO.on=false;try{ride1()}finally{SLO.on=on}})();
 if(Q.has('log')){/* what goes to the card, when, how big */const L=APP.TXQ=[],gl=renderer.getContext();for(const k of['texImage2D','texSubImage2D','texSubImage3D','texStorage2D','bufferData','generateMipmap']){const f=gl[k];gl[k]=function(...a){const t=performance.now(),r=f.apply(gl,a),d=performance.now()-t,o=a[a.length-1],n=k==='bufferData'?(a[1]?.byteLength||a[1]||0):o?.width?o.width*o.height*4:k==='texSubImage3D'?a[5]*a[6]*a[7]*4:0;if(n>3e6||d>8)L.push([Math.round(t-(window.PLAY||0)),k,(n/1e6).toFixed(0)+'MB',d.toFixed(0)+'ms']);return r}}}
 /* the ride begins: the town stands ready behind the opening film (ENT in page.html), which says when it takes over */
-function handover({film,why}){if(HAND.lost)return;PACE.now();HOLD.on=false;SLO.crowd?.end();last=performance.now();const snapDoor=!doorPic.had&&why!=='land'&&mode==='ride'&&bk.view===0&&PRE.late?.length&&!PRE.late.some(o=>o.userData.show);if(film&&mode==='ride'&&bk.view===0){/* the last picture of the film shows a little less at top and bottom on a very wide screen: begin with the same view, then open up */const f=innerWidth<innerHeight?84:66;cam.fov=Math.atan(Math.tan(rad(f/2))*Math.min(1,film/(innerWidth/innerHeight)))*360/Math.PI;cam.updateProjectionMatrix();FOVS.t=T+2.6}step(1/60);comp.render();if(snapDoor)doorPic();setTimeout(()=>{HERE.n=HERE.last=placeName(bk.x,bk.n);sayPlace(HERE.n)},1500)}
+// All the work of setting up the rider and uploading the town still
+// happens behind the film. A software GPU can spend seconds painting
+// the half-built town that nobody sees. Capture the complete view at
+// handover instead. A direct view keeps its original draw.
+const oneCoveredPaint=()=>SOFTWARE&&!!window.ENT&&!SLO.full&&!Q.has('doublepaint');
+function handover({film,why}){if(HAND.lost)return;PACE.now();HOLD.on=false;SLO.crowd?.end();SN.openStreet?.();last=performance.now();const snapDoor=!doorPic.had&&why!=='land'&&mode==='ride'&&bk.view===0&&(oneCoveredPaint()||PRE.late?.length&&!PRE.late.some(o=>o.userData.show));if(film&&mode==='ride'&&bk.view===0){/* the last picture of the film shows a little less at top and bottom on a very wide screen: begin with the same view, then open up */const f=innerWidth<innerHeight?84:66;cam.fov=Math.atan(Math.tan(rad(f/2))*Math.min(1,film/(innerWidth/innerHeight)))*360/Math.PI;cam.updateProjectionMatrix();FOVS.t=T+2.6}step(1/60);comp.render();if(snapDoor)doorPic();
+ // A real-time camera descent can replace a missing film. Its first
+ // render is still in the air. Save the first view from the bars.
+ if(why==='land'&&oneCoveredPaint()&&!doorPic.had)doorPic.landing=true;
+ if(SOFTWARE&&!SLO.full&&window.READY&&why!=='land'&&mode==='ride'&&!Q.has('queueparked')&&
+    !stickOn&&!Object.values(keys).some(Boolean))entering=launchFrame(renderer.getContext());
+ setTimeout(()=>{HERE.n=HERE.last=placeName(bk.x,bk.n);sayPlace(HERE.n)},1500)}
 /* the first picture of the ride, kept for the next visit: it stands in front there while the town is made (DOOR in page.html). Taken anew when the page, the window or what is ready at the start has changed */
-function doorPic(){if(SLO.full||window.BACK||location.search)return;try{/* all=1: with the names on the shops. On a first visit they come a moment after the start, behind the film, and the picture is taken again when it is over (handover) */const all=PRE.late?.some(o=>o.userData.show)?0:1,w=[innerWidth,innerHeight,KEEP.ver].join(),v=w+','+all,h=localStorage.getItem('wp-door')||'';if(h.startsWith(w+',1|')||h.startsWith(v+'|')||doorPic.had>=all)return;doorPic.had=all;
- const c=document.createElement('canvas'),k=Math.min(1,(PHONE?1100:1600)/Math.max(el.width,el.height));c.width=el.width*k;c.height=el.height*k;c.getContext('2d').drawImage(el,0,0,c.width,c.height);
- c.toBlob(b=>{if(!b)return;const f=new FileReader();f.onload=()=>{/* in a quiet moment; whoever leaves before it takes the picture along */const w=(innerWidth/innerHeight).toFixed(4);let done=0;const put=()=>{if(done++)return;removeEventListener('pagehide',put);if(doorPic.had===all)try{localStorage.setItem('wp-door',[v,w,f.result].join('|'))}catch{}};addEventListener('pagehide',put);setTimeout(put,2500)};f.readAsDataURL(b);c.width=c.height=0},'image/jpeg',.8)}catch{}}
+// The cover for the next visit is a cache, so it can wait for the
+// graphics queue. A synchronous canvas copy here made the first steering
+// input wait for a second frame of the whole street on software drivers.
+function collectDoor(gl,w,h,accept){
+ const target=gl.PIXEL_PACK_BUFFER,n=w*h*4,buffer=gl.createBuffer();
+ if(!buffer)return;
+ let fence=null;
+ const release=()=>{
+  if(!HAND.lost&&!gl.isContextLost()){
+   if(fence)gl.deleteSync(fence);
+   gl.deleteBuffer(buffer)
+  }
+ };
+ try{
+  gl.bindBuffer(target,buffer);
+  gl.bufferData(target,n,gl.STREAM_READ);
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);
+  gl.bindBuffer(target,null);
+  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!fence){release();return}
+  gl.flush()
+ }catch{
+  gl.bindBuffer(target,null);
+  release();return
+ }
+ const until=performance.now()+15000;
+ const poll=()=>{
+  if(HAND.lost||gl.isContextLost())return;
+  const state=gl.clientWaitSync(fence,0,0);
+  if(state===gl.TIMEOUT_EXPIRED){
+   if(performance.now()>until)release();else setTimeout(poll,80);
+   return
+  }
+  if(state===gl.WAIT_FAILED){release();return}
+  let pixels;
+  try{
+   pixels=new Uint8ClampedArray(n);
+   gl.bindBuffer(target,buffer);
+   gl.getBufferSubData(target,0,pixels)
+  }catch{return}finally{gl.bindBuffer(target,null);release()}
+  // Canvas rows run from the top. Only keep one row of scratch.
+  try{
+   const stride=w*4,row=new Uint8ClampedArray(stride);
+   for(let i=0,j=n-stride;i<j;i+=stride,j-=stride){
+    row.set(pixels.subarray(i,i+stride));
+    pixels.copyWithin(i,j,j+stride);
+    pixels.set(row,j)
+   }
+   accept(new ImageData(pixels,w,h))
+  }catch{}
+ };
+ setTimeout(poll,80)
+}
+// Release links on Pages carry a revision in the URL. They point at
+// the standard ride too. Never store an export or a customised view.
+const ordinaryDoor=search=>!search||/^\?v=[a-f0-9]{7,64}$/i.test(search);
+function afterLanding(){
+ doorPic.landing=false;
+ if(mode==='ride'&&bk.view===0&&!HAND.covered()&&!doorPic.had)doorPic()
+}
+function doorPic(){
+ if(SLO.full||window.BACK||!ordinaryDoor(location.search))return;
+ try{
+  const all=PRE.late?.some(o=>o.userData.show)?0:1,
+   w=[innerWidth,innerHeight,KEEP.ver].join(),v=w+','+all,
+   h=localStorage.getItem('wp-door')||'',aspect=(innerWidth/innerHeight).toFixed(4);
+  if(h.startsWith(w+',1|')||h.startsWith(v+'|')||doorPic.had>=all)return;
+  doorPic.had=all;
+  const c=document.createElement('canvas'),k=Math.min(1,(PHONE?1100:1600)/Math.max(el.width,el.height));
+  c.width=el.width*k;c.height=el.height*k;
+  const save=()=>c.toBlob(b=>{
+   c.width=c.height=0;
+   if(!b||doorPic.had!==all)return;
+   const f=new FileReader();
+   f.onload=()=>{
+    let done=false;
+    const put=()=>{
+     if(done)return;
+     done=true;removeEventListener('pagehide',put);
+     if(doorPic.had===all)try{localStorage.setItem('wp-door',[v,aspect,f.result].join('|'))}catch{}
+    };
+    addEventListener('pagehide',put);setTimeout(put,2500)
+   };
+   f.readAsDataURL(b)
+  },'image/jpeg',.8);
+  if(SOFTWARE&&k===1&&!renderer.getRenderTarget()){
+   collectDoor(renderer.getContext(),el.width,el.height,image=>{
+    if(doorPic.had!==all)return;
+    c.getContext('2d').putImageData(image,0,0);
+    save()
+   })
+  }else{
+   c.getContext('2d').drawImage(el,0,0,c.width,c.height);save()
+  }
+ }catch{}
+}
 /* The ride begins in a finished town. It used to begin with what the first picture shows, and the rest came in while one rode: people stood in the air where the station's stairs were still to come, and riders sat on no
    bike, for two seconds on a fast computer and far longer on a slow one, above all on the first visit after every release. So the picture or the film stays in front until all is built and shown (READY).
    Only a build that has stopped moving is not waited for: twelve seconds without a step, and the ride begins with what there is. Time in a hidden tab does not count */
@@ -162,8 +292,23 @@ SLO.whole=async()=>{
   if(!document.hidden&&SLO.on&&SLO.go.length&&now-SLO.t0>55)SLO.pump(SOFTWARE?20:6);
   await new Promise(r=>setTimeout(r,50))
  }
+ PRE.layouts();
 };
-function ride1(){mount(...SPOT);bk.view=0;setMode('ride');/* the size is known already: no second canvas, and the first picture is no larger than the next */const known=window.DOOR&&PACE.known();if(known)PACE.first();else setPx(Q.has('px')?+Q.get('px')*1e6:pxMax());mount(...SPOT);begin();/* let the camera settle behind the bars before anyone sees it */{/* only the camera and the bike: the town does not have to run along */const m=SLO.mv,o=()=>{};SLO.mv={trains:o,signals:o,cars:o,people:o,life:o};for(let i=0;i<46;i++)step(.03);SLO.mv=m;if(window.DOOR)step(.048);else for(let i=0;i<3;i++)step(.016)}comp.render();{/* the card builds its programs at the first draw: wait for that here, not in the first second of riding */const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}doorPic();if(!known)PACE.first();last=performance.now();requestAnimationFrame(frame);window.PLAY=performance.now();if(window.ENT&&!SLO.full){HOLD.on=true;SLO.whole().then(()=>ENT.ready(handover))}else{$('#load')?.remove();document.body.classList.remove('cover');window.RIDE=window.PLAY}/* what is on the card by now need not stay in memory as well. Who comes back rides already: there it waits until the page has a moment */if(!SLO.full){if(window.DOOR&&!LITE)setTimeout(leanAll,900);else leanAll()}}
+function ride1(){mount(...SPOT);bk.view=0;setMode('ride');/* the size is known already: no second canvas, and the first picture is no larger than the next */const known=window.DOOR&&PACE.known();if(known)PACE.first();else setPx(Q.has('px')?+Q.get('px')*1e6:pxMax());mount(...SPOT);begin();/* let the camera settle behind the bars before anyone sees it */{/* only the camera and the bike: the town does not have to run along */const m=SLO.mv,o=()=>{};SLO.mv={trains:o,signals:o,cars:o,people:o,life:o};try{
+   // Let the suspension, controls and camera settle for the original
+   // 46 ticks. Only the final 16 can feed the rolling mirror or floor.
+   for(let i=0;i<46;i++){ROAD_TIME.intermediate=i<30&&!SLO.full;step(.03)}
+  }finally{ROAD_TIME.intermediate=false;SLO.mv=m}
+  if(window.DOOR)step(.048);else for(let i=0;i<3;i++)step(.016)}
+ const single=oneCoveredPaint();
+ if(!single)comp.render();
+ // The loading cover stays up for the whole second build. Let the CPU
+ // start it while a software renderer finishes the first draw. The driver
+ // processes all commands in order, including the copy for the next visit.
+ const gl=renderer.getContext();
+ if(SOFTWARE&&window.ENT&&!SLO.full)gl.flush();
+ else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+ if(!single)doorPic();if(!known)PACE.first();last=performance.now();requestAnimationFrame(frame);window.PLAY=performance.now();if(window.ENT&&!SLO.full){HOLD.on=true;SLO.whole().then(()=>ENT.ready(handover))}else{$('#load')?.remove();document.body.classList.remove('cover');window.RIDE=window.PLAY}/* what is on the card by now need not stay in memory as well. Who comes back rides already: there it waits until the page has a moment */if(!SLO.full){if(window.DOOR&&!LITE)setTimeout(leanAll,900);else leanAll()}}
 // scene export for the Blender film (source/blender_scene.py)
 {let ML=[],MP=new Map();const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 APP.export=()=>{ML=[];const out=[],mp=t=>{if(!t||!t.image||!t.image.toDataURL)return null;for(const[k,v]of MP)if(v===t.image)return k;const k='map'+MP.size;MP.set(k,t.image);return k};scene.updateMatrixWorld(true);

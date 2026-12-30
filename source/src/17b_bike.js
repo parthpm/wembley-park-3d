@@ -146,7 +146,8 @@ const BIKE=(()=>{
    grip:P_?DT.O.grip:sides.map(e=>cy(.0185,.0185,.13,.311,1.116,e*.285,'z',12)),
    lampF:[softBox(.006,.026,.043,.003,.760,.772,0)],
    lens:[cy(.025,.025,.011,.748,.839,0,'x',20)],
-   logo:[logoG(.059,'fruit').rotateY(Math.PI*.5).rotateZ(-.382).translate(.777,.925,0)]
+   // Keep both edges of the badge above the shoulder of the tub.
+   logo:[logoG(.059,'fruit').rotateY(Math.PI*.5).rotateZ(P_?-.448:-.423).translate(P_?.7782:.7825,.925,0)]
   };
   for(const e of sides){
    O.alloy.push(cy(.012,.012,.011,.60,.33,e*.067,'z',6));
@@ -161,7 +162,7 @@ const BIKE=(()=>{
    for(let k=-3;k<=3;k++)O.alloy.push(bx(.001,.044-.0021*k*k,.0013,.7545,.839,k*.006));
    for(const e of sides)O.dark.push(tb([[.437,.996,e*.094],[.447,1.004,e*.094],[.447,1.016,e*.094],[.434,1.020,e*.094]],.0028,8,5));
    O.logo.push(
-    logoG(.017,'bell').rotateY(-Math.PI/2).rotateZ(-.68).translate(.299,1.1343,-.194),
+    bellMark(),
     onDash(logoG(.044,'service').rotateY(-Math.PI/2),.001,0,-.027),
     logoG(.038,'mount').rotateY(-Math.PI/2).rotateZ(-.80).translate(.3635,1.1446,-.022)
    );

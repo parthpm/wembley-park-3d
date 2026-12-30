@@ -40,3 +40,28 @@ for(const aspect of [.46,1.5,2.26])for(let turn=0;turn<64;turn++){
 }
 assert.ok(rays>15000);assert.ok(kept<total*.5);
 console.log('Checked',rays,'visible sight lines, kept',kept,'of',total,'room ranges.');
+// Dynamic index pages follow the order cameras see them in. Never
+// substitute the first N indices when all pages happen to be visible.
+const sparse={},list=CUT.windows(sparse,96,true);
+for(let i=0;i<rooms.length;i++)list.push({...rooms[i],i:((i*41)%97)*1024});
+const camera=new THREE.PerspectiveCamera(61,1.6,.05,3000);
+camera.position.set(-.9,3.6,7);
+const expand=()=>{const d=CUT.now,out=[];if(!d)return Array.from(rooms,(_,i)=>i*300);
+ for(let i=0;i<d.k;i++)for(let j=0;j<d.N[i];j+=300)out.push(d.S[i]+j);
+ return out
+};
+for(const off of [false,true])for(let j=0;j<36;j++){
+ CUT.off=off;
+ camera.rotation.y=j*.18;camera.updateMatrixWorld();
+ mesh.onBeforeRender(0,0,camera);
+ const expected=expand().map(begin=>list[begin/300].i);
+ mesh.onAfterRender();sparse.onBeforeRender(0,0,camera);
+ assert.deepEqual(expand(),expected);
+ assert.equal(CUT.now.n,rooms.length*300);
+ sparse.onAfterRender();assert.equal(CUT.now,null)
+}
+CUT.off=false;
+sparse.onBeforeRender(0,0,{});
+assert.deepEqual(expand(),Array.from(list,v=>v.i));
+sparse.onAfterRender();
+console.log('Reordered index pages match every packed sight line.');

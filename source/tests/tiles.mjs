@@ -9,7 +9,7 @@ const file=read('../src/18b_tiles.js');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(54,16/9,.15,9000);
 const occ={n:0,set(){},e:new THREE.Vector3(),hid(){return false}};
 const {pool,pools,update,see}=Function('THREE','scene','cam','OCC',
- 'const WHITEI=null,Q=new URLSearchParams(),sun={shadow:{camera:{right:80}}},stillSee=()=>{};'+
+ 'const CUT={screen:()=>OCC.hidden?OCC:null},WHITEI=null,Q=new URLSearchParams(),sun={shadow:{camera:{right:80}}},stillSee=()=>{};'+
  file+';return {pool,pools:POOLS,update:cullTiles,see:poolSee}')(THREE,scene,camera,occ);
 const geometry=new THREE.BoxGeometry(3,1,1).translate(-.25,.5,1);
 const p=geometry.attributes.position;
@@ -79,4 +79,29 @@ const verify=()=>{
  assert.equal(group.near.count,offset);
 };
 verify();visible=[1,10];verify();visible=[];verify();
+// Two distance filters change together on a stationary camera. Their
+// coarse cells still update on alternate frames. The narrower tests,
+// in contrast, must both respond immediately to a new occluder.
+pools.length=0;
+const fixed=()=>{
+ const m=new THREE.InstancedMesh(geometry,new THREE.MeshStandardMaterial(),1);
+ m.userData.x='slab';m.setMatrixAt(0,new THREE.Matrix4().makeTranslation(0,0,-60));
+ pool(m,60,120);
+ return pools.at(-1)
+};
+const u=fixed(),v=fixed(),total=()=>u.near.count+v.near.count;
+occ.hid=()=>false;occ.hidden=()=>false;update();update();
+assert.equal(total(),2);
+u.maxD=v.maxD=1;
+update();assert.equal(total(),1);update();assert.equal(total(),0);
+u.maxD=v.maxD=120;
+update();assert.equal(total(),1);update();assert.equal(total(),2);
+occ.hidden=()=>true;
+update();assert.equal(total(),0);
+occ.hidden=()=>false;
+update();assert.equal(total(),2);
+// A caster in the near part of the shadow map stays present.
+u.near.castShadow=v.near.castShadow=true;
+update();update();occ.hidden=()=>true;
+update();assert.equal(total(),2);
 console.log(checked,'visible samples kept through 40 camera changes, including both pools and colliding cell lists');

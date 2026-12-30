@@ -64,7 +64,15 @@ for(const [n,xs]of [[280.2,[-31.5,-29,-14.77,-3.67,5.04,18.4]],[297,[-31.5,-24.5
  const MH=13.5,HALF=8.4,ARM=12.75;
  /* Seventeen banner pairs and a pair of screen pylons at the crossing, 24.6 m from one to the next, the first at n 721 by the bridge: seven photographs placed through surveyed buildings alone, without a mast, then 58 sightings of masts read in them. Their middle keeps 1.4 m west of the mapped line,
     from the bridge to the ramp half way between the walls (survey). The one at the cafe's south end hides the corner of its roof in 1a */
- for(let i=0;i<17;i++)for(const s of[-1,1]){const n=721-24.6*i,x=([-22.4,-21.7,-21.79,-21.2][i]||owX(n)-1.4)+s*(i===2?7.81:HALF),y=hT(x,n);PLOB.push([x,n,MAST_R]);MASTS.push([x,n,y,s]);tube(v(x-s*4.6,y+ARM,n),v(x,y+ARM,n),.10);for(let j=0;j<14;j++)(j&1?dim:heads).push([x-s*(4.435-j*.17),y+ARM-.156,n,j&1?.36:.50,j&1?1.8:1.5]);/* every second one is lit: seven glaring points on an arm */
+ for(let i=0;i<17;i++)for(const s of[-1,1]){const n=721-24.6*i,x=([-22.4,-21.7,-21.79,-21.2][i]||owX(n)-1.4)+s*(i===2?7.81:HALF),y=hT(x,n);PLOB.push([x,n,MAST_R]);MASTS.push([x,n,y,s]);tube(v(x-s*4.6,y+ARM,n),v(x,y+ARM,n),.10);
+  // Fourteen identical brackets. The seven live lenses sit below their
+  // dark housings. In the Challenge Cup view, the bank spans 125 of the
+  // 227 pixels of the arm, with 8–9 pixels between successive centres.
+  for(let j=0;j<14;j++){
+   const u=x-s*(4.435-j*.17);
+   dim.push([u,y+ARM,n]);
+   if(!(j&1))heads.push([u,y+ARM-.26,n,.36,.42])
+  }
   // from the bridge Quintain Living, in the order photographed; from Fulton Road on BOXPARK's two in turn, the white one first on the east side (2a)
   BL.push([x-s*1.24,y+8.8,n,i>7?5+(i+(s<0))%2:[4,0,1,2,0,3,1,4][i],7+((i+(s>0))&1)]);for(const h of[5.27,12.34])tube(v(x-s*.1,y+h,n),v(x-s*2.2,y+h,n),.05)}
  {const g=bg.clone(),a=new Float32Array(BL.length*2),m=new THREE.InstancedMesh(g,bannerMats[0],BL.length);BL.forEach((b,i)=>{a[i*2]=b[3];a[i*2+1]=b[4];o.position.copy(v(b[0],b[1],b[2]));o.rotation.set(0,Math.PI,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});g.setAttribute('aB',new THREE.InstancedBufferAttribute(a,2));m.castShadow=true;m.frustumCulled=false;scene.add(m)}
@@ -103,7 +111,19 @@ for(const [n,xs]of [[280.2,[-31.5,-29,-14.77,-3.67,5.04,18.4]],[297,[-31.5,-24.5
  flushTubes(M(0x79828a,.5,.35),12);
  // street lamps from the light map
  const near=lamps.filter(l=>!BLVM.on(l[0],l[1])).filter(l=>NEARBY(l[0],l[1])||rnd()<.5);for(const[x,n,h,dx,dn]of near){const y=hT(x,n);PLOB.push([x,n,.13,h]);tube(v(x,y,n),v(x,y+h,n),.07);const e=h>6?1.5:.5;tube(v(x,y+h,n),v(x+dx*-e*-1,y+h+.15,n+dn*-e*-1),.045);heads.push([x+dx*e,y+h+.05,n+dn*e])}flushTubes(M(0x4b5054,.5,.5),5);
- lampMat=M(0x8a9093,.45,.2,{emissive:0xffda96,emissiveIntensity:0});for(const[L,m]of[[heads,lampMat],[dim,M(0x8a9093,.45,.2)]]){const hd=new THREE.InstancedMesh(new THREE.CylinderGeometry(.103,.194,.19,6),m,L.length);L.forEach((p,i)=>{o.position.copy(v(...p.slice(0,2),p[2]));o.rotation.set(0,0,0);o.scale.setScalar(p[3]||1);if(p[4])o.scale.y*=p[4];o.updateMatrix();hd.setMatrixAt(i,o.matrix)});scene.add(hd)}
+ // The arm hides the top. A narrow shank meets the reflector halfway
+ // down. Use a small indexed profile so the neck, skirt and lower edge
+ // of the bank all fit the two existing instanced draws.
+ const housing=new THREE.LatheGeometry([[0,-.255],[.101,-.255],[.042,-.165],[.036,-.086]].map(p=>new THREE.Vector2(...p)),4,Math.PI*.25);
+ lampMat=M(0x8a9093,.45,.2,{emissive:0xffda96,emissiveIntensity:0});
+ for(const[L,m,g]of[[heads,lampMat,new THREE.CylinderGeometry(.103,.194,.19,6)],[dim,M(0x485055,.40,.33),housing]]){
+  const hd=new THREE.InstancedMesh(g,m,L.length);
+  L.forEach(([x,y,n,size=1,sy=1],i)=>{
+   o.position.copy(v(x,y,n));o.rotation.set(0,0,0);o.scale.set(size,size*sy,size);
+   o.updateMatrix();hd.setMatrixAt(i,o.matrix)
+  });
+  scene.add(hd)
+ }
  {const hd=new THREE.InstancedMesh(new THREE.CylinderGeometry(.11,.27,.13,14),lampMat,flat.length);flat.forEach((p,i)=>{o.position.copy(v(...p));o.scale.setScalar(1);o.updateMatrix();hd.setMatrixAt(i,o.matrix)});scene.add(hd)}
  const rl=railGlow;for(const[a,b]of rl)tube(a,b,.013);railMat=new THREE.MeshBasicMaterial({color:0xfff0d0});railMesh=flushTubes(railMat,4);railMesh.castShadow=false}
 

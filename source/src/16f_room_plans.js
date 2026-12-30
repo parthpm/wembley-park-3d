@@ -526,7 +526,7 @@ if(RO.L.length)(()=>{
     B.m(255,'#ffd099',.3,.98);
     for(const x of[1.017,2.66,4.14])B.box(x,x+.144,2.67,2.701,.415,.559,'fu');
    }
-   const colours=['#478ba8','#50b0ca','#9fabc5','#b2868e','#bac3d0','#dadbe4','#d8afa3','#b7c2d5','#bb9db4','#7799b9','#62b5d0','#588fae'];
+   const colours=['#326eb0','#4398cf','#7979a5','#aa6b84','#9c98b8','#d0b8b1','#c88d84','#a4a7bf','#915a78','#6171a5','#3691c3','#386392'];
    // The high lights are on the roof between steel ribs. Their width
    // and foreshortening change from one end of the view to the other.
    for(let j=0;j<4;j++){
@@ -535,7 +535,7 @@ if(RO.L.length)(()=>{
     B.box(-w,w,H-.39,H-.15,Z,Z+.17,'fu');
     for(let i=0;i<9;i++){
      const a=(i/4.5-1)*w,b=a+w/4.5;
-     B.m(255,(j+i)%5?'#c5c8c7':'#98a5b8',.3,.53+.17*hash(i+'bay'+j));
+     B.m(255,(j+i)%5?'#c3b5bd':'#909fb7',.3,.08+.24*hash(i+'bay'+j));
      B.box(a+.066,b-.066,H-.18,H-.15,Z+.18,Z+D*.204,'u');
     }
    }
@@ -543,9 +543,9 @@ if(RO.L.length)(()=>{
    // return of the roof and overlapping diagonal truss members.
    for(let i=0;i<12;i++){
     const a=(i/6-1)*w,b=a+w/6,u=a+.12;
-    B.m(255,colours[i],.49,.56+.31*hash('bp'+i));
+    B.m(255,colours[i],.49,.32+.28*hash('bp'+i));
     B.box(a,b-.056,5.08,H-.46,z,z+.05,'f');
-    B.m(255,colours[(i+1)%12],.56,.38+.23*hash('bp-low'+i));
+    B.m(255,colours[(i+1)%12],.56,.15+.17*hash('bp-low'+i));
     B.box(a,b-.056,4.18,5.08,z,z+.05,'f');
     B.m(255,i<2||i>9?'#57849a':'#7a6062',.56,.22);B.box(a,b-.056,3.21,4.16,z,z+.05,'f');
     // A second line of steelwork stands in front of the high lights.
@@ -584,7 +584,7 @@ if(RO.L.length)(()=>{
    }
    for(let i=0;i<5;i++){
     const u=(i-2)*w*.44;
-    B.m(255,'#aa3631',.36,.18);B.box(u-.091,u-.063,H-.94,H-.91,.21,d,'flu');
+    B.m(255,'#dc224d',.36,.82);B.box(u-.091,u-.063,H-.94,H-.91,.21,d,'flu');
     B.m(255,bars,.38);B.box(u-.064,u+.064,3.12,H,d-.18,d,'flr');
     B.box(u-.06,u+.06,H-.98,H-.79,.2,d,'flru');
     B.m(255,'#ffe4c5',.28,.97);

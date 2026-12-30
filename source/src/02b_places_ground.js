@@ -8,10 +8,48 @@ const gridUp=(list,X,N,s=8)=>{let G=new Map(),L0=null,done=0,last;const sync=L=>
 const inRing=(q,x,n)=>{let b=q.bb;if(!b){b=q.bb=[1e9,1e9,-1e9,-1e9];for(const p of q){b[0]=Math.min(b[0],p.x);b[1]=Math.min(b[1],p.y);b[2]=Math.max(b[2],p.x);b[3]=Math.max(b[3],p.y)}b[0]-=1e-6;b[1]-=1e-6;b[2]+=1e-6;b[3]+=1e-6}return x>=b[0]&&x<=b[2]&&n>=b[1]&&n<=b[3]&&inPoly(q,x,n)};
 const ringOf=o=>o.q||(o.q=pts(o.p)),areaOf=o=>Math.abs(THREE.ShapeUtils.area(ringOf(o))),
  /* squares first: only a distance that may be the smallest so far is worked out in full */segD=(p,x,n,close)=>{let b=1e9,b2=1e18;const L=p.length;for(let i=2;i<=L-(close?0:2);i+=2){const ax=p[i-2],an=p[i-1],bx=p[i%L],bn=p[(i+1)%L],dx=bx-ax,dn=bn-an,u=clamp(((x-ax)*dx+(n-an)*dn)/(dx*dx+dn*dn||1),0,1),ex=x-ax-dx*u,en=n-an-dn*u,d2=ex*ex+en*en;if(d2>b2)continue;b=Math.min(b,Math.hypot(ex,en));b2=b*b*1.000000001}return b},
- LNG=(()=>{// line work in a coarse grid, for "is there a road or path here"
-  const G=new Map(),put=(x,n,e)=>{const k=Math.floor(x/12)*5000+Math.floor(n/12);let g=G.get(k);if(!g)G.set(k,g=[]);if(g.at(-1)!==e)g.push(e)};for(const l of D.lines){if(l.c==='water')continue;for(let i=2;i<l.p.length;i+=2){const e=[l.p[i-2],l.p[i-1],l.p[i],l.p[i+1],l.w/2,l.c],L=Math.hypot(e[2]-e[0],e[3]-e[1]);for(let t=0;t<=L;t+=5)put(lerp(e[0],e[2],t/(L||1)),lerp(e[1],e[3],t/(L||1)),e)}}return G})(),
- // the lines round one square of that grid, each once, as plain numbers: [x, n, dx, dn, length squared, half width, kind]; kind 1 on foot, 2 service, 0 other. Those for vehicles come first
- LNB=new Map(),lineNear=(a,c)=>{const k=a*5000+c;let v=LNB.get(k);if(v)return v;const S=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const e of LNG.get((a+i)*5000+c+j)||[])S.add(e);const F=[],C_=[];for(const e of S){const dx=e[2]-e[0],dn=e[3]-e[1],foot=/^(foot|path|cycle|ped|steps)/.test(e[5]);(foot?F:C_).push(e[0],e[1],dx,dn,dx*dx+dn*dn||1,e[4],foot?1:e[5]==='service'?2:0)}v=new Float64Array([...C_,...F]);v.cars=C_.length;LNB.set(k,v);return v},
+ LNG=(()=>{
+  const G=new Map(),put=(x,n,e)=>{
+   const k=Math.floor(x/12)*5000+Math.floor(n/12);
+   let g=G.get(k);if(!g)G.set(k,g=[]);if(g[g.length-1]!==e)g.push(e)
+  };
+  for(const l of D.lines){
+   if(l.c==='water')continue;
+   const kind=/^(foot|path|cycle|ped|steps)/.test(l.c)?1:l.c==='service'?2:0;
+   for(let i=2;i<l.p.length;i+=2){
+    const e=[l.p[i-2],l.p[i-1],l.p[i],l.p[i+1],l.w/2,l.c,kind,null];
+    const L=Math.hypot(e[2]-e[0],e[3]-e[1]);
+    for(let t=0;t<=L;t+=5)put(lerp(e[0],e[2],t/(L||1)),lerp(e[1],e[3],t/(L||1)),e)
+   }
+  }
+  return G
+ })(),
+ // The grid keeps a segment in every square it passes through. When
+ // making a neighbourhood for the first time, stamp each segment with
+ // that square's cache key so a second appearance costs no allocation.
+ LNB=new Map(),noLines=Object.assign(new Float64Array(0),{cars:0}),
+ lineNear=(a,c)=>{
+  const k=a*5000+c,cached=LNB.get(k);if(cached)return cached;
+  const refs=[];let cars=0;
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
+   const g=LNG.get((a+i)*5000+c+j);if(!g)continue;
+   for(let b=0;b<g.length;b++){
+    const e=g[b];if(e[7]===k)continue;
+    e[7]=k;refs.push(e);if(e[6]!==1)cars+=7
+   }
+  }
+  // Preserve first encounter order within each class. Paths follow
+  // vehicle roads so callers can stop after the last road.
+  const v=refs.length?new Float64Array(refs.length*7):noLines;
+  let road=0,path=cars;
+  for(let i=0;i<refs.length;i++){
+   const e=refs[i],dx=e[2]-e[0],dn=e[3]-e[1],foot=e[6]===1;
+   const j=foot?path:road;if(foot)path+=7;else road+=7;
+   v[j]=e[0];v[j+1]=e[1];v[j+2]=dx;v[j+3]=dn;
+   v[j+4]=dx*dx+dn*dn||1;v[j+5]=e[4];v[j+6]=e[6]
+  }
+  v.cars=cars;LNB.set(k,v);return v
+ },
  lineGap=(x,n,carsOnly)=>{const v=lineNear(Math.floor(x/12),Math.floor(n/12)),m=carsOnly?v.cars:v.length;let b=9;for(let i=0;i<m;i+=7){const px=x-v[i],pn=n-v[i+1],dx=v[i+2],dn=v[i+3];let u=(px*dx+pn*dn)/v[i+4];u=u>1?1:u>0?u:0;const ex=px-dx*u,en=pn-dn*u,w=v[i+5],t=b+w;if(t<=0||ex*ex+en*en>t*t*1.000000001)continue;b=Math.min(b,Math.hypot(ex,en)-w)}return b},
  BGR=(()=>{const G=new Map();for(const b of D.B){if(b.k==='canopy')continue;const q=pts(b.p);let a=1e9,c=1e9,d=-1e9,e=-1e9;for(const p of q){a=Math.min(a,p.x);d=Math.max(d,p.x);c=Math.min(c,p.y);e=Math.max(e,p.y)}for(let i=Math.floor(a/20);i<=Math.floor(d/20);i++)for(let j=Math.floor(c/20);j<=Math.floor(e/20);j++){const k=i*5000+j;let g=G.get(k);if(!g)G.set(k,g=[]);g.push([b,q])}}return G})(),
  /* the Arena is drawn by hand and is not among the mapped blocks, so tell the ground about it: nothing may stand, grow or ride inside */ARENA=(()=>{const b={p:[-290.2,264.2,-288.2,192.4,-276,193.2,-177,193.2,-162.3,193.7,-163.8,265,-177,266.2,-276,266.2],h:[],b:4.6,t:21.6,k:'yes',n:'',i:0},q=pts(b.p);for(let i=-15;i<=-9;i++)for(let j=9;j<=13;j++){const k=i*5000+j;let g=BGR.get(k);if(!g)BGR.set(k,g=[]);g.push([b,q])}return b})(),

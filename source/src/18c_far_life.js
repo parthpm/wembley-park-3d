@@ -1,14 +1,53 @@
 /* ---------- the lived-in layer beyond the detailed map: chimneys, dormers, bays, extensions, fences, sheds, parked and moving cars, lamps ---------- */
 {const RC_=new Set(),RN_=new Set();const line=c=>{for(let i=3;i<c.length;i+=3){const L=Math.hypot(c[i]-c[i-3],c[i+1]-c[i-2]),m=Math.ceil(L/3)||1;for(let k=0;k<=m;k++){const x=lerp(c[i-3],c[i],k/m),n=lerp(c[i-2],c[i+1],k/m);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)RN_.add((Math.floor(x/60)+a)*10000+Math.floor(n/60)+b);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)RC_.add((Math.floor(x/3.4)+a)*10000+Math.floor(n/3.4)+b)}}};for(const c of D.chains)line(c);const rail8=(x,n)=>RC_.has(Math.floor(x/3.4)*10000+Math.floor(n/3.4));let r_=99;const R1=()=>(r_=(r_*16807)%2147483647)/2147483647,pk=a=>a[R1()*a.length|0],inC=(x,n)=>x>TR.x0+6&&x<X1-6&&n<TR.n0-6&&n>NB+6,gy=(x,n)=>inC(x,n)?hT(x,n):farH(x,n)-.05,cl=a=>a.map(c=>new C(c));
- const list=()=>({M:nums(),c:nums()}),put=(L,x,y,n,a,sx,sy,sz,c,tilt=0)=>{const q=Math.cos(a),s=Math.sin(a);// x axis along a, tilt climbs along x
-  const m=L.M.room(16),k=L.c.room(3);let i=L.M.n;m[i]=q*sx;m[i+1]=tilt*sx;m[i+2]=-s*sx;m[i+5]=sy;m[i+8]=s*sz;m[i+10]=q*sz;m[i+12]=x;m[i+13]=y;m[i+14]=-n;m[i+15]=1;L.M.n=i+16;i=L.c.n;k[i]=c.r;k[i+1]=c.g;k[i+2]=c.b;L.c.n=i+3};
- // a pool holding only what can ever be in reach at once, sharing the culling loop of 18b_tiles.js
- const mk=async(geo,mat,L,cell,maxD)=>{const n=L.c.n/3;if(!n)return;const S=L.M.a,Sc=L.c.a,ky=new Map(),cn=[],of=new Int32Array(n),M=new Float32Array(n*16),Cc=new Float32Array(n*3),cells=[];
-  const sort=(i,e)=>{for(;i<e;i++){const k=Math.floor(S[i*16+12]/cell)*1000+Math.floor(S[i*16+14]/cell);let t=ky.get(k);if(t===undefined){ky.set(k,t=cn.length);cn.push(0);cells.push({st:0,n:0,x:(Math.floor(S[i*16+12]/cell)+.5)*cell,y:0,z:(Math.floor(S[i*16+14]/cell)+.5)*cell,r:0,y0:1e9,y1:-1e9})}of[i]=t;cn[t]++}},
-   lay=(i,e)=>{for(;i<e;i++){const c=cells[of[i]],o=c.st+c.n++;for(let k=0;k<16;k++)M[o*16+k]=S[i*16+k];for(let k=0;k<3;k++)Cc[o*3+k]=Sc[i*3+k];const y=M[o*16+13];if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y}};
-  for(let i=0;i<n;i+=2000)sort(i,Math.min(n,i+2000));let o=0;cells.forEach((c,i)=>{c.st=o;o+=cn[i]});for(let i=0;i<n;i+=2000)lay(i,Math.min(n,i+2000));cells.forEach(c=>{c.y=(c.y0+c.y1)/2;c.r=cell*.72+(c.y1-c.y0)/2+8;delete c.y0;delete c.y1});
-  L.M.a=L.c.a=null;const cap=capacityOf(cells,cell,maxD);
-  const q=new THREE.InstancedMesh(geo,mat,cap);q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.frustumCulled=false;q.count=0;q.userData={live:1,x:'farlife'};scene.add(q);POOLS.push({M,Cc,cells,maxD,minD:0,near:q,far:null,h:-1});return q};
+ // Assign the cell before rounding the pose to the float precision of
+ // its final buffers. The survey includes positions right on the edge.
+ const list=cell=>({cell,rows:nums(Float32Array),cells:[],by:new Map(),colours:[],lookup:new Map()});
+ const put=(L,x,y,n,a,sx,sy,sz,c,tilt=0)=>{
+  const {cell,cells,by,rows,lookup,colours}=L;
+  const u=Math.floor(x/cell),v=Math.floor(-n/cell),key=u*1000+v;
+  let h=by.get(key);
+  if(h===undefined){
+   h=cells.length;by.set(key,h);
+   cells.push({st:0,n:0,x:(u+.5)*cell,y:0,z:(v+.5)*cell,r:0,y0:1e9,y1:-1e9})
+  }
+  cells[h].n++;
+  let col=lookup.get(c.r);
+  if(col===undefined||colours[col*3+1]!==c.g||colours[col*3+2]!==c.b){
+   let j=0;
+   while(j<colours.length&&(colours[j]!==c.r||colours[j+1]!==c.g||colours[j+2]!==c.b))j+=3;
+   if(j===colours.length)colours.push(c.r,c.g,c.b);
+   col=j/3;lookup.set(c.r,col)
+  }
+  const q=Math.cos(a),s=Math.sin(a),m=rows.room(11),i=rows.n;
+  m[i]=q*sx;m[i+1]=tilt*sx;m[i+2]=-s*sx;m[i+3]=sy;
+  m[i+4]=s*sz;m[i+5]=q*sz;m[i+6]=x;m[i+7]=y;m[i+8]=-n;
+  m[i+9]=h;m[i+10]=col;rows.n=i+11
+ };
+ const mk=async(geo,mat,L,maxD)=>{
+  const {cells,cell,rows}=L,n=rows.n/11;
+  if(!n)return;
+  const S=rows.a,pose=new Float32Array(n*9),colours=new Float32Array(L.colours);
+  const tint=new (colours.length<=256*3?Uint8Array:Uint32Array)(n);
+  let st=0;cells.forEach(c=>{c.st=st;st+=c.n;c.n=0});
+  const lay=(i,e)=>{
+   for(;i<e;i++){
+    const j=i*11,c=cells[S[j+9]],o=c.st+c.n++;
+    for(let k=0;k<9;k++)pose[o*9+k]=S[j+k];
+    tint[o]=S[j+10];
+    const y=S[j+7];if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y
+   }
+  };
+  for(let i=0;i<n;i+=2000)lay(i,Math.min(n,i+2000));
+  cells.forEach(c=>{c.y=(c.y0+c.y1)/2;c.r=cell*.72+(c.y1-c.y0)/2+8});
+  rows.a=null;L.by=L.lookup=null;
+  const cap=capacityOf(cells,cell,maxD),q=new THREE.InstancedMesh(geo,mat,cap);
+  q.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
+  q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);q.frustumCulled=false;q.count=0;q.userData={live:1,x:'farlife'};
+  scene.add(q);
+  POOLS.push(farTable({packed:{pose,colours,tint},cells,maxD,minD:0,near:q,far:null,h:-1}));
+  return q
+ };
  const box=new THREE.BoxGeometry(1,1,1).toNonIndexed();{const p=box.attributes.position,k=[];for(let i=0;i<p.count;i+=3)if(!(p.getY(i)<0&&p.getY(i+1)<0&&p.getY(i+2)<0))k.push(i,i+1,i+2);for(const n of['position','normal','uv']){const a=box.attributes[n],s=a.itemSize,d=[];for(const i of k)for(let e=0;e<s;e++)d.push(a.array[i*s+e]);box.setAttribute(n,new THREE.Float32BufferAttribute(d,s))}box.translate(0,.5,0)}
  const life=o=>patch(M(0xffffff,.9,0,o),'varying vec3 vW;','vW=(instanceMatrix*vec4(transformed,1.)).xyz;','varying vec3 vW;'+LMG,{'color_fragment':'#include <color_fragment>\ndiffuseColor.rgb*=.72+.5*fbm(vW.xz*1.3+vW.y*2.1);'});
  // two-storey front bay with its gable, the signature of these streets
@@ -22,7 +61,7 @@
   for(const s of[-1,1]){q([2.125,.55,s*.62-.17],[2.125,.55,s*.62+.17],[2.115,.72,s*.62+.17],[2.115,.72,s*.62-.17],[.9,.9,.85]);q([-2.125,.55,s*.62+.17],[-2.125,.55,s*.62-.17],[-2.115,.74,s*.62-.17],[-2.115,.74,s*.62+.17],[.35,.02,.02])}
   const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));o.computeVertexNormals();return o})();
  /* sorted into squares by counting, a square at a time */
- const roofL=list(),gardL=list(),bayL=list(),carL=list(),markL=list(),brick=cl(['#6e4334','#7d5240','#5d443a','#84644e']),tileC=cl(['#7a4a3a','#5f4a42','#55504b','#6b4238']),rend=cl(['#cfcabd','#c4b698','#8a5a48','#d8d5cc','#a08c76','#b9ae9c']),fen=cl(['#7b6a55','#6a5a49','#8a7a66','#5b5147','#93866f','#4a5a36','#55643c']),shed=cl(['#7a6b58','#5f6b58','#8b8579','#6d5a48']),flat=cl(['#9c9890','#7c7a76','#b4b0a6','#c3beb2']),paint=cl(['#1b1c1e','#8f9396','#e6e6e4','#4a4e53','#b9bcbe','#22304a','#7a1a1c','#2e2f31','#e9e9e7','#5b6470','#143a2c']);
+ const roofL=list(150),gardL=list(120),bayL=list(150),carL=list(120),markL=list(150),brick=cl(['#6e4334','#7d5240','#5d443a','#84644e']),tileC=cl(['#7a4a3a','#5f4a42','#55504b','#6b4238']),rend=cl(['#cfcabd','#c4b698','#8a5a48','#d8d5cc','#a08c76','#b9ae9c']),fen=cl(['#7b6a55','#6a5a49','#8a7a66','#5b5147','#93866f','#4a5a36','#55643c']),shed=cl(['#7a6b58','#5f6b58','#8b8579','#6d5a48']),flat=cl(['#9c9890','#7c7a76','#b4b0a6','#c3beb2']),paint=cl(['#1b1c1e','#8f9396','#e6e6e4','#4a4e53','#b9bcbe','#22304a','#7a1a1c','#2e2f31','#e9e9e7','#5b6470','#143a2c']);
  const plot=u=>{let[x,n,a,uw,hw,gb,gf,gr,ev,rg,ty,e0,e1,core]=u;if(core&&(NEARBY(x,n)||Math.hypot(x+420,n+215)<75||Math.hypot(x-20,n-320)<980))return;const c=Math.cos(a),s=Math.sin(a),tx=-s,tn=c,at=(f,t)=>[x+c*f+tx*t,n+s*f+tn*t],h=R1(),rise=rg-ev,G=(f,t)=>{const p=at(f,t);return gy(p[0],p[1])};
   if(!core){if(uw>4&&h<.72){const p=at(-.2,ty===1&&e0&&e1?.6:e0?-uw/2+.4:uw/2);put(roofL,p[0],rg-.75-(ty===1?.5:0),p[1],a,1.15,1.85,.62,pk(brick));put(roofL,p[0],rg+1.05-(ty===1?.5:0),p[1],a,.75,.32,.22,brick[1])}
    if(h>.70&&ev-gr>4&&hw>3){const p=at(-hw*.52,0),w=uw*(.5+R1()*.3);put(roofL,p[0],ev+rise*.16,p[1],a,hw*.86,rise*.80,w,pk(tileC));const q=at(-hw*.955,0);put(roofL,q[0],ev+rise*.32,q[1],a,.06,rise*.46,w*.6,K('#20262b'))}
@@ -40,7 +79,7 @@
    if(w>3.3)for(;m<L;m+=9){const x=ax+tx*m,n=an+tn*m;if(!inC(x,n))put(markL,x,farH(x,n)-.32,n,a,w>6?6:3.4,.06,.13,K('#d8d6cf'),sl)}m-=L;
    for(;lp<L;lp+=34,sd=-sd){const o=(w+.9)*sd,x=ax+tx*lp-tn*o,n=an+tn*lp+tx*o;if(!inC(x,n)){const y=farH(x,n);lampP.push(x-(-tn*sd)*1.1,y+7.3,-(n-(tx*sd)*1.1));put(gardL,x,y-.3,n,a+(sd>0?-Math.PI/2:Math.PI/2),.13,7.6,.13,K('#4a4e50'));put(gardL,x+tn*sd*.6,y+7.25,n-tx*sd*.6,a+Math.PI/2,1.4,.12,.16,K('#5a5e60'))}}lp-=L}};for(const r of FARR)street(r);
  const mV=life({vertexColors:true}),mC=M(0xffffff,.38,.1,{vertexColors:true});
- await mk(box,life(),roofL,150,700);await mk(box,mV.clone?life():mV,gardL,120,mobile?220:340);await mk(bay,mV,bayL,150,mobile?300:480);await mk(car,mC,carL,120,mobile?300:640);await mk(box,M(0xffffff,.8),markL,150,520);RC_.clear();RN_.clear();FARU.length=0;
+ await mk(box,life(),roofL,700);await mk(box,mV.clone?life():mV,gardL,mobile?220:340);await mk(bay,mV,bayL,mobile?300:480);await mk(car,mC,carL,mobile?300:640);await mk(box,M(0xffffff,.8),markL,520);RC_.clear();RN_.clear();FARU.length=0;
  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lampP,3));const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uNight:U.uNight,uFog:U.uFog},vertexShader:'uniform float uNight;varying float vK;void main(){vec4 p=modelViewMatrix*vec4(position,1.);float d=-p.z;gl_Position=uNight<.2?vec4(0.,0.,9.,1.):projectionMatrix*p;gl_PointSize=clamp(1500./d,1.6,26.);vK=smoothstep(.2,.8,uNight)*exp(-d*.00034)*clamp(d/60.,.2,1.);}',fragmentShader:'varying float vK;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.72,.42)*vK*(smoothstep(.45,.1,r)*2.2+.22*smoothstep(1.,.1,r)),1.);}'});const p=new THREE.Points(g,m);p.frustumCulled=false;scene.add(p)}
  // through traffic on the main roads, so the city moves
  {const R=FARR.filter(r=>r.w>3.3&&r.q.length>1).map(r=>{const S=[0];for(let i=1;i<r.q.length;i++)S.push(S[i-1]+Math.hypot(r.q[i][0]-r.q[i-1][0],r.q[i][1]-r.q[i-1][1]));return{...r,S,L:S.at(-1)}}),E=new Map(),ky=p=>Math.round(p[0]/3)+','+Math.round(p[1]/3);R.forEach((r,i)=>{for(const[e,d]of[[0,1],[r.q.length-1,-1]]){const k=ky(r.q[e]);(E.get(k)||E.set(k,[]).get(k)).push([i,d])}});

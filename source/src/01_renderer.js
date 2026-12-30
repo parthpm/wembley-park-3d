@@ -1,5 +1,5 @@
 /* ---------- renderer ---------- */
-const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot'),depth:Q.has('keepall')/* the town has a depth of its own (gRT); on the canvas lies only the last pass */});capPics(renderer);
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('shot'),depth:Q.has('keepall')/* the town has a depth of its own (gRT); on the canvas lies only the last pass */});const uploadBuffer=uploadBindings(renderer.getContext());capPics(renderer);
 /* A desktop with a slow graphics chip is still a desktop. Keep the city,
    all the controls, camera positions and places to discover. Only the cost
    of drawing the same view changes. Inspect the renderer locally. Never
@@ -7,7 +7,7 @@ const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPref
 const CHIP=(()=>{try{
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
  const name=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
- return {software:/swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/i.test(name),
+ return {apple:/apple/i.test(name),software:/swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/i.test(name),
    small:/intel.*(?:hd graphics|uhd graphics 6(?:0[05]|10))|adreno.*(?:[345]\d\d|61[02])\b|mali[- ](?:t|g[35][12])|powervr rogue/i.test(name)}
 }catch{return {}}})();
 const SOFTWARE=!!CHIP.software;
@@ -37,6 +37,11 @@ const THIN32=!PHONE&&!Q.has('px64')&&(()=>{try{const gl=renderer.getContext(),a=
 {const gl=renderer.getContext(),gone=new WeakSet(),del=gl.deleteProgram,ask=gl.getProgramParameter;gl.deleteProgram=p=>{if(p)gone.add(p);del.call(gl,p)};gl.getProgramParameter=(p,k)=>k===0x91B1&&(!p/* given up while it was still being waited for */||gone.has(p))?true:ask.call(gl,p,k)}
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.5));
 if(!LITE){/* the sheet that sorts what is nearer to the sun, on computers too in two bytes a point: see partSend (00c_memory.js). Only the large square ones, which are shadows */const gl=renderer.getContext(),f=gl.renderbufferStorage;gl.renderbufferStorage=(t,k,w,h)=>f.call(gl,t,k===gl.DEPTH_COMPONENT24&&w===h&&w>=2048?gl.DEPTH_COMPONENT16:k,w,h)}
+// On CPU rasterizers the extra programs took longer to compile than
+// they saved during a ride. Keep the existing packed shadow variants
+// there. The two switches allow each change to be measured separately.
+const SUN_DEPTH=KEPT_ON&&(!SOFTWARE||Q.has('nativedepth'))&&!Q.has('packedshadow')&&!Q.has('keepall')?
+ sunDepth(renderer,THREE,(mobile||ECO?1536:3072)*9/8):null;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.AgXToneMapping;
 /* Nearest first. The library puts surfaces of one material together, which saves the page a few switches; but whatever is drawn and then covered costs the card its full price, and that is the larger part here.
@@ -69,6 +74,10 @@ float cloudSh(vec2 p){if(gSun.w<.01)return 1.;p=p*.0052+gGlow.w*vec2(.030,-.016)
   vec4 wx=mix(vec4(0.,1.-f.x,f.x,0.),vec4(1.-f.x,1.,1.,f.x)/3.,wd),wy=mix(vec4(0.,1.-f.y,f.y,0.),vec4(1.-f.y,1.,1.,f.y)/3.,wd);shadow=dot(vec4(dot(c0,wx),dot(c1,wx),dot(c2,wx),dot(c3,wx)),wy);}
 ${PHONE?'}':''}}
 `+K[k].slice(j)}}
+ // This town has one shadow-casting light. Other depth effects still
+ // use the original Three packing functions.
+ if(SUN_DEPTH)K.packing+='\nfloat sunDistance(vec4 d){return d.r;}\n';
+ if(SUN_DEPTH)K.shadowmap_pars_fragment=K.shadowmap_pars_fragment.replaceAll('unpackRGBAToDepth(', 'sunDistance(');
  K.fog_pars_vertex='#ifdef USE_FOG\n varying vec3 vFogV;\n#endif';K.fog_vertex='#ifdef USE_FOG\n vFogV=mvPosition.xyz;\n#endif';
  K.fog_pars_fragment='#ifdef USE_FOG\n uniform vec3 fogColor;uniform float fogDensity;varying vec3 vFogV;\n#endif';
  // aerial perspective: blue light is scattered most, so near distance turns blue before it turns pale; brighter towards the sun; thinner with height
@@ -95,6 +104,7 @@ ${PHONE?'}':''}}
   const b='lights_fragment_begin',w=K[b].indexOf('NUM_DIR_LIGHTS');K[b]=K[b].slice(0,w).replaceAll('RE_Direct( directLight','if(directLight.color.g>0.)RE_Direct( directLight')/* the cycle lamps and the drone's light are out by day */+K[b].slice(w);
   rp(b,'( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.visible && receiveShadow\n#ifndef USE_ALPHATEST\n&&dot(geometryNormal,directLight.direction)>0.\n#endif\n) ? getShadow( directionalShadowMap');/* what faces away from the sun gets none, whether something else stands in between or not */
   if(PHONE)rp('lights_fragment_maps','radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );','#if defined(STANDARD)&&defined(RE_IndirectDiffuse)\nif(material.roughness>.55)radiance+=iblIrradiance*RECIPROCAL_PI;else\n#endif\nradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );')/* rough things mirror the same blurred sky that lights them */}
+ if((!SOFTWARE||Q.has('lampwork'))&&!Q.has('fulllamps'))K.lights_fragment_begin=lightWork(K.lights_fragment_begin);
  for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;u.gSun={value:GL.sun};u.gHaze={value:GL.haze};u.gGlow={value:GL.glow};u.gBnc={value:GL.bnc}}}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.12,9000);
 scene.fog=new THREE.FogExp2(0xbfd0de,.00025);
@@ -118,15 +128,19 @@ const TA_=(t,f)=>{const gl=renderer.getContext(),T=gl.TEXTURE_2D_ARRAY;renderer.
  // smaller copies are made from level lv down; lod: the sharpest level in use, where a fraction blends two
  /* a sheet drawn in ordinary memory goes up as plain numbers: handed over as a canvas it took three times as long */sheetNow=c=>c.getContext('2d').getImageData(0,0,c.width,c.height),
  arrMip=(t,lv=0)=>TA_(t,(gl,T)=>{gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,lv);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_BASE_LEVEL,0)}),arrLod=(t,v)=>TA_(t,(gl,T)=>gl.texParameterf(T,gl.TEXTURE_MIN_LOD,v)),
- bmp=(src,sz)=>taken(src)||bmp_(src,sz),bmp_=async(src,sz)=>{const b=await(await fetch(src)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
+ bmp=(src,sz)=>taken(src)||bmp_(src,sz),bmp_=async(src,sz)=>{const b=await SLO.imageBlob(src);return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none',...(sz?{resizeWidth:sz,resizeHeight:sz,resizeQuality:'high'}:{})})};
 async function arrTex(list,sz){const im=await Promise.all(list.map(q=>bmp(q,sz))),t=arrNew(sz,list.length);for(const[i,m]of im.entries()){if(SLO.end<performance.now())await breathe(5);arrPut(t,i,m);m.close()}arrMip(t);return t}
 /* Full-size surface layers arrive in order. Decode the next while the
    current one waits for its upload turn. There are at most two 1024²
    pictures in hand, and still only one upload per scheduler turn. */
-async function sharpLayers(t,list){
+async function sharpLayers(t,list,sz){
+ // Relief is invisible until the whole array is ready. Give it the
+ // remaining upload time in this turn. Sharpening the visible albedo
+ // stays at one layer per turn.
+ const yieldLayer=()=>SLO.on&&(!sz||SLO.end<performance.now());
  const jobs=[];
  const start=i=>{
-  if(i<list.length)jobs[i%2]=bmp(list[i]).then(image=>({image}),error=>({error}))
+  if(i<list.length)jobs[i%2]=bmp(list[i],sz).then(image=>({image}),error=>({error}))
  };
  try{
   if(SLO.stopped())return false;
@@ -137,13 +151,13 @@ async function sharpLayers(t,list){
    if(!image)throw error;
    try{
     if(SLO.stopped())return false;
-    if(SLO.on)await breathe(4);
+    if(yieldLayer())await breathe(sz?5:4);
     if(SLO.stopped())return false;
     arrPut(t,i,image)
    }finally{image.close()}
    start(i+2)
   }
-  if(SLO.on)await breathe(4);
+  if(yieldLayer())await breathe(sz?5:4);
   if(SLO.stopped())return false;
   arrMip(t);
   return true
@@ -156,13 +170,23 @@ async function sharpLayers(t,list){
 await tick('Laying the streets…');
 // half size at first, which is all the first picture can show; 04a_sharp.js adds the finest level. Three layers more for the dirt in 02d_wear.js
 const TAS=mobile?512:1024,TA0=mobile?0:1,NA=12;U.tA.value=arrNew(TAS,NA+(PHONE?4:3));
+// The scans and wear marks fill separate layers in the same array.
+// Both jobs finish before the first surface draw. Filter all layers
+// once when the last one arrives, whichever job finishes first.
+let surfaceParts=2;
+const surfacePartReady=()=>{
+ if(--surfaceParts)return;
+ const t=U.tA.value;
+ arrMip(t,TA0);
+ if(TA0)arrLod(t,TA0)
+};
 const WEARJ=mobile?Promise.reject():beside(wearSheets,[TAS,TA0],r=>r.map(e=>e[1].buffer),1);WEARJ.catch(()=>{});
 // pictures of the shop rooms: decoded beside the build, from the moment the file is here
 SLO.file('data/rooms.js').then(()=>{const D=window.WROOMS;if(D){D.im=[bmp(D.a),bmp(D.ph)];D.is=D.s.map(q=>bmp(q[0],mobile?256:512))}});
 // the pictures land while the town is being made; 18_sky_sun_light.js waits for them
 const skyTex={},TEXP=SLO.file('data/tex.js').then(async()=>{const[a]=await Promise.all([Promise.all(WTEX.A.map(q=>bmp(q))),
  ...WTEX.sky.map(async s=>{const t=new THREE.Texture(await loadImg(s.img));t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;skyTex[s.k]={t,az:s.az,frac:s.frac,el:s.el}})]);
- a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});arrMip(U.tA.value,TA0)});
+ a.forEach((m,i)=>{arrPut(U.tA.value,i,m,TA0);m.close()});surfacePartReady()});
 const fontOf=([n,w,d])=>new FontFace(n,`url(data:font/woff2;base64,${d})`,{weight:String(w)}).load();
 if(!mobile){const on=(f,go)=>SLO.file(f).then(ok=>{if(ok)go()}),img=s=>ahead(s,loadImg(s)),z=s=>ahead(s,inflate_(s));
  on('data/nature.js',()=>{const N=window.WNAT;for(const k of['leaf','leafN','plant','plantN'])img(N[k]);for(const q of N.bark)ahead(q,bmp_(q,512))});

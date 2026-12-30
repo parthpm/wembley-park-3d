@@ -144,6 +144,17 @@ setDown('totem',-27.45,671.6,0,{p:-9,r:-9,f:.2});// the pale map board by the co
   f.box(0,.002-R,.58,.115,.02,.44,c);
   f.box(0,-R-.006,.60,.095,.012,.40,KM('#b4b9bb','paint'));
   for(const h of[.63,.97])f.rod(0,-R-.010,h,0,-R-.018,h,.009,BLK,6);
+  // At the ends of both hems the retaining wire passes through
+  // galvanized eyes. Four caps above the arm take the feed for the bank.
+  for(const d of [.318,2.162]){
+   f.rod(0,-d,5.31,0,-d,12.30,.011,INOX,5);
+   for(const h of [5.27,12.34]){
+    f.box(0,-d,h-.065,.123,.047,.13,GALV);
+    f.rod(-.076,-d,h,.076,-d,h,.026,BLK,6)
+   }
+  }
+  for(let j=0;j<4;j++)f.box(0,-.31-.176*j,12.831,.084,.076,.108,BLK);
+  f.rod(0,-4.58,12.79,0,-4.58,12.964,.014,INOX,5);
  }
  for(const h of[5.2,12.27,12.66]){
   const top=h===12.66,r=R+(top?.04:.024),t=top?.18:.14;

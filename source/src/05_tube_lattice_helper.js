@@ -13,7 +13,9 @@ class RAtlas{constructor(w,h){const k=mobile?.5:1;[this.c,this.g]=canv(w*k,h*k);
  // plane with its bottom centre at x,y,n; a = direction its width runs, reading left to right, so it faces a-90 degrees
  put(r,x,y,n,a,w,h,two=false,u0=0,u1=1){const c=Math.cos(a)*w/2,s=Math.sin(a)*w/2,L=(r[0]+r[2]*u0)/this.w,R_=(r[0]+r[2]*u1)/this.w,T=1-r[1]/this.h,B=1-(r[1]+r[3])/this.h,q=(sg)=>{const A=[x-c*sg,y,-(n-s*sg)],D_=[x+c*sg,y,-(n+s*sg)],E=[D_[0],y+h,D_[2]],F_=[A[0],y+h,A[2]];this.P.push(...A,...D_,...E,...A,...E,...F_);this.U.push(L,B,R_,B,R_,T,L,B,R_,T,L,T);for(let i=0;i<6;i++)this.N.push(Math.sin(a)*sg,0,Math.cos(a)*sg)};q(1);if(two)q(-1)}
  mesh(){const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',this.P,3],['uv',this.U,2],['normal',this.N,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));const t=tex(this.c),m=M(0xffffff,.5,0,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.1,alphaTest:.5});glowSigns.push(m);const o=LITE?new THREE.InstancedMesh(g,m,1):new THREE.Mesh(g,m);if(LITE){/* phones: one copy of many, the same program as the lettering on the bicycles (17b_bike.js). Its shadow is drawn as the single thing it is: that program is there already */o.setMatrixAt(0,new THREE.Matrix4());o.userData.oneShadow=1;o.onBeforeShadow=()=>{o.isInstancedMesh=false};o.onAfterShadow=()=>{o.isInstancedMesh=true}}o.castShadow=o.receiveShadow=true;scene.add(o);return o}}
-const RSG=new RAtlas(2048,2048);
+// Station lettering ends at row 1242. The new edge stays 38 pixels
+// beyond it. Phones keep the old page to preserve their texture cap.
+const RSG=new RAtlas(2048,mobile?2048:1280);
 const rTxt=(g,s,x,y,px,col='#fff',al='center',max)=>{g.fillStyle=col;g.font=px+'px '+RHAM;g.textAlign=al;g.textBaseline='alphabetic';max?g.fillText(s,x,y,max):g.fillText(s,x,y)};
 const rRoundel=(g,x,y,r,bar,k=1)=>{g.lineWidth=r*.34;g.strokeStyle='#dc241f';g.beginPath();g.arc(x,y,r*.83,0,7);g.stroke();g.fillStyle='#1c3f94';g.fillRect(x-r*1.23,y-r*.2,r*2.46,r*.4);if(bar)rTxt(g,bar,x,y+r*.115*k,r*.33*k,'#fff','center',r*2.3)};
 const RSGN={ // wording checked against photographs of this station and TfL's sign manual

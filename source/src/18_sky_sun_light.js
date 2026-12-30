@@ -100,7 +100,11 @@ function setSky(force){// real solar position for 51.556 N on Saturday 16 May 20
  const am=U.uAmb.value,al=am.r*.3+am.g*.55+am.b*.15,sc=U.uSunC.value,low=1-sst(9,38,ed);
  if(ov)U.uFog.value.copy(am).multiplyScalar(1.02);else{U.uFog.value.setRGB(al*lerp(.98,.92,low),al*lerp(1.22,1.02,low),al*lerp(1.50,1.14,low));_fc.setRGB(sc.r,sc.g*.93,sc.b*.86).multiplyScalar(lerp(.022,.050,low));U.uFog.value.add(_fc);const f=U.uFog.value;f.r*=1+.20*gold;f.g*=1+.02*gold;f.b*=1-.24*gold}
  const cg=sst(2,-8,-ed)*0+1-sst(-9,-1,ed);_fc.setRGB(.0165,.0180,.0245).multiplyScalar(cg*(ov?1.5:1));U.uFog.value.add(_fc);_fc.setRGB(.021,.0190,.0195).multiplyScalar(cg*(ov?1.5:1));am.add(_fc);cityGlow.value.setRGB(.034,.0305,.030).multiplyScalar(cg*(ov?.36:.85));
- scene.fog.color.copy(U.uFog.value);scene.fog.density=wx==='rain'?.00085:ov?.00030:lerp(.000105,.00030,low)+gold*.00062;GL.haze.set(wx==='rain'?[.95,1,1.05]:ov?[.8,1,1.3]:[lerp(.55,.80,gold),1,lerp(1.95,1.40,gold)]);
+ // Looking along the Way, the shaded ribs under the roof are seen
+ // through another half kilometre of air. Lift those distant darks
+ // without filling the joints in the foreground or changing dusk.
+ const clearAir=Q.has('clearair');
+ scene.fog.color.copy(U.uFog.value);scene.fog.density=wx==='rain'?.00085:ov?.00030:lerp(clearAir?.000105:.000175,.00030,low)+gold*.00062;GL.haze.set(wx==='rain'?[.95,1,1.05]:ov?[.8,1,1.3]:[lerp(clearAir?.55:lerp(.71,.55,low),.80,gold),1,lerp(clearAir?1.95:lerp(1.56,1.95,low),1.40,gold)]);
  GL.sun.set([dir.x,dir.y,dir.z,ov||ed<3?0:.80*sst(3,14,ed)*(1-blue)]);const gk=ov?.0:lerp(.03,.12,low)+gold*.30;GL.glow.set([sc.r*gk,sc.g*gk,sc.b*gk]);
  // light thrown back: sunlit fronts into the shade opposite, sunlit paving up from below
  {const k=lerp(lerp(.075,.050,hi),.09,low);GL.bnc.set([sc.r*k*1.05,sc.g*k*.98,sc.b*k*.86,1-N]);const g=envGround.value;g.copy(am).multiplyScalar(.30);const q=Math.max(dir.y,.05)*lerp(.060,.036,hi)/* half of a town's ground lies in shade: undersides of roofs stay dark */;g.r+=sc.r*q*1.06;g.g+=sc.g*q;g.b+=sc.b*q*.88}

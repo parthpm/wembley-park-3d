@@ -2,13 +2,18 @@
 // node source/tests/benchmark.mjs [published URL or game folder] [phone]
 // PW points at a project with Playwright. BROWSER can name a Chromium binary.
 // WIDTH, HEIGHT, DPR, FRAMES, VISITS and TIMEOUT (ms per phase) can be varied.
+// SIM_SECONDS=2.4 replaces the frame count with a duration on the bike clock.
+// RIDE_SECONDS=98 uses elapsed seconds after motion instead.
+// Compare all modes. Intervals, metres, and overshoot are reported independently.
 // QUERY=full (optional) loads all details together for a diagnostic visit.
 // Keep QUERY empty for the ordinary entry experience.
 // Set PROGRESS=1 for a status line every 15 seconds on long software runs.
+// Set COST=1 to sample browser CPU and (on Linux) proportional memory.
 // Writes JSON lines to stdout. Diagnostic messages go to stderr.
 // firstMotion and control are separate navigation-relative timestamps.
 // Frame intervals start at the first moving render observed after input.
 // They measure the game's frame submissions, not scan-out on a physical display.
+import {trackBrowser} from './browser_cost.mjs';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
@@ -17,6 +22,8 @@ import path from 'node:path';
 const {chromium} = createRequire(process.env.PW || import.meta.url)('playwright');
 const opts = process.env, phone = process.argv.includes('phone');
 const input = process.argv[2] || fileURLToPath(new URL('../..', import.meta.url));
+const simWindow = Math.max(0,+opts.SIM_SECONDS||0), rideWindow = Math.max(0,+opts.RIDE_SECONDS||0);
+if (simWindow && rideWindow) throw Error('Use only one duration at a time');
 const timeout = +opts.TIMEOUT || 12 * 60 * 1000;
 const viewport = {width: +opts.WIDTH || (phone ? 390 : 960), height: +opts.HEIGHT || (phone ? 844 : 540)};
 const deviceScaleFactor = +opts.DPR || 1;
@@ -55,11 +62,15 @@ try {
   const context = await browser.newContext({viewport, deviceScaleFactor, isMobile:phone, hasTouch:phone});
   for (let visit = 1; visit <= (+opts.VISITS || 2); visit++) {
     const page = await context.newPage();
-    const client = phone ? await context.newCDPSession(page) : null;
+    const client = await context.newCDPSession(page);
     const errors = [], failed = [];
     let navigations = 0;
-    page.on('framenavigated', f => {
-      if (f === page.mainFrame() && ++navigations > 1) errors.push('Game navigated again during benchmark');
+    // The first release of a thumbstick installs a Back-button guard
+    // with pushState(). This is still the same document. Count real
+    // main-frame commits so a reload cannot pass as a successful ride.
+    await client.send('Page.enable');
+    client.on('Page.frameNavigated', ({frame}) => {
+      if (!frame.parentId && ++navigations > 1) errors.push('Game navigated again during benchmark');
     });
     await page.addInitScript(() => addEventListener('webglcontextlost', e => {
       if (e.target === document.getElementById('c')) console.error('Game lost WebGL context');
@@ -91,6 +102,7 @@ try {
       if (!r.url().startsWith('data:') && !r.url().includes('.mp4')) failed.push(r.url().slice(0, 160));
     });
     const tag = {input, query:address.search, visit, phone, viewport, deviceScaleFactor, browser:browser.version()};
+    const meter = opts.COST === '1' ? await trackBrowser(browser) : null;
     const begin = Date.now();
     let phase = 'load';
     const watchdog = setTimeout(() => {
@@ -111,7 +123,7 @@ try {
       // Arm before the trusted event. With a long compositor stall, an
       // observer installed after keyboard.down() can miss several frames.
       // Asking GL for its renderer string can itself wait for queued draws.
-      const atRide = await page.evaluate(({phone, frames}) => {
+      const atRide = await page.evaluate(({phone, frames, seconds, duration}) => {
         const net = performance.getEntriesByType('resource').filter(r => r.name.startsWith('http'));
         const target = phone && document.querySelector('#pad')?.getBoundingClientRect();
         if (phone && !target?.width) throw Error('No thumbstick');
@@ -143,7 +155,8 @@ try {
                 test.last = now;
               }
               if (!test.metre && distance >= 1) test.metre = now;
-              if (test.ft.length >= frames) {
+              if (test.ft.length && (seconds > 0 ?
+                APP.dbg().T-test.sim+1e-7 >= seconds : duration > 0 ? now-test.first >= duration*1000 : test.ft.length >= frames)) {
                 test.metres = Math.hypot(APP.bk.x-test.x, APP.bk.n-test.n);
                 test.simSeconds = APP.dbg().T-test.sim;
                 test.mode = APP.dbg().mode;
@@ -165,13 +178,16 @@ try {
           programs:APP.x.renderer.info.programs.length, pacing:APP.PACE.log,
           thumb:phone ? {x:target.x+target.width/2, y:target.y+target.height/2-50} : null
         };
-      }, {phone,frames:Math.max(1,+opts.FRAMES || 240)});
+      }, {phone,seconds:simWindow,duration:rideWindow,frames:Math.max(1,+opts.FRAMES || 240)});
       console.error('Riding', JSON.stringify(atRide));
+      await meter?.arm();
       if (phone) {
         await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[atRide.thumb]});
       } else await page.keyboard.down('w');
+      let cost;
       try {
         await page.waitForFunction(() => window.__wpRun?.done || window.STOPPED, null, {timeout,polling:100});
+        cost = await meter?.finish();
       } finally {
         if (phone) await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         else await page.keyboard.up('w');
@@ -183,18 +199,22 @@ try {
         const stats = a => {
           const values = a.slice().sort((a,b) => a-b);
           const q = x => values[Math.max(0,Math.ceil(x*values.length)-1)];
-          return {p50:q(.5), p95:q(.95), p99:q(.99), max:values.at(-1)};
+          const middle = Math.floor(values.length / 2);
+          const p50 = (values[middle]+values[values.length-1-middle])*.5;
+          return {p50, p95:q(.95), p99:q(.99), max:values.at(-1)};
         };
         return {inputTarget:t.target, inputRequested:t.requested, inputDelivered:t.delivered,
           inputDelay:t.delivered-t.requested, firstMotion:t.first, inputToMotion:t.first-t.requested,
-          firstMetre:t.metre??null, simSeconds:t.simSeconds, metres:t.metres, mode:t.mode,
+          firstMetre:t.metre??null, simSeconds:t.simSeconds, elapsedRideMs:t.last-t.first, metres:t.metres, mode:t.mode,
           nans:window.NANS, failures:window.HULLS||[], frames:t.ft.length, fps:t.ft.length*1000/(t.last-t.first),
           frameMs:stats(t.ft), stepMs:stats(t.cpu), submitMs:stats(t.submit), stalls:t.ft.filter(x=>x>50).length,
           gpu:ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
           endSize:[gl.drawingBufferWidth, gl.drawingBufferHeight], rawMs:t.ft.map(x=>+x.toFixed(2))};
       });
       if (measured.nans || measured.failures.length || !(measured.metres>0) || measured.mode !== 'ride') errors.push('Did not complete a valid ride');
-      console.log(JSON.stringify({...tag, elapsed, navigations, ...atRide, ...measured, errors, failed}));
+      const targetSeconds = simWindow;
+      const overshoot = targetSeconds ? measured.simSeconds-targetSeconds : null;
+      console.log(JSON.stringify({...tag, elapsed, navigations, ...atRide, ...measured, targetSeconds, targetWallSeconds:rideWindow, overshoot, cost, errors, failed}));
       if (errors.length || failed.length) process.exitCode = 1;
     } catch (error) {
       console.log(JSON.stringify({...tag, failed, errors, phase, elapsed:Date.now()-begin, error:error.message}));
@@ -202,6 +222,7 @@ try {
       break;
     } finally {
       clearTimeout(watchdog);
+      await meter?.close();
       await client?.detach().catch(() => {});
       await page.close();
     }

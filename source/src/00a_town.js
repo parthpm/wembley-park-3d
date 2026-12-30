@@ -2,7 +2,9 @@
    data/data.js carries them as whole numbers in one deflated block (source/pipeline/town_pack.py): each number is the step from its neighbour, low bytes first, high bytes after.
    Here they are put back where everything expects them, each exactly the number that was measured. */
 /* a block of number lists (WEMBLEY.z, and z in far.js and life.js: source/pipeline/numbers_pack.py): NUMS(z) unpacks it beside the page and gives a function that hands out one list after the other */
-const NUMS=async([N,z])=>{const s=atob(z),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);
+const NUMS=async([N,z])=>{let u;
+ if(Uint8Array.fromBase64)u=Uint8Array.fromBase64(z);
+ else{const s=atob(z);u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i)}
  const b=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());let k=0,at=0;
  return()=>{const n=N[k++],a=new Int32Array(n);for(let i=0;i<n;i++){const v=b[at+i]|b[at+n+i]<<8;a[i]=v>>>1^-(v&1)}at+=2*n;return a}},
  // steps along the rows and down the columns of a sheet w wide, back to heights

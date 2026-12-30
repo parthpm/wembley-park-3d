@@ -216,10 +216,13 @@ const GZ={p:[],n:[],u:[],wall(ax,an,bx,bn,y0,y1,u0,u1,k=0){const L=Math.hypot(bx
   bg+=vec3(1.,.91,.57)*lamp*bright*lit;
  }
  {vec2 sp=vec2(vU.x,vU.y)+td.xy/td.z*.9;float sa=sp.x/144.-${BA.toFixed(5)},sd=(abs(sa)-.2526)*144.;vec2 lu=k3?vec2(sp.x/${(BM*2*140.4).toFixed(2)},(sp.y-35.1)/8.2):vec2(sa>0.?sd/21.:1.-sd/21.,(sp.y-32.4)/11.);
- if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float fa=dy*smoothstep(225.,375.,bd)*(.77-.44*uSK.w),fd=max(fa,dy*smoothstep(.35,.7,-Vv.y));vec3 c=pow(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8,vec3(1.+.7*fd));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(.8,1.,1.05),fa*.75)*mix(1.,.45,fd);rf*=mix(.58,.43,uSK.w*dy);
+ if((k3||k0)&&lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float fa=dy*smoothstep(225.,375.,bd)*(.67-.34*uSK.w),fd=max(fa,dy*smoothstep(.35,.7,-Vv.y));vec3 c=pow(k3?slide(uLF,vec2(1.,8.),lu,vec2(1536.,224.)):slide(uLA,vec2(2.,4.),lu,vec2(416.,212.))*.8,vec3(1.+.7*fd));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(.8,1.,1.05),fa*.75)*mix(1.,.55,fd);rf*=mix(.67,.43,uSK.w*dy);
   float gain=mix(mix(1.31,1.05,smoothstep(.10,.45,uSunD.y)),1.83,uSK.w);
   bg=bg*mix(mix(.45,.9,fd),.12,uNight)+c*uLC*mix(gain,1.94,uNight);}}
- gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(mix(vec3(.70,.93,.94),vec3(.62,.93,1.08),dy),vec3(1.),Fr*.6)*Fr)*(k0||k2||k3?1.+.22*dy:mix(mix(2.5,.40,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
+ // A full pane seen at street level resolves its own sky reflection.
+ // Beyond the Steps, crossbars and their reflections merge in the same
+ // pixel. Preserve their daylight contribution even behind the screens.
+ gcol=(bg*vec3(.88,.98,.95)*(1.-Fr)+rf*mix(mix(vec3(.70,.93,.94),vec3(.62,.93,1.08),dy),vec3(1.),Fr*.6)*Fr)*(k0||k2||k3?1.+dy*(.22+.46*smoothstep(150.,450.,bd)*(1.-.70*uSK.w)):mix(mix(2.5,.40,smoothstep(45.,120.,bd)),1.,uNight));gz=1.-mu;
  if(k0&&vU.y<28.7){bool bnd=vU.y>27.5;gz*=bnd?0.:1.;gcol*=.55;diffuseColor.rgb=bnd?(vU.x<${(BA*144).toFixed(2)}?vec3(.02,.26,.11):vec3(.52,.46,.03)):vec3(.035,.04,.042);}else diffuseColor.rgb=mix(vec3(.026,.031,.033),vec3(.02),gz);}`,'roughnessmap_fragment':'float roughnessFactor=uRk<.5?.45:roughness;if(uRk>2.5)roughnessFactor*=.85+.3*vn(vec2(vW.x*7.,vW.z*55.));','aomap_fragment':'if(uRk>1.5){gvis=texture2D(uVis,gUV(vW.xz)).r;'+VIS+'reflectedLight.indirectSpecular*=uRk>2.5?.5:.85;}','emissivemap_fragment':'if(uRk>2.5)totalEmissiveRadiance+=below_(vW)*vU.x*mix(.16,.42,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.4;else if(uRk>1.5)totalEmissiveRadiance+=vec3(1.,.70,.36)*lit*mix(1.5,2.3,uNight)+diffuseColor.rgb*lampAt(vW.xz)*uNight*.5;else if(uRk>.5)totalEmissiveRadiance+=diffuseColor.rgb*(uNight*.34*max(uMatch,.12)+uAmb*.10);','opaque_fragment':'if(uRk<.5)outgoingLight=mix(outgoingLight,gcol,gz);\n#include <opaque_fragment>'})};
  const m=new THREE.Mesh(g,GLASSY(gm,0));m.castShadow=m.receiveShadow=true;m.userData.x='bowlglass';scene.add(m)}
 // the floor of the deep bay under the main wall: without it one looks down at the red seats along the foot of the glass
@@ -241,7 +244,10 @@ const EDG=(a,o,h)=>{const p=rp(a),c=Math.cos(a),n=Math.sin(a),f=clamp((Math.hypo
  {const A=[BA-BAY,BA+BAY];for(let i=0;i<=N;i++)A.push(i/N*6.28319);A.sort((a,b)=>a-b);const c=K('#c3c6c6'),e=K('#8f9698');
   for(let i=1;i<A.length;i++){const a=A[i-1],b=A[i],R=Math.abs((a+b)/2-BA)<BAY?139.7:145.4,y=R<140?48:DKY,p=FT(a,5),q=FT(b,5);ES.quad([p[0],DKY,-p[1]],P(R,DKY,a),P(R,DKY,b),[q[0],DKY,-q[1]],e);ES.quad(P(R,46.7,a),P(R,46.7,b),P(R,y,b),P(R,y,a),c);ES.quad(P(R,46.7,b),P(R,46.7,a),P(137,46.7,a),P(137,46.7,b),rd)}
   for(const s of[-1,1]){const a=BA+s*BAY;ES.quad(P(139,46.7,a),P(145.4,46.7,a),P(145.4,DKY,a),P(139,DKY,a),c)}}
- const SK=PHONE?6:12,k0=K('#4c4d4c'),k1=K('#676967'),kd=K('#2a2b2b'),kt=K('#5a5c5b');
+ // The exposed zinc on the stepped skirt is pale even when backlit.
+ // The recessed lip stays darker, and the outward faces grow brighter
+ // towards the sky. Match the station view without lifting the arch.
+ const SK=PHONE?6:12,k0=K('#707371'),k1=K('#979a96'),kd=K('#414342'),kt=K('#838686');
  for(let i=0;i<N;i++){const a=i/N*6.28319,b=(i+1)/N*6.28319,p=rp(a),q=rp(b),ya=rimY(a),yb=rimY(b);
   // each rib is a step: from the street one sees the upright faces with the shadow under the next, from the air the flat ones. They keep below the line of the legs
   const L=(t,k,h)=>{const T=EDG(t,.1,7.4),F_=FT(t,5.2);return[lerp(F_[0],T[0],k),lerp(DKY,T[2],h),-lerp(F_[1],T[1],k)]};
@@ -427,10 +433,7 @@ const arch=t=>{const x=157*t,q=1-Math.pow(Math.abs(t),2.32);return v(x-5.5*q,POD
  // tier fascias: LED ribbon. The glass between the tiers is only noted as a wall (F.skip), not drawn: 06b_bowl_detail draws the real thing, and the town's walls are switched off under the roof, so this one sprang up in front of it when the camera left through the opening
  for(const[t,ya,yb,led]of[[.0,14.4,15.6,1],[.33,25.2,29.6,0],[.42,28.4,29.6,1],[.55,34.2,38.4,0],[.6,37.2,38.4,1]]){for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319);if(!led){F.skip=true;F.wall(q[0],q[1],p[0],p[1],ya,yb,{...S(2,'#777',2.2,4.3,.95,.8),seed:.4},0,9.6);F.skip=false}}
   if(led){const pos=[],uv=[];for(let i=0;i<NN;i++){const p=ring(t,i/NN*6.28319),q=ring(t,(i+1)/NN*6.28319),a=[p[0],ya,-p[1]],b=[q[0],ya,-q[1]],c=[q[0],yb,-q[1]],d=[p[0],yb,-p[1]];pos.push(...b,...a,...d,...b,...d,...c);const u0=i/NN*24,u1=(i+1)/NN*24;uv.push(-u1,0,-u0,0,-u0,1,-u1,0,-u0,1,-u1,1)}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const mm=new THREE.Mesh(g2,new THREE.MeshBasicMaterial({side:2}));ledRib.push(mm);scene.add(mm)}}
- // pitch
- const k=mobile?.5:1/* a phone took it at half the size anyway, and 11 MB waited here for somebody to come in */,[c,x]=canv(2048*k,1400*k),s=2048/126,X=a=>(a+63)*s,Y=b=>(b+43)*s;x.scale(k,k);x.fillStyle='#4a8a35';x.fillRect(0,0,2048,1400);for(let i=-60;i<63;i+=5.25){x.fillStyle=(Math.round(i/5.25)&1)?'#458433':'#55983e';x.fillRect(X(i),0,5.3*s,1400)}for(let j=-42;j<43;j+=5){x.fillStyle=(Math.round(j/5)&1)?'rgba(255,255,220,.05)':'rgba(0,20,0,.06)';x.fillRect(0,Y(j),2048,5*s)}
- x.strokeStyle='#f4f7ee';x.lineWidth=.14*s;const rr=(a,b,w,h)=>x.strokeRect(X(a),Y(b),w*s,h*s);rr(-52.5,-34,105,68);x.beginPath();x.moveTo(X(0),Y(-34));x.lineTo(X(0),Y(34));x.stroke();x.beginPath();x.arc(X(0),Y(0),9.15*s,0,7);x.stroke();for(const e of[-1,1]){rr(e<0?-52.5:36,-20.16,16.5,40.32);rr(e<0?-52.5:47,-9.16,5.5,18.32);x.beginPath();x.arc(X(e*41.5),Y(0),9.15*s,e<0?-.93:Math.PI-.93,e<0?.93:Math.PI+.93);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(X(e*41.5),Y(0),.2*s,0,7);x.fill()}
- const pm=M(0xffffff,.95);pm.map=tex(c);pm.emissiveMap=pm.map;pm.emissive=new C(1,1,1);pm.emissiveIntensity=0;pitchMat=pm;const pg=new THREE.PlaneGeometry(126,86);pg.rotateX(-Math.PI/2);const pp=new THREE.Mesh(pg,pm);pp.position.set(0,PIT+.02,5);pp.receiveShadow=true;scene.add(pp);
+ // The detailed pitch is drawn once, in 06b_bowl_detail.js.
  const sub=new THREE.Mesh(new THREE.CircleGeometry(140,64).rotateX(-Math.PI/2),M(0x8c8c88,.9));sub.position.set(0,PIT-.05,-6);sub.receiveShadow=true;scene.add(sub);
  for(const e of[-1,1]){const g=e*52.5;tube(v(g,PIT,-5-3.66),v(g,PIT+2.44,-5-3.66),.06);tube(v(g,PIT,-5+3.66),v(g,PIT+2.44,-5+3.66),.06);tube(v(g,PIT+2.44,-5-3.66),v(g,PIT+2.44,-5+3.66),.06)}flushTubes(M(0xffffff,.4));
  for(const e of[-1,1]){const sc=new THREE.Mesh(new THREE.PlaneGeometry(26,9),new THREE.MeshBasicMaterial({side:2}));sc.position.copy(v(e*95.6,41.6,-3));sc.rotation.y=-e*Math.PI/2;sc.userData.inside=1;screens.push(sc);scene.add(sc)}

@@ -8,6 +8,15 @@ await Promise.all(Object.entries(window.WKIT||{}).map(async([k,q])=>KIT_[k]=kitG
 // cuff. Follow the unpaired edges, then close them before mirroring.
 if(KIT_.glove){
  const g=KIT_.glove,p=g.attributes.position,I=g.index.array,edge=new Map();
+ // A curved leather reinforcement wraps from the base of the thumb
+ // across the heel. The signed seam distance is in mm, as in hand.py.
+ // Leave the knit weights and the index finger's brake travel untouched.
+ const a=g.attributes.aG;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i);if(x<.179||x>.287)continue;
+  const z=p.getZ(i)-.004,heel=.224+z*(14*z-.37);
+  a.setY(i,clamp(.5+(x-heel)/.028,0,a.getY(i)))
+ }
  for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){
   const a=I[i+k],b=I[i+(k+1)%3];
   if(p.getX(a)>.148||p.getX(b)>.148)continue;
@@ -32,7 +41,7 @@ const uBr=PLAIN.u.uBr;
    Each corner's place at rest and how far it goes along are worked out once; after that only these few hundred corners are touched, and only when something changes */
 const handRig=g=>{const p=g.attributes.position,n=g.attributes.normal;p.live=n.live=true;/* the page keeps these (00c_memory.js) */const a=g.attributes.aG,P0=p.array.slice(),N0=n.array.slice(),BX=.311,BY=1.116,GZ=.285,
  // joints of the thumb (source/pipeline/kit/hand.py), along the bar measured from the middle of the grip: under the bar, and stretched out to the bell
- T0=[[.256,1.1275,-.021],[.2742,1.1273,-.0415],[.2829,1.0916,-.0492],[.3182,1.0850,-.0475]].map(q=>new V3(...q)),D1=[[.0182,-.0002,-.0205],[-.0007,-.0173,-.0330],[.0165,-.0245,-.0185]].map(q=>new V3(...q)),TR=[.0154,.0136,.0120],ix=[],th=[],v=new V3(),w=new V3(),d=new V3(),q=new THREE.Quaternion(),qq=[new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Quaternion()],J=T0.map(t=>t.clone()),R0=[0,1,2].map(i=>T0[i+1].clone().sub(T0[i])),LN=R0.map(r=>r.length());R0.forEach(r=>r.normalize());D1.forEach(r=>r.normalize());
+ T0=[[.256,1.1275,-.021],[.2742,1.1273,-.0415],[.2829,1.0916,-.0492],[.3182,1.0850,-.0475]].map(q=>new V3(...q)),D1=[[.0182,-.0002,-.0205],[.0000,-.0280,-.0240],[.0280,-.0200,-.0070]].map(q=>new V3(...q)),TR=[.0154,.0136,.0120],ix=[],th=[],v=new V3(),w=new V3(),d=new V3(),q=new THREE.Quaternion(),qq=[new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Quaternion()],J=T0.map(t=>t.clone()),R0=[0,1,2].map(i=>T0[i+1].clone().sub(T0[i])),LN=R0.map(r=>r.length());R0.forEach(r=>r.normalize());D1.forEach(r=>r.normalize());
  for(let i=0;i<p.count;i++){const z=p.getZ(i),f=a.getZ(i);if(f>.004){ix.push(i,f);continue}if(z>0)continue;v.set(p.getX(i),p.getY(i),GZ-Math.abs(z));v.z=-v.z;/* towards the middle of the bike is minus */
   let b=9,s=0,k=0;for(let j=0;j<3;j++){w.copy(v).sub(T0[j]);const t=clamp(w.dot(R0[j])/LN[j],0,1);const e=w.addScaledVector(R0[j],-t*LN[j]).length()/TR[j];if(e<b){b=e;s=t;k=j}}const m=sst(.15,.85,k+s)*(1-sst(1.12,1.45,b));if(m>.01)th.push([i,k,s,m])}
  const G_={bell:-1,turn:-1,set(bell,turn){if(Math.abs(turn-G_.turn)>.002){G_.turn=turn;const P=p.array,N=n.array;for(let k=0;k<ix.length;k+=2){const i=ix[k]*3,t=turn*ix[k+1],c=Math.cos(t),s=Math.sin(t),x=P0[i]-BX,y=P0[i+1]-BY,u=N0[i],w_=N0[i+1];P[i]=BX+x*c-y*s;P[i+1]=BY+x*s+y*c;N[i]=u*c-w_*s;N[i+1]=u*s+w_*c}p.needsUpdate=n.needsUpdate=true}
@@ -159,34 +168,117 @@ const skinG=L=>{const n=L[0].length,P=L.flat(2),I=[];for(let j=0;j<L.length-1;j+
 // London fourth-generation hire bike. Scale the side photograph using the
 // adjacent front tyre. The tub is about 390 mm long at the top with a 63 mm drop
 // to its front lip. The underside sits about 150 mm above the tyre.
-const tubG=near=>{const seg=near?7:3,at=(k,o,dy)=>{const x0=lerp(.462,.425,k)-o,x1=lerp(.730,.815,k)+o,z=lerp(.120,.175,k)+o,r=lerp(.045,.060,k)+o*.6,P=[];for(const[cx,cz,a]of[[x1-r,z-r,0],[x0+r,z-r,1],[x0+r,-z+r,2],[x1-r,-z+r,3]])for(let i=0;i<=seg;i++){const q=(a+i/seg)*Math.PI/2,x=cx+Math.cos(q)*r;P.push([x,lerp(.809,1.084-.161*(x-.425),k)+dy,cz+Math.sin(q)*r])}return P},dot=y=>Array((seg+1)*4).fill([.596,y,0]);
+const tubG=near=>{
+ const seg=near?7:3,at=(k,o,dy)=>{
+  const x0=lerp(.462,.425,k)-o,x1=lerp(.730,.815,k)+o,z=lerp(.120,.175,k)+o,r=lerp(.045,.060,k)+o*.6,P=[];
+  // The photograph from the front shows a very flat back against
+  // the bars and one long curve across the nose. Keep the flat floor
+  // that the bottle rolls on. The inside and outside share the profile.
+  for(let a=0;a<4;a++){
+   const front=a===0||a===3;
+   const w=r+(near?k*(front?.046:-.016):0),d=r+(near?k*(front?.076:-.016):0);
+   const cx=front?x1-w:x0+w,cz=a<2?z-d:d-z;
+   for(let i=0;i<=seg;i++){
+    const q=(a+i/seg)*Math.PI/2,x=cx+Math.cos(q)*w;
+    P.push([x,lerp(.809,1.084-.161*(x-.425),k)+dy,cz+Math.sin(q)*d])
+   }
+  }
+  return P
+ },dot=y=>Array((seg+1)*4).fill([.596,y,0]);
  if(!near)return skinG([dot(.809),at(0,-.008,.002),at(.06,0,0),at(1,0,-.021),at(1,.005,-.019),at(1,.005,.001),at(1,-.004,.001),at(1,-.004,-.007),at(.02,-.004,.002),at(0,-.014,.004),dot(.813)]);
- return skinG([dot(.809),at(0,-.012,0),at(0,-.003,.003),at(.05,0,0),at(.5,0,0),at(1,0,-.024),at(1,0,-.024),at(1,.005,-.022),at(1,.0070,-.002),at(1,.0045,.0015),at(1,-.0015,.0015),at(1,-.0040,-.001),at(1,-.0040,-.012),at(.5,-.0040,0),at(.07,-.0045,.002),at(.02,-.014,.002),at(0,-.022,.004),dot(.813)])};
-const armG=(s,near)=>{const P=[[.392,.918,.078,.030,.013],[.381,.985,.083,.029,.013],[.369,1.050,.091,.026,.014],[.354,1.100,.110,.0205,.0145],[.334,1.1205,.148,.0160,.0150],[.317,1.1185,.190,.0140,.0140],[.311,1.116,.226,.0130,.0130]],path=new THREE.CatmullRomCurve3(P.map(p=>new V3(p[0],p[1],p[2]))),L=[],n=near?18:10,N=near?12:8;
+ return skinG([dot(.809),at(0,-.012,0),at(0,-.003,.003),at(.05,0,0),at(.5,0,0),
+  at(1,0,-.024),at(1,0,-.024),at(1,.0025,-.022),at(1,.0025,-.002),at(1,.001,.0005),
+  at(1,-.002,.0005),at(1,-.0040,-.001),at(1,-.0040,-.012),at(.5,-.0040,0),at(.07,-.0045,.002),at(.02,-.014,.002),at(0,-.022,.004),dot(.813)])
+};
+// The steering yoke fans out at the shoulders and curls back into
+// the inboard ends of the clamps. Each row is a section in mm, from
+// the outside of the casting to the inside, then centre and half-width.
+const castSection=[[1,0],[.955,.64],[.82,.91],[.5,1],[.18,.91],[.045,.64],
+ [0,0],[.045,-.64],[.18,-.91],[.5,-1],[.82,-.91],[.955,-.64]];
+const castArm=s=>skinG([
+ [423,921,364,915,76,14],[417,957,361,951,84,17],[418,996,363,995,97,20],
+ [425,1035,367,1029,111,22],[429,1054,368,1042,123,26],
+ [426,1066,367,1048,131,32],[418,1074,364,1051,136,36],
+ [405,1079,358,1055,139,38],[384,1087,351,1060,141,37],
+ [368,1097,342,1068,142,34],[355,1110,334,1078,143,31],
+ [343,1123,327,1088,144,28],[331,1132,320,1096,145,24],
+ [318,1136,313,1102,146,21],[309,1136,307,1105,147,18],
+ [301,1133,302,1107,148,15],[296,1129,299,1110,149,12],
+ [294,1125,297,1113,149,8],[294,1119,294,1119,149,0]
+].map(([x,y,u,v,z,r])=>castSection.map(([t,h])=>
+ [lerp(u,x,t)*.001,lerp(v,y,t)*.001,s*(z+r*h)*.001]
+)));
+const armG=(s,near)=>{
+ if(near)return castArm(s);
+ const P=[[.392,.918,.078,.030,.013],[.381,.985,.083,.029,.013],[.369,1.050,.091,.026,.014],[.354,1.100,.110,.0205,.0145],[.334,1.1205,.148,.0160,.0150],[.317,1.1185,.190,.0140,.0140],[.311,1.116,.226,.0130,.0130]],path=new THREE.CatmullRomCurve3(P.map(p=>new V3(p[0],p[1],p[2]))),L=[],n=10,N=8;
  for(let j=0;j<=n;j++){const t=j/n,q=t*(P.length-1),i=Math.min(P.length-2,q|0),f=q-i,e=f*f*(3-2*f),a=lerp(P[i][3],P[i+1][3],e),b=lerp(P[i][4],P[i+1][4],e),C_=path.getPoint(t),T_=path.getTangent(t),U_=new V3(1,0,0).addScaledVector(T_,-T_.x).normalize(),V_=T_.clone().cross(U_),r=[];for(let k=0;k<N;k++){const w=k/N*6.283185,x=Math.sign(Math.cos(w))*Math.abs(Math.cos(w))**.8*a,y=Math.sign(Math.sin(w))*Math.abs(Math.sin(w))**.8*b;r.push([C_.x+U_.x*x+V_.x*y,C_.y+U_.y*x+V_.y*y,(C_.z+U_.z*x+V_.z*y)*s])}L.push(r)}return skinG(L)};
 // the box between the arms lies back towards the rider: DASH is the middle of its face, DTL how far it leans
 const DASH=[.338,1.072],DTL=.95,onDash=(g,n,u,z)=>g.rotateZ(-DTL).translate(DASH[0]-Math.cos(DTL)*n+Math.sin(DTL)*u,DASH[1]+Math.sin(DTL)*n+Math.cos(DTL)*u,z);
-const bikeDetail=()=>{const O={dark:[],alloy:[],grip:[]},cyl=(r0,r1,h,x,y,z,ax='y',s=16)=>{const g=new THREE.CylinderGeometry(r0,r1,h,s);if(ax==='z')g.rotateX(Math.PI/2);if(ax==='x')g.rotateZ(Math.PI/2);return g.translate(x,y,z)},rb=(w,h,d,r,k=1)=>new RoundedBoxGeometry(w,h,d,k,r),gx=.311,gy=1.116;
- for(const s of[-1,1]){// grey rubber grip with fine ribs and a rounded end
-  // A continuous moulding. The valleys share their vertices with the ribs.
-  const ribs=[[0,.219],[.0185,.219],[.0185,.223]];
-  for(let i=0;i<17;i++){const z=.228+i*.0068;ribs.push([.01938,z],[.01845,z+.0022])}
-  ribs.push([.01845,.346],[.0204,.348],[.0200,.353],[.0186,.355],[.013,.355],[.012,.354],[0,.354]);
-  O.grip.push(new THREE.LatheGeometry(ribs.map(p=>new THREE.Vector2(...p)),18).rotateX(s*Math.PI/2).translate(gx,gy,0));
-  // beside it a ribbed ring for the thumb (the bell on the left) and the bright collar that holds it
-  O.dark.push(cyl(.0216,.0216,.0215,gx,gy,s*.2112,'z',20));for(let i=0;i<20;i++){const a=i/20*6.2832;O.dark.push(new THREE.BoxGeometry(.0024,.0030,.0185).rotateZ(a).translate(gx+Math.cos(a)*.0218,gy+Math.sin(a)*.0218,s*.2112))}O.alloy.push(new THREE.LatheGeometry([[.0130,-.007],[.0225,-.007],[.0240,-.0055],[.0240,.0055],[.0225,.007],[.0130,.007]].map(p=>new THREE.Vector2(...p)),22).rotateX(Math.PI/2).translate(gx,gy,s*.1932));
-  // brake lever: clamp, housing, pivot, cable adjuster
-  O.dark.push(cyl(.0185,.0185,.014,.3165,1.1175,s*.177,'z',22),rb(.034,.013,.030,.005).rotateY(s*.35).translate(.338,1.105,s*.187),cyl(.0044,.0050,.014,.353,1.104,s*.1655,'z',10));O.alloy.push(cyl(.0036,.0036,.016,.344,1.105,s*.190,'y',10),cyl(.0026,.0026,.004,.3165,1.1175+.0175,s*.177,'y',8));
-  // the cable drops in one short bow into the arm on its own side
-  O.dark.push(tubeZ([[.353,1.104,s*.159],[.372,1.092,s*.140],[.391,1.055,s*.118],[.392,1.012,s*.100],[.386,.985,s*.088]],.0026,11,6))}
+// The silver bell shell on London bikes is about 1.65 times
+// the diameter of the grip. Print the pictogram on its curved face.
+const bellR=.0315,bellZ=.1905;
+const bellMark=()=>{
+ const g=logoG(.016,'bell',5),{position:p,normal:n}=g.attributes;
+ for(let i=0;i<p.count;i++){
+  const a=.87+p.getY(i)/bellR,c=Math.cos(a),s=Math.sin(a),r=bellR+.00018;
+  p.setXYZ(i,.311-r*c,1.116+r*s,p.getX(i)-bellZ);
+  n.setXYZ(i,-c,s,0)
+ }
+ return g
+};
+const bikeDetail=()=>{
+ const O={dark:[],alloy:[],grip:[]},cyl=(r0,r1,h,x,y,z,ax='y',s=16)=>{const g=new THREE.CylinderGeometry(r0,r1,h,s);if(ax==='z')g.rotateX(Math.PI/2);if(ax==='x')g.rotateZ(Math.PI/2);return g.translate(x,y,z)},rb=(w,h,d,r,k=1)=>new RoundedBoxGeometry(w,h,d,k,r);
+ for(const s of[-1,1]){
+  const turn=(profile,n=26)=>new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),n);
+  const fit=g=>g.rotateX(s*Math.PI/2).translate(.311,1.116,0);
+  // The main grip is smooth. It bells out to a rolled end with a
+  // recessed plug. 26 around keeps the 19 mm contact round and the
+  // mesh large enough for the coarser shadow in 20h_kept_shadow.js.
+  O.grip.push(fit(turn([[0,.219],[.0175,.219],[.019,.223],[.0193,.229],
+   [.0191,.250],[.0191,.317],[.0188,.332],[.019,.337],[.021,.348],
+   [.021,.352],[.019,.354],[.016,.354],[.015,.353],[.006,.353],
+   [.004,.351],[0,.351]])));
+  // The outer lip runs into the rubber. Its back face is buried.
+  O.alloy.push(fit(turn([[.019,bellZ-.009],[.028,bellZ-.009],
+   [bellR,bellZ-.007],[bellR,bellZ+.007],[.0296,bellZ+.009]],24)));
+  // A fluted thumb ring, tapering away from the rolled edge of the
+  // bell. Three samples to a rib, with the shoulders in the same mesh.
+  const flute=[[.021,.199],[.030,.199],[.030,.202],[.0255,.204],
+   [.020,.218],[.019,.220],[.017,.220]];
+  const ring=turn(flute,54),p=ring.attributes.position;
+  for(let i=3;i<p.count;i+=3*flute.length)for(let j=i;j<=i+1;j++){
+   p.setX(j,p.getX(j)*1.093);p.setZ(j,p.getZ(j)*1.093)
+  }
+  ring.computeVertexNormals();
+  O.dark.push(fit(ring));
+  // Split clamp, brake housing, pivot and the socket in the clamp bolt.
+  O.dark.push(cyl(.0215,.0215,.024,.311,1.116,s*.170,'z',20),
+   rb(.052,.023,.028,.007).rotateZ(-.36).translate(.334,1.108,s*.174),
+   cyl(.0044,.0050,.014,.353,1.104,s*.1655,'z',10),
+   cyl(.0020,.0020,.001,.311,1.139,s*.170,'y',6));
+  O.alloy.push(cyl(.004,.004,.023,.345,1.101,s*.187,'y',6),
+   cyl(.0043,.0043,.003,.311,1.1375,s*.170,'y',8));
+  O.dark.push(tubeZ([[.353,1.104,s*.159],[.371,1.092,s*.145],[.384,1.067,s*.128]],.0026,6,6))
+ }
  // the dark box: face with a seam round it, body, and the neck it stands on
  O.dark.push(onDash(rb(.070,.104,.128,.009,2),-.035,0,0),onDash(rb(.004,.086,.052,.0018),.0008,0,.030),new RoundedBoxGeometry(.066,.115,.112,1,.008).rotateZ(.21).translate(.392,.972,0));
  for(const[u,z]of[[-.042,-.054],[.042,-.054],[-.042,.0585],[.042,.0585]]){
   O.alloy.push(onDash(cyl(.0025,.0025,.0012,0,0,0,'x',9),.0005,u,z));
   O.dark.push(onDash(cyl(.0011,.0011,.0003,0,0,0,'x',6),.0011,u,z))
  }
- // holder for a phone on a bright block at its far edge: a plate and four soft hooks
- O.alloy.push(onDash(rb(.022,.018,.024,.003),.010,.040,-.022));{const q=[];q.push(rb(.006,.063,.047,.0026),cyl(.0065,.0065,.022,.012,0,0,'x',12));for(const a of[-1,1])for(const b of[-1,1])q.push(tubeZ([[0,a*.024,b*.018],[-.001,a*.033,b*.030],[-.006,a*.037,b*.037],[-.013,a*.036,b*.038],[-.017,a*.033,b*.036]],.0032,9,7));for(const b of[-1,1])q.push(tubeZ([[-.001,-.031,b*.027],[-.002,0,b*.031],[-.001,.031,b*.027]],.0022,7,5));for(const g of q)O.dark.push(g.rotateZ(-.80).translate(.366,1.142,-.022))}
+ // The hinge runs from the alloy boss into the back of the phone plate.
+ // Give the four soft hooks rounded tips and close the open tube ends.
+ O.alloy.push(onDash(rb(.022,.018,.024,.003),.010,.040,-.022),
+  cyl(.004,.004,.020,.367,1.114,-.022,'z',6));
+ O.dark.push(rb(.012,.040,.016,.004).rotateZ(-.20).translate(.3695,1.124,-.022));
+ const q=[rb(.006,.063,.047,.0026)],pad=new THREE.SphereGeometry(.0042,7,4);
+ for(const a of[-1,1])for(const b of[-1,1]){
+  const end=[-.017,a*.033,b*.036];
+  q.push(tubeZ([[0,a*.024,b*.018],[-.001,a*.033,b*.030],[-.006,a*.037,b*.037],[-.013,a*.036,b*.038],end],.0032,8,7),
+   pad.clone().translate(...end))
+ }
+ for(const b of[-1,1])q.push(tubeZ([[-.001,-.031,b*.027],[-.002,0,b*.031],[-.001,.031,b*.027]],.0022,7,5));
+ for(const g of q)O.dark.push(g.rotateZ(-.80).translate(.366,1.142,-.022));
  // the brake blades are separate, so that they can move: short, for two fingers, with the end curled away
  const pts=[[0,0,0],[.011,-.004,.018],[.0245,-.010,.044],[.030,-.013,.090],[.0325,-.0132,.108],[.0385,-.0135,.121]],lev=bikeJoin([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new V3(...p))),17,.0056,8).scale(1,.8,1),new THREE.SphereGeometry(.0060,8,6).translate(.0385,-.0108,.121)]);
  return{O,lev}};
@@ -202,7 +294,7 @@ const bodyM=(c,k)=>{
  const noise=LMG.slice(LMG.indexOf('float h21'),LMG.indexOf('float vn('))+VNOWN;
  return patch(m,head,'vL=position;vBikeN=normal;',head+'uniform float uWet;\n'+noise,{
   color_fragment:`#include <color_fragment>
-float bikeHeight=0.,bikeRough=.4;
+float bikeHeight=0.,bikeRough=.4,tub=0.;
 {
  vec3 p=vL;
  float px=max(length(dFdx(p)),length(dFdy(p)));
@@ -227,6 +319,33 @@ float bikeHeight=0.,bikeRough=.4;
   float worn=(.12+.59*road+.48*edge+.31*depth*basket)*rub;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.024,.019),worn);
   bikeRough=.49+grit*.09-.19*edge;
+  ${Q.has('plainride')?'':`if(basket>.5){
+   // Daylight passes through the thin top of the moulding, less
+   // through its double wall. A bag polishes a few stretches of the
+   // rim and leaves short scuffs, most often at the front corners.
+   tub=1.;
+   float along=p.z-.83*p.x,lip=p.y+.161*(p.x-.425)-1.084;
+   float rim=smoothstep(-.019,-.001,lip);
+   float press=vn(vec2(along*24.,lip*117.+.5*grime));
+   float light=rim*(.76+.24*press)+inner*.35*smoothstep(-.18,-.01,lip);
+   diffuseColor.rgb*=vec3(1.10,1.07,1.04);
+   diffuseColor.rgb+=vec3(.021,.068,.009)*light;
+   float rubbed=smoothstep(.36,.77,press)*rim;
+   float scratch=smoothstep(.62,.87,vn(vec2(along*12.,(lip+along*.13)*330.)))*fine;
+   float scar=(.29+.61*rim)*scratch*(.47+press*.52);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.115,.023),scar);
+   diffuseColor.rgb+=vec3(.060,.123,.033)*rubbed;
+   bikeRough=.60+grit*.054-.24*rubbed+.08*scar;
+  }else if(p.y>1.035){
+   // Other bars glance off the outside shoulders. Marks follow the
+   // casting. A few deeper chips reveal aluminium under the enamel.
+   float shoulder=smoothstep(.126,.168,abs(p.z))*smoothstep(1.047,1.092,p.y);
+   float chip=(.74*grime+.26*grit)*shoulder;
+   float mark=smoothstep(.50,.67,chip)*fine;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.056,.067,.063),mark);
+   diffuseColor.rgb+=vec3(.37,.39,.40)*smoothstep(.65,.78,chip)*fine;
+   bikeRough+=.17*mark;
+  }`}
  }else{
   vec2 d=p.xy-vec2(.141,.569);
   float h=dot(vec2(-.8575,.5145),d),a=dot(vec2(.5145,.8575),d);
@@ -261,7 +380,8 @@ float bikeHeight=0.,bikeRough=.4;
   clearcoat_normal_fragment_maps:'clearcoatNormal=normal;',
   lights_physical_fragment:`#include <lights_physical_fragment>
 material.clearcoatF90=.34;material.specularF90=.59;
-material.clearcoat=.38+.51*uWet;
+// Satin moulded polymer is much duller than the enamelled frame.
+material.clearcoat=.38+.51*uWet-tub*.24*(1.-uWet);
 material.clearcoatRoughness=max(.09,.55*bikeRough);`
  })
 };
@@ -293,9 +413,9 @@ function buildDrone(G,props){const m=plainM('drone',0xffffff,.6);
 // number and the little symbols at hand. All distances below are in texels.
 const bikeLabels={0:[0,0,512,192],1:[0,192,512,192],serial:[0,384,260,66],
  fruit:[384,384,128,128],bell:[260,384,124,124],service:[0,512,256,256],mount:[256,512,256,256]};
-const logoG=(w,key=0)=>{
- const [x,y,a,b]=bikeLabels[key],g=new THREE.PlaneGeometry(w,w*b/a),u=g.attributes.uv;
- for(let i=0;i<4;i++)u.setXY(i,(x+u.getX(i)*a)/512,1-(y+b-u.getY(i)*b)/768);
+const logoG=(w,key=0,rows=1)=>{
+ const [x,y,a,b]=bikeLabels[key],g=new THREE.PlaneGeometry(w,w*b/a,1,rows),u=g.attributes.uv;
+ for(let i=0;i<u.count;i++)u.setXY(i,(x+u.getX(i)*a)/512,1-(y+b-u.getY(i)*b)/768);
  return g
 },logoM=()=>{
  const[c,g]=canv(512,768);
@@ -317,18 +437,22 @@ const logoG=(w,key=0)=>{
  g.save();g.translate(448,448);g.fillStyle='#f4f7ef';g.beginPath();g.arc(0,0,56,0,7);g.fill();
  g.fillStyle='#38a531';
  for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.arc(0,0,47,.083,.965);g.arc(0,0,11,.84,.22,true);g.fill()}
- g.restore();g.save();g.translate(322,446);g.strokeStyle='#f1f1e8';g.lineWidth=7;
+ g.restore();g.save();g.translate(322,446);g.strokeStyle='#21262c';g.lineWidth=11;
  g.beginPath();g.moveTo(-31,22);g.bezierCurveTo(-17,11,-31,-24,0,-24);g.bezierCurveTo(31,-24,17,11,31,22);g.closePath();g.moveTo(0,-31);g.lineTo(0,-24);g.moveTo(-6,31);g.lineTo(6,31);
  for(const e of[-1,1]){g.moveTo(e*34,-21);g.lineTo(e*42,-28);g.moveTo(e*37,-6);g.lineTo(e*48,-7)}
  g.stroke();g.restore();
  // Etched lettering on the black controller, seen between the gloves.
  g.save();g.translate(0,512);g.fillStyle='#303437';g.beginPath();g.roundRect(4,4,248,248,16);g.fill();
- g.strokeStyle='#626668';g.lineWidth=2;g.stroke();g.fillStyle='#d9ded8';g.font='bold 33px Arial';g.fillText('WP 0482',128,174);
+ g.strokeStyle='#626668';g.lineWidth=2;g.stroke();g.fillStyle='#d9ded8';g.font='bold 42px Arial';g.fillText('WP 0482',128,174);
  g.font='bold 17px Arial';g.fillStyle='#acb9bb';g.fillText('ELECTRIC   ·   GB',128,217);
  g.fillStyle='#6cda62';g.beginPath();g.moveTo(136,33);g.lineTo(96,92);g.lineTo(127,92);g.lineTo(116,133);g.lineTo(166,74);g.lineTo(133,74);g.fill();
- g.translate(256,0);g.strokeStyle='#777c7e';g.lineWidth=8;g.beginPath();g.roundRect(80,44,96,168,15);
- g.moveTo(116,192);g.lineTo(140,192);g.moveTo(116,62);g.lineTo(140,62);g.stroke();
- for(const e of[-1,1]){g.beginPath();g.moveTo(128+e*70,105);g.lineTo(128+e*90,128);g.lineTo(128+e*70,151);g.stroke()}
+ // A rubber backing under the engraving lets the filtered lettering
+ // blend into the plate instead of breaking into dots at riding distance.
+ g.translate(256,0);g.fillStyle='#1d2023';
+ g.beginPath();g.roundRect(2,2,252,252,30);g.fill();
+ g.strokeStyle='#a4aba9';g.lineWidth=16;g.beginPath();g.roundRect(76,36,104,184,17);
+ g.moveTo(114,193);g.lineTo(142,193);g.stroke();
+ for(const e of[-1,1]){g.beginPath();g.moveTo(128+e*90,103);g.lineTo(128+e*109,128);g.lineTo(128+e*90,153);g.stroke()}
  g.restore();
  return M(0xffffff,.58,0,{map:tex(c),alphaTest:.40,polygonOffset:true,polygonOffsetFactor:-2})
 };

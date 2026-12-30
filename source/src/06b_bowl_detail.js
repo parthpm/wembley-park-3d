@@ -22,7 +22,7 @@ const BLIT=p=>`{vec3 bp=${p};float bs=bSun(bp),bk=bAmb(bp);bs*=max(cloudSh(bp.xz
 /* steel, frames, number plates and the ball inside the bowl: one program, k says which. 0 steel and cameras, 1 white frames, 2 the plates over the doors, 3 the ball. They are drawn from the front only; a shape needs a color, uv only with a picture */
 const bowlM=(k,c,r,mt=0,map=WHITE1)=>{const m=M(c,r,mt,{vertexColors:true,map});m.userData.k='bowlthing';m.userData.u={uFlood,uBk:{value:k}};
  return patch(m,'varying vec3 vNw,vPw;','vNw=normal;vPw=transformed;','varying vec3 vNw,vPw;uniform vec3 uAmb,uSunC;uniform float uNight,uBk;'+FLOOD,{'emissivemap_fragment':'if(uBk<.5){totalEmissiveRadiance+=flood(diffuseColor.rgb,normalize(vNw))*(vPw.y>58.?.34:1.);if(vPw.y>58.)totalEmissiveRadiance+=diffuseColor.rgb*(uAmb*.40+uSunC*.045);}else if(uBk>1.5&&uBk<2.5)totalEmissiveRadiance+=diffuseColor.rgb*(uFlood*bLamp(vPw)*.6);else totalEmissiveRadiance+=flood(diffuseColor.rgb,vec3(0.,uBk>2.5?.8:.5,0.));','lights_fragment_end':'#include <lights_fragment_end>\nif(uBk<.5||uBk>1.5&&uBk<2.5)'+BLIT('vPw')})};
-{const old=pitchMat;scene.children.filter(o=>o.isMesh&&o.material===old).forEach(o=>scene.remove(o));
+{
  scene.children.filter(o=>o.isInstancedMesh&&o.count===6&&Math.abs(o.instanceMatrix.array[12])===52.5).forEach(o=>scene.remove(o)); // plain goal frames
  const pm=M(0xffffff,.96);pm.emissive=new C(0,0,0);pitchMat=pm;
  patch(pm,'varying vec3 vPw;','vPw=(modelMatrix*vec4(transformed,1.)).xyz;','varying vec3 vPw;'+LMG+FLOOD+`
@@ -120,7 +120,14 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
  // The terraces are independent quads. Make the arrays only when
  // somebody needs the geometry. Grow allows the plan to change.
  let P,C_,K_,I;
- const red=[.40,.010,.014],con=[.34,.335,.32],ais=[.15,.146,.138],aiy=[.24,.20,.065],conD=[.235,.23,.22],aiw=[.20,.196,.186],/* steps and rows are worn, and stand between people */lin=[.36,.355,.34],dark=[.010,.011,.013],yel=[.42,.34,.09],rail=[.30,.31,.32],teal=[.02,.27,.25];
+ const red=[.40,.010,.014],con=[.34,.335,.32],ais=[.15,.146,.138],aiy=[.24,.20,.065],conD=[.235,.23,.22],aiw=[.20,.196,.186],/* steps and rows are worn, and stand between people */lin=[.36,.355,.34],dark=[.010,.011,.013],yel=[.42,.34,.09],rail=[.30,.31,.32],teal=[.02,.27,.25],
+  fl=[.10,.10,.105],wall=[.060,.062,.068];
+ // The stand colours are a short list of exact floats, even where
+ // neighbouring corners differ. Store a palette slot and two integral
+ // letter coordinates as bytes. Keep both continuous seat coordinates
+ // and every position and normal at their original precision.
+ const compactStands=!LEAN.keep,standColors=[red,con,ais,aiy,conD,aiw,lin,dark,yel,rail,teal,fl,wall];
+ for(let i=0;i<standColors.length;i++)standColors[i].slot=i;
  // Phones work out the plan now and draw batches of about 50,000
  // corners while approaching the bowl. Desktops draw all 525,376.
  let on=!LITE;
@@ -128,14 +135,23 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
   if(!on)return;
   if(!P){
    const n=LITE?51000:525376;
-   P=new Grow(n*3);C_=new Grow(n*3);K_=new Grow(n*4);I=new Grow(n*1.5,Uint32Array)
+   P=new Grow(n*3);I=new Grow(n*1.5,Uint32Array);
+   C_=compactStands?new Grow(n*4,Uint8Array):new Grow(n*3);
+   K_=new Grow(n*(compactStands?2:4))
   }
   const o=P.length/3;
   P.vec3(a);P.vec3(b);P.vec3(c);P.vec3(d);
   for(let i=0;i<4;i++){
-   C_.vec3(col[0].length?col[i]:col);
-   if(k0){const k=k0[i];K_.add4(k[0],k[1],k[2],k[3])}
-   else K_.add4(0,0,0,0)
+   const c=col[0].length?col[i]:col,k=k0&&k0[i];
+   if(compactStands){
+    // Unnormalised attributes. The alpha component is exactly one.
+    C_.add4(c.slot,k?k[2]:0,k?k[3]+128:128,1);
+    K_.add2(k?k[0]:0,k?k[1]:0)
+   }else{
+    C_.vec3(c);
+    if(k)K_.add4(k[0],k[1],k[2],k[3]);
+    else K_.add4(0,0,0,0)
+   }
   }
   I.add3(o,o+1,o+2);I.add3(o,o+2,o+3)
  };
@@ -213,10 +229,10 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
   // the big screens' housing: a concrete box standing in the front of the upper tier, with a parapet running down each side
   for(const e of[-1,1]){const X=e*97.1,n0=-3-SCRW,n1=-3+SCRW,T=46.6,q3=(x,n,y)=>[x,y,-n];quad(q3(X,n0,34.4),q3(X,n1,34.4),q3(X,n1,T),q3(X,n0,T),lin);for(const n of[n0,n1]){let pr=null;for(let r=0;r<=13;r++){let a=0;{let lo=-1.2,hi=1.2;for(let i=0;i<30;i++){a=(lo+hi)/2;bRing(lerp(.6,1,r/31),a)[1]>n?hi=a:lo=a}}const x=e*Math.abs(bRing(lerp(.6,1,r/31),a)[0]),y=tierY(2,r);if(pr){quad(q3(pr[0],n,pr[1]-1),q3(x,n,y-1),q3(x,n,T),q3(pr[0],n,T),lin);const o=n+(n>-3?.3:-.3);quad(q3(pr[0],o,pr[1]+1.0),q3(x,o,y+1.0),q3(x,n,y+1.0),q3(pr[0],n,pr[1]+1.0),con);quad(q3(pr[0],o,pr[1]-.2),q3(x,o,y-.2),q3(x,o,y+1.0),q3(pr[0],o,pr[1]+1.0),lin)}pr=[x,y]}quad(q3(X,n,34.4),q3(e*Math.abs(pr[0]),n,34.4),q3(e*Math.abs(pr[0]),n,T),q3(X,n,T),lin)}quad(q3(X,n0,T),q3(X,n1,T),q3(e*108,n1,T),q3(e*108,n0,T),con)}
   // tunnel: side walls that climb with the rows, a dark mouth, and the wall over it
-  {const f0=bRing(-.0085,1.5708)[1],row=r=>bRing(lerp(0,.33,r/25),1.5708)[1],nb=row(TUNR),yb=tierY(0,TUNR),q3=(x,n,y)=>[x,y,-n],fl=[.10,.10,.105];for(const s of[-1,1]){const x=s*TUNW,o=s*(TUNW+.24);let pn=f0,py=15.55;for(let r=0;r<TUNR;r++){const n=row(r+1),y=tierY(0,r+1)+.95;quad(q3(x,pn,PIT),q3(x,n,PIT),q3(x,n,y),q3(x,pn,py),lin);quad(q3(x,pn,py),q3(x,n,y),q3(o,n,y),q3(o,pn,py),lin);quad(q3(o,pn,PIT),q3(o,n,PIT),q3(o,n,y),q3(o,pn,py),lin);bar(q3(x,pn,py+.12),q3(x,n,y+.12),.02,rail);pn=n;py=y}}
+  {const f0=bRing(-.0085,1.5708)[1],row=r=>bRing(lerp(0,.33,r/25),1.5708)[1],nb=row(TUNR),yb=tierY(0,TUNR),q3=(x,n,y)=>[x,y,-n];for(const s of[-1,1]){const x=s*TUNW,o=s*(TUNW+.24);let pn=f0,py=15.55;for(let r=0;r<TUNR;r++){const n=row(r+1),y=tierY(0,r+1)+.95;quad(q3(x,pn,PIT),q3(x,n,PIT),q3(x,n,y),q3(x,pn,py),lin);quad(q3(x,pn,py),q3(x,n,y),q3(o,n,y),q3(o,pn,py),lin);quad(q3(o,pn,PIT),q3(o,n,PIT),q3(o,n,y),q3(o,pn,py),lin);bar(q3(x,pn,py+.12),q3(x,n,y+.12),.02,rail);pn=n;py=y}}
    quad(q3(-TUNW,f0-.1,PIT+.045),q3(TUNW,f0-.1,PIT+.045),q3(TUNW,nb,PIT+.045),q3(-TUNW,nb,PIT+.045),fl);const D=nb+9,H=PIT+2.75;quad(q3(-TUNW,nb,H),q3(TUNW,nb,H),q3(TUNW,nb,yb+.95),q3(-TUNW,nb,yb+.95),lin);quad(q3(-TUNW,nb,H),q3(TUNW,nb,H),q3(TUNW,D,H),q3(-TUNW,D,H),[conD,conD,dark,dark]);for(const s of[-1,1])quad(q3(s*TUNW,nb,PIT),q3(s*TUNW,D,PIT),q3(s*TUNW,D,H),q3(s*TUNW,nb,H),[conD,dark,dark,conD]);quad(q3(-TUNW,nb,PIT+.045),q3(TUNW,nb,PIT+.045),q3(TUNW,D,PIT+.045),q3(-TUNW,D,PIT+.045),[fl,fl,dark,dark]);quad(q3(-TUNW,D,PIT),q3(TUNW,D,PIT),q3(TUNW,D,H),q3(-TUNW,D,H),dark);bar(q3(-TUNW,nb,yb+1.5),q3(TUNW,nb,yb+1.5),.024,rail)}
   // the wall in front of row one, with its rail
-  const wall=[.060,.062,.068];for(let i=0;i<200;i++){const p=bRing(-.0085,i/200*6.283185),q=bRing(-.0085,(i+1)/200*6.283185),p1=bRing(0,i/200*6.283185),q1=bRing(0,(i+1)/200*6.283185),mx=(p[0]+q[0])/2,mn=(p[1]+q[1])/2;if(mn>0&&Math.min(Math.abs(p[0]),Math.abs(q[0]))<TUNW)for(const o of[p,q,p1,q1])if(Math.abs(o[0])<TUNW)o[0]=Math.sign(mx)*TUNW;{quad(at3(p,PIT),at3(q,PIT),at3(q,15.55),at3(p,15.55),wall);quad(at3(p,15.38),at3(q,15.38),at3(q1,15.4),at3(p1,15.4),conD);quad(at3(p,15.55),at3(q,15.55),at3([q[0]*1.004,q[1]*1.004],15.58),at3([p[0]*1.004,p[1]*1.004],15.58),con);bar(at3(p,16.25),at3(q,16.25),.024,rail);if(i%2)bar(at3(p,15.55),at3(p,16.25),.02,rail)}}
+  for(let i=0;i<200;i++){const p=bRing(-.0085,i/200*6.283185),q=bRing(-.0085,(i+1)/200*6.283185),p1=bRing(0,i/200*6.283185),q1=bRing(0,(i+1)/200*6.283185),mx=(p[0]+q[0])/2,mn=(p[1]+q[1])/2;if(mn>0&&Math.min(Math.abs(p[0]),Math.abs(q[0]))<TUNW)for(const o of[p,q,p1,q1])if(Math.abs(o[0])<TUNW)o[0]=Math.sign(mx)*TUNW;{quad(at3(p,PIT),at3(q,PIT),at3(q,15.55),at3(p,15.55),wall);quad(at3(p,15.38),at3(q,15.38),at3(q1,15.4),at3(p1,15.4),conD);quad(at3(p,15.55),at3(q,15.55),at3([q[0]*1.004,q[1]*1.004],15.58),at3([p[0]*1.004,p[1]*1.004],15.58),con);bar(at3(p,16.25),at3(q,16.25),.024,rail);if(i%2)bar(at3(p,15.55),at3(p,16.25),.02,rail)}}
   /* the walkways behind the lower and the middle tier, from the glass of the boxes to the ribbon in front of the next tier. Without them one looked from above through the stadium: at a bright nothing from under the
      roof, where the town is not drawn, and at the podium from over it */
   for(const[t0,y0,t1,y1]of[[.3265,28.55,.421,28.45],[.5475,37.2,.601,37.25]])for(let i=0;i<220;i++){const a=i/220*6.283185,b=(i+1)/220*6.283185;quad(at3(bRing(t0,a),y0),at3(bRing(t0,b),y0),at3(bRing(t1,b),y1),at3(bRing(t1,a),y1),con)}
@@ -229,13 +245,15 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
  const shape=()=>{
   const g=new THREE.BufferGeometry(),attr=(a,k)=>new THREE.BufferAttribute(
    a.length===a.a.length?a.a:a.out(),k);
-  g.setAttribute('position',attr(P,3));g.setAttribute('color',attr(C_,3));g.setAttribute('aS2',attr(K_,4));
+  g.setAttribute('position',attr(P,3));g.setAttribute('color',attr(C_,compactStands?4:3));g.setAttribute('aS2',attr(K_,compactStands?2:4));
   g.setIndex(P.length/3>65535?attr(I,1):I.index(P.length/3));sheetNormals(g);
   P=C_=K_=I=null;
   return g
  };
  const uSt={value:new THREE.Vector4(0,-99,0,0)};BOWLT.uSt=uSt;
- const m=M(0xffffff,.72,0,{vertexColors:true,side:2});patch(m,'attribute vec4 aS2;flat varying vec2 vLt;varying vec2 vS2;varying vec3 vPw;varying vec3 vNw;','vS2=aS2.xy;vLt=aS2.zw;vPw=transformed;vNw=normal;','flat varying vec2 vLt;varying vec2 vS2;varying vec3 vPw,vNw;uniform sampler2D tLet;uniform vec4 uSt;uniform float uMatch;'+LMG+FLOOD,{'color_fragment':`#include <color_fragment>
+ const standAttr=compactStands?'attribute vec2 aS2;uniform vec3 uStandColor['+standColors.length+'];':'attribute vec4 aS2;',
+  standDecode=compactStands?'vColor.rgb=uStandColor[int(color.r)];vS2=aS2;vLt=vec2(color.g,color.b-128.);':'vS2=aS2.xy;vLt=aS2.zw;';
+ const m=M(0xffffff,.72,0,{vertexColors:true,side:2});patch(m,standAttr+'flat varying vec2 vLt;varying vec2 vS2;varying vec3 vPw;varying vec3 vNw;',standDecode+'vPw=transformed;vNw=normal;','flat varying vec2 vLt;varying vec2 vS2;varying vec3 vPw,vNw;uniform sampler2D tLet;uniform vec4 uSt;uniform float uMatch;'+LMG+FLOOD,{'color_fragment':`#include <color_fragment>
  float ds=length(vPw-cameraPosition),stR=.80;vec2 wS=fwidth(vS2)+1e-5;if(vS2.y>.5){bool pan=vS2.y>2.5;if(distance(vPw,uSt.xyz)<uSt.w)discard;float f=fract(vS2.x),y=vS2.y-(pan?3.:1.),fw=clamp(1.3-fwidth(vS2.x)*2.4,0.,1.);float e=abs(f-.5),r=smoothstep(.455,.44,e+(pan?0.:max(0.,y-.72)*max(0.,y-.72)*2.2));if(fw>.3&&r<.5)discard;float id=h21(vec2(floor(vS2.x),floor(vPw.y*3.)));
    vec3 sc=diffuseColor.rgb;if(vLt.x>.5){float li=floor((vLt.x-1.)/16.),ro=mod(vLt.x-1.,16.),co=16.-(floor(vS2.x)-vLt.y);if(co>-.5&&co<16.5){float q=texelFetch(tLet,ivec2(int(li*17.+co),int(ro)),0).r;sc=q>.8?vec3(.012,.018,.055):q>.3?vec3(.62,.62,.60):sc;}}
    // sun fades some seats more than others; a moulded back is darkest at its foot and catches light along the top
@@ -244,6 +262,7 @@ const tierY=(ti,r)=>{const[,y0,,y1,R]=TIER[ti];return lerp(y0,y1,Math.min(1,r/R)
    ${/* a way in: concrete as the boards left it, a sheet 1.25 m wide, one joint across at 1.25, a hole at each tie, no two sheets of one grey; grime along the floor. Under the lintel the light comes from the mouth alone */''}if(vS2.y>.04){float x=vS2.x,h=(vS2.y-.05)*10.;vec2 fw=wS*vec2(1.,10.);if(abs(vNw.y)<.5){vec2 g=vec2(x,h)/1.25+vec2(.35,0.),i=floor(g),f=abs(fract(g)-.5),w=fw/1.25;float jn=max(smoothstep(.494-w.x,.497,f.x)*min(1.,.012/w.x),smoothstep(.494-w.y,.497,f.y)*min(1.,.012/w.y)),t=length((abs(fract(g)-.5)-vec2(.27))*1.25);
     diffuseColor.rgb*=(.90+.20*h21(i+step(0.,vNw.x)*7.))*(1.-.45*jn)*(1.-.5*smoothstep(.016+fw.x,.010,t)*min(1.,.012/fw.x));diffuseColor.rgb*=1.-.22*smoothstep(.45,.75,vn(vec2(x*2.7,h*.35)+vPw.x))*smoothstep(.2,1.4,h);diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,.30,h));}
     diffuseColor.rgb*=.05+.95*exp(-max(x,0.)*(vNw.y<-.5?1.5:1.05));}}`,'roughnessmap_fragment':'float roughnessFactor=mix(stR,.25,uWet*.4);','emissivemap_fragment':'totalEmissiveRadiance+=flood(diffuseColor.rgb,normalize(vNw))*bLamp(vPw);','lights_fragment_end':'#include <lights_fragment_end>\n'+BLIT('vPw'),'aomap_fragment':'if(vS2.y<.5&&vNw.y>.5)reflectedLight.indirectDiffuse*=mix(.72,.45,uMatch);'});m.userData.u={tLet:{value:LT},uSt,uFlood};
+ if(compactStands)m.userData.u.uStandColor={value:new Float32Array(standColors.flat())};
  const me=new THREE.Mesh(new THREE.BufferGeometry(),m);me.receiveShadow=true;BOWL.add(me);BOWL.userData.seats=me;
  if(LITE){me.visible=BOWL.visible=false;/* a few milliseconds a frame while you come near, handed over in pieces of 50,000 corners; at once only for somebody who is suddenly inside */
   let job=null,parts=null;const piece=()=>{if(!P)return;const q=new THREE.Mesh(shape(),m);q.receiveShadow=true;q.layers.mask=me.layers.mask;q.userData.live=1;parts.push(q);BOWL.add(q)},

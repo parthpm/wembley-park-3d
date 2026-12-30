@@ -11,17 +11,18 @@ const read=f=>fs.readFileSync(path.join(R,f),'utf8').replace(/\n+$/,'')+'\n\n';
 let parse=null;try{parse=require('internal/deps/acorn/acorn/dist/acorn').parse}catch{process.stderr.write('stage.cjs: no parser in this node, so no pause points\n')}
 const map=[];
 function pauses(src,no){if(!parse)return src;const ast=parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true,locations:true}),ins=[];map.push(no);
- /* such a function may run again when all is built and there is no deadline any more (SLO.end 1e18): then not even the clock is read. In a loop over a picture that was 80 ms */let late=false;
- const P=n=>`if(${late?'SLO.end<9e15&&':''}SLO.end<performance.now())await breathe(${no*1000+n.loc.start.line});`;
+ // The same guard protects the two parts. When a game has no
+ // active build it doesn't have to read the clock at all.
+ const P=n=>`if(SLO.due())await breathe(${no*1000+n.loc.start.line});`;
  const list=(b,d)=>b.forEach(n=>{if(!/^(Function|Class|Import|Export|Empty)/.test(n.type))ins.push([n.start,P(n)]);into(n,d)});
  // loops: pause between rounds of the outer one only; asking the clock in every inner round would cost more than it saves
  const body=(n,d)=>{if(d>1)return;if(n.type==='BlockStatement'){if(d<2)list(n.body,d)}else{ins.push([n.start,'{'+P(n)]);into(n,d);ins.push([n.end,'}'])}};
  const into=(n,d)=>{if(!n)return;switch(n.type){case'BlockStatement':list(n.body,d);break;case'IfStatement':for(const q of[n.consequent,n.alternate])if(q?.type==='BlockStatement')list(q.body,d);else if(q?.type==='IfStatement')into(q,d);break;case'TryStatement':list(n.block.body,d);break;case'LabeledStatement':into(n.body,d);break;case'ForStatement':case'ForOfStatement':case'ForInStatement':case'WhileStatement':body(n.body,d+1)}};
  // functions marked async in these files pause too, as long as their callers wait for them
- const fns=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(fns);if(/Function/.test(n.type||'')&&n.async&&n.body.type==='BlockStatement'){late=true;list(n.body.body,0);late=false}for(const k in n)if(k!=='loc'&&n[k]&&typeof n[k]==='object')fns(n[k])};fns(ast.body);
+ const fns=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(fns);if(/Function/.test(n.type||'')&&n.async&&n.body.type==='BlockStatement'){list(n.body.body,0)}for(const k in n)if(k!=='loc'&&n[k]&&typeof n[k]==='object')fns(n[k])};fns(ast.body);
  list(ast.body,0);ins.sort((a,b)=>a[0]-b[0]);let o='',at=0;for(const[i,t]of ins){o+=src.slice(at,i)+t;at=i}return o+src.slice(at)}
 // in the first part only functions that ask for it: async, and 'in slices' is the first thing they say
-function slices(src,no){if(!parse||!src.includes("'in slices'"))return src;const ast=parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true,locations:true}),ins=[],P=n=>`if(SLO.end<performance.now())await breathe(${no*1000+n.loc.start.line});`;
+function slices(src,no){if(!parse||!src.includes("'in slices'"))return src;const ast=parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,allowReturnOutsideFunction:true,locations:true}),ins=[],P=n=>`if(SLO.due())await breathe(${no*1000+n.loc.start.line});`;
  const list=(b,d)=>b.forEach(n=>{if(!/^(Function|Class|Empty)/.test(n.type)&&n.directive===undefined)ins.push([n.start,P(n)]);into(n,d)}),into=(n,d)=>{if(n.type==='BlockStatement')list(n.body,d);else if(/^(For|ForOf|ForIn|While)Statement$/.test(n.type)&&d<1){if(n.body.type==='BlockStatement')list(n.body.body,d+1);else{ins.push([n.body.start,'{'+P(n.body)],[n.body.end,'}'])}}};
  const find=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(find);if(/Function/.test(n.type||'')&&n.async&&n.body.type==='BlockStatement'&&n.body.body[0]?.directive==='in slices')list(n.body.body,0);for(const k in n)if(k!=='loc'&&n[k]&&typeof n[k]==='object')find(n[k])};find(ast.body);
  ins.sort((a,b)=>a[0]-b[0]);let o='',at=0;for(const[i,t]of ins){o+=src.slice(at,i)+t;at=i}return o+src.slice(at)}

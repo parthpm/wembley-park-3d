@@ -185,6 +185,28 @@ for(const hz of [30,60,120]){
  assert(Number.isFinite(p.n)&&p.n<218&&p.va===.9);
  console.log(hz,'fps, gap, turn, wrap and mixed routes ok');
 }
+// Responses happen during a turn and do not loop as long as the other person speaks.
+// Two people listening to the same speaker make their own decisions.
+{
+ const nod=Function(crowd.slice(crowd.indexOf('const replyNod='),crowd.indexOf('/* they move there'))+';return replyNod')();
+ const ld={ls:3.9},a={ld,ls:15.6},b={ld,ls:3.2};
+ for(const hz of [30,60,120]){
+  let quiet=0,different=0;
+  for(let turn=21;turn<45;turn++){
+   let first=0,second=0,phase=0;
+   for(let f=0;f<3.7*hz;f++){
+    const t=(turn-ld.ls*5.3)*3.7+f/hz,x=nod(a,t),y=nod(b,t);
+    if(f/hz>=3.7*.72)assert.equal(x,0);
+    if(x>0){assert(phase<=1);phase=1;if(!first)first=f}
+    if(x<0){assert(phase>=1);phase=2}
+    if(y>0&&!second)second=f;
+   }
+   if(!phase)quiet++;else assert.equal(phase,2);
+   if(first&&second&&Math.abs(first-second)/hz>.1)different++;
+  }
+  assert(quiet>=3&&quiet<10&&different>=6);
+ }
+}
 // The child can pass to the other side when the pair go round the bike. Their eyes have to
 // meet there too, and the adult looks down while the child looks up. A bell takes precedence.
 const look=Function('AV','people',`

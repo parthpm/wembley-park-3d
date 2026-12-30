@@ -6,17 +6,58 @@
 const CUT={screen(eye){
   const w=CUT.wall;
   if(!w||!w.parent||!w.visible||!w.material.visible||!w.layers.test(eye.layers))return null;
-  CUT.panels.reset(eye.position);
+  const t=CUT.surface,g=CUT.ridges;
+  // The scrolling floor cache can change after the view is chosen.
+  // Only use the full ground sheet when it stays in the same pass.
+  const land=g&&!FLOOR.on&&t?.parent&&t.visible&&t.layers.test(eye.layers)&&t.material.visible&&t.material.depthWrite&&t.material.userData.k==='pave';
+  if(land&&!g.masked&&t.material.userData.u?.uHole.value){
+   g.opening(HOLES);
+   g.masked=true
+  }
+  CUT.panels.reset(eye.position,land?g:null,CUT.far);
   return CUT.panels
  },L:[],now:null,off:Q.has('nocut'),was:new WeakMap(),PAD:.6,far:1/* over 1: the coarser versions begin nearer */};
 {const gl=renderer.getContext(),X=!Q.has('single')&&renderer.extensions.get('WEBGL_multi_draw'),dA=gl.drawArrays,dE=gl.drawElements,M=new THREE.Matrix4(),F=new Float64Array(24),abs=new Float64Array(24),none=THREE.Object3D.prototype,
- // balls round runs of 32 to 512 triangles; a run ends where the shape jumps to another place
- runs=g=>{const P=g.attributes.position,A=P.array,s=P.itemSize,I=g.index?g.index.array:null,n=I?I.length:P.count,B=96,out=[],box=[];let st=0,a=1e9,b=1e9,c=1e9,d=-1e9,e=-1e9,f=-1e9;
-  const end=at=>{out.push(st,at-st,(a+d)/2,(b+e)/2,(c+f)/2,Math.hypot(d-a,e-b,f-c)/2);box.push((d-a)*.5,(e-b)*.5,(f-c)*.5)};
-  for(let i=0;i<n;i+=B){let p=1e9,q=1e9,r=1e9,u=-1e9,v=-1e9,w=-1e9;const z=Math.min(n,i+B);for(let j=i;j<z;j++){const k=(I?I[j]:j)*s,x=A[k],y=A[k+1],o=A[k+2];if(x<p)p=x;if(x>u)u=x;if(y<q)q=y;if(y>v)v=y;if(o<r)r=o;if(o>w)w=o}
-   if(i>st){const D=Math.hypot(Math.max(d,u)-Math.min(a,p),Math.max(e,v)-Math.min(b,q),Math.max(f,w)-Math.min(c,r));if(i-st>=1536||D>36&&D>1.25*Math.max(Math.hypot(d-a,e-b,f-c),Math.hypot(u-p,v-q,w-r))){end(i);st=i;a=p;b=q;c=r;d=u;e=v;f=w;continue}}
-   a=Math.min(a,p);b=Math.min(b,q);c=Math.min(c,r);d=Math.max(d,u);e=Math.max(e,v);f=Math.max(f,w)}
-  end(n);const m=out.length/6,R={m,n,box:new Float32Array(box),st:new Int32Array(m+1),s:new Float32Array(m*4)};for(let i=0;i<m;i++){R.st[i]=out[i*6];for(let k=0;k<4;k++)R.s[i*4+k]=out[i*6+2+k]}R.st[m]=n;return R},
+ // Keep pairs of triangles together, or a complete house when the
+ // survey supplies its seed. End a run where the enclosing box grows
+ // abruptly. For a terrain sheet, use the actual tile boundaries.
+ runs=g=>{
+  const P=g.attributes.position,A=P.array,s=P.itemSize,I=g.index?.array,n=I?I.length:P.count;
+  const sheet=g.userData.sheet,seed=I&&g.attributes.aK?.array;
+  const out=[],box=[];
+  let st=0,a=1e9,b=1e9,c=1e9,d=-1e9,e=-1e9,f=-1e9;
+  const end=at=>{
+   out.push(st,at-st,(a+d)*.5,(b+e)*.5,(c+f)*.5,Math.sqrt((d-a)**2+(e-b)**2+(f-c)**2)*.5);
+   box.push((d-a)*.5,(e-b)*.5,(f-c)*.5)
+  };
+  for(let i=0,t=0;i<n;){
+   let z=Math.min(n,i+6);
+   if(sheet)z=sheet[++t];
+   else if(seed){
+    const k=seed[2*I[i]+1];
+    z=i+3;
+    while(z<n&&z<i+96&&seed[2*I[z]+1]===k)z+=3
+   }
+   let p=1e9,q=1e9,r=1e9,u=-1e9,v=-1e9,w=-1e9;
+   for(let j=i;j<z;j++){
+    const k=(I?I[j]:j)*s,x=A[k],y=A[k+1],o=A[k+2];
+    if(x<p)p=x;if(x>u)u=x;if(y<q)q=y;if(y>v)v=y;if(o<r)r=o;if(o>w)w=o
+   }
+   if(i>st){
+    const D=(Math.max(d,u)-Math.min(a,p))**2+(Math.max(e,v)-Math.min(b,q))**2+(Math.max(f,w)-Math.min(c,r))**2;
+    if(sheet||i-st>=384||D>14*14&&D>1.35*Math.max((d-a)**2+(e-b)**2+(f-c)**2,(u-p)**2+(v-q)**2+(w-r)**2)){
+     end(i);st=i;a=p;b=q;c=r;d=u;e=v;f=w;i=z;continue
+    }
+   }
+   a=Math.min(a,p);b=Math.min(b,q);c=Math.min(c,r);d=Math.max(d,u);e=Math.max(e,v);f=Math.max(f,w);i=z
+  }
+  end(n);
+  const m=out.length/6,R={m,n,box:new Float32Array(box),st:new Int32Array(m+1),s:new Float32Array(m*4),gap:sheet?0:seed?72:42};
+  for(let i=0;i<m;i++){R.st[i]=out[i*6];for(let k=0;k<4;k++)R.s[i*4+k]=out[i*6+2+k]}
+  R.st[m]=n;
+  g.userData.sheet=null;
+  return R
+ },
  // Thin roofs and strips of ground can occupy a tiny part of the
  // enclosing sphere. Project the three half extents on each plane.
  // These bounds are still local to the mesh, as are the planes.
@@ -35,13 +76,16 @@ const CUT={screen(eye){
     if(reject(x,y,z,u,v,w)||sky&&sky.hidden(x+hx,y+hy,z+hz,u,v,w)||hd&&OCC.hid(x+hx,y+hy,z+hz,-r)||panels&&panels.hidden(x+hx,y+hy,z+hz,u,v,w))continue;
     const d=(Math.sqrt((x-X)*(x-X)+(y-Y)*(y-Y)+(z-Z)*(z-Z))-s[j+3])*kd;let l=0;while(l<K-1&&d>V[l])l++;const q=(i*K+l)*2,a=L[q],c=L[q+1];if(!c)continue;if(n&&S[n-1]+N[n-1]===a)N[n-1]+=c;else{S[n]=a;N[n++]=c}}
    R.k=n;CUT.now=R;return}
+  const slope=o.userData.subgrade&&panels&&!Q.has('drawburied')&&panels.below(cam);
+  const eye=cam.position;
   const gap=R.gap??288;let n=0,to=-1e9;for(let i=0,j=0;i<R.m;i++,j+=4){const x=s[j],y=s[j+1],z=s[j+2],r=-s[j+3]-pad;
    const u=B[i*3]+pad,v=B[i*3+1]+pad,w=B[i*3+2]+pad;
+    if(slope&&y+hy+v< -28&&Math.max(Math.abs(x+hx-eye.x)+u,Math.abs(z+hz-eye.z)+w)<(eye.y-y-hy-v)*slope)continue;
     if(reject(x,y,z,u,v,w)||sky&&sky.hidden(x+hx,y+hy,z+hz,u,v,w)||hd&&OCC.hid(x+hx,y+hy,z+hz,-r)||panels&&panels.hidden(x+hx,y+hy,z+hz,u,v,w))continue;
    const a=R.st[i],b=R.st[i+1];/* a short gap costs less than another order */if(a-to<=gap)N[n-1]+=b-to;else{S[n]=a;N[n++]=b-a}to=b}
   R.k=n;CUT.now=R};
  CUT.take=o=>{if(CUT.off||!o.isMesh||o.userData.cut!==undefined||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh)return;const g=o.geometry,P=g?.attributes.position,m=o.material;if(!P)return;const W=g.userData.lod,n=W?g.drawRange.count:g.index?g.index.count:P.count;
-  if(n<9000||Array.isArray(m)||m.transparent||o.userData.live||o.frustumCulled===false||g.isInstancedBufferGeometry||P.isInterleavedBufferAttribute||P.usage!==THREE.StaticDrawUsage||g.morphAttributes.position||g.drawRange.start||g.drawRange.count<n||o.onBeforeRender!==none.onBeforeRender||o.onBeforeShadow!==none.onBeforeShadow)return;
+  if(n<(o.userData.x==='far'?1800:9000)||Array.isArray(m)||m.transparent||o.userData.live||o.frustumCulled===false||g.isInstancedBufferGeometry||P.isInterleavedBufferAttribute||P.usage!==THREE.StaticDrawUsage||g.morphAttributes.position||g.drawRange.start||g.drawRange.count<n||o.onBeforeRender!==none.onBeforeRender||o.onBeforeShadow!==none.onBeforeShadow)return;
   let R=CUT.was.get(g);if(!R&&W){const m=W.T.length,K=W.at.length+1;R={m,n,box:new Float32Array(m*3),lv:new Int32Array(m*K*2),at:W.at,s:new Float32Array(m*4)};W.T.forEach((t,i)=>{R.s.set(t.b,i*4);R.box.set(t.size,i*3);t.r.forEach((r,l)=>R.lv.set(r,(i*K+l)*2))});CUT.was.set(g,R);g.userData.lod=1}if(!R){if(!P.array?.length||g.index&&!g.index.array.length)return;R=runs(g);CUT.was.set(g,R)}if(R.m<4)return;
   const q=o.userData.cut={...R,S:new Int32Array(R.m),N:new Int32Array(R.m),O:new Int32Array(R.m),k:0};CUT.L.push(o);
   o.onBeforeRender=function(r,s,c){see(this,c)};o.onBeforeShadow=function(r,b,c,l){see(this,l)};o.onAfterRender=o.onAfterShadow=()=>{CUT.now=null}};

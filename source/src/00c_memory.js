@@ -1,13 +1,61 @@
 /* ---------- memory: once a shape or a picture is on the graphics card, the copy in ordinary memory goes ----------
    three.js keeps both for ever. For this town that is over two gigabytes nobody reads again, and Safari closes a page that large.
    Kept: anything instanced or marked dynamic, anything small, textures flagged userData.live, and everything with ?keep (scene export). */
-/* a large table in which wide areas are all the same (far from any road, plain grass), cut into squares of 16 by 16; equal squares of one value are kept once. at(i,j) gives the place in .d, the answers are the same to the last bit */
-const thinAt=(I,tw,c)=>(i,j)=>(I[(j>>4)*tw+(i>>4)]<<8|(j&15)<<4|i&15)*c;/* made out here: a function made inside thin would hold on to the large table as well */
-const thinGo=function*(A,w,h,c=1){const V=c===4?new Uint32Array(A.buffer,A.byteOffset,w*h):A,tw=w+15>>4,th=h+15>>4,I=new Uint16Array(tw*th),one=new Map(),K=[];
- for(let t=0,b=0;b<th;b++,yield)for(let a=0;a<tw;a++,t++){const x1=Math.min(w,a*16+16),y1=Math.min(h,b*16+16),v=V[b*16*w+a*16];let same=true;for(let y=b*16;y<y1&&same;y++)for(let k=y*w+a*16,e=y*w+x1;k<e;k++)if(V[k]!==v){same=false;break}
-  let n=same?one.get(v):undefined;if(n===undefined){n=K.length;K.push(t);if(same)one.set(v,n)}I[t]=n}
- const D=new V.constructor(K.length*256);for(let n=0;n<K.length;n++){if(n%256===255)yield;const t=K[n],a=t%tw*16,b=(t/tw|0)*16,W=Math.min(16,w-a),H=Math.min(16,h-b);if(W<16||H<16)D.fill(V[b*w+a],n*256,n*256+256);for(let y=0;y<H;y++)D.set(V.subarray((b+y)*w+a,(b+y)*w+a+W),n*256+y*16)}
- return{d:c===4?new Uint8Array(D.buffer):D,at:thinAt(I,tw,c)}},thin=(...a)=>{const g=thinGo(...a);for(;;){const r=g.next();if(r.done)return r.value}};
+/* Road heights repeat in square patches. The colour sheets have long
+   runs separated by fine antialiased edges. A small directory points
+   to the changes in each group of 256 pixels. Queries need only a few
+   comparisons. Keep lookup closures separate to release the flat arrays. */
+const thinAt=(I,tw)=>(i,j)=>I[(j>>4)*tw+(i>>4)]<<8|(j&15)<<4|i&15,
+ runAt=(R,X,w)=>(i,j)=>{
+  const p=j*w+i,t=p>>>8,x=p&255;
+  let a=R[t],b=R[t+1];
+  while(a+1<b){const m=a+b>>>1;if(X[m]<=x)a=m;else b=m}
+  return a*4
+ },flatAt=w=>(i,j)=>(j*w+i)*4;
+const thinRuns=function*(A,w,h){
+ const N=w*h,V=new Uint32Array(A.buffer,A.byteOffset,N),
+  R=new Uint32Array(Math.ceil(N/256)+1);
+ let n=0;
+ for(let i=0;i<N;i+=256){
+  if((i&131071)===0)yield;
+  R[i>>>8]=n++;
+  const e=Math.min(i+256,N);
+  for(let j=i+1;j<e;j++)if(V[j]!==V[j-1])n++
+ }
+ R[R.length-1]=n;
+ if(n*5+R.byteLength>=V.byteLength)return {d:A,at:flatAt(w)};
+ const X=new Uint8Array(n),D=new Uint32Array(n);
+ for(let i=0;i<N;i+=256){
+  if((i&131071)===0)yield;
+  const e=Math.min(i+256,N);let o=R[i>>>8];
+  D[o++]=V[i];
+  for(let j=i+1;j<e;j++)if(V[j]!==V[j-1]){X[o]=j-i;D[o++]=V[j]}
+ }
+ return {d:new Uint8Array(D.buffer),at:runAt(R,X,w)}
+};
+const thinGo=function*(A,w,h,c=1){
+ if(c===4)return yield*thinRuns(A,w,h);
+ const V=A,side=16,area=side*side,tw=Math.ceil(w/side),th=Math.ceil(h/side),
+  I=tw*th>65536?new Uint32Array(tw*th):new Uint16Array(tw*th),one=new Map(),K=[];
+ for(let t=0,b=0;b<h;b+=side,yield)for(let a=0;a<w;a+=side,t++){
+  const x1=Math.min(w,a+side),y1=Math.min(h,b+side),v=V[b*w+a];let same=true;
+  for(let y=b;y<y1&&same;y++)for(let k=y*w+a,e=y*w+x1;k<e;k++)if(V[k]!==v){same=false;break}
+  let n=same?one.get(v):undefined;
+  if(n===undefined){n=K.length;K.push(t);if(same)one.set(v,n)}
+  I[t]=n
+ }
+ const D=new V.constructor(K.length*area);
+ for(let n=0;n<K.length;n++){
+  if(n%256===255)yield;
+  const t=K[n],a=t%tw*side,b=(t/tw|0)*side,W=Math.min(side,w-a),H=Math.min(side,h-b);
+  if(W<side||H<side)D.fill(V[b*w+a],n*area,n*area+area);
+  for(let y=0;y<H;y++){
+   const i=(b+y)*w+a,j=n*area+y*side;
+   for(let k=0;k<W;k++)D[j+k]=V[i+k]
+  }
+ }
+ return {d:D,at:thinAt(I,tw)}
+},thin=(...a)=>{const g=thinGo(...a);for(;;){const r=g.next();if(r.done)return r.value}};
 /* the numbers of a finished array go back at once. Safari clears old things away only every few seconds, and by then a few hundred MB have come together; moved into a buffer of length nothing they are free the same moment. Only for arrays nobody else reads */
 const gone=o=>{const b=o.buffer;if(b.transfer&&o.byteLength===b.byteLength)b.transfer(0)};
 /* A list that is written anew for every picture often comes out as it was: cars that stand, trees as you ride past, the colours of both. Sent all the same, that was 20 MB a second, and a phone gets warm from it.
@@ -18,11 +66,17 @@ const sendNew=(a,n)=>{const s=a.array,m=a._sn||0;let w=a._sw;if(n>s.length)n=s.l
  const e=n<m?n:m;let i=0,j=n;while(i<e&&s[i]===w[i])i++;if(i===n){a._h=0;return}if(n<=m)while(s[j-1]===w[j-1])j--;if(j-i>400)w.set(s.subarray(i,j),i);else for(let k=i;k<j;k++)w[k]=s[k];if(n>m)a._sn=n;
  if(m)if(j-i>n*.8){if((a._h=(a._h|0)+1)>3)a._k=16}else a._h=0;sendPart(a,i,j)},
  sendPart=(a,i,j)=>{const R=a.updateRanges;for(let k=0;k<R.length;k++){const r=R[k];if(r.start<i)i=r.start;if(r.start+r.count>j)j=r.start+r.count}a.clearUpdateRanges();a.addUpdateRange(i,j-i);a.needsUpdate=true};
-const LEAN={on:false,keep:Q.has('keep'),mb:0,up:new Set(),q:[]};
-const leanAttr=a=>{if(a.isInstancedBufferAttribute||a.usage!==THREE.StaticDrawUsage||a.live||!a.array||a.array.byteLength<24000)return;LEAN.mb+=a.array.byteLength/1e6;const o=a.array;a.array=new o.constructor(0);gone(o)};
+const LEAN={sealed:new WeakSet(),on:false,keep:Q.has('keep'),mb:0,up:new Set(),q:[]};
+const leanAttr=a=>{if(a.isInstancedBufferAttribute||a.usage!==THREE.StaticDrawUsage||a.live||!a.array||a.array.byteLength<24000)return;LEAN.mb+=a.array.byteLength/1e6;const o=a.array;a.array=new o.constructor(0);
+ // Most views still share storage. Only detach a shorter one when the
+ // owner of the complete allocation marked that same buffer as sealed.
+ if(LEAN.sealed.delete(o)){
+  if(o.buffer.transfer)o.buffer.transfer(0)
+ }else gone(o)
+};
 THREE.BufferAttribute.prototype.onUploadCallback=function(){if(LEAN.keep||this.usage!==THREE.StaticDrawUsage||this.isInstancedBufferAttribute)return;/* what changes in every picture stays in memory anyway: some 200 of these a picture */if(LEAN.on)queueMicrotask(()=>leanAttr(this));else LEAN.up.add(this)};
 const leanTex=t=>{const i=t&&t.isTexture&&!t.isRenderTargetTexture&&!t.userData?.live&&t.image;if(!i||!i.width||i.width*i.height*(i.depth||1)<7e5||!i.data&&!i.nodeType&&!i.close/* emptied already: only its size is left */||renderer.properties.get(t).__version!==t.version)return;
- const o={width:i.width,height:i.height,depth:i.depth||1};LEAN.mb+=i.width*i.height*(i.depth||1)*4/1e6;if(i.tagName==='CANVAS'){if(i===cBig&&!AIR.i&&!_mi){/* the little map is drawn from it if the picture from the air never comes: until that is known it stays */if(!AIR.no)return;mapImg()}i.width=i.height=0}t.source.data=i.data?{...o,data:null}:o;window.SQZ?.(t)/* nobody else has this picture now: whoever can hold it smaller on the card may do so */};
+ const o={width:i.width,height:i.height,depth:i.depth||1};LEAN.mb+=i.width*i.height*(i.depth||1)*4/1e6;if(i.tagName==='CANVAS'){if(i===cBig&&!AIR.s&&!_mi){/* the little map is drawn from it if the picture from the air never comes: until that is known it stays */if(!AIR.no)return;mapImg()}i.width=i.height=0}t.source.data=i.data?{...o,data:null}:o;window.SQZ?.(t)/* nobody else has this picture now: whoever can hold it smaller on the card may do so */};
 /* Every large picture the card has taken, by name. Looking through what stands in the town does not find them all: a phone's ground is drawn from a store, so its two painted sheets hang on no shape and stayed for good */
 LEAN.tx=[];if(typeof WeakRef!=='undefined')Object.defineProperty(THREE.Texture.prototype,'onUpdate',{configurable:true,get(){const f=this._ou;return t=>{const i=t.image;if(!t._lt&&i&&i.width*i.height*(i.depth||1)>=7e5){t._lt=1;LEAN.tx.push(new WeakRef(t)/* by name only: whoever is done with a picture must be able to forget it */)}f?.(t)}},set(f){this._ou=f}});
 const leanRest=()=>{LEAN.tx=LEAN.tx.filter(r=>{const t=r.deref();if(!t)return false;leanTex(t);const i=t.image;return!!i&&!!(i.data||i.nodeType||i.close)})};
@@ -38,15 +92,32 @@ const leanNew=()=>{const Q_=LEAN.q,t=performance.now();if(LEAN.keep||!LEAN.on)re
    a few KB each, left 80 MB behind. So the new part goes into a small buffer of its own, and the card itself carries it over in its turn. three.js hands over the whole array and says which part is new */
 const partSend=r=>{const gl=r.getContext(),sub=gl.bufferSubData,EL=gl.ELEMENT_ARRAY_BUFFER,RD=gl.COPY_READ_BUFFER;
  gl.bufferSubData=function(to,at,d,from,n){const z=n*d?.BYTES_PER_ELEMENT;if(!(z>0)||d.byteLength<25e4||z*2>d.byteLength)return n===undefined?sub.call(gl,to,at,d):sub.call(gl,to,at,d,from,n);
-  const s=gl.createBuffer(),b=to===EL?gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING):null;/* a list of corners may only be copied from another such list */if(b)gl.bindBuffer(EL,s);gl.bindBuffer(RD,s);gl.bufferData(RD,d,gl.STREAM_DRAW,from,n);if(b)gl.bindBuffer(EL,b);
+  const s=gl.createBuffer(),b=to===EL?uploadBuffer(true):null;/* a list of corners may only be copied from another such list */if(b)gl.bindBuffer(EL,s);gl.bindBuffer(RD,s);gl.bufferData(RD,d,gl.STREAM_DRAW,from,n);if(b)gl.bindBuffer(EL,b);
   gl.copyBufferSubData(RD,to,0,at,z);gl.bindBuffer(RD,null);gl.deleteBuffer(s)};
  /* the sheet that sorts what is nearer to the sun while a shadow picture is drawn: two bytes a point, not four. They tell 3 cm apart, and a shadow leaves 7 cm of room anyway */
  const rb=gl.renderbufferStorage;gl.renderbufferStorage=(t,f,w,h)=>rb.call(gl,t,f===gl.DEPTH_COMPONENT24?gl.DEPTH_COMPONENT16:f,w,h);
  /* a picture to be drawn into, ordered the plain way: Safari sets a third more aside for smaller copies of it, unless it is told that there will be none. If they come after all, the door is opened again */
  const im=gl.texImage2D,mip=gl.generateMipmap,D2=gl.TEXTURE_2D,TOP=gl.TEXTURE_MAX_LEVEL;gl.texImage2D=function(...a){if(a[0]===D2&&a.length>8&&(a[1]||a[3]*a[4]>2e5))gl.texParameteri(D2,TOP,a[1]?1000:0);return im.apply(gl,a)};gl.generateMipmap=t=>{if(t===D2)gl.texParameteri(D2,TOP,1000);mip.call(gl,t)}};
+/* Three r170 generates a full mip chain even for source.dataReady=false.
+   These 2D and array textures are filled in strips, then filtered once
+   after the final strip. Keep the normal allocation and cache key. Only
+   skip the empty filter, before any onUpdate callback can start another
+   upload. A failed or cancelled upload leaves the original method in place. */
+const skipEmptyMips=r=>{
+ const init=r.initTexture,gl=r.getContext();
+ r.initTexture=function(t){
+  if(!t?.generateMipmaps||t.source?.dataReady!==false||t.isCubeTexture||t.isData3DTexture)return init.call(this,t);
+  const target=t.isDataArrayTexture?gl.TEXTURE_2D_ARRAY:gl.TEXTURE_2D,mip=gl.generateMipmap;
+  gl.generateMipmap=function(k){
+   if(k!==target)return mip.call(gl,k);
+   gl.generateMipmap=mip
+  };
+  try{return init.call(this,t)}finally{gl.generateMipmap=mip}
+ }
+};
 /* Phones: a picture larger than the screen can show goes to the card smaller. three.js reads the picture and right after it the card's size limit
    (uploadTexture), so the limit can be answered per picture. userData.cap: share of each side to keep; without it, half of anything over 0.9 million pixels. */
-const capPics=r=>{if(!LITE)return;partSend(r);const C=r.capabilities,max=C.maxTextureSize,P=THREE.Texture.prototype,D=Object.getOwnPropertyDescriptor(P,'image');let last=null;
+const capPics=r=>{skipEmptyMips(r);if(!LITE)return;partSend(r);const C=r.capabilities,max=C.maxTextureSize,P=THREE.Texture.prototype,D=Object.getOwnPropertyDescriptor(P,'image');let last=null;
  Object.defineProperty(P,'image',{configurable:true,get(){last=this;return this.source.data},set:D.set});
  Object.defineProperty(C,'maxTextureSize',{configurable:true,get(){const t=last,i=t&&t.source.data;last=null;if(!i||i.data||!(i.width>0)||t.isRenderTargetTexture||t.isCubeTexture)return max;const k=t.userData.cap||(t.generateMipmaps&&i.width*i.height>9e5?.5:1);return k<1?Math.min(max,Math.round(Math.max(i.width,i.height)*k)):max}});
  const w=console.warn;console.warn=(...a)=>/^THREE.WebGLRenderer: Texture has been resized/.test(a[0])||w.apply(console,a)};

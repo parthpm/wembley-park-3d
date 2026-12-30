@@ -73,7 +73,41 @@ function skipCompression(){
  if(!SOFTWARE||FAILS>0||LITE>1)return false;
  try{return navigator.deviceMemory>=8}catch{return false}
 }
-const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContext(),Z=squeezer(gl);if(!Z)return null;const I={q:[],on:null,mb:0,saved:0,n:0,back:0,left:0,log:[]},bind=gl.bindTexture,del=gl.deleteTexture,T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY;
+/* The renderer can leave one picture in several texture units. Follow
+   both kinds of binding so a swap visits GL only for units that change.
+   Bindings from before this hook are read once, on demand. Raw binds
+   inside the compressor and deletes must update the same list. */
+function squeezeBindings(gl){
+ const T=gl.TEXTURE0,T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY,
+  n=gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS),
+  flat=new Array(n),layers=new Array(n),list=k=>k===TA?layers:flat,
+  select=gl.activeTexture,raw=gl.bindTexture,remove=gl.deleteTexture;
+ let u=gl.getParameter(gl.ACTIVE_TEXTURE)-T;
+ gl.activeTexture=k=>{select.call(gl,k);if(k>=T&&k<T+n)u=k-T};
+ const bind=(k,t)=>{
+  raw.call(gl,k,t);
+  if(k===T2||k===TA)list(k)[u]=t
+ },del=t=>{
+  remove.call(gl,t);
+  if(t)for(let i=0;i<n;i++){
+   if(flat[i]===t)flat[i]=null;
+   if(layers[i]===t)layers[i]=null
+  }
+ },cur=k=>{
+  const a=list(k);
+  if(a[u]===undefined)a[u]=gl.getParameter(k===TA?gl.TEXTURE_BINDING_2D_ARRAY:gl.TEXTURE_BINDING_2D);
+  return a[u]
+ },swap=(k,old,next)=>{
+  const a=list(k);
+  for(let i=0;i<n;i++){
+   if(a[i]===undefined){gl.activeTexture(T+i);cur(k)}
+   if(a[i]===old){if(u!==i)gl.activeTexture(T+i);bind(k,next)}
+  }
+  if(u!==0)gl.activeTexture(T)
+ };
+ return {bind,del,cur,swap,active:()=>T+u}
+}
+const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContext(),Z=squeezer(gl);if(!Z)return null;const I={q:[],on:null,mb:0,saved:0,n:0,back:0,left:0,log:[]},{bind,del,cur,swap,active}=squeezeBindings(gl),T2=gl.TEXTURE_2D,TA=gl.TEXTURE_2D_ARRAY;
  /* the page holds the old handle, the card is given the new picture */
  gl.bindTexture=(k,t)=>bind.call(gl,k,t&&t._sq||t);gl.deleteTexture=t=>{ALL.delete(t);const w=t&&W.get(t);if(w)w.gone=true;if(t&&t._sq){del.call(gl,t._sq);t._sq=null;return}del.call(gl,t)};
  const EN=[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.STENCIL_TEST,gl.SCISSOR_TEST,gl.POLYGON_OFFSET_FILL,gl.SAMPLE_ALPHA_TO_COVERAGE];
@@ -81,17 +115,15 @@ const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContex
  const PV=new WeakMap(),VP=[...gl.getParameter(gl.VIEWPORT)],vp=gl.viewport;gl.viewport=(x,y,w,h)=>{VP[0]=x;VP[1]=y;VP[2]=w;VP[3]=h;vp.call(gl,x,y,w,h)};const CM=[...gl.getParameter(gl.COLOR_WRITEMASK)],cm=gl.colorMask;gl.colorMask=(a,b,c,d)=>{CM[0]=a;CM[1]=b;CM[2]=c;CM[3]=d;cm.call(gl,a,b,c,d)};
  for(const n of['texParameteri','texParameterf']){const f=gl[n];gl[n]=(k,p,v)=>{if(k===T2||k===TA){const t=cur(k);if(t){let m=PV.get(t);if(!m)PV.set(t,m=new Map());m.set(p,[f,v])}}f.call(gl,k,p,v)}}
  /* whatever is set on the card is as it was afterwards: three.js remembers what it has set and does not ask */
- const kept=f=>{const g=p=>gl.getParameter(p),a=g(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE0);const s=[g(gl.TEXTURE_BINDING_2D),g(gl.TEXTURE_BINDING_2D_ARRAY),g(gl.CURRENT_PROGRAM),g(gl.VERTEX_ARRAY_BINDING),g(gl.DRAW_FRAMEBUFFER_BINDING),g(gl.READ_FRAMEBUFFER_BINDING),g(gl.PIXEL_PACK_BUFFER_BINDING),g(gl.PIXEL_UNPACK_BUFFER_BINDING),VP.slice(),CM.slice()],e=EN.map(k=>gl.isEnabled(k));let sm=null;if(gl.bindSampler){sm=g(gl.SAMPLER_BINDING);if(sm)gl.bindSampler(0,null)}
+ const kept=f=>{const g=p=>gl.getParameter(p),a=active();gl.activeTexture(gl.TEXTURE0);const s=[cur(T2),cur(TA),g(gl.CURRENT_PROGRAM),g(gl.VERTEX_ARRAY_BINDING),g(gl.DRAW_FRAMEBUFFER_BINDING),g(gl.READ_FRAMEBUFFER_BINDING),g(gl.PIXEL_PACK_BUFFER_BINDING),g(gl.PIXEL_UNPACK_BUFFER_BINDING),VP.slice(),CM.slice()],e=EN.map(k=>gl.isEnabled(k));let sm=null;if(gl.bindSampler){sm=g(gl.SAMPLER_BINDING);if(sm)gl.bindSampler(0,null)}
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);
   try{return f()}finally{gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,s[4]);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,s[5]);gl.useProgram(s[2]);gl.bindVertexArray(s[3]);bind.call(gl,T2,s[0]&&s[0]._sq||s[0]);bind.call(gl,TA,s[1]&&s[1]._sq||s[1]);if(sm)gl.bindSampler(0,sm);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,s[6]);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,s[7]);vp.call(gl,...s[8]);gl.colorMask(...s[9]);EN.forEach((k,i)=>e[i]?gl.enable(k):gl.disable(k));gl.activeTexture(a)}};
- /* the new picture into every slot the old one sits in: the card empties those when the old one goes, and three.js, which believes it is still there, would not bind it again */
- const NU=gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS),swap=(k,o,n)=>{for(let u=0;u<NU;u++){gl.activeTexture(gl.TEXTURE0+u);if(cur(k)===o)bind.call(gl,k,n)}gl.activeTexture(gl.TEXTURE0)};
  /* what each picture was made as: written down when it is made, the card does not tell. at: when it was last painted on */
- const W=new WeakMap(),ALL=new Set(),note=(t,i)=>{W.set(t,i);if(i.f===gl.RGBA8||i.f===gl.SRGB8_ALPHA8)ALL.add(t)},cur=k=>gl.getParameter(k===TA?gl.TEXTURE_BINDING_2D_ARRAY:gl.TEXTURE_BINDING_2D),s2=gl.texStorage2D,s3=gl.texStorage3D;
+ const W=new WeakMap(),ALL=new Set(),note=(t,i)=>{W.set(t,i);if(i.f===gl.RGBA8||i.f===gl.SRGB8_ALPHA8)ALL.add(t)},s2=gl.texStorage2D,s3=gl.texStorage3D;
  gl.texStorage2D=(k,l,f,w,h)=>{s2.call(gl,k,l,f,w,h);if(k===T2&&w*h>=65536){const t=cur(k);if(t)note(t,{k,l:Math.floor(l)/* three.js asks for 10.06 of them */,f,w,h,d:1,at:performance.now()})}};gl.texStorage3D=(k,l,f,w,h,d)=>{s3.call(gl,k,l,f,w,h,d);if(k===TA&&w*h*d>=65536){const t=cur(k);if(t)note(t,{k,l:Math.floor(l),f,w,h,d,at:performance.now()})}};
  /* The scanned surfaces (01_renderer.js) are made before anything here listens, so nobody had written them down and they alone stayed at four bytes a point: 84 MB. Written down now, with the settings they have already.
     Not on phones: there one layer is a table of noise that is read as numbers */
- if(!PHONE){const v=U.tA.value,t=renderer.properties.get(v).__webglTexture,i=v.image;if(t){const b=gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY),m=new Map(),X=renderer.extensions.get('EXT_texture_filter_anisotropic');bind.call(gl,TA,t);
+ if(!PHONE){const v=U.tA.value,t=renderer.properties.get(v).__webglTexture,i=v.image;if(t){const b=cur(TA),m=new Map(),X=renderer.extensions.get('EXT_texture_filter_anisotropic');bind.call(gl,TA,t);
   for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])m.set(p,[gl.texParameteri,gl.getTexParameter(TA,p)]);for(const p of[gl.TEXTURE_MIN_LOD,...(X?[X.TEXTURE_MAX_ANISOTROPY_EXT]:[])])m.set(p,[gl.texParameterf,gl.getTexParameter(TA,p)]);
   PV.set(t,m);note(t,{k:TA,slow:true/* its sharper layers come later and are painted over these (tex2.js) */,l:Math.floor(Math.log2(i.width))+1,f:gl.RGBA8,w:i.width,h:i.height,d:i.depth,at:performance.now()});bind.call(gl,TA,b)}}
  /* somebody paints on it again after all: it is unpacked first, with all its sizes and layers, and stays so */
@@ -107,12 +139,18 @@ const SQUEEZE=(()=>{if(skipCompression())return null;const gl=renderer.getContex
  const f2=gl.framebufferTexture2D,fL=gl.framebufferTextureLayer;gl.framebufferTexture2D=(a,b,c,t,l)=>{if(t)ALL.delete(t);f2.call(gl,a,b,c,t,l)};gl.framebufferTextureLayer=(a,b,t,l,z)=>{if(t)ALL.delete(t);fL.call(gl,a,b,t,l,z)};
  /* and every other picture nobody has painted on for a while, twice a second one look. Behind the opening picture and just after it a while is short: the town is made in one go there, and what is painted, is painted. Twelve seconds
     were right as long as one rode through a town still being made; they left 900 MB lying at full size when the ride began */
- let scan=0;const fresh=()=>HOLD.on||!window.RIDE||performance.now()-window.RIDE<12e3,look=()=>{const t=performance.now();if(t-scan<(HOLD.on?150:500))return;scan=t;const idle=fresh()?1200:12e3;for(const h of ALL){const i=W.get(h);if(i.ask||i.no||t-i.at<(i.slow?12e3:idle))continue;i.ask=true;ALL.delete(h);I.q.push({h,i})}};
+ let scan=0;const fresh=()=>HOLD.on||!window.RIDE||performance.now()-window.RIDE<12e3,look=()=>{const t=performance.now();if(t-scan<(HOLD.on?150:500))return;scan=t;const idle=fresh()?1200:12e3;for(const h of ALL){const i=W.get(h);if(i.ask||i.no||i.filling||t-i.at<(i.slow?12e3:idle))continue;i.ask=true;ALL.delete(h);I.q.push({h,i})}};
  /* wanted: this texture of three.js will not be painted on again */
- const ask=t=>{const h=renderer.properties.get(t).__webglTexture,i=h&&W.get(h);if(!i||i.ask||h._sq||t.isRenderTargetTexture||t.type!==THREE.UnsignedByteType||t.format!==THREE.RGBAFormat)return;i.ask=true;I.q.push({h,i})};
+ const ask=t=>{const h=renderer.properties.get(t).__webglTexture,i=h&&W.get(h);if(!i||i.ask||i.filling||h._sq||t.isRenderTargetTexture||t.type!==THREE.UnsignedByteType||t.format!==THREE.RGBAFormat)return;i.ask=true;I.q.push({h,i})};
  const start=j=>{const{h,i}=j,srgb=i.f===gl.SRGB8_ALPHA8,A=i.k===TA;if(i.f!==gl.RGBA8&&!srgb){I.left++;return false}
    const F=Z.form(i.w,i.h);if(F===null){I.left++;I.log.push('left '+i.w+'x'+i.h+'x'+i.d);return false}
    j.a=F;j.srgb=srgb;j.A=A;j.p=Z.prog(A,j.a);j.L=j.z=j.y=0;return true};
+ // A layer upload may span a long frame while the player is loading.
+ // The complete chain only exists after the last filter pass.
+ I.filling=(t,on)=>{
+  const h=renderer.properties.get(t).__webglTexture,i=h&&W.get(h);
+  if(i)i.filling=on
+ };
  I.ask=ask;
  /* The first drawing with a program takes 30 to 50 ms, whatever it draws: one block each, while the way in still lies over the picture. Asked for before all programs of the town: behind them they came when the ride had begun, and it stood still for that long, once */
  const f4=Z.form(4,4),WM=[[false,f4],[true,f4]];if(f4===0&&Z.form(5,5)===2)WM.push([false,2]);for(const w of WM)Z.prog(...w);const wt=setInterval(()=>I.warm(),40);I.warm=()=>{if(!WM.length){clearInterval(wt);return}const[A,a]=WM[0],q=Z.prog(A,a);if(!Z.ready(q)){if(q.bad)WM.length=0;return}WM.shift();kept(()=>{const k=A?TA:T2,mk=(f)=>{const t=gl.createTexture();bind.call(gl,k,t);if(A)s3.call(gl,k,1,f,4,4,1);else s2.call(gl,k,1,f,4,4);return t},x=mk(gl.RGBA8),y=mk(Z.FMT(false,a));Z.piece(q,x,y,A,false,a,0,0,4,4,0,1);del.call(gl,x);del.call(gl,y)})};

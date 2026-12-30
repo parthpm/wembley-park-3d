@@ -13,7 +13,8 @@ function part(s,a,b){
 }
 const grow=part(src('00b_stage'),'class Grow');
 const bowl=src('06b_bowl_detail');
-const make=Function('THREE','LITE',`
+const make=Function('THREE','LITE','keep',`
+ const LEAN={keep};
  const scene={children:[]},BOWL=new THREE.Group(),PIT=14.4,lerp=(a,b,t)=>a+(b-a)*t;
  ${grow}
  ${part(bowl,'const bRing=',' const uSt=')}
@@ -22,7 +23,7 @@ const make=Function('THREE','LITE',`
  ${part(bowl,' if(LITE){me.visible=',' /* nobody at the start')}
  for(const _ of lay()){}
  const desk=on?shape():null;
- return {desk,BOWLT,BOWL,SG,plan:BSEAT,seats:()=>BSEAT,empty:()=>BSEAT=new Float32Array(0)}
+ return {desk,BOWLT,BOWL,SG,colors:new Float32Array(standColors.flat()),plan:BSEAT,seats:()=>BSEAT,empty:()=>BSEAT=new Float32Array(0)}
  }
 `);
 function same(a,b){
@@ -36,6 +37,26 @@ assert.equal(g.attributes.position.count,525376);
 for(const a of Object.values({...g.attributes,index:g.index}))assert.equal(a.array.buffer.byteLength,a.array.byteLength);
 assert.equal(ref.plan.length/7,59768);
 assert.equal(ref.SG.length,128);
+// Kept scene exports use the original float attributes. Decode every
+// packed vertex and compare against the same stand prepared for export.
+{
+ const out=make(THREE,0,true).desk,colors=ref.colors;
+ const {color:c,aS2:k}=g.attributes,n=c.count;
+ assert.equal(c.itemSize,4);assert.equal(c.normalized,false);
+ assert.equal(k.itemSize,2);assert.ok(c.array instanceof Uint8Array);
+ const rgb=new Float32Array(3*n),labels=new Float32Array(4*n);
+ for(let i=0;i<n;i++){
+  const j=i*4,slot=c.array[j]*3;
+  rgb[i*3]=colors[slot];rgb[i*3+1]=colors[slot+1];rgb[i*3+2]=colors[slot+2];
+  labels[j]=k.array[i*2];labels[j+1]=k.array[i*2+1];
+  labels[j+2]=c.array[j+1];labels[j+3]=c.array[j+2]-128;
+  assert.equal(c.array[j+3],1)
+ }
+ same(rgb,out.attributes.color.array);same(labels,out.attributes.aS2.array);
+ same(out.attributes.position.array,g.attributes.position.array);
+ same(out.attributes.normal.array,g.attributes.normal.array);
+ same(out.index.array,g.index.array)
+}
 const normals=new THREE.BufferGeometry();
 normals.setAttribute('position',g.attributes.position);
 normals.setIndex(g.index);normals.computeVertexNormals();
@@ -82,7 +103,7 @@ const cities=Function('THREE','B','GD',`
  ${grow}
  ${part(far,'const nums=','/* the lists of houses')}
  ${part(far,' // buildings. aW =',' const fm=patch(')}
- ${part(far,' {const P=V_.a',' for(let i=0;i<RD.length;')}
+ ${part(far,' for(const tile of squares.tiles.values())',' for(let i=0;i<RD.length;')}
  return {meshes:scene.children,units:FARU.length}
 `)(THREE,B,GD);
 assert.equal(cities.units,68295);assert.equal(cities.meshes.length,64);

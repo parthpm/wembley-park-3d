@@ -9,15 +9,16 @@ const start=renderer.indexOf('async function sharpLayers(');
 const helper=renderer.slice(start,renderer.indexOf("await tick('Laying the streets",start));
 assert.ok(start>0&&helper.length>100);
 
-for(const how of ['normal','full','last','empty','stalled','closed','upload','decode','mipmap']){
+for(const relief of [false,true])for(const how of ['normal','full','last','empty','stalled','closed','upload','decode','mipmap']){
  const released=[],requested=[],uploaded=[],waiting=[],turns=[];
  let open=0,peak=0,turn=0,mips=0,lost=how==='closed';
- const SLO={on:how!=='full',stopped:()=>lost};
+ const SLO={end:-1,on:how!=='full',stopped:()=>lost};
  const count=how==='empty'?0:how==='last'?1:12;
  const target={};
  const fn=runInNewContext(helper+'\nsharpLayers',{
-  SLO,
-  bmp(i){
+  SLO,performance,
+  bmp(i,sz){
+   assert.equal(sz,relief?1024:undefined);
    requested.push(i);
    return new Promise((yes,no)=>{
     waiting.push(()=>{
@@ -28,7 +29,7 @@ for(const how of ['normal','full','last','empty','stalled','closed','upload','de
     })
    })
   },
-  async breathe(){turn++;if(how==='stalled'&&turn===2)lost=true},
+  async breathe(budget){assert.equal(budget,relief?5:4);turn++;if(how==='stalled'&&turn===2)lost=true},
   arrPut(texture,i,im){
    assert.equal(texture,target);assert.equal(i,im.i);
    if(how==='upload'&&i===1)throw new Error('upload');
@@ -40,7 +41,7 @@ for(const how of ['normal','full','last','empty','stalled','closed','upload','de
   }
  });
  const numbers=Array.from({length:count},(_,i)=>i);
- const job=fn(target,numbers).catch(e=>e.message);
+ const job=fn(target,numbers,relief?1024:undefined).catch(e=>e.message);
  while(waiting.length){
   // Resolve each second decode before the first.
   waiting.pop()();

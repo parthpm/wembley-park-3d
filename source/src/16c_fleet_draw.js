@@ -10,9 +10,19 @@ const fleetMesh=q=>{if(!q.body.boundingBox)q.body.computeBoundingBox();q.ok=q.ne
  // Rigid poses with the origin at the axles. Include their offset from
  // the geometric centre and a margin for the light fittings.
  if(!q.lod.boundingSphere)q.lod.computeBoundingSphere();
+ if(!q.lod.boundingBox)q.lod.computeBoundingBox();
+ const {min,max}=q.lod.boundingBox;
+ q.ml.reachBox=[(min.x+max.x)*.5,(min.y+max.y)*.5,(min.z+max.z)*.5,
+   (max.x-min.x)*.5,(max.y-min.y)*.5,(max.z-min.z)*.5];
  const ball=q.lod.boundingSphere;
  q.ml.reachR=ball.radius+ball.center.length()+.65;
  q.mw=q.wheel?mk(q.wheel,near*(q.nw||4)):null;if(q.mw&&KEPT_ON)shMesh(q.mw,[]);
+ // Bodies and wheels nearby can be hidden separately. Keep all rows
+ // in the shadow pass, including those just behind the handlebars.
+ if(!Q.has('fullfleet')){
+  vehicleRows(q.mb,q.body);
+  if(q.mw)vehicleRows(q.mw,q.wheel)
+ }
  if(q.sign){const g=q.sign.clone();q.mr=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)),1);g.setAttribute('aR',q.mr);q.ms=new THREE.InstancedMesh(g,q.signM,Math.max(1,n));q.ms.frustumCulled=false;q.ms.receiveShadow=true;q.ms.count=0;q.ms.userData.live=1;scene.add(q.ms)}};
 for(const q of MOD)if(!q.late)fleetMesh(q);
 /* The middle shape is always there. A failed or slow file must hold up neither the ride nor other models. Variants share one request and one fade. */
@@ -46,6 +56,20 @@ function fleetEnd(){
  carsToDraw=false;
  for(const q of MOD){
   if(q.late)continue;
-  if(screen&&q.ml.count>q.ml.ns)visibleCars(q.ml,screen,cam.position,q.k==='bus'||q.k==='van'?180:145);
-  for(const m of[q.mb,q.ml,q.mw]){if(!m)continue;m.visible=m.count>0;if(!m.count)continue;if(m.shA)shShut(m);sendNew(m.instanceMatrix,m.count*16);if(m!==q.mw){sendNew(m.instanceColor,m.count*3);sendNew(m.lit,m.count*m.lit.itemSize)}}if(q.ms){q.ms.visible=q.ms.count>0;if(q.ms.count){sendNew(q.ms.instanceMatrix,q.ms.count*16);sendNew(q.mr,q.ms.count*q.mr.itemSize)}}}for(const k in roadFX){const m=roadFX[k];m.visible=m.count>0;if(m.count)sendNew(m.instanceMatrix,m.count*16)}}
+  const m=q.ml;m._detailCount=undefined;
+  if(screen&&m.count>m.ns){
+   if(THIN.on&&(!THIN.G.has(m.geometry)||THIN.G.get(m.geometry))){
+    visibleCars(m,screen,cam.position,q.k==='bus'||q.k==='van'?180:145,true);
+    detailRows(m)
+   }
+   visibleCars(m,screen,cam.position,46)
+  }
+  for(const m of[q.mb,q.ml,q.mw]){
+   if(!m)continue;
+   // An empty eye draw can still be the first detail request, or the
+   // frame that refreshes the choice shared by this model.
+   m.visible=m.count>0||m._detailCount>0;
+   if(m.shA)shShut(m);
+   if(!m.count)continue;
+   sendNew(m.instanceMatrix,m.count*16);if(m!==q.mw){sendNew(m.instanceColor,m.count*3);sendNew(m.lit,m.count*m.lit.itemSize)}}if(q.ms){q.ms.visible=q.ms.count>0;if(q.ms.count){sendNew(q.ms.instanceMatrix,q.ms.count*16);sendNew(q.mr,q.ms.count*q.mr.itemSize)}}}for(const k in roadFX){const m=roadFX[k];m.visible=m.count>0;if(m.count)sendNew(m.instanceMatrix,m.count*16)}}
 _s=1779888549;// one more parked car than before Canada Gardens was built: the dice go back to where they lay, so the people stay who and where they were

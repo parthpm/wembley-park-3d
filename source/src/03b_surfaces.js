@@ -191,10 +191,18 @@ float pxOf(vec3 p){return max(length(dFdx(p)),length(dFdy(p)));}`,
  float groove=(1.-smoothstep(.25,1.15+px*180.,seam))*hnd;
  float st=(1.-smoothstep(.34,.52+px*220.,abs(abs(sd)<vG.x*6.?sd-1.1:vG.x*6.)))*smoothstep(.22,.32,fract(p.x*330.+p.y*120.))*hnd*(1.-lea);
  c*=1.-.56*groove;c=mix(c,vec3(.213,.159,.106),st*(.50+.27*fd));
+ ${Q.has('plainride')?'':`// Leather wears light over the knuckles. The wrist strap sits
+ // proud of the knit, with a narrow soft recess on each side.
+ float grip=smoothstep(1.116,1.156,p.y)*hnd;
+ float fold=abs(vG.w-.587)-.118;
+ float crevice=1.-smoothstep(.003,.024+aw,abs(fold));
+ c*=1.-.40*crevice;
+ c+=vec3(.020,.014,.009)*grip*smoothstep(.45,.91,nap+.24*pad);
+ gH+=.00072*str-.00041*crevice;`}
  float tab=str*(1.-smoothstep(.0012,.0020+px*.45,abs(abs(z+.0018)-.0033)));
  c=mix(c,vec3(.31,.32,.30),tab*.85);
  c*=1.-(.13+.26*nap)*uRideWet;
- gH=(gr*.00018*hnd+rib*.00047*cuf+web*.00018*str-.00034*holes)*fd+st*.00021-groove*.00040+pad*.00092-edge*.00034;
+ gH+=(gr*.00018*hnd+rib*.00047*cuf+web*.00018*str-.00034*holes)*fd+st*.00021-groove*.00040+pad*.00092-edge*.00034;
  gR=mix(.79,.55+.16*gr,lea)-.12*pad-.20*uRideWet;gR=mix(gR,.39,tab);diffuseColor.rgb=c;}`,
  SKIN=`{float s=vG.x*.45,a=(vG.y-.5)*6.28318,px=pxOf(vL),fd=1.-smoothstep(.0003,.0012,px),top_=smoothstep(-.35,.75,cos(a));float mt=fbm(vec2(s*75.,a*2.6)),po=vn(mat2(.8,.6,-.6,.8)*vL.xz*1900.+vL.y*1300.)*.5+vn(mat2(.3,.95,-.95,.3)*vL.xz*3700.-vL.y*2100.)*.5;
  vec3 c=mix(vec3(.295,.150,.085),vec3(.228,.103,.057),top_);c*=.76+.46*mt;c=mix(c,vec3(.36,.15,.095),.38*smoothstep(.45,.8,vn(vec2(s*34.+5.,a*1.4))));c*=1.-.10*fd*po;
@@ -203,7 +211,24 @@ float pxOf(vec3 p){return max(length(dFdx(p)),length(dFdy(p)));}`,
  float m1=smoothstep(.0021,.0014,length(vec2(s-.082,(a-.35)*.036)));c=mix(c,vec3(.075,.032,.02),m1*.8);
  // The cuff and the rolled sleeve shelter the skin from the light.
  float wrist=smoothstep(.073,.110,s),sleeve=1.-smoothstep(.170,.216,s);
- c*=.64+.36*wrist*sleeve;gH=po*.000041*fd;gR=.61+.12*po-.20*uRideWet;diffuseColor.rgb=c;}`,
+ c*=.64+.36*wrist*sleeve;
+ gH=po*.000041*fd;gR=.61+.12*po-.20*uRideWet;
+ ${Q.has('plainride')?'':`// The two extensor ridges follow the sculpture in arm.py. The first
+ // has a more visible tributary. Break the mirror symmetry between
+ // arms and carry a little colour from the skin under the cuff.
+ float lr=sign(vL.z),axis=clamp(s*5.,0.,1.);
+ float v1=a-(-.25+.70*axis+.12*sin(s*70.));
+ float v2=a-(.35-.40*axis+.12*sin(s*70.+2.));
+ float vf=1.-smoothstep(.035,.20+px*9.,min(abs(v1),abs(v2)));
+ float patchy=vn(vec2(s*75.+lr*12.,a*1.95+4.));
+ c*=.935+.13*patchy;
+ c*=1.-vec3(.14,.039,.027)*vf*top_*(.36+.53*patchy)*wrist*sleeve;
+ c.r+=.014*(1.-wrist);
+ // Small warm and cool marks disappear with the viewing distance.
+ float speck=vn(vec2((s+.026*lr)*540.,a*18.));
+ c*=1.-.20*smoothstep(.71,.86,speck)*(1.-smoothstep(.0007,.0026,px));
+ gR+=.045*(patchy-.5)-.045*vf;`}
+ diffuseColor.rgb=c;}`,
  SLEEVE=`{float s=vG.x*.5401,a=vG.y*6.28318,px=pxOf(vL),fd=1.-smoothstep(.0004,.0013,px),cuff=1.-smoothstep(.0300,.0310,s);
  float u=a*.052*620.,w=s*620.;vec2 k=vec2(fract(u)-.5,w);float kn=abs(fract(w+abs(k.x)*1.1)-.5)*2.*smoothstep(.5,.30,abs(k.x));float rib=.5+.5*cos(a*74.);
  vec3 c=vec3(.016,.068,.211)*mix(.80,1.,mix(.6,kn,fd))*mix(.42,1.08,smoothstep(.05,.75,vG.z));c*=.90+.20*vn(vL.xz*46.);c=mix(c,c+vec3(.02),.35*vn(vL.xz*900.+vL.y*700.)*fd);

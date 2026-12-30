@@ -224,8 +224,85 @@ if(RO.L.length)(()=>{
  if(!RO.on){RO.L.length=0;window.ROOMS=RO;return}
  /* --- (1) the rooms: one buffer, one draw; every room gets the pages it needs. 28 bytes a corner: place in millimetres inside the room, where in the pictures, direction, colour, material --- */
  const VB=12000,IB=22000,VD_=42000,ID_=84000,PG=512,NP_=mobile?500:1300,NV=NP_*PG,PI_=1024,NI_=mobile?500:1300;
- const aP=new Int16Array(NV*4),aT=new Int16Array(NV*4),aN=new Int8Array(NV*4),aC=new Uint8Array(NV*4),aE=new Uint8Array(NV*4),IX=new Uint32Array(NI_*PI_);
- const g=new THREE.BufferGeometry(),mk=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,z);t.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,t);return t},AT=[mk('position',aP,4,true),mk('aT',aT,4,true),mk('aN',aN,4,true),mk('aC',aC,4,true),mk('aE',aE,4,true)]/* all as fractions, see 04 */;
+ // The geometry is a cache of furnished rooms. Nobody reads its old
+ // vertex pages on the CPU. Once Three has uploaded a page store, copy
+ // each new room from its work arrays straight into the same GL buffer.
+ // A COPY_WRITE binding leaves the renderer's vertex array undisturbed.
+ // Keep ordinary update ranges on phones and the sources for exports.
+ const roomPages=(g,NV)=>{
+  const gl=renderer.getContext(),target=gl.COPY_WRITE_BUFFER;
+  const make=(name,T)=>{
+   const a=new THREE.BufferAttribute(new T(NV*4),4,true);
+   a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(name,a);
+   if(!LITE&&!LEAN.keep)a.onUpload(()=>{
+    const b=uploadBuffer(false);if(!b)return;
+    a.page=b;a.clearUpdateRanges();
+    const old=a.array;a.array=new T(0);
+    LEAN.mb+=old.byteLength/1e6;gone(old)
+   });
+   return a
+  };
+  const attrs=[make('position',Int16Array),make('aT',Int16Array),make('aN',Int8Array),make('aC',Uint8Array),make('aE',Uint8Array)];
+  return (offset,count,...data)=>{
+   if(!count)return;
+   let sent=false;
+   for(let i=0;i<attrs.length;i++){
+    const a=attrs[i],s=data[i];
+    if(a.page){
+     gl.bindBuffer(target,a.page);sent=true;
+     gl.bufferSubData(target,offset*s.BYTES_PER_ELEMENT,s,0,count)
+    }else{
+     a.array.set(s.subarray(0,count),offset);
+     a.addUpdateRange(offset,count);a.needsUpdate=true
+    }
+   }
+   if(sent)gl.bindBuffer(target,null)
+  }
+ };
+ // Keep indices beside their vertex pages. Rotating the camera or
+ // furnishing a single shop used to repack every visible room into a
+ // second index array, then upload the whole list again. Draw order
+ // now lives in a list of offsets. Only new room pages are uploaded.
+ const roomIndices=(ia,linear)=>{
+  const gl=renderer.getContext();
+  const ix=linear?new Uint32Array(ia.count):null;
+  if(!linear&&!LITE)ia.onUpload(()=>{
+   const page=uploadBuffer(true);
+   if(!page)return;
+   ia.page=page;ia.clearUpdateRanges();
+   const old=ia.array;ia.array=new Uint32Array(0);
+   LEAN.mb+=old.byteLength/1e6;gone(old)
+  });
+  return {
+   write(s,src){
+    if(!s.n)return;
+    // This is the disposable scratch list for one room. It is fully
+    // overwritten at the start of every new furnishing operation.
+    for(let i=0;i<s.n;i++)src[i]+=s.v;
+    if(linear){ix.set(src.subarray(0,s.n),s.i);return}
+    if(!ia.page){
+     ia.array.set(src.subarray(0,s.n),s.i);
+     ia.addUpdateRange(s.i,s.n);ia.needsUpdate=true;
+     return
+    }
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER,ia.page);
+    gl.bufferSubData(gl.COPY_WRITE_BUFFER,s.i*4,src,0,s.n);
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER,null)
+   },
+   order(list,order){
+    let n=0;order.length=0;
+    for(const s of list){
+     if(!s.n)continue;
+     order.push(s);
+     if(linear)ia.array.set(ix.subarray(s.i,s.i+s.n),n);
+     n+=s.n
+    }
+    if(linear&&n){ia.clearUpdateRanges();ia.addUpdateRange(0,n);ia.needsUpdate=true}
+    return n
+   }
+  }
+ };
+ const g=new THREE.BufferGeometry(),putRoom=roomPages(g,NV);
  const ia=new THREE.BufferAttribute(new Uint32Array(NI_*PI_),1);ia.setUsage(THREE.DynamicDrawUsage);g.setIndex(ia);g.setDrawRange(0,0);g.boundingSphere=new THREE.Sphere(new V3(),1e6);
  const vd='varying vec3 vL,vN;varying vec2 vU;varying vec4 vC;varying vec4 vE;flat varying int vI;varying float vF;',m=new THREE.MeshBasicMaterial({color:0xffffff});m.userData.u={uRm,uRo,uA,uS};
  patch(m,RD+'attribute vec4 aT,aN,aC,aE;uniform vec4 uRo;'+vd,`{vec4 E=floor(aE*255.+.5);vL=position*32.767;vI=int(aT.z*32767.+.5);vec4 a=rm(vI,0),b=rm(vI,1);vU=E.x<15.5?aT.xy:aT.xy*31.99902;vN=aN.xyz;vC=aC;vE=vec4(E.xyz,aN.w);
@@ -256,7 +333,8 @@ if(RO.L.length)(()=>{
   outgoingLight=col*mix(.80,1.02,uNight)*mix(1.,.72,uWet*(1.-uNight));}
  #include <opaque_fragment>`});
  const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-9;mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.userData.x='room';scene.add(mesh);RO.mesh=mesh;
- const roomsInOrder=CUT.windows(mesh,2*N);
+ const linearRooms=LEAN.keep||CUT.off||Q.has('linearrooms');
+ const roomsInOrder=CUT.windows(mesh,2*N,!linearRooms),indices=roomIndices(ia,linearRooms);
  /* --- the pen: every part is written through here, in metres: x across to the viewer's right, h up, z into the shop --- */
  const SV=VD_+VB,SP=new Int16Array(SV*4),ST_=new Int16Array(SV*4),SN=new Int8Array(SV*4),SC=new Uint8Array(SV*4),SE=new Uint8Array(SV*4),SI=new Uint32Array(ID_+IB);
  const B={nv:0,ni:0,room:0,x:0,y:0,z:0,c:1,s:0,lay:255,r:255,g:255,b:255,gl:40,em:0,fl:0,rep:1,R:[0,0,1,1],over:0,cap:VD_,capI:ID_};RO.B=B;B.SE=SE;
@@ -296,10 +374,10 @@ if(RO.L.length)(()=>{
  /* --- slots --- */
  const SL=[],PV=new Uint8Array(NP_),PI2=new Uint8Array(NI_),find=(P,n)=>{let c=0;for(let i=0;i<P.length;i++){c=P[i]?0:c+1;if(c===n){const a=i-n+1;P.fill(1,a,i+1);return a}}return-1};
  const build=(r,k)=>{B.start(r.i,k?VD_:VB,k?ID_:IB);if(!r.plan)RO.plan(r);RO.furnish(r,k);const n=B.nv,nv=Math.ceil(n/PG),ni=Math.ceil(B.ni/PI_);let a=-1,c=-1;for(let t=0;t<40;t++){if(a<0)a=find(PV,nv);if(c<0)c=find(PI2,ni);if(a>=0&&c>=0)break;let w=null;for(const s of SL)if(s.r!==r&&(!w||s.r.d>w.r.d))w=s;if(!w||w.r.d<=r.d){if(a>=0)PV.fill(0,a,a+nv);if(c>=0)PI2.fill(0,c,c+ni);return false}drop(w)}if(a<0||c<0)return false;
-  const best={v:a*PG,i:c*PI_,k,r,n:B.ni,pv:nv,pi:ni},o=best.v*4;aP.set(SP.subarray(0,n*4),o);aT.set(ST_.subarray(0,n*4),o);aN.set(SN.subarray(0,n*4),o);aC.set(SC.subarray(0,n*4),o);aE.set(SE.subarray(0,n*4),o);for(const q of AT)q.addUpdateRange(o,n*4),q.needsUpdate=true;
+  const best={v:a*PG,i:c*PI_,k,r,n:B.ni,pv:nv,pi:ni},o=best.v*4;putRoom(o,n*4,SP,ST_,SN,SC,SE);
   best.detail=!!k;best.protrudes=false;
   for(let i=2;i<n*4;i+=4){if(SE[i]!==1)best.detail=false;if(SP[i]<-200)best.protrudes=true}
-  for(let i=0;i<B.ni;i++)IX[best.i+i]=SI[i]+best.v;SL.push(best);r.sl[k]=best;if(B.over){RO.over=(RO.over||0)+1;if(RO.over<=128)(RO.ov??=[]).push([r.s.nm,k,B.over])}r.tri=r.tri||[0,0,0,0];r.tri[k]=B.ni/3;r.tri[k+2]=n;dirty=true;return true};
+  indices.write(best,SI);SL.push(best);r.sl[k]=best;if(B.over){RO.over=(RO.over||0)+1;if(RO.over<=128)(RO.ov??=[]).push([r.s.nm,k,B.over])}r.tri=r.tri||[0,0,0,0];r.tri[k]=B.ni/3;r.tri[k+2]=n;dirty=true;return true};
  const drop=s=>{s.r.sl[s.k]=null;if(!s.k){DT[(s.r.i*TW+2)*4+3]=0;row(s.r.i)}PV.fill(0,s.v/PG,s.v/PG+s.pv);PI2.fill(0,s.i/PI_,s.i/PI_+s.pi);SL.splice(SL.indexOf(s),1);s.r=null;s.n=0;dirty=true};let dirty=false;
  for(const r of RO.L){r.sl=[null,null];r.d=1e9;r.up=0}
  /* --- each frame: who is near, build at most one room, redo the draw list when it changes --- */
@@ -317,7 +395,7 @@ if(RO.L.length)(()=>{
   for(const s of SL)if(!s.k){const o=(s.r.i*TW+2)*4+3;if(DT[o]<1){DT[o]=big?1:Math.min(1,DT[o]+.05);row(s.r.i)}}
   // rooms whose front faces away show nothing: they are left out of the draw list
   let h=0;for(const s of SL)if(s.r&&s.r.see)h=(h*31+s.r.i*2+s.k+7)|0;if(h!==sig[0])dirty=true;sig[0]=h;
-  if(dirty){dirty=false;const L=SL.filter(s=>s.r&&s.r.see).sort((a,b)=>a.r.d-b.r.d);let o=0;const A=ia.array;roomsInOrder.length=0;for(const s of L){if(o+s.n>A.length)break;roomsInOrder.push(s);A.set(IX.subarray(s.i,s.i+s.n),o);o+=s.n}ia.addUpdateRange(0,o);ia.needsUpdate=true;g.setDrawRange(0,o);RO.tris=o/3;RO.n=[L.filter(s=>!s.k).length,L.filter(s=>s.k).length]}
+  if(dirty){dirty=false;const L=SL.filter(s=>s.r&&s.r.see).sort((a,b)=>a.r.d-b.r.d);const o=indices.order(L,roomsInOrder);g.setDrawRange(0,o);RO.tris=o/3;RO.n=[L.filter(s=>!s.k).length,L.filter(s=>s.k).length]}
   const e=performance.now()-t0;RO.ms=Math.max((RO.ms||0)*.98,e);return more};
  window.ROOMS=RO;
 })();

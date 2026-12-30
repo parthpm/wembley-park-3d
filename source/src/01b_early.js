@@ -91,10 +91,22 @@ PRE.end=()=>{
 /* Keep the first view until PRE.wait has read it. Then let go of
    objects replaced by later, more detailed versions. */
 PRE.forget=()=>{PRE.only?.clear();PRE.job.clear();PRE.out=[]};
+// Three normally asks for attributes and uniforms the first time a
+// linked program is drawn. A synchronous query halfway through a frame
+// can drain the software driver's whole command queue, including its
+// expensive earlier draws. Prime only live, completed programs together
+// before drawing. Static browser caches still belong to Three.
+PRE.layouts=()=>{
+ if(!SOFTWARE||SLO.full||Q.has('lazyuniforms'))return;
+ for(const p of renderer.info.programs){
+  if(!p.program||SLO.asked.has(p)||!p.isReady())continue;
+  p.getUniforms();p.getAttributes();SLO.asked.add(p)
+ }
+};
 // the last ones, shadows and picture effects too; then wait until the card has them all
 PRE.wait=async()=>{if(!PRE.only)PRE.take();PRE.last=true;PRE.q.push(...scene.children);/* also what was put into a group later */PRE.go();PRE.asked=true;PRE.mark('asked');renderer.setRenderTarget(PRE.rt);/* the shadow pass counts the lamps of the frame before: let there have been one */renderer.compile(new THREE.Object3D(),cam,scene);
  if(PRE.kept){const L=[];scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine)/* dust and drops too: left out here, theirs was made in the middle of a frame at full speed */||!o.material||o.children.length)return;let l=9;for(const m of[].concat(o.material)){const j=PRE.job.get(m.uuid+PRE.kind(o));l=Math.min(l,typeof j==='number'?j:0)}if(l){if(l===1)o.userData.soon=/^(shops|bal\d)$/.test(o.userData.x)?2:1;L.push(o)}});L.forEach(SLO.hide);PRE.hid=L.length;PRE.late=L.filter(o=>o.userData.soon===2)}
  PRE.only.forEach(o=>{if(!Object.getOwnPropertyDescriptor(o,'visible')?.get)SLO.depth(o)});renderer.setRenderTarget(null);PRE.mark('shadows');if(PRE.ended)PRE.forget();const n0=renderer.info.programs.length;
  for(const P=renderer.info.programs.slice();P.length;){if(P[0].isReady()){P.shift();if(!(P.length%4))window.LP?.(.45+.2*(1-P.length/n0))}else{P.push(P.shift());/* all of them are asked in turn: one that takes long is no silence while others get ready */if(P.length<4)/* the last ones take longest: the others have their first draw meanwhile */PRE.draw(9);await PRE.idle(6)}}
- while(!PRE.draw(9)&&PRE.todo.length){window.LP?.(.65+.1*PRE.drawn/(PRE.drawn+PRE.todo.length));await PRE.idle(4)}PRE.mark('ready');if(PRE.env){PRE.env=false;setSky(true)}PRE.mark('sky')};
+ while(!PRE.draw(9)&&PRE.todo.length){window.LP?.(.65+.1*PRE.drawn/(PRE.drawn+PRE.todo.length));await PRE.idle(4)}PRE.layouts();PRE.mark('ready');if(PRE.env){PRE.env=false;setSky(true)}PRE.mark('sky')};
 

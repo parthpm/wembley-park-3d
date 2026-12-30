@@ -105,7 +105,7 @@ const decalMat=()=>{const m=M(0xffffff,.6,0,{transparent:true,depthWrite:false,p
     if(!mute&&p.md<.3&&q.md<.3&&p.cr>3){if(gr()<L/34)decal('gully',x-nx*.235,n-nn*.235,a,.42,.44,[1,1,1],0,.013);if(p.wo>1.9&&gr()<L/16){const z=gr(),o=.75+gr()*.85,h=(p.h+q.h)/2+.012;const[nm,w,d]=z<.3?['twin',.62,1.24]:z<.55?['tray',.6,.6]:z<.8?['cock',.17,.2]:['square',.45,.45];decal(nm,x+nx*o,n+nn*o,a+(z<.3?Math.PI/2:0),nm==='twin'?1.24:w,nm==='twin'?.62:d,[1,1,1],0,.005,h)}}}};
  for(const c0 of RFD.kerb)kerb(c0);RFD.kerb=null;
  const mt=paveM(M(0xffffff,.9,0,{vertexColors:true}),0,3);/* the ground's own program (03_textures_ground.js): one of their own stopped the picture for half a second on a first visit */T.mesh(mt,260);console.info('kerb',segs);
- PAVE_H=(x,n)=>{const a=(x-TR.x0)*s|0,b=(TR.n0-n)*s|0;return a<0||b<0||a>=W||b>=H?0:(PV.d?PV.d[PV.at(a,b)]:PV[b*W+a])*.005};PAVE_H.thin=()=>{PV=thin(PV,W,H)}}
+ PAVE_H=(x,n)=>{const a=(x-TR.x0)*s|0,b=(TR.n0-n)*s|0;return a<0||b<0||a>=W||b>=H?0:(PV.d?PV.d[PV.at(a,b)]:PV[b*W+a])*.005};PAVE_H.thin=()=>{const old=PV;PV=thin(old,W,H);gone(old)}}
 {const BAY=[],R0=D.lines.filter(l=>MAIN.has(l.c)),onCage=(x,n)=>(NOC.cage||[]).some(c=>Math.hypot(c[0]-x,c[1]-n)<9.5),wAt=(x,n)=>{let b=null,bd=3;for(const l of R0)for(let i=0;i<l.p.length;i+=2){const d=Math.hypot(l.p[i]-x,l.p[i+1]-n);if(d<bd){bd=d;b=l}}return b?b.w:7},near=(x,n)=>{let d=9;for(const q of WST.cross){const a=q[0]-x,b=q[1]-n;if(a>9||a<-9||b>9||b<-9)continue;const e=Math.hypot(a,b);if(e<d)d=e}return d},bea=[];
  // junctions: which arm gives way
  const RK={primary:4,primary_link:3.5,secondary:3,tertiary:2,tertiary_link:2,unclassified:1,residential:0},ND=new Map(),kk=(x,n)=>Math.round(x*2)+','+Math.round(n*2);

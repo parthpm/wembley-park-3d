@@ -22,7 +22,7 @@ function fixture(LITE){
  const w={},AV=[],PST={},PZ={},PPL_GR={t:0,dt:1/60},MV={wet:false},people=[];
  Function('window',read('data/people.js'))(w);
  const PD=w.WPPL,PZ_=new Uint8Array(inflateSync(Buffer.from(PD.z,'base64')));
- const BO=bodies(PD,PZ_,LITE,BONEK.KB,BONEK.NK,BONEK.links);
+ const BO=bodies(PD,PZ_,LITE,BONEK.KB,BONEK.NK,BONEK.links,LITE?0:BONEK.live+BONEK.fixed);
  const code=[
   "const psub=([a,n])=>PZ_.subarray(a,a+n),CLIP={},mobile=LITE;",
   part(src,'const PK={','const PD='),
@@ -48,6 +48,12 @@ for(const lite of [true,false]){
  const ready=fixture(lite),{PD,PB,AV,JOIN,tB,PPL_GR:G,MV,PST,PZ,PR_,rain}=ready;
  const {top,W,TB}=PB.links,hf=THREE.DataUtils.fromHalfFloat;
  assert.equal(tB.image.height,top+BONEK.links);
+ const extra=lite?0:BONEK.live+BONEK.fixed;
+ assert.equal(top,PB.ROW*Math.ceil(AV.length/8)+extra);
+ for(const A of AV){
+  assert.equal(A.bp.length,49*(PB.ROW+extra));
+  assert.equal(A.bs.length,4*(PB.ROW+extra))
+ }
  assert.equal(tB.image.data.length,tB.image.height*W*4);
  const kids=[],adults=[];
  AV.forEach((a,i)=>(a.n.includes('_Child_')?kids:adults).push(i));
@@ -177,12 +183,31 @@ async function checkScene(globals){
    part(source,'  const a={a:ai,sc:1,x:0,n:0','  if(!solve(a,'),'return a}',
    ' function bake('
   ].join('\n'));
- AV[0].M.push({material:{onBeforeCompile(s){s.uniforms.tB={value:tB}}}});
+ globals.PB.motion={value:tB};
+ const uploads=[],gl={pixelStorei(){},texSubImage2D(mode,mip,x,y,w,h,fmt,type,src,offset){
+  assert.equal(x,0);assert.equal(w,tB.image.width);
+  assert.ok(offset>=0&&offset+w*h*4<=src.length);
+  uploads.push([y,h,offset,src.length])
+ }};
+ const renderer={state:{activeTexture(){},bindTexture(){}},properties:{get(tex){
+  assert.equal(tex,tB);return {__webglTexture:true}
+ }},getContext:()=>gl};
+ tB.source.data={width:tB.image.width,height:tB.image.height,data:null};
  const env={SCN:{dbg:false},...globals,LDATA:w.WLIFE,NUMS,WPPL:PD.av,SLO:{on:false},
-  bytes:s=>Uint8Array.from(Buffer.from(s,'base64')),renderer:{initTexture(){},getContext(){return{}}},GY:()=>0};
+  bytes:s=>Uint8Array.from(Buffer.from(s,'base64')),renderer,GY:()=>0};
  const code=['return (async()=>{let T=0;',part(crowd,'function crowdDue(','\n'),setup,
   'return {...LPOSE,tick:t=>T=t}})()'].join('\n');
- const {make,CL,solve,begin,tick}=await Function(...Object.keys(env),code)(...Object.values(env));
+ const {make,CL,solve,begin,tick,bake,sendFix,flush}=await Function(...Object.keys(env),code)(...Object.values(env));
+ const {PB}=globals;
+ const skip=Function('PB',part(crowd,'const poseSkip=','function emit(')+'return poseSkip')(PB);
+ const liveStart=PB.links.top-BONEK.live-BONEK.fixed;
+ for(const [i,A]of AV.entries()){
+  assert.equal(skip(A,PB.ROW-1),0);
+  for(const r of [0,BONEK.live-1,BONEK.live,BONEK.live+BONEK.fixed-1]){
+   const f=PB.ROW+r;
+   assert.equal((i>>3)*PB.ROW+f+skip(A,f),liveStart+r)
+  }
+ }
  function actor(i,weight){
   const a=make(i,{c:'i1',p:.1}),c=CL[AV[i].g];
   Object.assign(a,{c2:c.w1,c2w:weight,free:false,flat:false,hy:0,eye:null,ls:0,spd:weight*c.w1.st/c.w1.dur});
@@ -223,5 +248,14 @@ async function checkScene(globals){
   const h=pose(q,i/60,1/60,6);
   assert.notEqual(seen.get(q),h);seen.set(q,h)
  }
+ // Use two avatars sharing a column. The second batch must start at the
+ // next fixed slot, not at zero. Live updates leave both batches in place.
+ const {live,fixed}=BONEK,line=tB.image.width*4,start=liveStart+live;
+ begin();G.t++;pose(a,.2,1/60,0);flush();
+ assert.equal(bake(0,{c:'i1',p:0}),PB.ROW+live);
+ assert.equal(bake(0,{c:'i1',p:.5}),PB.ROW+live+1);sendFix();
+ assert.equal(bake(8,{c:'i1',p:0}),PB.ROW+live+2);sendFix();sendFix();flush();
+ assert.deepEqual(uploads,[[liveStart,1,0,live*line],[start,2,0,fixed*line],
+  [start+2,1,line*2,fixed*line],[liveStart,1,0,live*line]]);
  console.log({samples,repeats})
 }

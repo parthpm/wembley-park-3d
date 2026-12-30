@@ -26,6 +26,10 @@ SLO.share=(used,frame,late)=>{if(SLO.rush)return 26;
  // a software renderer, especially during the first stationary view.
  if(SOFTWARE&&!window.READY&&window.PLAY&&late)return SLO.calm()?38:15;
  if(SLO.win)return LITE?clamp(24-used,3,16):clamp(14-used,3,10);/* a transition is on the screen: 30 pictures a second are enough for it on a phone; a computer keeps its 60, or the way stutters */const left=frame-used-3,least=window.READY?1.5+6*ZONE.hurry():4;return Math.max(least,Math.min(12,late?left*.4:left))};
+// stage.cjs uses this before work which may have to pause a build.
+// The guard is shared by about 2,000 sites. Keep it synchronous so
+// reaching a site without a deadline never adds a microtask.
+SLO.due=()=>SLO.end<9e15&&SLO.end<performance.now();
 const breathe=async at=>{const s=_s,d=performance.now()-SLO.t0;if(d>45)SLO.slow.push([at,Math.round(d)]);await new Promise(r=>SLO.go.push(r));_s=s;SLO.at=at};
 /* After play starts the next visible frame resumes the queue. A phone put away
    mid-build need not keep making shapes or polling the card on a timer. */
@@ -153,7 +157,7 @@ SLO.send=async t=>{
   plain={premultiplyAlpha:t.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'},
   opt=t.flipY&&!bit?{...plain,imageOrientation:'flipY'}:plain,turned=bit||img;
  let all=i,allocated=false,retry=false;
- if(img)try{all=await createImageBitmap(await(await fetch(i.src)).blob(),opt)}catch{return direct()}
+ if(img)try{all=await createImageBitmap(await SLO.imageBlob(i.src),opt)}catch{return direct()}
  try{
   for(let y=0;y<h;y+=S){
    if(lost())return;
@@ -187,6 +191,24 @@ SLO.send=async t=>{
     Force a complete upload from the original before it goes on show. */
  if(retry){if(allocated)t.needsUpdate=true;return direct()}
  up?.(t)
+};
+
+// Encoded layers are already in memory. Sending every data URL to
+// fetch builds another copy of the URL, parses a response and then
+// reads the whole body just to get back the bytes we already had.
+// The native decoder is fast enough to feed createImageBitmap directly.
+// Preserve the regular URL path on older engines and other data formats.
+SLO.imageBlob=async src=>{
+ if(Uint8Array.fromBase64&&typeof src==='string'){
+  const m=/^data:(image\/(?:webp|jpeg|png));base64,/i.exec(src);
+  if(m){
+   const bytes=Uint8Array.fromBase64(src.slice(m[0].length));
+   const b=new Blob([bytes],{type:m[1]});
+   bytes.buffer.transfer?.(0);
+   return b
+  }
+ }
+ return (await fetch(src)).blob()
 };
 
 /* ---------- where a wait is allowed ----------

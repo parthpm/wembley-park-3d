@@ -3,7 +3,32 @@
    cover most of the view are chosen. The space hidden by a box lies between two upright planes through the eye and its outermost corners, beyond the line between those corners, and below the
    plane over its top edge. OCC.hid(ball): is it wholly inside one of these spaces? That is exact and errs only on the side of drawing, so nothing pops: whatever comes round a corner has been
    there for a while already. ?nohid switches it off. */
-const OCC={on:!Q.has('nohid'),bare:()=>false/* places from which the town's walls are not drawn, so they hide nothing: inside the ground (17d_a_bowl.js) */,n:0,MOST:LITE?6:10,P:new Float64Array(16*10),e:new V3(1e9,0,0),hid(x,y,z,r){const P=OCC.P;for(let k=0,j=0;k<OCC.n;k++,j+=16)if(P[j]*x+P[j+1]*z+P[j+2]>r&&P[j+3]*x+P[j+4]*z+P[j+5]>r&&P[j+6]*x+P[j+7]*z+P[j+8]>r&&P[j+9]*x+P[j+10]*y+P[j+11]*z+P[j+12]>r)return true;return false}};
+const OCC={on:!Q.has('nohid'),bare:()=>false/* places from which the town's walls are not drawn, so they hide nothing: inside the ground (17d_a_bowl.js) */,n:0,version:0,MOST:LITE?6:10,P:new Float64Array(16*10),e:new V3(1e9,0,0),bins:new Uint16Array(8),
+ // Each octant is spanned by one axis and a diagonal. Both side
+ // planes pass through the eye, so if either one excludes both
+ // directions it also excludes every point between them.
+ index(){
+  const P=OCC.P;
+  for(let i=0;i<8;i++){
+   const sx=i&1?-1:1,sz=i&2?-1:1;
+   let mask=0;
+   for(let n=0,j=0;n<OCC.n;n++,j+=16){
+    const a=sx*P[j],b=sz*P[j+1],c=sx*P[j+3],d=sz*P[j+4];
+    if((a+b>=-1e-7||(i&4?b:a)>=-1e-7)&&(c+d>=-1e-7||(i&4?d:c)>=-1e-7))mask|=1<<n
+   }
+   OCC.bins[i]=mask
+  }
+ },
+ hid(x,y,z,r){
+  if(!OCC.n)return false;
+  const P=OCC.P,dx=x-OCC.e.x,dz=z-OCC.e.z;
+  let mask=r>1e-6?OCC.bins[(dx<0?1:0)|(dz<0?2:0)|(Math.abs(dz)>Math.abs(dx)?4:0)]:(1<<OCC.n)-1;
+  for(;mask;mask&=mask-1){
+   const j=(31-Math.clz32(mask&-mask))*16;
+   if(P[j]*x+P[j+1]*z+P[j+2]>r&&P[j+3]*x+P[j+4]*z+P[j+5]>r&&P[j+6]*x+P[j+7]*z+P[j+8]>r&&P[j+9]*x+P[j+10]*y+P[j+11]*z+P[j+12]>r)return true
+  }
+  return false
+ }};
 OCC.sky=Q.has('nohorizon')?null:streetHorizon();
 {const L=[];for(const b of D.B){if(b.rf||b.hm||b.k==='canopy'||b.k==='construction'||b.unit||b.low||b.h?.length||LMK.has(b.n)||/BOXPARK|Red Parking|Civic|Pixar|Depot/.test(b.n)||b.t-b.b<9)continue;const o=pts(b.dp||b.p),A=Math.abs(THREE.ShapeUtils.area(o));if(A<180)continue;const x=o.reduce((s,p)=>s+p.x,0)/o.length,n=o.reduce((s,p)=>s+p.y,0)/o.length;if(!(x>TR.x0+90&&x<TR.x0+GW-90&&n<TR.n0-90&&n>TR.n0-GH+90))continue;L.push({b,o,A,x,n,R:Math.max(...o.map(p=>Math.hypot(p.x-x,p.y-n))),c:undefined})}
  // the largest box in a building: a net of squares along its longest wall, the largest rectangle of squares that are all inside
@@ -15,7 +40,7 @@ OCC.sky=Q.has('nohorizon')?null:streetHorizon();
  // Only the eye position enters the planes. Keep looking until all boxes in reach have been made.
  /* Before the ride only the fourteen that would hide most: a box takes half a millisecond, and one more in each picture is soon enough */
  const S=[],W=[],byWeight=(a,b)=>b.weight-a.weight;let ready=0,early=14;
- OCC.L=L;OCC.set=(p,cut)=>{if(!OCC.on||OCC.bare(p)){OCC.n=ready=0;return}if(ready===OCC.MOST&&OCC.e.equals(p))return;OCC.n=0;OCC.e.copy(p);let make=window.PLAY||SLO.full?cut?40:1:early;early=0;S.length=W.length=0;const weigh=(q,d,top)=>q.R*Math.max(4,top-p.y+30)/Math.max(8,d+q.R*.5)**2;ready=OCC.MOST;for(const q of L){const d=Math.hypot(q.x-p.x,q.n+p.z)-q.R;if(d>420)continue;if(q.c===undefined){q.weight=weigh(q,d,q.b.t-1.2);W.push(q);continue}if(!q.c||d<-q.R*.9)continue;q.weight=weigh(q,d,q.c[8]);S.push(q)}
+ OCC.L=L;OCC.set=(p,cut)=>{if(!OCC.on||OCC.bare(p)){if(OCC.n)OCC.version++;OCC.n=ready=0;return}if(ready===OCC.MOST&&OCC.e.equals(p))return;OCC.n=0;OCC.e.copy(p);let make=window.PLAY||SLO.full?cut?40:1:early;early=0;S.length=W.length=0;const weigh=(q,d,top)=>q.R*Math.max(4,top-p.y+30)/Math.max(8,d+q.R*.5)**2;ready=OCC.MOST;for(const q of L){const d=Math.hypot(q.x-p.x,q.n+p.z)-q.R;if(d>420)continue;if(q.c===undefined){q.weight=weigh(q,d,q.b.t-1.2);W.push(q);continue}if(!q.c||d<-q.R*.9)continue;q.weight=weigh(q,d,q.c[8]);S.push(q)}
   if(W.length){if(make)W.sort(byWeight);for(const q of W){if(!make){ready=0;break}make--;q.c=box(q);if(q.c&&Math.hypot(q.x-p.x,q.n+p.z)>=q.R*.1)S.push(q)}}
   S.sort(byWeight);const P=OCC.P,x=p.x,z=p.z,y=p.y;
   const sky=OCC.sky;
@@ -30,4 +55,4 @@ OCC.sky=Q.has('nohorizon')?null:streetHorizon();
     P[j]=-az/la;P[j+1]=ax/la;P[j+2]=-(P[j]*x+P[j+1]*z);P[j+3]=bz/lb;P[j+4]=-bx/lb;P[j+5]=-(P[j+3]*x+P[j+4]*z);
     let nx=-(c[r+1]-c[l+1]),nz=c[r]-c[l];const ln=Math.hypot(nx,nz);nx/=ln;nz/=ln;let dd=(c[l]-x)*nx+(c[l+1]-z)*nz;if(dd<0){nx=-nx;nz=-nz;dd=-dd}if(dd<.5)continue;P[j+6]=nx;P[j+7]=nz;P[j+8]=-(nx*c[l]+nz*c[l+1]);
     // below the plane through the eye and the top edge: height over the eye grows with the way beyond that line
-    const g=(c[8]-y)/dd,m=Math.hypot(g,1);P[j+9]=nx*g/m;P[j+10]=-1/m;P[j+11]=nz*g/m;P[j+12]=(y-(nx*x+nz*z)*g)/m;n++}OCC.n=n}}
+    const g=(c[8]-y)/dd,m=Math.hypot(g,1);P[j+9]=nx*g/m;P[j+10]=-1/m;P[j+11]=nz*g/m;P[j+12]=(y-(nx*x+nz*z)*g)/m;n++}OCC.n=n;OCC.version++;OCC.index()}}

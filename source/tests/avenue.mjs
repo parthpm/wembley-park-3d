@@ -28,6 +28,7 @@ for(let i=0;i<48;i+=2){
 const entranceTree=trees.find(t=>t.x===-25.6&&t.n===492.8);
 assert.ok(entranceTree&&entranceTree.w/entranceTree.h<.81&&entranceTree.h>8);
 const src=load('../src/14_trees.js');
+const crownRadius=Function(src.match(/const crownRadius=[^;]+;/)[0]+'return crownRadius')();
 const market=Function(src.match(/const inMarketSquare=[^;]+;/)[0]+'return inMarketSquare')();
 let cherries=0;
 for(let i=0;i<T.length;i+=3)if(market(T[i],T[i+1]))cherries++;
@@ -87,5 +88,31 @@ for(const phone of [true,false]){
  const max=high.reduce((a,b)=>a.WI.length>b.WI.length?a:b);
  for(const t of high)assert.deepEqual(t.WI,max.WI.slice(0,t.WI.length));
  for(const {v} of trees)assert.equal(kinds[v][1],v);
+ // The visibility test follows the leaning trunk, centred at y=.5.
+ // A turning spray can put any corner at most one card height plus
+ // half its width from the base midpoint. Include the strongest gust
+ // in LONDON.breeze and both encodings sent to the vertex shader.
+ const scalar=phone?x=>fromHalfFloat(toHalfFloat(x)):Math.fround;
+ const guard=(a,kind,leaf)=>{
+  a=a.map(scalar);
+  const step=leaf?48:12;
+  for(let i=0;i<a.length;i+=step){
+   const A=a[i],B=a[i+1],C=a[i+2],
+    x=leaf?(A+a[i+12])*.5:A,y=leaf?(B+a[i+13])*.5:B,z=leaf?(C+a[i+14])*.5:C;
+   const arm=leaf?Math.hypot(A-x,B-y,C-z)+Math.hypot(A-a[i+24],B-a[i+25],C-a[i+26]):0;
+   let flex=0,flutter=0;
+   for(let q=i;q<i+step;q+=12){
+    flex=Math.max(flex,Math.abs(a[q+3]));flutter=Math.max(flutter,Math.abs(a[q+11]))
+   }
+   const bend=(Math.abs(y)+arm)**2*.0056;
+   const gust=1.14*1.7*(2.19*bend+.031*flex+.00676*flutter);
+   assert(Math.hypot(x,y-.5,z)+arm+gust<crownRadius(kind))
+  }
+ };
+ for(const [spec,id]of kinds){
+  guard(all[id],id,true);
+  for(let l=1;l<4;l++)guard(leafSet(spec,id,l,(spec.q?N:NO)[l]),id,true);
+  for(let l=0;l<3;l++)guard(grown(spec,id,l).Wd,id,false)
+ }
  console.log(phone?'phone':'desktop','24 paired crowns,',kinds.length,'total shapes, streamed = full.',phone?collapsed+' vertex heights previously truncated to zero':'')
 }

@@ -1,8 +1,14 @@
 /* ---------- the second part is built: bring it to life ---------- */
 Object.assign(APP,{VS,laneOff});
 for(const _ of solidGen()); // a pause between batches
-clsD=clsRead();
-for(const k of['f','dm'])RFD[k]=thin(RFD[k],RFW,RFH);// a pause between batches
+// Placements so far used the original outer survey. The same point
+// queries can now see the painted railway and planting beds.
+cCls.publish();
+for(const k of['f','dm']){
+ const flat=RFD[k];
+ RFD[k]=thin(flat,RFW,RFH);
+ if(RFD[k].d.buffer!==flat.buffer)gone(flat)
+}
 PAVE_H.thin();
 if(mobile){/* plain open country out to the haze instead of the mapped city */const g=new THREE.RingGeometry(520,7000,48,1).rotateX(-Math.PI/2).translate(-65,-6,-360),q=new THREE.Mesh(g,M(0x66705a,1));q.receiveShadow=false;scene.add(q)}
 // Full mobile builds have already filled the stands in SLO.game.
